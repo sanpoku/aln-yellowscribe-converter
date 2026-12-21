@@ -203,8 +203,21 @@ function renderCatalogueReport(data){
         appendCatalogueList(article,model.equipment.map(item=>`${item.count} × ${item.name}`),"catalogue-equipment");
       }
     }
+    const issueLabels={
+      unit_not_found:"Unité absente du catalogue fourni",
+      models_not_found:"Aucune figurine correspondante dans le catalogue",
+      unresolved_models:"Composition de figurines à corriger",
+      unmatched_equipment:"Équipement non reconnu",
+      ambiguous_equipment:"Équipement attribuable à plusieurs figurines",
+      catalogue_constraints_or_warnings:"Une contrainte du catalogue n’est pas respectée",
+      unmatched_enhancement:"Amélioration non reconnue",
+      ambiguous_enhancement:"Amélioration impossible à attribuer sans ambiguïté",
+      duplicate_enhancement:"Amélioration détectée en double"
+    };
     for(const issue of unit.issues||[]){
       const details=Array.isArray(issue.details)?issue.details:null;
+      appendCatalogueText(article,"p",issueLabels[issue.code]||issue.message||issue.code||"Élément à vérifier","catalogue-issue");
+      if(issue.enhancement)appendCatalogueText(article,"p",issue.enhancement,"catalogue-issue");
       if(details?.length){
         const messages=details.map(item=>{
           const name=item.name||item.modelName||item.sourceName||item.reason||"Élément";
@@ -215,8 +228,6 @@ function renderCatalogueReport(data){
           return name+reason+candidates;
         });
         appendCatalogueList(article,messages,"catalogue-issue-list");
-      }else{
-        appendCatalogueText(article,"p",issue.message||issue.code||"Élément à vérifier","catalogue-issue");
       }
     }
     catalogueReport.appendChild(article);
