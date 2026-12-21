@@ -292,7 +292,7 @@ test("isolated Death Guard XML serializer keeps model-specific weapons nested un
 
 test("structured ALN extraction preserves ALN unit, model-profile, weapon and platform structure", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = \`
+  const html = `
     <html><head><title>Test ALN list</title></head><body>
       <table><tr><td>
         <p class="nom">Guardian Defenders (10 + 1)</p>
@@ -328,7 +328,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
         </div>
         <div class="options">Equipement : Wraith cannon (5), Close combat weapon (5)<br/>Mots-clés de faction : Asuryani</div>
       </td></tr></table>
-    </body></html>\`;
+    </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.title, "Test ALN list");
   assert.equal(parsed.faction, "Asuryani");
