@@ -1182,3 +1182,74 @@ test("ALN loadout resolver enforces required and exclusive catalogue wargear gro
   assert.equal(selected.ready,true);
   assert.deepEqual(selected.models[0].selectedOptionIds,["unit::champion::pistol"]);
 });
+
+
+test("ALN div.nom and nested escouade headings parse the real Death Guard markup", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = \`
+    <html><head><title>Death Guard : Test v11</title></head><body>
+      <table><tr><td>
+        <div class="nom">[Seigneur de Guerre]<span class="escouade">Seigneur de la Virulence </span></div>
+        <div class="cout">130</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>7</td><td>2+/4++</td><td>6</td><td>6+</td><td>1</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Gerbe-peste jumelé</td><td>12</td><td>D6</td><td>N/A</td><td>5</td><td>-1</td><td>1</td><td>Anti-Infanterie 2+, Ignore Le Couvert, Torrent, Jumelé</td></tr>
+            <tr class="line"><td class="libelle">Gantelet de la Peste lourd</td><td>Mêlée</td><td>5</td><td>2+</td><td>8</td><td>-2</td><td>2</td><td>Touches Fatales</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Gerbe-peste jumelé, Gantelet de la Peste lourd<br/>
+          <i>Aptitudes</i> : Aura Virulente, Bombardement Bactériologique<br/>
+          <i>Mots-clés</i> : Chaos, Infanterie, Nurgle, Personnage<br/>
+          <i>Mots-clés de faction</i> : Death Guard<br/>
+          <i>Optimisations</i> : [Marteau de Mortarion] Vrilles-Effluves
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Marines de la Peste (10)</span></div>
+        <div class="cout">190</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>6</td><td>3+</td><td>2</td><td>6+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Fuseur</td><td>12</td><td>1</td><td>3+</td><td>9</td><td>-4</td><td>D6</td><td>Fusion 2</td></tr>
+            <tr class="line"><td class="libelle">Couteau de la Peste</td><td>Mêlée</td><td>3</td><td>3+</td><td>4</td><td>0</td><td>1</td><td>Touches Fatales</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Fuseur, Couteau de la Peste (9)<br/>
+          <i>Aptitudes</i> : Imprégné des Bienfaits de Nurgle<br/>
+          <i>Mots-clés</i> : Chaos, Infanterie, Ligne, Marines de la Peste<br/>
+          <i>Mots-clés de faction</i> : Death Guard
+          <div class="figs"><span class="libelle">Champion de la Peste</span><i>Equipement</i> : Fusil à plasma, Couteaux de la Peste, Gantelet énergétique</div>
+        </div>
+      </td></tr></table>
+    </body></html>\`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Death Guard");
+  assert.equal(parsed.units.length,2);
+  assert.equal(parsed.units[0].name,"Seigneur de la Virulence");
+  assert.equal(parsed.units[0].isWarlord,true);
+  assert.equal(parsed.units[0].stats.InvSv,"4++");
+  assert.equal(parsed.units[0].weapons[0].BSWS,"N/A");
+  assert.deepEqual(parsed.units[0].enhancements,["[Marteau de Mortarion] Vrilles-Effluves"]);
+  assert.equal(parsed.units[1].name,"Marines de la Peste");
+  assert.equal(parsed.units[1].models,10);
+  assert.deepEqual(parsed.units[1].equipmentItems,[
+    {name:"Fuseur",count:1},
+    {name:"Couteau de la Peste",count:9}
+  ]);
+  assert.deepEqual(parsed.units[1].modelEquipment[0].items,[
+    {name:"Fusil à plasma",count:1},
+    {name:"Couteaux de la Peste",count:1},
+    {name:"Gantelet énergétique",count:1}
+  ]);
+});
