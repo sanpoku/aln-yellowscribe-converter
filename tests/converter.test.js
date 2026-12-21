@@ -775,3 +775,38 @@ test("BattleScribe XML pack rejects a mismatched game-system file", () => {
   const gameSystemXml = '<gameSystem id="system-b" name="Other" revision="1"/>';
   assert.throws(() => parseCataloguePack({ rootXml, gameSystemXml }), /does not match the catalogue pack/);
 });
+
+
+test("ALN equipment matcher resolves explicit French aliases and rejects ambiguity", () => {
+  const { matchModelEquipmentOptions, normalizeCatalogueName } = require("../catalogue-resolver");
+  const model = {
+    directOptions: [{ name:"Plague knives", entryId:"knives-option" }],
+    selectionGroups: [{
+      options: [{ name:"Plague pistol", entryId:"pistol-option" }],
+      selectionGroups: [{
+        options: [
+          { name:"Bolt pistol", entryId:"bolt-a" },
+          { name:"Bolt pistol", entryId:"bolt-b" }
+        ]
+      }]
+    }]
+  };
+  const result = matchModelEquipmentOptions(model, [
+    { name:"Couteaux de la Peste", count:9 },
+    { name:"Plague pistol", count:1 },
+    { name:"Bolt pistol", count:1 },
+    { name:"Unmatched ALN weapon", count:1 }
+  ], { "Couteaux de la Peste":"Plague knives" });
+
+  assert.deepEqual(result.selectedOptionIds, ["knives-option", "pistol-option"]);
+  assert.deepEqual(result.matches.map(match=>[match.sourceName,match.option.name,match.count]), [
+    ["Couteaux de la Peste","Plague knives",9],
+    ["Plague pistol","Plague pistol",1]
+  ]);
+  assert.deepEqual(result.ambiguous, [{
+    sourceName:"Bolt pistol",
+    candidateEntryIds:["bolt-a","bolt-b"]
+  }]);
+  assert.deepEqual(result.unmatched, ["Unmatched ALN weapon"]);
+  assert.equal(normalizeCatalogueName("Couteaux de la Peste"), "couteaux de la peste");
+});
