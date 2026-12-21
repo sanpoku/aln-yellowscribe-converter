@@ -56,7 +56,8 @@ function resolveGroupOptions(parent, group) {
       from: "group",
       group: group.name || "",
       number: option.defaultAmount ?? 1,
-      type: option.type || "upgrade"
+      type: option.type || "upgrade",
+      profiles: option.profiles || []
     }];
   });
 }
