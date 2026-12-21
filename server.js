@@ -5,7 +5,7 @@ const crypto = require("crypto");
 const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converter");
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
-const { buildResolvedRosterArchive } = require("./catalogue-roster-xml");
+const { buildResolvedRosterXml, buildResolvedRosterArchive } = require("./catalogue-roster-xml");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
@@ -114,16 +114,40 @@ app.post("/api/catalogue/inspect", catalogueArchiveUpload, async (req, res) => {
 
 app.post("/api/catalogue/preview", catalogueArchiveUpload, async (req, res) => {
   try {
-    const { data, imported, resolution } = await resolveUploadedCatalogueList(req);
+    const { data, config, imported, resolution } = await resolveUploadedCatalogueList(req);
+    const rosterIssues = [];
+
+    // A unit-by-unit match is not enough: preflight the complete ROS serializer
+    // so the UI only enables download when force, cost and profile metadata are
+    // also sufficient to build a valid roster document.
+    if (resolution.ready) {
+      try {
+        buildResolvedRosterXml({
+          pack: imported.pack,
+          title: data.title,
+          units: resolution.resolvedUnits,
+          forceEntryName: config.forceEntryName,
+          forceName: config.forceName,
+          costTypeName: config.costTypeName || "pts"
+        });
+      } catch (error) {
+        rosterIssues.push({
+          code: "roster_serialization_error",
+          message: error.message || "The resolved selections could not be serialized."
+        });
+      }
+    }
+
     res.json({
-      ok: resolution.ready,
+      ok: resolution.ready && rosterIssues.length === 0,
       title: data.title,
       faction: data.faction,
       points: data.points,
       catalogue: imported.summary.catalogue,
       gameSystem: imported.summary.gameSystem,
       units: resolution.reports,
-      issues: resolution.issues
+      issues: resolution.issues,
+      rosterIssues
     });
   } catch (error) {
     res.status(400).json({ error: error.message || "Impossible d'analyser cette liste et ce catalogue." });
