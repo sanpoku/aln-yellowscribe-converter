@@ -63,7 +63,7 @@ test("catalogue resolver reconstructs NewRecruit composite entry and group IDs",
   const resolved = resolveTopLevelEntry(root, [library], "Plague Marines");
   assert.equal(resolved.entryId, "a8a4-008f-259c-f907::8467-b3a2-2597-de0d");
   assert.equal(linkedEntryPath(root.entryLinks[0], library.sharedSelectionEntries[0]), resolved.entryId);
-  assert.equal(linkedChildEntryPath(root.entryLinks[0], { id: "093b-1db9-4498-1db1" }), "a8a4-008f-259c-f907::093b-1db9-4498-1db1");
+  assert.equal(linkedChildEntryPath(root.entryLinks[0], { id: "093b-1db9-4498-1db1" }), "a8a4-008f-259c-f907::646e-5054-de90-9077::093b-1db9-4498-1db1");
   assert.equal(linkedChildEntryPath(root.entryLinks[0], { id: "target", link: { id: "weapon-link", targetId: "weapon-target" } }), "a8a4-008f-259c-f907::weapon-link::weapon-target");
   assert.equal(linkedGroupPath(root.entryLinks[0], { id: "646e-5054-de90-9077" }), "a8a4-008f-259c-f907::646e-5054-de90-9077");
 });
@@ -99,7 +99,7 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
   assert.equal(models[0].entryGroupId, "a8a4-008f-259c-f907::646e-5054-de90-9077");
   assert.equal(models[1].from, "group");
   const championWeaponGroup = models[0].selectionGroups[0];
-  assert.equal(championWeaponGroup.entryGroupId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::5a96-a363-10cb-a79b");
+  assert.equal(championWeaponGroup.entryGroupId, "a8a4-008f-259c-f907::646e-5054-de90-9077::093b-1db9-4498-1db1::5a96-a363-10cb-a79b");
   assert.equal(championWeaponGroup.options[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::d07f-a904-1ad5-b945::cb66-ea67-29a2-316d");
 
   const wargear = {
