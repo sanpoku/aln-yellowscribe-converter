@@ -9,11 +9,17 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0 <25.0.0"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
     "express": "^4.21.2",
     "jszip": "^3.10.1"
+  },
+  "overrides": {
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "parse5-parser-stream": "^8.1.1",
+    "css-what": "^8.1.0"
   }
 }
