@@ -71,7 +71,7 @@ test("catalogue resolver reconstructs NewRecruit composite entry and group IDs",
 test("catalogue resolver rejects incomplete composite ID sources", () => {
   const { linkedEntryPath, linkedGroupPath } = require("../catalogue-resolver");
   assert.throws(() => linkedEntryPath({ id: "link" }, {}), /must have IDs/);
-  assert.throws(() => linkedGroupPath({}, { id: "group" }), /must have IDs/);
+  assert.throws(() => linkedGroupPath({}, { id: "group" }), /Parent catalogue path must be provided/);
 });
 
 
