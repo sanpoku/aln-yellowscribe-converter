@@ -714,7 +714,8 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
   assert.deepEqual(models[0].profiles.map(profile => profile.typeName), ["Unit"]);
 
   const pistol = models[0].selectionGroups[0].selectionGroups[0].options[0];
-  assert.equal(pistol.entryId, "root-plague-link::plague-marines::models::champion::champion-wargear::ranged-choice::pistol-link::plague-pistol");
+  assert.equal(pistol.entryId, "root-plague-link::plague-marines::models::champion::champion-wargear::pistol-link::plague-pistol");
+  assert.equal(pistol.entryGroupId, "root-plague-link::plague-marines::models::champion::champion-wargear::ranged-choice");
   assert.equal(pistol.profiles[0].name, "Plague pistol");
   const xml = serializeResolvedModel(models[0], {
     number:1,
