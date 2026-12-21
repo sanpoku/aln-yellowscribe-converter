@@ -558,10 +558,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
     for (const allocation of allocations) {
       const target=perModel.get(allocation.model.entryId);
-      addMatches(target,matchModelEquipmentOptions(
+      addMatches(target,matchOptions(
         allocation.model,
-        [{name:item.name,count:allocation.count}],
-        equipmentAliases
+        [{name:item.name,count:allocation.count}]
       ));
     }
   }
