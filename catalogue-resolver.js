@@ -34,7 +34,7 @@ function linkedGroupPath(parent, group) {
   return `${prefix}::${group.id}`;
 }
 
-function resolveGroupOptions(parent, group) {
+function resolveGroupOptions(parent, group, catalogues = []) {
   if (!Array.isArray(group?.selectionEntries)) return [];
   return group.selectionEntries.flatMap(option => {
     const links = option.entryLinks || [];
@@ -46,7 +46,8 @@ function resolveGroupOptions(parent, group) {
         from: "group",
         group: group.name || "",
         number: link.defaultAmount ?? option.defaultAmount ?? 1,
-        type: link.type || "upgrade"
+        type: link.type || "upgrade",
+        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || option.profiles || []
       }));
     }
     return [{
@@ -62,26 +63,26 @@ function resolveGroupOptions(parent, group) {
   });
 }
 
-function resolveNestedSelectionGroups(parent, groups) {
+function resolveNestedSelectionGroups(parent, groups, catalogues = []) {
   return (groups || []).map(group => {
     const groupPath = linkedGroupPath(parent, group);
     return {
       ...group,
       entryGroupId: groupPath,
-      options: resolveGroupOptions(parent, group),
-      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [])
+      options: resolveGroupOptions(parent, group, catalogues),
+      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues)
     };
   });
 }
 
-function resolveModelEntries(rootLink, unitEntry) {
+function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
   const rootPath = parentPath(rootLink);
   const resolveModel = (entry, path, groupInfo = null) => ({
     name: entry.name,
     entryId: path,
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
     profiles: entry.profiles || [],
-    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || []),
+    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
         name: option.name,
@@ -96,7 +97,8 @@ function resolveModelEntries(rootLink, unitEntry) {
         entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
         from: "entry",
         number: link.defaultAmount ?? 1,
-        type: link.type || "upgrade"
+        type: link.type || "upgrade",
+        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || []
       }))
     ]
   });
