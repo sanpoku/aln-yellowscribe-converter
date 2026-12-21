@@ -174,7 +174,7 @@ const DARK_ANGELS_CATALOGUE = {
     "Redemptor Dreadnought":"fcb6-80ca-22a-4771::1d94-b3c8-9205-827e"
   }
 };
-const canonicalUnitName = name => String(name || "").replace(/\\s*\\(\\d+\\)\\s*$/, "").trim();
+const canonicalUnitName = name => String(name || "").replace(/\s*\(\d+\)\s*$/, "").trim();
 function buildRosterXml(data) {
   const total = data.units.reduce((sum,u)=>sum+u.points,0);
   const unitSelections = data.units.map(unit => {
