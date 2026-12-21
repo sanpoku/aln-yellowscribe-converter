@@ -202,6 +202,166 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
   return result;
 }
 
+
+/**
+ * Resolve an extracted ALN unit loadout against already-resolved catalogue
+ * model entries. This function deliberately fails closed: individual-model
+ * equipment is matched to the named model; unit-level equipment is accepted
+ * automatically only when exactly one model type exposes that option. Lists
+ * with ambiguous allocations must supply unitEquipmentAssignments explicitly.
+ */
+function resolveAlnModelLoadout(models, alnUnit, options = {}) {
+  const catalogueModels = Array.isArray(models) ? models : [];
+  const modelAliases = options.modelAliases || {};
+  const equipmentAliases = options.equipmentAliases || {};
+  const unitEquipmentAssignments = options.unitEquipmentAssignments || {};
+  const result = {
+    models: [],
+    unresolvedModels: [],
+    unmatchedEquipment: [],
+    ambiguousEquipment: [],
+    warnings: []
+  };
+
+  function resolveModelName(sourceName) {
+    const targetName = modelAliases[sourceName] || sourceName;
+    const target = normalizeCatalogueName(targetName);
+    const candidates = catalogueModels.filter(model =>
+      normalizeCatalogueName(model.name) === target
+    );
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  const modelCounts = new Map();
+  const breakdown = Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [];
+  if (breakdown.length) {
+    for (const row of breakdown) {
+      const model = resolveModelName(row.name);
+      if (!model || !Number.isInteger(row.count) || row.count < 1) {
+        result.unresolvedModels.push({
+          sourceName:row.name || "",
+          count:row.count,
+          reason:!model ? "no unique catalogue model match" : "invalid model count"
+        });
+        continue;
+      }
+      modelCounts.set(model.entryId, {
+        model,
+        count:(modelCounts.get(model.entryId)?.count || 0) + row.count
+      });
+    }
+  } else if (catalogueModels.length === 1 && Number.isInteger(alnUnit?.models) && alnUnit.models > 0) {
+    modelCounts.set(catalogueModels[0].entryId, {
+      model:catalogueModels[0],
+      count:alnUnit.models
+    });
+  } else {
+    result.unresolvedModels.push({
+      sourceName:alnUnit?.name || "",
+      count:alnUnit?.models,
+      reason:"ALN does not identify a unique model composition"
+    });
+  }
+
+  const totalResolved = [...modelCounts.values()].reduce((sum, item) => sum + item.count, 0);
+  if (Number.isInteger(alnUnit?.models) && totalResolved !== alnUnit.models) {
+    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total.");
+  }
+
+  const perModel = new Map();
+  for (const {model,count} of modelCounts.values()) {
+    perModel.set(model.entryId, {
+      model,
+      number:count,
+      selectedOptionIds:[],
+      selectedOptionCounts:{}
+    });
+  }
+
+  function addMatches(targetRecord, matchResult) {
+    for (const entryId of matchResult.selectedOptionIds) {
+      if (!targetRecord.selectedOptionIds.includes(entryId)) targetRecord.selectedOptionIds.push(entryId);
+    }
+    for (const [entryId,count] of Object.entries(matchResult.selectedOptionCounts || {})) {
+      targetRecord.selectedOptionCounts[entryId] =
+        (targetRecord.selectedOptionCounts[entryId] || 0) + count;
+    }
+  }
+
+  for (const line of alnUnit?.modelEquipment || []) {
+    const model = resolveModelName(line.modelName);
+    if (!model || !perModel.has(model.entryId)) {
+      result.unmatchedEquipment.push({
+        modelName:line.modelName || "",
+        equipment:line.equipment || "",
+        reason:"model-specific ALN equipment has no unique catalogue model match"
+      });
+      continue;
+    }
+    const items = Array.isArray(line.items) ? line.items : [];
+    const matched = matchModelEquipmentOptions(model, items, equipmentAliases);
+    addMatches(perModel.get(model.entryId), matched);
+    if (matched.unmatched.length) {
+      result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
+        modelName:model.name,
+        name,
+        reason:"no matching catalogue equipment option"
+      })));
+    }
+    if (matched.ambiguous.length) {
+      result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
+        modelName:model.name,
+        ...item
+      })));
+    }
+  }
+
+  for (const item of alnUnit?.equipmentItems || []) {
+    const forcedModelName = unitEquipmentAssignments[item.name];
+    let candidates = [];
+    if (forcedModelName) {
+      const forced = resolveModelName(forcedModelName);
+      if (forced && perModel.has(forced.entryId)) candidates = [forced];
+      else {
+        result.unmatchedEquipment.push({
+          name:item.name,
+          count:item.count,
+          reason:"configured model assignment does not match a resolved catalogue model"
+        });
+        continue;
+      }
+    } else {
+      candidates = catalogueModels.filter(model =>
+        perModel.has(model.entryId) &&
+        matchModelEquipmentOptions(model,[item],equipmentAliases).matches.length === 1
+      );
+    }
+    if (candidates.length === 1) {
+      const target = perModel.get(candidates[0].entryId);
+      addMatches(target,matchModelEquipmentOptions(candidates[0],[item],equipmentAliases));
+    } else if (candidates.length > 1) {
+      result.ambiguousEquipment.push({
+        name:item.name,
+        count:item.count,
+        candidateModelNames:candidates.map(model=>model.name)
+      });
+    } else {
+      result.unmatchedEquipment.push({
+        name:item.name,
+        count:item.count,
+        reason:"no matching catalogue model equipment option"
+      });
+    }
+  }
+
+  result.models = [...perModel.values()];
+  result.ready = result.unresolvedModels.length === 0 &&
+    result.unmatchedEquipment.length === 0 &&
+    result.ambiguousEquipment.length === 0 &&
+    !result.warnings.some(warning => warning.includes("do not equal"));
+  return result;
+}
+
 function findCatalogueEntry(catalogues, targetId) {
   if (!Array.isArray(catalogues) || !targetId) return null;
   const collectionKeys = [
@@ -258,5 +418,6 @@ module.exports = {
   resolveGroupOptions,
   resolveModelEntries,
   normalizeCatalogueName,
-  matchModelEquipmentOptions
+  matchModelEquipmentOptions,
+  resolveAlnModelLoadout
 };
