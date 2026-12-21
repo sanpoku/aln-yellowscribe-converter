@@ -151,9 +151,16 @@ const PROFILE_TYPE_IDS = {
   "Melee Weapons": "8a40-4aaa-c780-9046"
 };
 const CHARACTERISTIC_TYPE_IDS = {};
+const MELEE_CHARACTERISTIC_TYPE_IDS = {
+  Range: "914c-b413-91e3-a132", A: "2337-daa1-6682-b110",
+  WS: "95d1-95f-45b4-11d6", S: "ab33-d393-96ce-ccba",
+  AP: "41a0-1301-112a-e2f2", D: "3254-9fe6-d824-513e",
+  Keywords: "893f-9000-ccf7-648e"
+};
 function profile(name, typeName, characteristics) {
+  const typeIds = typeName === "Melee Weapons" ? MELEE_CHARACTERISTIC_TYPE_IDS : CHARACTERISTIC_TYPE_IDS;
   const chars = Object.entries(characteristics).map(([k,v]) =>
-    `<characteristic name="${esc(k)}"${CHARACTERISTIC_TYPE_IDS[k] ? ` typeId="${CHARACTERISTIC_TYPE_IDS[k]}"` : ""}>${esc(v)}</characteristic>`
+    `<characteristic name="${esc(k)}"${typeIds[k] ? ` typeId="${typeIds[k]}"` : ""}>${esc(v)}</characteristic>`
   ).join("");
   return `<profile id="${uid()}" name="${esc(name)}" hidden="false" typeId="${PROFILE_TYPE_IDS[typeName] || uid()}" typeName="${esc(typeName)}" from="entry"><characteristics>${chars}</characteristics></profile>`;
 }
@@ -246,7 +253,8 @@ function buildRosterXml(data) {
           canonical === "Deathwing Knights" ? "40mm" :
           canonical === "Lion El'Jonson" ? "60mm" : "32mm"
       }),
-      ...unit.weapons.map(weaponProfile)
+      ...unit.weapons.map(weaponProfile),
+      ...(catalogueUnit.upgrades || []).map(u => u.profile ? profile(u.name, u.profile.typeName, u.profile.characteristics) : "")
     ].join("");
 
     const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: " + data.faction] : [])])];
@@ -276,15 +284,15 @@ function buildRosterXml(data) {
           const weaponProfiles = staticProfile
             ? profile(model.weapon.name, staticProfile.typeName, staticProfile.characteristics)
             : (weapon ? weaponProfile(weapon) : "");
+          model.weaponProfileXml = weaponProfiles;
           upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
             '" entryId="' + model.weapon.entryId + '" number="' + count +
-            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"><profiles>' +
-            weaponProfiles + '</profiles></selection></selections>';
+            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"/></selections>';
         }
         return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
           '" entryGroupId="' + catalogueUnit.groupId + '" number="' + count +
           '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"><profiles>' +
-          modelProfile + '</profiles>' + upgrades + '</selection>';
+          modelProfile + (model.weaponProfileXml || "") + '</profiles>' + upgrades + '</selection>';
       }).join("");
       childSelections = "<selections>" + models + "</selections>";
     } else if (catalogueUnit.upgrades) {
@@ -294,9 +302,9 @@ function buildRosterXml(data) {
         const weaponProfiles = staticProfile
           ? profile(upgrade.name, staticProfile.typeName, staticProfile.characteristics)
           : (weapon ? weaponProfile(weapon) : "");
+        upgrade.profileXml = weaponProfiles;
         return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' +
-          upgrade.entryId + '" number="1" type="upgrade" from="entry"><profiles>' +
-          weaponProfiles + '</profiles></selection>';
+          upgrade.entryId + '" number="1" type="upgrade" from="entry"/>';
       }).join("");
       childSelections = "<selections>" + upgrades + "</selections>";
     }
