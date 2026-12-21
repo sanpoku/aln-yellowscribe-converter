@@ -391,6 +391,37 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  function validateEquipmentGroups(modelRecord) {
+    const selectedIds = new Set(modelRecord.selectedOptionIds);
+    const messages = [];
+    function check(group) {
+      const directSelected = (group.options || []).filter(option => selectedIds.has(option.entryId)).length;
+      const childResults = (group.selectionGroups || []).map(check);
+      const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
+      for (const constraint of group.constraints || []) {
+        if (constraint.field !== "selections" || constraint.scope !== "parent" ||
+            !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
+        const failed = constraint.type === "min"
+          ? selectedCount < constraint.value
+          : selectedCount > constraint.value;
+        if (failed) {
+          messages.push(
+            "Catalogue equipment constraint " + constraint.type + " " + constraint.value +
+            " failed for " + (group.name || group.entryGroupId || "equipment group") +
+            ": " + selectedCount + " selections."
+          );
+        }
+      }
+      return { selectedCount };
+    }
+    for (const group of modelRecord.model.selectionGroups || []) check(group);
+    return messages;
+  }
+
+  for (const record of perModel.values()) {
+    result.warnings.push(...validateEquipmentGroups(record));
+  }
+
   const groupCounts = new Map();
   for (const record of perModel.values()) {
     if (!record.model.entryGroupId) continue;
@@ -425,7 +456,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     result.unmatchedEquipment.length === 0 &&
     result.ambiguousEquipment.length === 0 &&
     compositionConstraintsValid &&
-    !result.warnings.some(warning => warning.includes("do not equal"));
+    !result.warnings.some(warning => warning.includes("do not equal") || warning.includes("equipment constraint"));
   return result;
 }
 
