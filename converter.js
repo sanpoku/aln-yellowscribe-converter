@@ -64,6 +64,13 @@ function extractAlnListJson(html) {
   function clean(value) {
     return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
   }
+  function textWithSeparators(node) {
+    if (!node) return "";
+    if (node.type === "text") return node.data || "";
+    if (node.type !== "tag" && node.type !== "root") return "";
+    if (node.name === "br") return " ";
+    return (node.children || []).map(textWithSeparators).join(" ");
+  }
   function parseHeading(value) {
     let name = clean(value);
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
@@ -102,7 +109,7 @@ function extractAlnListJson(html) {
 
     const $options = $scope.find(".options").first().clone();
     $options.find(".figs").remove();
-    const optionsText = clean($options.text());
+    const optionsText = clean(textWithSeparators($options[0]));
     const equipment = labelledValue(optionsText, ["Equipement", "Équipement"], ["Aptitudes", "Mots-clés", "Mots-clés de faction"]);
     const abilitiesText = labelledValue(optionsText, ["Aptitudes"], ["Mots-clés", "Mots-clés de faction"]);
     const keywordsText = labelledValue(optionsText, ["Mots-clés"], ["Mots-clés de faction"]);
