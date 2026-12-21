@@ -225,7 +225,7 @@ function extractAlnListJson(html) {
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
       const extra = clean($(figsNode).text());
-      const match = extra.match(/^\+?\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
+      const match = extra.match(/^\+?\s*(.*?)\s*(?:Equipement|Équipement)\s*:\s*(.*)$/i);
       if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]), items:parseEquipmentItems(match[2]) });
     });
 
