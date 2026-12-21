@@ -62,7 +62,10 @@ function parseAlnHtml(html) {
     }
     if (sectionNames.has(lines[i])) category = lines[i];
     const factionMatch = lines[i].match(/Mots-clés de faction\s*:\s*(.+)$/i);
-    if (factionMatch && !faction) faction = factionMatch[1].split(/[,;]/)[0].trim();
+    if (factionMatch && !faction) {
+      const values = factionMatch[1].split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+      faction = values[values.length-1] || "";
+    }
     const total = lines[i].match(/^Points\s*:\s*(\d+)/i);
     if (total) armyPoints = Number(total[1]);
   }
