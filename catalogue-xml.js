@@ -62,6 +62,17 @@ function parseEntryLink(node, $) {
   return link;
 }
 
+
+function parseCategoryLink(node, $) {
+  const $link = $(node);
+  return {
+    id:attr($link,"id"),
+    name:attr($link,"name"),
+    targetId:attr($link,"targetId"),
+    primary:attr($link,"primary") === "true"
+  };
+}
+
 function parseCollection($node, containerName, itemName, parser, $) {
   const $container = $node.children(containerName).first();
   if (!$container.length) return [];
@@ -77,7 +88,8 @@ function parseEntry(node, $) {
     profiles: parseProfiles($entry, $),
     selectionEntries: parseCollection($entry, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($entry, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
-    entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink, $)
+    entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink, $),
+    categoryLinks: parseCollection($entry, "categoryLinks", "categoryLink", parseCategoryLink, $)
   };
   const amount = numberAttr($entry, "defaultAmount");
   if (amount !== undefined) result.defaultAmount = amount;
@@ -151,11 +163,42 @@ function parseGameSystemXml(xml) {
       characteristics
     };
   });
+
+  const costTypes = $gameSystem.children("costTypes").first().children("costType").toArray().map(node => {
+    const $cost = $(node);
+    return {
+      id:attr($cost,"id"),
+      name:attr($cost,"name"),
+      hidden:attr($cost,"hidden") === "true"
+    };
+  });
+
+  const categoryEntries = $gameSystem.children("categoryEntries").first().children("categoryEntry").toArray().map(node => {
+    const $category = $(node);
+    return {
+      id:attr($category,"id"),
+      name:attr($category,"name"),
+      hidden:attr($category,"hidden") === "true"
+    };
+  });
+
+  const forceEntries = $gameSystem.children("forceEntries").first().children("forceEntry").toArray().map(node => {
+    const $force = $(node);
+    return {
+      id:attr($force,"id"),
+      name:attr($force,"name"),
+      categoryLinks:parseCollection($force,"categoryLinks","categoryLink",parseCategoryLink,$)
+    };
+  });
+
   const result = {
     id: attr($gameSystem, "id"),
     name: attr($gameSystem, "name"),
     revision: attr($gameSystem, "revision"),
-    profileTypes
+    profileTypes,
+    costTypes,
+    categoryEntries,
+    forceEntries
   };
   if (!result.id) throw new Error("BattleScribe game system is missing its ID.");
   return result;
