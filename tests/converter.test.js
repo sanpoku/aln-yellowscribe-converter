@@ -139,3 +139,36 @@ test("Death Guard top-level catalogue links match the current BSData 11e identit
     assert.equal(resolved.name, link.name);
   }
 });
+
+
+test("Death Guard resolver handles direct Plague Marine models and grouped special-weapon models", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const unitPath = "7ff5-9b50-8c58-b32e::8467-b3a2-2597-de0d";
+  const plagueMarines = {
+    selectionEntries: [
+      {
+        id: "96c2-dfc7-57e9-e28a",
+        name: "Plague Marine w/ boltgun",
+        type: "model",
+        entryLinks: [{ id: "c0ef-5671-c6be-798a", targetId: "b024-c778-fecb-d386", name: "Plague knives" }]
+      }
+    ],
+    selectionEntryGroups: [{
+      id: "cb44-b5c1-d177-026b",
+      name: "Special weapons",
+      selectionEntries: [{
+        id: "a814-bef0-d765-743",
+        name: "Plague Marine w/ blight launcher",
+        type: "model",
+        entryLinks: [{ id: "2ed3-59c9-6960-a147", targetId: "bc73-389d-4684-51f", name: "Blight launcher" }]
+      }]
+    }]
+  };
+  const models = resolveModelEntries(unitPath, plagueMarines);
+  assert.equal(models.length, 2);
+  assert.equal(models[0].entryId, unitPath + "::96c2-dfc7-57e9-e28a");
+  assert.equal(models[0].from, "entry");
+  assert.equal(models[1].entryId, unitPath + "::cb44-b5c1-d177-026b::a814-bef0-d765-743");
+  assert.equal(models[1].entryGroupId, unitPath + "::cb44-b5c1-d177-026b");
+  assert.equal(models[1].from, "group");
+});
