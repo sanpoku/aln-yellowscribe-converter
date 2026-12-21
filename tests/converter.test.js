@@ -836,3 +836,94 @@ test("ALN equipment matcher resolves explicit French aliases and rejects ambigui
   assert.match(modelXml, /name="Plague pistol"[^>]*number="1"/);
   assert.equal(normalizeCatalogueName("Couteaux de la Peste"), "couteaux de la peste");
 });
+
+
+test("ALN unit loadout resolver assigns explicit Champion gear and counted squad gear to separate model groups", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const { serializeResolvedModel } = require("../death-guard-xml");
+  const models = [
+    {
+      name:"Plague Champion",
+      entryId:"unit::champion",
+      directOptions:[{ name:"Plague pistol", entryId:"unit::champion::pistol", profiles:[{name:"Plague pistol",typeName:"Ranged Weapons"}] }],
+      selectionGroups:[]
+    },
+    {
+      name:"Plague Marine",
+      entryId:"unit::marine",
+      directOptions:[{ name:"Plague knives", entryId:"unit::marine::knives", profiles:[{name:"Plague knives",typeName:"Melee Weapons"}] }],
+      selectionGroups:[]
+    }
+  ];
+  const alnUnit = {
+    name:"Marines de la Peste",
+    models:10,
+    modelBreakdown:[
+      { name:"Plague Champion", count:1 },
+      { name:"Plague Marine", count:9 }
+    ],
+    equipmentItems:[{ name:"Couteaux de la Peste", count:9 }],
+    modelEquipment:[{
+      modelName:"Champion de la Peste",
+      items:[{ name:"Pistolet à plasma", count:1 }]
+    }]
+  };
+  const loadout = resolveAlnModelLoadout(models,alnUnit,{
+    modelAliases:{ "Champion de la Peste":"Plague Champion" },
+    equipmentAliases:{
+      "Couteaux de la Peste":"Plague knives",
+      "Pistolet à plasma":"Plague pistol"
+    }
+  });
+
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models.map(item=>[item.model.name,item.number]),[
+    ["Plague Champion",1],
+    ["Plague Marine",9]
+  ]);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::champion::pistol":1});
+  assert.deepEqual(loadout.models[1].selectedOptionCounts,{"unit::marine::knives":9});
+
+  const championXml = serializeResolvedModel(loadout.models[0].model,{
+    number:loadout.models[0].number,
+    selectedOptionIds:loadout.models[0].selectedOptionIds,
+    selectedOptionCounts:loadout.models[0].selectedOptionCounts,
+    renderProfile:profile=>'<profile name="' + profile.name + '"/>'
+  });
+  const marinesXml = serializeResolvedModel(loadout.models[1].model,{
+    number:loadout.models[1].number,
+    selectedOptionIds:loadout.models[1].selectedOptionIds,
+    selectedOptionCounts:loadout.models[1].selectedOptionCounts,
+    renderProfile:profile=>'<profile name="' + profile.name + '"/>'
+  });
+  assert.match(championXml,/name="Plague pistol"[^>]*number="1"/);
+  assert.doesNotMatch(championXml,/Plague knives/);
+  assert.match(marinesXml,/name="Plague knives"[^>]*number="9"/);
+  assert.doesNotMatch(marinesXml,/Plague pistol/);
+});
+
+test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models = [
+    { name:"Plague Champion",entryId:"unit::champion",directOptions:[{name:"Plague knives",entryId:"champion::knives"}],selectionGroups:[] },
+    { name:"Plague Marine",entryId:"unit::marine",directOptions:[{name:"Plague knives",entryId:"marine::knives"}],selectionGroups:[] }
+  ];
+  const unit = {
+    name:"Plague Marines",
+    models:10,
+    modelBreakdown:[{name:"Plague Champion",count:1},{name:"Plague Marine",count:9}],
+    equipmentItems:[{name:"Plague knives",count:9}],
+    modelEquipment:[]
+  };
+  const ambiguous = resolveAlnModelLoadout(models,unit);
+  assert.equal(ambiguous.ready,false);
+  assert.equal(ambiguous.ambiguousEquipment.length,1);
+  assert.deepEqual(ambiguous.ambiguousEquipment[0].candidateModelNames,["Plague Champion","Plague Marine"]);
+
+  const assigned = resolveAlnModelLoadout(models,unit,{
+    unitEquipmentAssignments:{ "Plague knives":"Plague Marine" }
+  });
+  assert.equal(assigned.ready,true);
+  assert.deepEqual(assigned.models[1].selectedOptionCounts,{"marine::knives":9});
+  assert.deepEqual(assigned.models[0].selectedOptionCounts,{});
+});
