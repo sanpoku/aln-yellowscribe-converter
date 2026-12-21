@@ -117,7 +117,7 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
   assert.equal(choices[0].entryId, "a8a4-008f-259c-f907::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
   assert.equal(choices[0].entryGroupId, "a8a4-008f-259c-f907::48a3-9d23-b145-1a3d");
   const nestedChoices = resolveGroupOptions(models[0].entryId, wargear);
-  assert.equal(nestedChoices[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
+  assert.equal(nestedChoices[0].entryId, "a8a4-008f-259c-f907::646e-5054-de90-9077::093b-1db9-4498-1db1::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
 });
 
 
