@@ -1243,6 +1243,10 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
   assert.deepEqual(parsed.units[0].enhancements,["[Marteau de Mortarion] Vrilles-Effluves"]);
   assert.equal(parsed.units[1].name,"Marines de la Peste");
   assert.equal(parsed.units[1].models,10);
+  assert.deepEqual(parsed.units[1].modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Champion de la Peste",1],
+    ["Marines de la Peste",9]
+  ]);
   assert.deepEqual(parsed.units[1].equipmentItems,[
     {name:"Fuseur",count:1},
     {name:"Couteau de la Peste",count:9}
