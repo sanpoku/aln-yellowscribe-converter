@@ -301,7 +301,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
           <div class="cont-profil type-profil-1"><table class="profil">
             <tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><cell/></tr>
             <tr><td>7</td><td>3</td><td>4+</td><td>1</td><td>7+</td><td>2</td><td>Gardiens Défenseurs</td></tr>
-            <tr><td>7</td><td>3</td><td>4+</td><td>2</td><td>7+</td><td>0</td><td>Plate-forme d'Arme Lourde</td></tr>
+            <tr><td>7</td><td>3</td><td>4+/5++</td><td>2</td><td>7+</td><td>0</td><td>Plate-forme d'Arme Lourde</td></tr>
           </table></div>
           <div class="cont-profil type-profil-4"><table class="profil">
             <tr><cell/><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
@@ -340,6 +340,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
     ["Gardiens Défenseurs", 10],
     ["Plate-forme d'Arme Lourde", 1]
   ]);
+  assert.equal(parsed.units[0].modelBreakdown[1].stats.InvSv, "5++");
   assert.equal(parsed.units[0].points, 90);
   assert.deepEqual(parsed.units[0].stats, { M:"7", T:"3", SV:"4+", W:"1", LD:"7+", OC:"2", InvSv:"" });
   assert.equal(parsed.units[0].weapons.length, 3);
