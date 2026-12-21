@@ -700,8 +700,19 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
     '</catalogue>'
   ].join("");
 
-  const pack = parseCataloguePack({ rootXml, libraryXmls:[libraryXml] });
+  const gameSystemXml = [
+    '<?xml version="1.0"?>',
+    '<gameSystem id="sys-352e-adc2-7639-d610" name="Warhammer 40,000 11th Edition" revision="10602">',
+    '<profileTypes>',
+    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/></characteristicTypes></profileType>',
+    '<profileType id="weapon-profile-type" name="Ranged Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/></characteristicTypes></profileType>',
+    '</profileTypes></gameSystem>'
+  ].join("");
+  const pack = parseCataloguePack({ rootXml, libraryXmls:[libraryXml], gameSystemXml });
   assert.equal(pack.gameSystemId, "sys-352e-adc2-7639-d610");
+  assert.equal(pack.gameSystem.profileTypes.Unit.id, "unit-profile-type");
+  assert.equal(pack.gameSystem.profileTypes.Unit.characteristics.M, "move");
+  assert.equal(pack.gameSystem.profileTypes["Ranged Weapons"].characteristics.A, "attacks");
   const resolvedUnit = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Plague Marines");
   assert.equal(resolvedUnit.entryId, "root-plague-link::plague-marines");
   assert.equal(resolvedUnit.target.name, "Plague Marines");
@@ -737,4 +748,12 @@ test("BattleScribe XML catalogue pack rejects mismatched game systems and invali
   assert.throws(() => parseCataloguePack({ rootXml, libraryXmls:[wrongLibrary] }), /different game systems/);
   assert.throws(() => parseCatalogueXml("<notCatalogue/>"), /Expected a BattleScribe/);
   assert.throws(() => parseCatalogueXml(""), /non-empty string/);
+});
+
+
+test("BattleScribe XML pack rejects a mismatched game-system file", () => {
+  const { parseCataloguePack } = require("../catalogue-xml");
+  const rootXml = '<catalogue id="root" name="Root" gameSystemId="system-a" library="false"/>';
+  const gameSystemXml = '<gameSystem id="system-b" name="Other" revision="1"/>';
+  assert.throws(() => parseCataloguePack({ rootXml, gameSystemXml }), /does not match the catalogue pack/);
 });
