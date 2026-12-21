@@ -196,7 +196,8 @@ function parseGameSystemXml(xml) {
     return {
       id:attr($category,"id"),
       name:attr($category,"name"),
-      hidden:attr($category,"hidden") === "true"
+      hidden:attr($category,"hidden") === "true",
+      constraints:parseConstraints($category,$)
     };
   });
 
