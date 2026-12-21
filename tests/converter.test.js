@@ -524,7 +524,7 @@ test("ALN parser preserves French leader marker, untabbed model equipment and en
 
 test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champion and attached leader", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = \`
+  const html = `
     <html><body>
       <table><tr><td>
         <p class="nom">[Seigneur de Guerre] Seigneur de la Virulence</p><p class="cout">130</p>
@@ -558,7 +558,7 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
         <p class="nom">Meneur : Corrupteur Nidoreux</p><p class="cout">65</p>
         <div class="options">Equipement : Lance à Peste, Arme de corps à corps<br/>Mots-clés de faction : Death Guard</div>
       </td></tr></table>
-    </body></html>\`;
+    </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.faction, "Death Guard");
   assert.equal(parsed.units.length, 5);
