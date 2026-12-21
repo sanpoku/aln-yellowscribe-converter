@@ -73,14 +73,23 @@ function resolveModelEntries(rootLink, unitEntry) {
       entryGroupId: linkedGroupPath(path, childGroup),
       options: resolveGroupOptions(path, childGroup)
     })),
-    directOptions: (entry.selectionEntries || []).map(option => ({
-      name: option.name,
-      entryId: linkedChildEntryPath(path, option),
-      from: "entry",
-      number: option.defaultAmount ?? 1,
-      type: option.type || "upgrade",
-      profiles: option.profiles || []
-    }))
+    directOptions: [
+      ...(entry.selectionEntries || []).map(option => ({
+        name: option.name,
+        entryId: linkedChildEntryPath(path, option),
+        from: "entry",
+        number: option.defaultAmount ?? 1,
+        type: option.type || "upgrade",
+        profiles: option.profiles || []
+      })),
+      ...(entry.entryLinks || []).map(link => ({
+        name: link.name,
+        entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
+        from: "entry",
+        number: link.defaultAmount ?? 1,
+        type: link.type || "upgrade"
+      }))
+    ]
   });
 
   const directModels = (unitEntry?.selectionEntries || [])
