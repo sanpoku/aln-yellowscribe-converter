@@ -37,3 +37,11 @@ ALN pages may omit complete datasheet profiles or ability descriptions. Some abi
 An isolated XML serializer now handles catalogue-resolved model selections and keeps each model's selected wargear nested beneath that model. The resolver also retains profiles attached to wargear options. Regression coverage currently exercises a Plague Champion's nested pistol choice and a separate Plague Marine specialist's blight-launcher selection.
 
 This is an engineering prototype only. It is not connected to the public ALN conversion path, does not yet include a complete verified Death Guard catalogue, and has not been tested in YellowScribe or Tabletop Simulator. The live Render service remains on the previously validated release.
+
+## Experimental ALN structural extraction (not deployed)
+
+An isolated parser, `extractAlnListJson`, now reads the ALN unit-card structure instead of treating the page as one flat text stream. It preserves mixed model counts such as `10 + 1`, separate model characteristic rows, weapon profiles, unit equipment, and add-on platform equipment. A focused regression fixture covers Guardian Defenders with a Heavy Weapon Platform and a multi-model Wraithguard unit.
+
+The public request path still uses the established `parseAlnHtml` parser. The structural extractor has not been selected for production because it still needs validation against a broader set of ALN list layouts and a side-by-side comparison with the current parser.
+
+The catalogue resolver also accepts optional catalogue collections to recover profiles attached to linked wargear targets, including equipment chosen on individual models. This is a reusable serialization capability; it does not supply or redistribute faction rules data.
