@@ -321,7 +321,7 @@ const AELDARI_CATALOGUE = {
 };
 
 function normalizeMatchName(value) {
-  return String(value || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+\)\s*$/, "").replace(/\s*:\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return String(value || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+(?:\s*\+\s*\d+)*\)\s*$/, "").replace(/\s*:\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function makeUpgradeXml(upgrade, count, fallbackWeapons = []) {
