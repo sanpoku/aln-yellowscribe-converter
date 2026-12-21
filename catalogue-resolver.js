@@ -589,6 +589,91 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  // ALN reports squad-level equipment as quantities, while catalogue models
+  // often express that same choice as one mutually exclusive option per model.
+  // If those quantities fully partition a model group (for example 3 Boltgun
+  // + 1 Blight launcher across four Plague Marines), serialize separate model
+  // selections so each selection satisfies its own max-1 wargear group.
+  function selectedOptionsInGroup(group, selectedIds) {
+    const direct = (group.options || []).filter(option => selectedIds.has(option.entryId));
+    return direct.concat((group.selectionGroups || []).flatMap(child =>
+      selectedOptionsInGroup(child,selectedIds)
+    ));
+  }
+
+  function findExclusiveConflicts(modelRecord) {
+    const selectedIds = new Set(modelRecord.selectedOptionIds);
+    const conflicts = [];
+    function visit(group) {
+      const maxOne = (group.constraints || []).some(constraint =>
+        constraint.field === "selections" &&
+        constraint.scope === "parent" &&
+        constraint.type === "max" &&
+        Number(constraint.value) === 1
+      );
+      if (maxOne) {
+        const selected = selectedOptionsInGroup(group,selectedIds);
+        if (selected.length > 1) conflicts.push({group,selected});
+      }
+      for (const child of group.selectionGroups || []) visit(child);
+    }
+    for (const group of modelRecord.model.selectionGroups || []) visit(group);
+    return conflicts;
+  }
+
+  function expandExclusiveModelRecord(modelRecord) {
+    const conflicts = findExclusiveConflicts(modelRecord);
+    if (!conflicts.length) return [modelRecord];
+    if (conflicts.length !== 1) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name +
+        ": multiple mutually exclusive equipment groups contain mixed choices."
+      );
+      return [modelRecord];
+    }
+
+    const conflict = conflicts[0];
+    const variants = conflict.selected.map(option => ({
+      option,
+      count:Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1)
+    }));
+    if (variants.some(variant => !Number.isInteger(variant.count) || variant.count < 1) ||
+        variants.reduce((sum,variant) => sum + variant.count,0) !== modelRecord.number) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name + " in " +
+        (conflict.group.name || "an equipment group") +
+        ": selected option quantities do not exactly account for all " +
+        modelRecord.number + " models."
+      );
+      return [modelRecord];
+    }
+
+    const conflictingIds = new Set(conflict.selected.map(option => option.entryId));
+    const sharedOptionIds = modelRecord.selectedOptionIds.filter(id => !conflictingIds.has(id));
+    const invalidShared = sharedOptionIds.find(id =>
+      Number(modelRecord.selectedOptionCounts[id] ?? 1) !== modelRecord.number
+    );
+    if (invalidShared) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name +
+        ": another selected equipment option is not assigned to every model."
+      );
+      return [modelRecord];
+    }
+
+    return variants.map(({option,count}) => {
+      const selectedOptionIds = [option.entryId,...sharedOptionIds];
+      const selectedOptionCounts = { [option.entryId]:count };
+      for (const id of sharedOptionIds) selectedOptionCounts[id] = count;
+      return {
+        ...modelRecord,
+        number:count,
+        selectedOptionIds,
+        selectedOptionCounts
+      };
+    });
+  }
+
   function validateEquipmentGroups(modelRecord) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
@@ -616,12 +701,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return messages;
   }
 
-  for (const record of perModel.values()) {
+  const resolvedModelRecords = [...perModel.values()].flatMap(expandExclusiveModelRecord);
+  for (const record of resolvedModelRecords) {
     result.warnings.push(...validateEquipmentGroups(record));
   }
 
   const groupCounts = new Map();
-  for (const record of perModel.values()) {
+  for (const record of resolvedModelRecords) {
     if (!record.model.entryGroupId) continue;
     const current = groupCounts.get(record.model.entryGroupId) || {
       count:0,
@@ -649,7 +735,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
-  result.models = [...perModel.values()];
+  result.models = resolvedModelRecords;
   result.ready = result.unresolvedModels.length === 0 &&
     result.unmatchedEquipment.length === 0 &&
     result.ambiguousEquipment.length === 0 &&
