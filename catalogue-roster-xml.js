@@ -149,15 +149,17 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       throw new Error("A top-level model entry must resolve to exactly one model selection.");
     }
     const model = loadout.models[0];
+    const fallbackUnitProfile = buildAlnUnitProfile(model,gameSystem);
+    const hasCatalogueUnitProfile = (model.model.profiles || []).some(profile => profile.typeName === "Unit");
+    if (!hasCatalogueUnitProfile && !fallbackUnitProfile) {
+      throw new Error("No Unit characteristic profile is available for " + model.model.name + ".");
+    }
     const modelXml = serializeResolvedModel(model.model,{
       number:model.number,
       selectedOptionIds:model.selectedOptionIds,
       selectedOptionCounts:model.selectedOptionCounts,
       renderProfile:profile => renderProfile(profile,gameSystem),
-      extraProfiles:[
-        ...(buildAlnUnitProfile(model,gameSystem) ? [buildAlnUnitProfile(model,gameSystem)] : []),
-        ...abilityProfiles
-      ]
+      extraProfiles:fallbackUnitProfile ? [fallbackUnitProfile] : []
     });
     const withAbilities = modelXml.replace(
       "</profiles>",
@@ -174,15 +176,20 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   if (!loadout.models.length) {
     throw new Error("No model selections were resolved for " + entry.name + ".");
   }
-  const modelSelections = loadout.models.map(model =>
-    serializeResolvedModel(model.model,{
+  const modelSelections = loadout.models.map(model => {
+    const fallbackUnitProfile = buildAlnUnitProfile(model,gameSystem);
+    const hasCatalogueUnitProfile = (model.model.profiles || []).some(profile => profile.typeName === "Unit");
+    if (!hasCatalogueUnitProfile && !fallbackUnitProfile) {
+      throw new Error("No Unit characteristic profile is available for " + model.model.name + ".");
+    }
+    return serializeResolvedModel(model.model,{
       number:model.number,
       selectedOptionIds:model.selectedOptionIds,
       selectedOptionCounts:model.selectedOptionCounts,
       renderProfile:profile => renderProfile(profile,gameSystem),
-      extraProfiles:buildAlnUnitProfile(model,gameSystem) ? [buildAlnUnitProfile(model,gameSystem)] : []
-    })
-  ).join("");
+      extraProfiles:fallbackUnitProfile ? [fallbackUnitProfile] : []
+    });
+  }).join("");
   return '<selection id="' + uid() + '" name="' + esc(entry.name) + '" entryId="' +
     esc(resolvedEntry.entryId) + '" number="1" type="unit" from="entry"><profiles>' +
     profileXml + abilityProfiles + '</profiles>' +
