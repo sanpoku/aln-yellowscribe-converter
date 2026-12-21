@@ -1105,3 +1105,38 @@ test("catalogue group-level linked weapons preserve nested group names and targe
   assert.match(xml,/group="Wargear::Ranged Weapon"/);
   assert.match(xml,/name="Plague pistol"/);
 });
+
+
+test("ALN loadout resolver blocks model compositions that violate catalogue group limits", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const catalogueModels=[{
+    name:"Plague Marine",
+    entryId:"unit::model",
+    entryGroupId:"unit::models",
+    group:"Models",
+    entryGroupConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:5},
+      {field:"selections",scope:"parent",type:"max",value:10}
+    ],
+    directOptions:[],
+    selectionGroups:[]
+  }];
+  const valid=resolveAlnModelLoadout(catalogueModels,{
+    name:"Plague Marines",
+    models:5,
+    modelBreakdown:[{name:"Plague Marine",count:5}],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(valid.ready,true);
+
+  const invalid=resolveAlnModelLoadout(catalogueModels,{
+    name:"Plague Marines",
+    models:11,
+    modelBreakdown:[{name:"Plague Marine",count:11}],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(invalid.ready,false);
+  assert.ok(invalid.warnings.some(warning=>warning.includes("max 10")));
+});
