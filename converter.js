@@ -239,22 +239,20 @@ function buildRosterXml(data) {
     const catalogueUnit = DARK_ANGELS_CATALOGUE.units[canonical];
     if (!catalogueUnit) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);
 
+    const inSv = String(unit.stats.InvSv || (String(unit.stats.SV || "").includes("/") ? String(unit.stats.SV).split("/")[1] : "")).replace(/\\+{2}$/, "+");
+    const unitProfile = canonical === "Deathwing Knights" ? "" : profile(unit.name, "Unit", {
+      M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
+      T: unit.stats.T,
+      Sv: String(unit.stats.SV || "").split("/")[0],
+      W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
+      ...(inSv ? { InSv: inSv } : {}),
+      Base: canonical === "Azrael" || canonical === "Belial" ? "50mm" :
+        canonical === "Lion'El Jonson" ? "60mm" : "32mm"
+    });
     const profiles = [
       ...abilityProfiles(unit.abilities),
-      profile(unit.name, "Unit", {
-        M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
-        T: unit.stats.T,
-        Sv: String(unit.stats.SV || "").split("/")[0],
-        W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
-        ...(unit.stats.InvSv || String(unit.stats.SV || "").includes("/") ? {
-          InSv: unit.stats.InvSv || String(unit.stats.SV).split("/")[1]
-        } : {}),
-        Base: canonical === "Azrael" || canonical === "Belial" ? "50mm" :
-          canonical === "Deathwing Knights" ? "40mm" :
-          canonical === "Lion El'Jonson" ? "60mm" : "32mm"
-      }),
-      ...unit.weapons.map(weaponProfile),
-      ...(catalogueUnit.upgrades || []).map(u => u.profile ? profile(u.name, u.profile.typeName, u.profile.characteristics) : "")
+      unitProfile,
+      ...(!catalogueUnit.upgrades && catalogueUnit.type !== "unit" ? unit.weapons.map(weaponProfile) : [])
     ].join("");
 
     const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: " + data.faction] : [])])];
@@ -284,15 +282,15 @@ function buildRosterXml(data) {
           const weaponProfiles = staticProfile
             ? profile(model.weapon.name, staticProfile.typeName, staticProfile.characteristics)
             : (weapon ? weaponProfile(weapon) : "");
-          model.weaponProfileXml = weaponProfiles;
           upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
             '" entryId="' + model.weapon.entryId + '" number="' + count +
-            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"/></selections>';
+            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"><profiles>' +
+            weaponProfiles + '</profiles></selection></selections>';
         }
         return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
           '" entryGroupId="' + catalogueUnit.groupId + '" number="' + count +
           '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"><profiles>' +
-          modelProfile + (model.weaponProfileXml || "") + '</profiles>' + upgrades + '</selection>';
+          modelProfile + '</profiles>' + upgrades + '</selection>';
       }).join("");
       childSelections = "<selections>" + models + "</selections>";
     } else if (catalogueUnit.upgrades) {
@@ -304,7 +302,7 @@ function buildRosterXml(data) {
           : (weapon ? weaponProfile(weapon) : "");
         upgrade.profileXml = weaponProfiles;
         return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' +
-          upgrade.entryId + '" number="1" type="upgrade" from="entry"/>';
+          upgrade.entryId + '" number="1" type="upgrade" from="entry"><profiles>' + weaponProfiles + '</profiles></selection>';
       }).join("");
       childSelections = "<selections>" + upgrades + "</selections>";
     }
