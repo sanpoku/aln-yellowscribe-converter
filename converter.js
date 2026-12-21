@@ -119,7 +119,7 @@ function extractAlnListJson(html) {
     ).filter(cells => cells.length);
   }
 
-  $("p.nom").each((_, headingNode) => {
+  $(".nom").each((_, headingNode) => {
     const $heading = $(headingNode);
     const $scope = $heading.closest("td").length ? $heading.closest("td") :
       ($heading.closest("tr").length ? $heading.closest("tr") : $heading.parent());
