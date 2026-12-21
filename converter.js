@@ -110,9 +110,9 @@ function parseAlnHtml(html) {
     const s = starts[n], end = starts[n + 1]?.index ?? lines.length;
     const block = lines.slice(s.dataEnd, end);
     const weapons = [], abilities = [], equipment = [], keywords = [], unitWarnings = [];
-    let inWeapons = false;
+    let inWeapons = true;
     for (const line of block) {
-      if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { inWeapons = true; continue; }
+      if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
       if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés de faction\s*:/i.test(line)) { continue; }
