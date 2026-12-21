@@ -1,4 +1,6 @@
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const GAME_SYSTEM_ID = "sys-352e-adc2-7639-d610";
 const NS = "http://www.battlescribe.net/schema/rosterSchema";
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -232,94 +234,108 @@ const DARK_ANGELS_CATALOGUE = {
 };
 const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+\)\s*$/, "").trim();
 
+const CATALOGUE_TEMPLATES = [
+  { key: "aeldari", file: "aeldari-reference.ros", faction: /aeldari|eldar|asuryani/i },
+  { key: "dark-angels", file: "dark-angels-reference.ros", faction: /dark angels/i }
+];
+
+function normalizeMatchName(value) {
+  return String(value || "")
+    .replace(/[’‘]/g, "'")
+    .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/\s*:\s*$/, "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function loadCatalogueTemplate(data) {
+  const cheerio = require("cheerio");
+  const parsedUnits = (data.units || []).map(u => normalizeMatchName(canonicalUnitName(u.name)));
+  const ranked = CATALOGUE_TEMPLATES.map(template => {
+    const file = path.join(__dirname, "catalogues", template.file);
+    if (!fs.existsSync(file)) return { ...template, score: -1, missing: parsedUnits };
+    const $ = cheerio.load(fs.readFileSync(file, "utf8"), { xmlMode: true, decodeEntities: false });
+    const $force = $("roster").children("forces").children("force").first();
+    const $selections = $force.children("selections").children("selection");
+    const available = $selections.toArray()
+      .filter(el => ["model", "unit"].includes($(el).attr("type")))
+      .map(el => normalizeMatchName($(el).attr("name")));
+    const missing = parsedUnits.filter(name => !available.includes(name));
+    const score = parsedUnits.length - missing.length;
+    return { ...template, $, $force, $selections, score, missing };
+  }).sort((a,b) => b.score - a.score);
+  const selected = ranked[0];
+  if (!selected || selected.score !== parsedUnits.length) {
+    const factionTemplate = ranked.find(t => t.faction.test(data.faction || ""));
+    const best = factionTemplate || selected;
+    const missing = (best?.missing || parsedUnits).filter(Boolean);
+    throw new Error(
+      "Le catalogue de cette faction ne contient pas encore toutes les unités de la liste" +
+      (missing.length ? " : " + missing.join(", ") : "") +
+      ". Ajoute un export NewRecruit de référence pour compléter ce catalogue."
+    );
+  }
+  return selected;
+}
+
 function buildRosterXml(data) {
-  const total = data.units.reduce((sum, u) => sum + u.points, 0);
-  const unitSelections = data.units.map(unit => {
-    const canonical = canonicalUnitName(unit.name);
-    const catalogueUnit = DARK_ANGELS_CATALOGUE.units[canonical];
-    if (!catalogueUnit) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);
+  if (!data.units?.length) throw new Error("La liste ne contient aucune unité à exporter.");
+  const template = loadCatalogueTemplate(data);
+  const $ = template.$;
+  const $roster = $("roster").first();
+  const $force = template.$force;
+  const original = template.$selections.toArray();
+  const configuration = original
+    .filter(el => !["model", "unit"].includes($(el).attr("type")))
+    .map(el => $(el).clone());
+  const unitEntries = original
+    .filter(el => ["model", "unit"].includes($(el).attr("type")));
+  const used = new Map();
+  const outputUnits = [];
 
-    const inSv = String(unit.stats.InvSv || (String(unit.stats.SV || "").includes("/") ? String(unit.stats.SV).split("/")[1] : "")).replace(/\+{2}$/, "+");
-    const unitProfile = canonical === "Deathwing Knights" ? "" : profile(unit.name, "Unit", {
-      M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
-      T: unit.stats.T,
-      Sv: String(unit.stats.SV || "").split("/")[0],
-      W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
-      ...(inSv ? { InSv: inSv } : {}),
-      Base: canonical === "Azrael" || canonical === "Belial" ? "50mm" :
-        canonical === "Lion El'Jonson" ? "60mm" : "32mm"
-    });
-    const profiles = [
-      ...abilityProfiles(unit.abilities),
-      unitProfile,
-      ...(!catalogueUnit.upgrades && catalogueUnit.type !== "unit" ? unit.weapons.map(weaponProfile) : [])
-    ].join("");
-
-    const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: " + data.faction] : [])])];
-    const categoryXml = categories.map(name =>
-      '<category id="' + uid() + '" name="' + esc(name) + '" entryId="' + uid() + '"/>'
-    ).join("");
-
-    let childSelections = "";
-    if (catalogueUnit.type === "unit") {
-      const models = catalogueUnit.models.map(model => {
-        const count = model.count === "remaining" ? Math.max(0, unit.models - 1) : model.count;
-        if (!count) return "";
-        const stats = catalogueUnit.modelStats || {
-          M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
-          T: unit.stats.T, Sv: String(unit.stats.SV || "").split("/")[0],
-          W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
-          ...(inSv ? { InSv: inSv } : {}),
-          Base: "40mm"
-        };
-        const modelProfile = profile(model.name, "Unit", stats);
-        let upgrades = "";
-        if (model.weapon) {
-          const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(model.weapon.name.toLowerCase().split(" ")[0]));
-          const staticProfile = model.weapon.profile;
-          const weaponProfiles = staticProfile
-            ? profile(model.weapon.name, staticProfile.typeName, staticProfile.characteristics)
-            : (weapon ? weaponProfile(weapon) : "");
-          upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
-            '" entryId="' + model.weapon.entryId + '" number="' + count +
-            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"><profiles>' +
-            weaponProfiles + '</profiles></selection></selections>';
-        }
-        return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
-          '" entryGroupId="' + catalogueUnit.groupId + '" number="' + count +
-          '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"><profiles>' +
-          modelProfile + '</profiles>' + upgrades + '</selection>';
-      }).join("");
-      childSelections = "<selections>" + models + "</selections>";
-    } else if (catalogueUnit.upgrades) {
-      const upgrades = catalogueUnit.upgrades.map(upgrade => {
-        const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(upgrade.name.toLowerCase().split(" ")[0]));
-        const staticProfile = upgrade.profile;
-        const weaponProfiles = staticProfile
-          ? profile(upgrade.name, staticProfile.typeName, staticProfile.characteristics)
-          : (weapon ? weaponProfile(weapon) : "");
-        upgrade.profileXml = weaponProfiles;
-        return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' +
-          upgrade.entryId + '" number="1" type="upgrade" from="entry"><profiles>' + weaponProfiles + '</profiles></selection>';
-      }).join("");
-      childSelections = "<selections>" + upgrades + "</selections>";
+  for (const unit of data.units) {
+    const key = normalizeMatchName(canonicalUnitName(unit.name));
+    const matches = unitEntries.filter(el => normalizeMatchName($(el).attr("name")) === key);
+    if (!matches.length) throw new Error("Unité absente du catalogue : " + unit.name);
+    const index = used.get(key) || 0;
+    const source = matches[Math.min(index, matches.length - 1)];
+    used.set(key, index + 1);
+    const $copy = $(source).clone();
+    const points = Number(unit.points);
+    if (Number.isFinite(points)) {
+      let $cost = $copy.children("costs").children("cost").first();
+      if (!$cost.length) {
+        if (!$copy.children("costs").length) $copy.append("<costs></costs>");
+        $copy.children("costs").append('<cost name="pts" typeId="51b2-306e-1021-d207" value="' + points + '"/>');
+      } else {
+        $cost.attr("value", String(points));
+      }
     }
+    outputUnits.push($copy);
+  }
 
-    return '<selection id="' + uid() + '" name="' + esc(canonical) + '" entryId="' + catalogueUnit.entryId +
-      '" number="1" type="' + catalogueUnit.type + '" from="entry"><profiles>' + profiles +
-      '</profiles><categories>' + categoryXml + '</categories>' + childSelections +
-      '<costs><cost name="pts" typeId="' + DARK_ANGELS_CATALOGUE.costTypeId +
-      '" value="' + unit.points + '"/></costs></selection>';
-  }).join("");
+  let $selectionContainer = $force.children("selections").first();
+  if (!$selectionContainer.length) {
+    $selectionContainer = $("<selections></selections>");
+    $force.append($selectionContainer);
+  }
+  $selectionContainer.empty();
+  for (const $selection of [...configuration, ...outputUnits]) $selectionContainer.append($selection);
 
-  const rosterName = esc(data.title || "Liste ALN");
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    '<roster id="' + uid() + '" name="' + rosterName + '" battleScribeVersion="2.03" generatedBy="ALN-Yellowscribe-Converter" gameSystemId="' +
-    GAME_SYSTEM_ID + '" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="31" xmlns="' + NS + '">' +
-    '<costs><cost name="pts" typeId="' + DARK_ANGELS_CATALOGUE.costTypeId + '" value="' + total + '"/></costs>' +
-    '<forces><force id="' + uid() + '" name="Matched Play" entryId="' + DARK_ANGELS_CATALOGUE.forceEntryId +
-    '" catalogueName="' + DARK_ANGELS_CATALOGUE.name + '" catalogueId="' + DARK_ANGELS_CATALOGUE.id +
-    '" catalogueRevision="' + DARK_ANGELS_CATALOGUE.revision + '"><selections>' + unitSelections +
-    '</selections></force></forces></roster>';
+  const total = Number.isFinite(Number(data.points))
+    ? Number(data.points)
+    : data.units.reduce((sum, unit) => sum + (Number(unit.points) || 0), 0);
+  $roster.attr("id", uid());
+  $roster.attr("name", data.title || "Liste ALN");
+  $roster.attr("generatedBy", "ArmyBridge");
+  $force.attr("id", uid());
+  const $rootCost = $roster.children("costs").children("cost").first();
+  if ($rootCost.length) $rootCost.attr("value", String(total));
+  else {
+    if (!$roster.children("costs").length) $roster.prepend("<costs></costs>");
+    $roster.children("costs").append('<cost name="pts" typeId="51b2-306e-1021-d207" value="' + total + '"/>');
+  }
+
+  return $.xml();
 }
 module.exports = { parseAlnHtml, buildRosterXml };
