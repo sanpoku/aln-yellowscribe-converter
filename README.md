@@ -31,3 +31,9 @@ The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, in
 This is the first data-driven step toward broader faction coverage, not yet a universal catalogue for every Warhammer 40,000 faction. A faction can only be exported when its unit, model and wargear catalogue IDs have been mapped. If a list contains an unmapped unit, ArmyBridge stops with an explicit error instead of inventing IDs.
 
 ALN pages may omit complete datasheet profiles or ability descriptions. Some ability descriptions are therefore placeholders, and the generated archive must be validated in YellowScribe and then in Tabletop Simulator with 40K Auto Models before tabletop use. This is not an official ALN or YellowScribe product.
+
+## Death Guard prototype (not deployed)
+
+An isolated XML serializer now handles catalogue-resolved model selections and keeps each model's selected wargear nested beneath that model. The resolver also retains profiles attached to wargear options. Regression coverage currently exercises a Plague Champion's nested pistol choice and a separate Plague Marine specialist's blight-launcher selection.
+
+This is an engineering prototype only. It is not connected to the public ALN conversion path, does not yet include a complete verified Death Guard catalogue, and has not been tested in YellowScribe or Tabletop Simulator. The live Render service remains on the previously validated release.
