@@ -159,42 +159,100 @@ function weaponProfile(w) {
 const DARK_ANGELS_CATALOGUE = {
   id: "470a-6daa-9014-12df", revision: "21",
   name: "Imperium - Adeptus Astartes - Dark Angels",
-  forceEntryId: "bb9d-299a-ed60-2d8a",
+  forceEntryId: "bb9d-299a-ed60-2d8a", costTypeId: "51b2-306e-1021-d207",
   units: {
-    "Lion El'Jonson":"b74b-59ba-5719-319d::15d3-ebc7-d28b-daf4",
-    "Intercessor Squad":"85b1-eb9a-17a6-e5be::8da0-4570-c3c-819f",
-    "Bladeguard Veteran Squad":"be1a-7188-94e5-3cfe::7044-bf1-f949-c32d",
-    "Azrael":"f6b9-ebd3-b25d-5ea8::81bd-ce4e-229f-a88",
-    "Bladeguard Ancient":"b596-18b1-d905-fd1d::9ca5-e5f4-f85d-bcca",
-    "Apothecary":"a74c-27a6-a054-e13c::8a9d-11f-fad-bd0f",
-    "Chaplain":"dfb5-f763-308d-e0d9::ceb5-55c7-2d49-d952",
-    "Deathwing Knights":"f474-4b0b-6292-38aa::a6cc-9a65-dbf1-71b0",
-    "Belial":"f843-63ab-9fd1-7bc7::bf62-244b-f9db-6cf",
-    "Hellblaster Squad":"4c8-e877-566b-a1ee::7102-b3a4-9bfc-1b84",
-    "Redemptor Dreadnought":"fcb6-80ca-22a-4771::1d94-b3c8-9205-827e"
+    "Lion El'Jonson": { entryId: "b74b-59ba-5719-319d::15d3-ebc7-d28b-daf4", type: "model" },
+    "Intercessor Squad": {
+      entryId: "85b1-eb9a-17a6-e5be::8da0-4570-c3c-819f", type: "unit",
+      group: "Intercessors", groupId: "85b1-eb9a-17a6-e5be::e371-90b3-5640-949",
+      models: [
+        { name: "Intercessor Sergeant", entryId: "85b1-eb9a-17a6-e5be::8ea3-b125-7273-5ffb", count: 1 },
+        { name: "Intercessor", entryId: "85b1-eb9a-17a6-e5be::420-464f-93cb-e019", count: "remaining" }
+      ]
+    },
+    "Bladeguard Veteran Squad": {
+      entryId: "be1a-7188-94e5-3cfe::7044-bf1-f949-c32d", type: "unit",
+      group: "Bladeguard Veterans", groupId: "be1a-7188-94e5-3cfe::fa1c-b448-12fa-e1d6",
+      models: [
+        { name: "Bladeguard Veteran Sergeant", entryId: "be1a-7188-94e5-3cfe::ca9e-52d-14-a439", count: 1 },
+        { name: "Bladeguard Veterans", entryId: "be1a-7188-94e5-3cfe::48fe-1424-5571-d7ee", count: "remaining" }
+      ]
+    },
+    "Azrael": { entryId: "f6b9-ebd3-b25d-5ea8::81bd-ce4e-229f-a88", type: "model" },
+    "Bladeguard Ancient": { entryId: "b596-18b1-d905-fd1d::9ca5-e5f4-f85d-bcca", type: "model" },
+    "Apothecary": { entryId: "a74c-27a6-a054-e13c::8a9d-11f-fad-bd0f", type: "model" },
+    "Chaplain": { entryId: "dfb5-f763-308d-e0d9::ceb5-55c7-2d49-d952", type: "model" },
+    "Deathwing Knights": {
+      entryId: "f474-4b0b-6292-38aa::a6cc-9a65-dbf1-71b0", type: "unit",
+      group: "Deathwing Knights", groupId: "f474-4b0b-6292-38aa::5f7f-d291-8829-78e8",
+      models: [
+        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining" },
+        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1 }
+      ]
+    },
+    "Belial": { entryId: "f843-63ab-9fd1-7bc7::bf62-244b-f9db-6cf", type: "model" },
+    "Hellblaster Squad": {
+      entryId: "4c8-e877-566b-a1ee::7102-b3a4-9bfc-1b84", type: "unit",
+      group: "Hellblasters", groupId: "4c8-e877-566b-a1ee::622e-57d8-e77f-3e36",
+      models: [
+        { name: "Hellblaster", entryId: "4c8-e877-566b-a1ee::1e78-8fcd-1fa7-ec47", count: "remaining" },
+        { name: "Hellblaster Sergeant", entryId: "4c8-e877-566b-a1ee::615a-3536-201a-64e4", count: 1 }
+      ]
+    },
+    "Redemptor Dreadnought": { entryId: "fcb6-80ca-22a-4771::1d94-b3c8-9205-827e", type: "model" }
   }
 };
 const canonicalUnitName = name => String(name || "").replace(/\s*\(\d+\)\s*$/, "").trim();
+
 function buildRosterXml(data) {
-  const total = data.units.reduce((sum,u)=>sum+u.points,0);
+  const total = data.units.reduce((sum, u) => sum + u.points, 0);
   const unitSelections = data.units.map(unit => {
-    const modelProfiles = [
-      profile(unit.name, "Unit", { M:unit.stats.M, T:unit.stats.T, SV:unit.stats.SV, W:unit.stats.W, LD:unit.stats.LD, OC:unit.stats.OC, ...(unit.stats.InvSv ? { InvSv:unit.stats.InvSv } : {}) }),
+    const canonical = canonicalUnitName(unit.name);
+    const catalogueUnit = DARK_ANGELS_CATALOGUE.units[canonical];
+    if (!catalogueUnit) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);
+
+    const profiles = [
+      ...abilityProfiles(unit.abilities),
+      profile(unit.name, "Unit", {
+        M: unit.stats.M, T: unit.stats.T, SV: unit.stats.SV, W: unit.stats.W,
+        LD: unit.stats.LD, OC: unit.stats.OC,
+        ...(unit.stats.InvSv ? { InvSv: unit.stats.InvSv } : {})
+      }),
       ...unit.weapons.map(weaponProfile)
     ].join("");
-    const parentProfiles = abilityProfiles(unit.abilities);
-    const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: "+data.faction] : [])])];
-    const categoryXml = categories.map(name=>`<category id="${uid()}" name="${esc(name)}" entryId="${uid()}"/>`).join("");
-    const canonical = canonicalUnitName(unit.name);
-    const catalogueEntryId = DARK_ANGELS_CATALOGUE.units[canonical];
-    if (!catalogueEntryId) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);\n    return `<selection id="${uid()}" name="${esc(canonical)}" entryId="${catalogueEntryId}" number="1" type="unit" from="entry"><profiles>${parentProfiles}</profiles><categories>${categoryXml}</categories><selections><selection id="${uid()}" name="${esc(unit.name)}" entryId="${uid()}" number="${unit.models}" type="model"><profiles>${modelProfiles}</profiles></selection></selections><costs><cost name="pts" typeId="points" value="${unit.points}"/></costs></selection>`;
+
+    const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: " + data.faction] : [])])];
+    const categoryXml = categories.map(name =>
+      '<category id="' + uid() + '" name="' + esc(name) + '" entryId="' + uid() + '"/>'
+    ).join("");
+
+    let childSelections = "";
+    if (catalogueUnit.type === "unit") {
+      const models = catalogueUnit.models.map(model => {
+        const count = model.count === "remaining" ? Math.max(0, unit.models - 1) : model.count;
+        if (!count) return "";
+        return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
+          '" entryGroupId="' + catalogueUnit.groupId + '" number="' + count +
+          '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"/>';
+      }).join("");
+      childSelections = "<selections>" + models + "</selections>";
+    }
+
+    return '<selection id="' + uid() + '" name="' + esc(canonical) + '" entryId="' + catalogueUnit.entryId +
+      '" number="1" type="' + catalogueUnit.type + '" from="entry"><profiles>' + profiles +
+      '</profiles><categories>' + categoryXml + '</categories>' + childSelections +
+      '<costs><cost name="pts" typeId="' + DARK_ANGELS_CATALOGUE.costTypeId +
+      '" value="' + unit.points + '"/></costs></selection>';
   }).join("");
-  const faction = esc(data.faction || "Faction inconnue");
+
   const rosterName = esc(data.title || "Liste ALN");
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<roster id="${uid()}" name="${rosterName}" battleScribeVersion="2.03" generatedBy="ALN-Yellowscribe-Converter" gameSystemId="${GAME_SYSTEM_ID}" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="31" xmlns="${NS}">
-<costs><cost name="pts" typeId="points" value="${total}"/></costs>
-<forces><force id="${uid()}" name="Matched Play" entryId="${DARK_ANGELS_CATALOGUE.forceEntryId}" catalogueName="${DARK_ANGELS_CATALOGUE.name}" catalogueId="${DARK_ANGELS_CATALOGUE.id}" catalogueRevision="${DARK_ANGELS_CATALOGUE.revision}"><selections>${unitSelections}</selections></force></forces>
-</roster>`;
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<roster id="' + uid() + '" name="' + rosterName + '" battleScribeVersion="2.03" generatedBy="ALN-Yellowscribe-Converter" gameSystemId="' +
+    GAME_SYSTEM_ID + '" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="31" xmlns="' + NS + '">' +
+    '<costs><cost name="pts" typeId="' + DARK_ANGELS_CATALOGUE.costTypeId + '" value="' + total + '"/></costs>' +
+    '<forces><force id="' + uid() + '" name="Matched Play" entryId="' + DARK_ANGELS_CATALOGUE.forceEntryId +
+    '" catalogueName="' + DARK_ANGELS_CATALOGUE.name + '" catalogueId="' + DARK_ANGELS_CATALOGUE.id +
+    '" catalogueRevision="' + DARK_ANGELS_CATALOGUE.revision + '"><selections>' + unitSelections +
+    '</selections></force></forces></roster>';
 }
 module.exports = { parseAlnHtml, buildRosterXml };
