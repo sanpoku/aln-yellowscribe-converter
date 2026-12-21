@@ -409,4 +409,14 @@ test("catalogue resolver retains profiles from linked model-specific wargear tar
   assert.equal(grouped.profiles[0].name, "Blight launcher");
   assert.equal(grouped.from, "group");
   assert.match(grouped.entryId, /launcher-link::blight-launcher-target$/);
+
+  const { serializeResolvedModel } = require("../death-guard-xml");
+  const xml = serializeResolvedModel(models[0], {
+    number: 1,
+    selectedOptionIds: [models[0].directOptions[0].entryId, grouped.entryId],
+    renderProfile: profile => '<profile name="' + profile.name + '"/>'
+  });
+  assert.match(xml, /<profile name="Plague pistol"\/>/);
+  assert.match(xml, /<profile name="Blight launcher"\/>/);
+  assert.match(xml, /entryGroupId="dg-link::plague-marines::champion::champion-wargear"/);
 });
