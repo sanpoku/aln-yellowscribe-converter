@@ -733,7 +733,7 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
     '<gameSystem id="sys-352e-adc2-7639-d610" name="Warhammer 40,000 11th Edition" revision="10602">',
     '<costTypes><costType id="points-cost" name="pts" hidden="false"/></costTypes>',
     '<profileTypes>',
-    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/></characteristicTypes></profileType>',
+    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/><characteristicType id="save" name="Sv"/><characteristicType id="wounds" name="W"/><characteristicType id="leadership" name="LD"/><characteristicType id="objective" name="OC"/><characteristicType id="invulnerable" name="InSv"/></characteristicTypes></profileType>',
     '<profileType id="weapon-profile-type" name="Ranged Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/></characteristicTypes></profileType>',
     '</profileTypes>',
     '<categoryEntries><categoryEntry id="warlord-category" name="Warlord" hidden="false"/></categoryEntries>',
@@ -956,7 +956,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     '<categoryLinks><categoryLink id="battleline-link" name="Battleline" targetId="battleline-category" primary="true"/><categoryLink id="dg-faction-link" name="Faction: Death Guard" targetId="death-guard-category"/></categoryLinks>',
     '<selectionEntryGroups><selectionEntryGroup id="models" name="Models"><selectionEntries>',
     '<selectionEntry id="plague-marine-model" name="Plague Marine" type="model">',
-    '<profiles><profile id="marine-stats" name="Plague Marine" typeId="unit-profile-type" typeName="Unit"><characteristics><characteristic name="M" typeId="move">5"</characteristic><characteristic name="T" typeId="toughness">6</characteristic></characteristics></profile></profiles>',
+
     '<entryLinks><entryLink id="knives-link" name="Plague knives" targetId="plague-knives" type="selectionEntry"/></entryLinks>',
     '</selectionEntry></selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
     '<selectionEntry id="pox-lord" name="Lord of Poxes" type="model">',
@@ -990,7 +990,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     name:"Marines de la Peste",
     models:5,
     points:95,
-    modelBreakdown:[{name:"Plague Marine",count:5}],
+    modelBreakdown:[{name:"Plague Marine",count:5,stats:{M:"5",T:"6",SV:"3+",W:"2",LD:"7+",OC:"1",InvSv:"4++"}}],
     equipmentItems:[{name:"Couteaux de la Peste",count:5}],
     modelEquipment:[],
     abilities:["Infused with the Blessings of Nurgle"],
@@ -1025,6 +1025,9 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.match(rosterXml,/catalogueId="dg-root"/);
   assert.match(rosterXml,/entryId="army-roster"/);
   assert.match(rosterXml,/name="Plague Marine"[^>]*number="5"/);
+  assert.match(rosterXml,/<profile[^>]*name="Plague Marine"[^>]*typeName="Unit"/);
+  assert.match(rosterXml,/<characteristic name="M" typeId="move">5"<\/characteristic>/);
+  assert.match(rosterXml,/<characteristic name="InSv" typeId="invulnerable">4\+<\/characteristic>/);
   assert.match(rosterXml,/name="Plague knives"[^>]*number="5"/);
   assert.match(rosterXml,/name="Lord of Poxes"[^>]*type="model"/);
   assert.match(rosterXml,/name="Warlord" entryId="warlord-category"/);
