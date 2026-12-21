@@ -136,4 +136,24 @@ Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header 
 }
 ```
 
-The web interface now exposes a separate universal catalogue panel. It can inspect the ZIP, preview each ALN-to-catalogue unit/model/equipment match, and enable ROSZ download only when the complete roster resolves safely. The mapping JSON is entered in the optional interface field. The generic pipeline deliberately blocks unsupported enhancements and any unmatched or ambiguous wargear. This is an experimental route on the development branch; the public ALN conversion path and live Render deployment remain unchanged. The uploaded catalogue pack is used only for that request and is not stored by ArmyBridge.
+The web interface now exposes a separate universal catalogue panel. It can inspect the ZIP, preview each ALN-to-catalogue unit/model/equipment match, and enable ROSZ download only when the complete roster resolves safely. The mapping JSON is entered in the optional interface field. The generic pipeline resolves enhancements against the selected character's catalogue options and deliberately blocks any unmatched or ambiguous equipment or enhancement. This is an experimental route on the development branch; the public ALN conversion path and live Render deployment remain unchanged. The uploaded catalogue pack is used only for that request and is not stored by ArmyBridge.
+
+
+### Run the experimental interface locally
+
+The experimental branch is not deployed to the public Render service. To test it without changing the live application:
+
+1. Download the [experimental branch ZIP](https://github.com/sanpoku/aln-yellowscribe-converter/archive/refs/heads/feat/universal-catalogue-upload.zip) and extract it.
+2. Install Node.js `>=20.19.0` and `<25.0.0` if it is not already available.
+3. Open a terminal in the extracted project folder and run:
+
+   ```bash
+   npm install
+   npm start
+   ```
+
+4. Open `http://localhost:3000` in a browser.
+5. Paste a public ALN 40K list URL, select the catalogue ZIP in the **Mode universel · bêta** panel, then click **Inspecter le catalogue** and **Associer à ma liste ALN**.
+6. Download the ROSZ only when the preview reports that the complete roster is ready. Import it into YellowScribe and then test the resulting models in Tabletop Simulator.
+
+The catalogue ZIP should contain exactly one root faction `.cat` file, any required library `.cat` files, and the matching 11th-edition `.gst` file. Do not merge the experimental branch or deploy it to the public service merely to perform this test.
