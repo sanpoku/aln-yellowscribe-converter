@@ -936,7 +936,7 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
 });
 
 
-test("generic catalogue-driven exporter creates an 11e roster from ALN model loadouts", () => {
+test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive", async () => {
   const { parseCataloguePack } = require("../catalogue-xml");
   const { resolveTopLevelEntry, resolveModelEntries, resolveAlnModelLoadout } = require("../catalogue-resolver");
   const { buildResolvedRosterXml } = require("../catalogue-roster-xml");
@@ -1031,4 +1031,21 @@ test("generic catalogue-driven exporter creates an 11e roster from ALN model loa
   assert.match(rosterXml,/name="pts" typeId="points-id" value="175"/);
   assert.match(rosterXml,/Description complète non fournie par la page ALN/);
   assert.doesNotMatch(rosterXml,/This prose must not be imported/);
+
+  const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title:"Death Guard ALN regression",
+    units:[
+      {alnUnit:{name:"Marines de la Peste",points:95,abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
+      {alnUnit:{name:"Lord of Poxes",points:80,abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
+    ]
+  });
+  assert.equal(archive.filename,"Death_Guard_ALN_regression.rosz");
+  const JSZip = require("jszip");
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const rosterFile = opened.file("Death_Guard_ALN_regression.ros");
+  assert.ok(rosterFile);
+  assert.equal(await rosterFile.async("string"),archive.xml);
+  assert.match(archive.xml,/name="Plague knives"[^>]*number="5"/);
 });
