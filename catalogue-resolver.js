@@ -82,6 +82,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
     entryId: path,
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
     profiles: entry.profiles || [],
+    categoryLinks: entry.categoryLinks || [],
     selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
@@ -102,6 +103,10 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
       }))
     ]
   });
+
+  if (unitEntry?.type === "model") {
+    return [resolveModel(unitEntry,rootPath)];
+  }
 
   const directModels = (unitEntry?.selectionEntries || [])
     .filter(entry => entry.type === "model")
