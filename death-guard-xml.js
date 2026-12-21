@@ -15,12 +15,25 @@ function serializeResolvedModel(model, options = {}) {
   if (!Number.isInteger(number) || number < 1) throw new Error("Model selection count must be a positive integer.");
   if (!model?.entryId || !model?.name) throw new Error("Resolved model must include name and entryId.");
   const selected = new Set(options.selectedOptionIds || []);
+  const selectedOptionCounts = options.selectedOptionCounts || {};
   const renderProfile = typeof options.renderProfile === "function" ? options.renderProfile : () => "";
   const type = "model";
+
+  function optionCount(option, inheritedCount) {
+    const override = selectedOptionCounts instanceof Map
+      ? selectedOptionCounts.get(option.entryId)
+      : selectedOptionCounts[option.entryId];
+    const count = override === undefined ? Number(option.number || inheritedCount || 1) : Number(override);
+    if (!Number.isInteger(count) || count < 1) {
+      throw new Error("Selected option count must be a positive integer for " + option.name + ".");
+    }
+    return count;
+  }
 
   function serializeOption(option, inheritedCount = 1) {
     if (!selected.has(option.entryId)) return "";
     const from = option.from || "entry";
+    const count = optionCount(option, inheritedCount);
     const attrs = from === "group"
       ? ' entryGroupId="' + esc(option.entryGroupId || "") + '" group="' + esc(option.group || "") + '"'
       : "";
@@ -28,7 +41,7 @@ function serializeResolvedModel(model, options = {}) {
     const nested = (option.selectionGroups || []).map(group => serializeGroup(group)).join("");
     const selections = nested ? "<selections>" + nested + "</selections>" : "";
     return '<selection id="' + uid() + '" name="' + esc(option.name) + '" entryId="' + esc(option.entryId) +
-      '" number="' + Number(option.number || inheritedCount || 1) + '" type="' + esc(option.type || "upgrade") +
+      '" number="' + count + '" type="' + esc(option.type || "upgrade") +
       '" from="' + esc(from) + '"' + attrs + '><profiles>' + profiles + '</profiles>' + selections + '</selection>';
   }
 
