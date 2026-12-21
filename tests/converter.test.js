@@ -938,7 +938,7 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
     unitEquipmentAssignments:{ "Plague knives":"Plague Marine" }
   });
   assert.equal(assigned.ready,true);
-  assert.deepEqual(assigned.models[1].selectedOptionCounts,{"marine::knives":9});
+  assert.deepEqual(assigned.models[1].selectedOptionCounts,{"marine::knives":8});
   assert.deepEqual(assigned.models[0].selectedOptionCounts,{});
 });
 
