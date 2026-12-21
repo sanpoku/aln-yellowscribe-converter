@@ -114,7 +114,7 @@ The experimental endpoints are:
 - `POST /api/catalogue/preview?url=<public-ALN-list-URL>`: upload the same ZIP and receive a per-unit resolution report. This uses the structural ALN parser, not the legacy production parser.
 - `POST /api/catalogue/convert?url=<public-ALN-list-URL>`: upload the ZIP to generate a ROSZ only when every unit, model and equipment assignment resolves safely.
 
-Optional mapping rules are supplied as a JSON `X-ArmyBridge-Config` request header. Supported fields are `unitAliases`, `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `forceEntryName`, `forceName`, `costTypeName`, and a `units` object keyed by the ALN unit name. Each per-unit object may contain `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `unitEquipmentAssignments`, and `modelCompositionAliases`. For example:
+Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header as URI-encoded JSON (prefix the value with `uri:` and apply `encodeURIComponent(JSON.stringify(config))`); plain ASCII JSON is also accepted. Supported fields are `unitAliases`, `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `forceEntryName`, `forceName`, `costTypeName`, and a `units` object keyed by the ALN unit name. Each per-unit object may contain `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `unitEquipmentAssignments`, and `modelCompositionAliases`. For example:
 
 ```json
 {
@@ -124,7 +124,7 @@ Optional mapping rules are supplied as a JSON `X-ArmyBridge-Config` request head
   "units": {
     "Plague Marines": {
       "modelCompositionAliases": {
-        "Fusil à plasma (1)": {
+        "Fusil à plasma": {
           "sourceModelName": "Plague Marine",
           "modelName": "Plague Marine with Plasma Gun"
         }
