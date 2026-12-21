@@ -25,6 +25,49 @@ function linkedGroupPath(rootLink, group) {
   return `${rootLink.id}::${group.id}`;
 }
 
+function resolveGroupOptions(rootLink, group) {
+  if (!Array.isArray(group?.selectionEntries)) return [];
+  return group.selectionEntries.flatMap(option => {
+    const links = option.entryLinks || [];
+    if (links.length) {
+      return links.map(link => ({
+        name: link.name || option.name,
+        entryId: linkedChildEntryPath(rootLink, { id: link.targetId, link }),
+        entryGroupId: linkedGroupPath(rootLink, group),
+        from: "group",
+        group: group.name || "",
+        number: link.defaultAmount ?? option.defaultAmount ?? 1,
+        type: link.type || "upgrade"
+      }));
+    }
+    return [{
+      name: option.name,
+      entryId: linkedChildEntryPath(rootLink, option),
+      entryGroupId: linkedGroupPath(rootLink, group),
+      from: "group",
+      group: group.name || "",
+      number: option.defaultAmount ?? 1,
+      type: option.type || "upgrade"
+    }];
+  });
+}
+
+function resolveModelEntries(rootLink, unitEntry) {
+  return (unitEntry?.selectionEntryGroups || []).flatMap(group =>
+    (group.selectionEntries || [])
+      .filter(entry => entry.type === "model")
+      .map(entry => ({
+        name: entry.name,
+        entryId: linkedChildEntryPath(rootLink, entry),
+        entryGroupId: linkedGroupPath(rootLink, group),
+        from: "group",
+        group: group.name || "",
+        profiles: entry.profiles || [],
+        selectionGroups: entry.selectionEntryGroups || []
+      }))
+  );
+}
+
 function findCatalogueEntry(catalogues, targetId) {
   if (!Array.isArray(catalogues) || !targetId) return null;
   for (const catalogue of catalogues) {
@@ -64,5 +107,7 @@ module.exports = {
   linkedChildEntryPath,
   linkedGroupPath,
   findCatalogueEntry,
-  resolveTopLevelEntry
+  resolveTopLevelEntry,
+  resolveGroupOptions,
+  resolveModelEntries
 };
