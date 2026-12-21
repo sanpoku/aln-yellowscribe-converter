@@ -61,6 +61,18 @@ function resolveGroupOptions(parent, group) {
   });
 }
 
+function resolveNestedSelectionGroups(parent, groups) {
+  return (groups || []).map(group => {
+    const groupPath = linkedGroupPath(parent, group);
+    return {
+      ...group,
+      entryGroupId: groupPath,
+      options: resolveGroupOptions(parent, group),
+      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [])
+    };
+  });
+}
+
 function resolveModelEntries(rootLink, unitEntry) {
   const rootPath = parentPath(rootLink);
   const resolveModel = (entry, path, groupInfo = null) => ({
@@ -68,11 +80,7 @@ function resolveModelEntries(rootLink, unitEntry) {
     entryId: path,
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
     profiles: entry.profiles || [],
-    selectionGroups: (entry.selectionEntryGroups || []).map(childGroup => ({
-      ...childGroup,
-      entryGroupId: linkedGroupPath(path, childGroup),
-      options: resolveGroupOptions(path, childGroup)
-    })),
+    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || []),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
         name: option.name,
