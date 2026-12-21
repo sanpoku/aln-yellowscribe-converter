@@ -70,8 +70,12 @@ function readCatalogueConfig(req) {
     throw new Error("The X-ArmyBridge-Config header exceeds the 8 KB limit.");
   }
   let config;
-  try { config = JSON.parse(raw); }
-  catch { throw new Error("The X-ArmyBridge-Config header must contain valid JSON."); }
+  try {
+    const json = raw.startsWith("uri:") ? decodeURIComponent(raw.slice(4)) : raw;
+    config = JSON.parse(json);
+  } catch {
+    throw new Error("The X-ArmyBridge-Config header must contain valid JSON or uri-encoded JSON.");
+  }
   if (!config || typeof config !== "object" || Array.isArray(config)) {
     throw new Error("The X-ArmyBridge-Config header must contain a JSON object.");
   }
