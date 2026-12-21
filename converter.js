@@ -58,57 +58,155 @@ function extractAlnListJson(html) {
   const cheerio = require("cheerio");
   const $ = cheerio.load(html);
   const title = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
-  const flatLines = htmlToLines(html);
-  const listStart = flatLines.findIndex(line => /^(Héros épiques|Héros|Ligne|Infanterie|Élite|Véhicules|Monstres|Transports|Appui|Soutien|Attaque rapide)$/.test(line));
-  // Extract the main list container structurally; preserve row/cell boundaries
-  // instead of flattening all page markup into one stream of tokens.
-  const mainTables = $("table").filter((_, table) => {
-    const text = $(table).text();
-    return /M\s*E\s*SV\s*PV\s*CD\s*CO/.test(text) || /Portée/.test(text);
-  });
   const units = [];
   let faction = "";
-  let points = 0;
-  let section = "Unités";
-  const sectionSet = new Set(["Héros épiques","Héros","Ligne","Infanterie","Élite","Véhicules","Monstres","Transports","Appui","Soutien","Attaque rapide"]);
-  for (const table of mainTables.toArray()) {
-    const rows = $(table).find("tr").toArray();
-    let unit = null;
-    for (const row of rows) {
-      const cells = $(row).find("th,td").toArray().map(cell => $(cell).text().replace(/\u00a0/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
-      if (!cells.length) continue;
-      const joined = cells.join(" | ");
-      if (sectionSet.has(cells[0])) { section = cells[0]; continue; }
-      const factionMatch = joined.match(/Mots-clés de faction\s*:\s*([^|]+)/i);
-      if (factionMatch) faction = factionMatch[1].trim().split(/[,;]/).pop().trim();
-      const head = joined.match(/^(.+?)\s+\((\d+(?:\s*\+\s*\d+)*)\)\s*\|\s*(\d+)$/) ||
-        joined.match(/^(.+?)\s+\|\s*(\d+)\s*(?:pts?)?$/i);
-      if (head) {
-        const name = head[1].trim();
-        const count = head[2] ? head[2].split("+").reduce((n,x)=>n+Number(x.trim()),0) : 1;
-        const cost = Number(head[3] || head[2]);
-        if (name && Number.isFinite(cost) && cost <= 10000) {
-          unit = {name,models:count,points:cost,category:section,stats:{},weapons:[],abilities:[],equipment:[],keywords:[],warnings:[]};
-          units.push(unit); points += cost;
-          continue;
-        }
-      }
-      if (!unit) continue;
-      if (/^(M|E)\s*\|/i.test(joined) || /\bM\s+E\s+SV\s+PV\s+CD\s+CO\b/i.test(joined)) {
-        const nums = joined.match(/\b(\d+\"?)\s*\|\s*(\d+)\s*\|\s*(\d+\+?(?:\/\d+\+?)?)\s*\|\s*(\d+)\s*\|\s*(\d+\+?)\s*\|\s*(\d+)\b/);
-        if (nums) unit.stats = {M:nums[1],T:nums[2],SV:nums[3],W:nums[4],LD:nums[5],OC:nums[6]};
-      }
-      const equip = joined.match(/(?:Équipement|Equipement)\s*:\s*([^|]+)/i);
-      if (equip) unit.equipment.push(equip[1].trim());
-      const abilities = joined.match(/Aptitudes\s*:\s*([^|]+)/i);
-      if (abilities) unit.abilities.push(...abilities[1].split(/,\s*/).filter(Boolean));
-      const kws = joined.match(/Mots-clés\s*:\s*([^|]+)/i);
-      if (kws) unit.keywords.push(...kws[1].split(/[,;]/).map(x=>x.trim()).filter(Boolean));
-    }
-  }
-  return {title,faction:faction||"Non spécifiée",points,units,warnings:units.length?[]:["Aucune unité détectée par extraction structurée."],sourceUrl:""};
-}
 
+  function clean(value) {
+    return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function parseHeading(value) {
+    let name = clean(value);
+    const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
+    const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
+    if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+    const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
+    const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
+    if (countsMatch) name = name.slice(0, countsMatch.index).trim();
+    return { name, models: modelCounts.reduce((sum, n) => sum + n, 0), modelCounts, copies };
+  }
+  function labelledValue(text, labelNames, followingLabels) {
+    const labels = labelNames.join("|");
+    const following = followingLabels.join("|");
+    const re = new RegExp("(?:^|\\\\s)(?:" + labels + ")\\\\s*:\\\\s*([\\\\s\\\\S]*?)(?=(?:\\\\s*)(?:" + following + ")\\\\s*:|$)", "i");
+    const match = clean(text).match(re);
+    return match ? clean(match[1]) : "";
+  }
+  function rowsOf(table) {
+    return $(table).find("tr").toArray().map(row =>
+      $(row).find("td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
+    ).filter(cells => cells.length);
+  }
+
+  $("p.nom").each((_, headingNode) => {
+    const $heading = $(headingNode);
+    const $scope = $heading.closest("td").length ? $heading.closest("td") :
+      ($heading.closest("tr").length ? $heading.closest("tr") : $heading.parent());
+    const parsedHeading = parseHeading($heading.text());
+    if (!parsedHeading.name) return;
+
+    const pointsText = clean($scope.find(".cout").first().text());
+    const pointsMatch = pointsText.match(/\d[\d\s]*/);
+    const unitPoints = pointsMatch ? Number(pointsMatch[0].replace(/\s/g, "")) : NaN;
+    if (!Number.isFinite(unitPoints) || unitPoints < 0 || unitPoints > 10000) return;
+
+    const optionsText = clean($scope.find(".options").first().text());
+    const equipment = labelledValue(optionsText, ["Equipement", "Équipement"], ["Aptitudes", "Mots-clés", "Mots-clés de faction"]);
+    const abilitiesText = labelledValue(optionsText, ["Aptitudes"], ["Mots-clés", "Mots-clés de faction"]);
+    const keywordsText = labelledValue(optionsText, ["Mots-clés"], ["Mots-clés de faction"]);
+    const factionText = labelledValue(optionsText, ["Mots-clés de faction"], []);
+    if (!faction && factionText) faction = factionText.split(/[,;]/).map(clean).filter(Boolean).pop() || "";
+
+    const statsProfiles = [];
+    $scope.find(".cont-profil.type-profil-1 table.profil, .type-profil-1 table.profil").each((__, table) => {
+      const rows = rowsOf(table);
+      for (const cells of rows) {
+        if (cells[0] && /^M$/i.test(cells[0])) continue;
+        if (cells.length < 6) continue;
+        const values = cells.slice(0, 6);
+        if (!/^\d+\"?$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
+            !/^\d+\+?(?:\/\d+\+?)?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
+            !/^\d+\+?$/.test(values[4]) || !/^\d+$/.test(values[5])) continue;
+        statsProfiles.push({
+          stats: { M:values[0], E:values[1], SV:values[2], PV:values[3], CD:values[4], CO:values[5] },
+          modelName: cells[6] || parsedHeading.name
+        });
+      }
+    });
+
+    const weapons = [];
+    $scope.find(".cont-profil.type-profil-4 table.profil, .type-profil-4 table.profil").each((__, table) => {
+      for (const cells of rowsOf(table)) {
+        const first = cells[0] || "";
+        if (!first || /^(Portée|M|E|SV|PV|CD|CO)$/i.test(first)) continue;
+        if (cells.length < 7) continue;
+        const range = cells[1] || "";
+        const melee = /mêlée|melee/i.test(range);
+        weapons.push({
+          name: first,
+          Range: range,
+          A: cells[2] || "",
+          BSWS: cells[3] || "",
+          S: cells[4] || "",
+          AP: cells[5] || "",
+          D: cells[6] || "",
+          Keywords: cells[7] || "-",
+          weaponType: melee ? "melee" : "ranged"
+        });
+      }
+    });
+
+    const modelBreakdown = statsProfiles.length === parsedHeading.modelCounts.length
+      ? statsProfiles.map((model, index) => ({
+          name: model.modelName,
+          count: parsedHeading.modelCounts[index],
+          stats: model.stats
+        }))
+      : (statsProfiles.length === 1
+        ? [{ name:statsProfiles[0].modelName, count:parsedHeading.models, stats:statsProfiles[0].stats }]
+        : parsedHeading.modelCounts.map((count, index) => ({
+            name: statsProfiles[index]?.modelName || parsedHeading.name,
+            count,
+            stats: statsProfiles[index]?.stats || null
+          })));
+
+    const modelEquipment = [];
+    $scope.find(".figs").each((__, figsNode) => {
+      const extra = clean($(figsNode).text());
+      const match = extra.match(/^\+\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
+      if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]) });
+    });
+
+    const unitWarnings = [];
+    if (!statsProfiles.length) unitWarnings.push("Aucun profil de caractéristiques n'a été détecté.");
+    if (!weapons.length) unitWarnings.push("Aucun profil d'arme n'a été détecté.");
+    if (!equipment) unitWarnings.push("Aucun bloc d'équipement n'a été détecté.");
+
+    const unit = {
+      name: parsedHeading.name,
+      models: parsedHeading.models,
+      modelCounts: parsedHeading.modelCounts,
+      modelBreakdown,
+      copies: parsedHeading.copies,
+      points: unitPoints,
+      stats: statsProfiles[0]?.stats || {},
+      weapons,
+      abilities: abilitiesText ? abilitiesText.split(/,\s*/).map(clean).filter(Boolean) : [],
+      equipment: equipment ? [equipment] : [],
+      modelEquipment,
+      keywords: keywordsText ? keywordsText.split(/[,;]/).map(clean).filter(Boolean) : [],
+      factionKeywords: factionText ? factionText.split(/[,;]/).map(clean).filter(Boolean) : [],
+      warnings: unitWarnings
+    };
+    for (let copy = 0; copy < parsedHeading.copies; copy++) units.push({ ...unit, warnings:[...unitWarnings] });
+  });
+
+  if (!faction) {
+    const pageText = clean($("body").text());
+    const fallback = pageText.match(/Mots-clés de faction\s*:\s*([^]+?)(?=Mots-clés|$)/i);
+    if (fallback) faction = clean(fallback[1]).split(/[,;]/).map(clean).filter(Boolean).pop() || "";
+  }
+  const warnings = [];
+  if (!faction) warnings.push("Faction non identifiée automatiquement à partir de la page.");
+  if (!units.length) warnings.push("Aucune unité détectée à partir des blocs ALN.");
+  return {
+    title,
+    faction: faction || "Non spécifiée",
+    points: units.reduce((sum, unit) => sum + unit.points, 0),
+    units,
+    warnings,
+    sourceUrl: ""
+  };
+}
 function parseAlnHtml(html) {
   const lines = htmlToLines(html);
   const units = [];
