@@ -1,7 +1,8 @@
 const {
   resolveTopLevelEntry,
   resolveModelEntries,
-  resolveAlnModelLoadout
+  resolveAlnModelLoadout,
+  matchModelEquipmentOptions
 } = require("./catalogue-resolver");
 
 function plainRecord(value) {
@@ -90,7 +91,67 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases)
     });
 
-    const unitIssues = [];
+    // Enhancements are selected through the catalogue too. Resolve each named
+    // enhancement against the actual model options and accept it only when one
+    // and only one model in the ALN unit can own that selection.
+    const enhancementAliases = mergeRecords(settings.enhancementAliases, scoped.enhancementAliases);
+    const enhancementIssues = [];
+    for (const rawEnhancement of alnUnit.enhancements || []) {
+      const enhancementName = String(rawEnhancement || "").trim();
+      if (!enhancementName) continue;
+
+      const matchedModels = [];
+      const ambiguousModels = [];
+      for (const record of loadout.models) {
+        const match = matchModelEquipmentOptions(
+          record.model,
+          [{ name: enhancementName, count: 1 }],
+          enhancementAliases
+        );
+        if (match.matches.length === 1 && !match.unmatched.length && !match.ambiguous.length) {
+          matchedModels.push({ record, option: match.matches[0].option });
+        } else if (match.ambiguous.length) {
+          ambiguousModels.push(record.model.name);
+        }
+      }
+
+      if (matchedModels.length === 1 && ambiguousModels.length === 0) {
+        const { record, option } = matchedModels[0];
+        if (!record.selectedOptionIds.includes(option.entryId)) {
+          record.selectedOptionIds.push(option.entryId);
+          record.selectedOptionCounts[option.entryId] =
+            (record.selectedOptionCounts[option.entryId] || 0) + 1;
+        } else {
+          enhancementIssues.push({
+            code: "duplicate_enhancement",
+            unit: unitName,
+            enhancement: enhancementName,
+            model: record.model.name,
+            message: "The enhancement is already selected through another ALN equipment field."
+          });
+        }
+      } else if (matchedModels.length > 1 || ambiguousModels.length > 0) {
+        enhancementIssues.push({
+          code: "ambiguous_enhancement",
+          unit: unitName,
+          enhancement: enhancementName,
+          candidateModels: [
+            ...matchedModels.map(item => item.record.model.name),
+            ...ambiguousModels
+          ],
+          message: "The enhancement matches more than one possible model or catalogue option."
+        });
+      } else {
+        enhancementIssues.push({
+          code: "unmatched_enhancement",
+          unit: unitName,
+          enhancement: enhancementName,
+          message: "No model in this unit exposes a matching catalogue enhancement option."
+        });
+      }
+    }
+
+    const unitIssues = [...enhancementIssues];
     if (!loadout.ready) {
       if (loadout.unresolvedModels.length) {
         unitIssues.push({
@@ -127,18 +188,6 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           message: "The catalogue resolver did not mark this loadout as safe to export."
         });
       }
-    }
-
-    const enhancements = (alnUnit.enhancements || [])
-      .map(value => String(value || "").trim())
-      .filter(Boolean);
-    if (enhancements.length) {
-      unitIssues.push({
-        code: "enhancements_not_supported",
-        unit: unitName,
-        details: enhancements,
-        message: "Enhancements are retained from ALN but are not yet mapped to catalogue selections."
-      });
     }
 
     const optionNames = new Map();
