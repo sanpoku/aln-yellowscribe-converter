@@ -483,10 +483,18 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
   assert.deepEqual(parsed.units.map(item => item.name), cards.map(item => item.name));
   assert.deepEqual(parsed.units.slice(3, 5).map(item => item.modelCounts), [[10, 1], [10, 1]]);
   assert.deepEqual(parsed.units[3].modelEquipment, [
-    { modelName:"Heavy Weapon Platform", equipment:"Shuriken cannon" }
+    {
+      modelName:"Heavy Weapon Platform",
+      equipment:"Shuriken cannon",
+      items:[{ name:"Shuriken cannon", count:1 }]
+    }
   ]);
   assert.deepEqual(parsed.units[4].modelEquipment, [
-    { modelName:"Serpent's scale platform", equipment:"Serpent shield" }
+    {
+      modelName:"Serpent's scale platform",
+      equipment:"Serpent shield",
+      items:[{ name:"Serpent shield", count:1 }]
+    }
   ]);
 });
 
