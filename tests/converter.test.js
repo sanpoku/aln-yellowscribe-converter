@@ -1393,3 +1393,74 @@ test("Death Guard ALN composition aliases reject over-allocation of a generic sq
   assert.equal(loadout.ready,false);
   assert.ok(loadout.unresolvedModels.some(item=>item.reason.includes("exceeds the remaining ALN source-row count")));
 });
+
+
+test("French ALN melee weapon resolves to an English catalogue option by exact weapon profile", () => {
+  const { matchModelEquipmentOptions } = require("../catalogue-resolver");
+  const model={
+    name:"Plague Marine",
+    entryId:"unit::marine",
+    directOptions:[{
+      name:"Plague knives",
+      entryId:"unit::marine::knives",
+      profiles:[{
+        name:"Plague knives",
+        typeName:"Melee Weapons",
+        characteristics:{Range:"Melee",A:"3",WS:"3+",S:"4",AP:"0",D:"1"}
+      }]
+    }],
+    selectionGroups:[]
+  };
+  const result=matchModelEquipmentOptions(model,[{
+    name:"Couteau de la Peste",
+    count:9
+  }],{},{
+    "couteau de la peste":{
+      name:"Couteau de la Peste",
+      Range:"Mêlée",
+      A:"3",
+      BSWS:"3+",
+      S:"4",
+      AP:"0",
+      D:"1",
+      weaponType:"melee"
+    }
+  });
+  assert.equal(result.unmatched.length,0);
+  assert.equal(result.ambiguous.length,0);
+  assert.deepEqual(result.selectedOptionIds,["unit::marine::knives"]);
+  assert.deepEqual(result.selectedOptionCounts,{"unit::marine::knives":9});
+});
+
+test("ALN weapon profile matching refuses catalogue options with identical weapon statistics", () => {
+  const { matchModelEquipmentOptions } = require("../catalogue-resolver");
+  const profile={
+    typeName:"Ranged Weapons",
+    characteristics:{Range:"12",A:"1",BS:"3+",S:"4",AP:"0",D:"1"}
+  };
+  const model={
+    name:"Plague Marine",
+    entryId:"unit::marine",
+    directOptions:[
+      {name:"Weapon A",entryId:"weapon-a",profiles:[profile]},
+      {name:"Weapon B",entryId:"weapon-b",profiles:[profile]}
+    ],
+    selectionGroups:[]
+  };
+  const result=matchModelEquipmentOptions(model,[{name:"Pistolet inconnu",count:1}],{},{
+    "pistolet inconnu":{
+      name:"Pistolet inconnu",
+      Range:"12",
+      A:"1",
+      BSWS:"3+",
+      S:"4",
+      AP:"0",
+      D:"1"
+    }
+  });
+  assert.deepEqual(result.selectedOptionIds,[]);
+  assert.deepEqual(result.ambiguous,[{
+    sourceName:"Pistolet inconnu",
+    candidateEntryIds:["weapon-a","weapon-b"]
+  }]);
+});
