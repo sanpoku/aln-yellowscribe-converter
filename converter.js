@@ -77,6 +77,9 @@ function extractAlnListJson(html) {
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
     const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
     if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+    const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+    const warlordLabel = warlordMatch ? warlordMatch[1] : "";
+    if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
     const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
     const roleLabel = leaderMatch ? leaderMatch[1] : "";
     if (leaderMatch) name = name.slice(leaderMatch[0].length).trim();
@@ -88,6 +91,8 @@ function extractAlnListJson(html) {
       sourceName,
       roleLabel,
       isLeader: Boolean(leaderMatch),
+      warlordLabel,
+      isWarlord: Boolean(warlordMatch),
       models: modelCounts.reduce((sum, n) => sum + n, 0),
       modelCounts,
       copies
@@ -208,6 +213,8 @@ function extractAlnListJson(html) {
       sourceName: parsedHeading.sourceName,
       roleLabel: parsedHeading.roleLabel,
       isLeader: parsedHeading.isLeader,
+      warlordLabel: parsedHeading.warlordLabel,
+      isWarlord: parsedHeading.isWarlord,
       models: parsedHeading.models,
       modelCounts: parsedHeading.modelCounts,
       modelBreakdown,
