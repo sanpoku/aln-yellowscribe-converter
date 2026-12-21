@@ -311,10 +311,10 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
           </table></div>
         </div>
         <div class="options">
-          Equipement<p> : Shuriken catapult (10), Close combat weapon (10)</p>
-          Aptitudes<p> : Fleet of Foot, Crewed Platform, Battle Focus</p>
-          Mots-clés<p> : Aeldari, Explosives, Guardians, Guardian Defenders, Infantry, Battleline</p>
-          Mots-clés de faction<p> : Asuryani</p>
+          Equipement : Shuriken catapult (10), Close combat weapon (10)<br/>
+          Aptitudes : Fleet of Foot, Crewed Platform, Battle Focus<br/>
+          Mots-clés : Aeldari, Explosives, Guardians, Guardian Defenders, Infantry, Battleline<br/>
+          Mots-clés de faction : Asuryani
           <p class="figs">+ Heavy Weapon Platform Equipement : Shuriken cannon</p>
         </div>
       </td></tr></table>
