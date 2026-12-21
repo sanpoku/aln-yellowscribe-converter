@@ -11,29 +11,38 @@ function linkedEntryPath(link, target) {
   return `${link.id}::${target.id}`;
 }
 
-function linkedChildEntryPath(rootLink, child) {
-  if (!rootLink?.id || !child?.id) throw new Error("Root catalogue link and child entry must have IDs.");
+function parentPath(value) {
+  if (typeof value === "string" && value.trim()) return value;
+  if (value?.path) return value.path;
+  if (value?.id) return value.id;
+  throw new Error("Parent catalogue path must be provided.");
+}
+
+function linkedChildEntryPath(parent, child) {
+  const prefix = parentPath(parent);
+  if (!child?.id) throw new Error("Child entry must have an ID.");
   if (child.link) {
     if (!child.link.id || !child.link.targetId) throw new Error("Nested catalogue link must have an ID and targetId.");
-    return `${rootLink.id}::${child.link.id}::${child.link.targetId}`;
+    return `${prefix}::${child.link.id}::${child.link.targetId}`;
   }
-  return `${rootLink.id}::${child.id}`;
+  return `${prefix}::${child.id}`;
 }
 
-function linkedGroupPath(rootLink, group) {
-  if (!rootLink?.id || !group?.id) throw new Error("Root catalogue link and selection group must have IDs.");
-  return `${rootLink.id}::${group.id}`;
+function linkedGroupPath(parent, group) {
+  const prefix = parentPath(parent);
+  if (!group?.id) throw new Error("Selection group must have an ID.");
+  return `${prefix}::${group.id}`;
 }
 
-function resolveGroupOptions(rootLink, group) {
+function resolveGroupOptions(parent, group) {
   if (!Array.isArray(group?.selectionEntries)) return [];
   return group.selectionEntries.flatMap(option => {
     const links = option.entryLinks || [];
     if (links.length) {
       return links.map(link => ({
         name: link.name || option.name,
-        entryId: linkedChildEntryPath(rootLink, { id: link.targetId, link }),
-        entryGroupId: linkedGroupPath(rootLink, group),
+        entryId: linkedChildEntryPath(parent, { id: link.targetId, link }),
+        entryGroupId: linkedGroupPath(parent, group),
         from: "group",
         group: group.name || "",
         number: link.defaultAmount ?? option.defaultAmount ?? 1,
@@ -42,7 +51,7 @@ function resolveGroupOptions(rootLink, group) {
     }
     return [{
       name: option.name,
-      entryId: linkedChildEntryPath(rootLink, option),
+      entryId: linkedChildEntryPath(parent, option),
       entryGroupId: linkedGroupPath(rootLink, group),
       from: "group",
       group: group.name || "",
@@ -53,18 +62,26 @@ function resolveGroupOptions(rootLink, group) {
 }
 
 function resolveModelEntries(rootLink, unitEntry) {
+  const rootPath = parentPath(rootLink);
   return (unitEntry?.selectionEntryGroups || []).flatMap(group =>
     (group.selectionEntries || [])
       .filter(entry => entry.type === "model")
-      .map(entry => ({
-        name: entry.name,
-        entryId: linkedChildEntryPath(rootLink, entry),
-        entryGroupId: linkedGroupPath(rootLink, group),
-        from: "group",
-        group: group.name || "",
-        profiles: entry.profiles || [],
-        selectionGroups: entry.selectionEntryGroups || []
-      }))
+      .map(entry => {
+        const path = linkedChildEntryPath(rootPath, entry);
+        return {
+          name: entry.name,
+          entryId: path,
+          entryGroupId: linkedGroupPath(rootPath, group),
+          from: "group",
+          group: group.name || "",
+          profiles: entry.profiles || [],
+          selectionGroups: (entry.selectionEntryGroups || []).map(childGroup => ({
+            ...childGroup,
+            entryGroupId: linkedGroupPath(path, childGroup),
+            options: resolveGroupOptions(path, childGroup)
+          }))
+        };
+      })
   );
 }
 
@@ -106,6 +123,7 @@ module.exports = {
   linkedEntryPath,
   linkedChildEntryPath,
   linkedGroupPath,
+  parentPath,
   findCatalogueEntry,
   resolveTopLevelEntry,
   resolveGroupOptions,
