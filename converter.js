@@ -40,8 +40,8 @@ function parseWeapon(line) {
   return { name: ranged[1].trim(), Range: ranged[2], A: ranged[3], BSWS: ranged[4], S: ranged[5], AP: ranged[6], D: ranged[7], Keywords: (ranged[8] || "-").trim() || "-" };
 }
 function parseUnitCount(name) {
-  const match = name.match(/\((\d+)\)\s*$/);
-  return match ? Number(match[1]) : 1;
+  const match = String(name || "").match(/\\((\\d+(?:\\s*\\+\\s*\\d+)*)\\)\\s*$/);
+  return match ? match[1].split("+").reduce((sum, value) => sum + Number(value.trim()), 0) : 1;
 }
 function parseUnitHeading(line) {
   const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
@@ -230,7 +230,7 @@ const DARK_ANGELS_CATALOGUE = {
     "Redemptor Dreadnought": { entryId: "fcb6-80ca-22a-4771::1d94-b3c8-9205-827e", type: "model" }
   }
 };
-const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+\)\s*$/, "").trim();
+const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\\s*\\(\\d+(?:\\s*\\+\\s*\\d+)*\\)\\s*$/, "").trim();
 
 
 const AELDARI_CATALOGUE = {
@@ -267,7 +267,7 @@ const AELDARI_CATALOGUE = {
     "Guardian Defenders": {
       entryId: "db9e-df49-2d53-3dca::e78a-4442-4ed2-66bf", type: "unit",
       models: [
-        { name: "Guardian Defender", entryId: "db9e-df49-2d53-3dca::aadc-3bf5-718f-9b32", count: "all", base: "28.5mm", stats: { M:"7\"", T:"3", Sv:"4+", W:"1", LD:"7+", OC:"2" },
+        { name: "Guardian Defender", entryId: "db9e-df49-2d53-3dca::aadc-3bf5-718f-9b32", count: "remaining", base: "28.5mm", stats: { M:"7\"", T:"3", Sv:"4+", W:"1", LD:"7+", OC:"2" },
           upgrades: [
             { name: "Close Combat Weapon", entryId: "db9e-df49-2d53-3dca::f515-8430-b8a2-dd5a::64b1-a3d5-740d-f277", count:"remaining", profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"1",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}} },
             { name: "Shuriken Catapult", entryId: "db9e-df49-2d53-3dca::db7f-7f6f-0b42-82cc::2860-d055-342e-9ad5", count:"remaining", profile:{typeName:"Ranged Weapons",characteristics:{Range:"18\"",A:"2",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault"}} }
