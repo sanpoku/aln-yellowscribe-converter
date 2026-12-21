@@ -174,3 +174,30 @@ test("Death Guard resolver handles direct Plague Marine models and grouped speci
   assert.equal(models[1].directOptions[0].entryId, unitPath + "::cb44-b5c1-d177-026b::a814-bef0-d765-743::2ed3-59c9-6960-a147::bc73-389d-4684-51f");
   assert.equal(models[1].directOptions[0].from, "entry");
 });
+
+test("catalogue resolver preserves composite paths for models nested in subgroup hierarchies", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const unitPath = "root-link::unit-target";
+  const nested = {
+    selectionEntryGroups: [{
+      id: "outer-group",
+      name: "Squad options",
+      selectionEntryGroups: [{
+        id: "inner-group",
+        name: "Specialists",
+        selectionEntries: [{
+          id: "special-model",
+          name: "Special Weapon Marine",
+          type: "model",
+          profiles: []
+        }]
+      }]
+    }]
+  };
+  const models = resolveModelEntries(unitPath, nested);
+  assert.equal(models.length, 1);
+  assert.equal(models[0].entryId, "root-link::unit-target::outer-group::inner-group::special-model");
+  assert.equal(models[0].entryGroupId, "root-link::unit-target::outer-group::inner-group");
+  assert.equal(models[0].from, "group");
+  assert.equal(models[0].group, "Specialists");
+});
