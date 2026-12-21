@@ -287,6 +287,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const catalogueModels = Array.isArray(models) ? models : [];
   const modelAliases = options.modelAliases || {};
   const equipmentAliases = options.equipmentAliases || {};
+  const equipmentProfileAliases = options.equipmentProfileAliases || {};
   const unitEquipmentAssignments = { ...(options.unitEquipmentAssignments || {}) };
   const modelCompositionAliases = options.modelCompositionAliases || {};
   const result = {
@@ -306,6 +307,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       equipmentProfilesByName[key] = null;
     } else if (!(key in equipmentProfilesByName)) {
       equipmentProfilesByName[key] = weapon;
+    }
+  }
+  for (const [equipmentName,weaponName] of Object.entries(equipmentProfileAliases)) {
+    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(weaponName)];
+    if (weaponProfile) {
+      equipmentProfilesByName[normalizeCatalogueName(equipmentName)] = weaponProfile;
     }
   }
   function matchOptions(model,itemList) {
