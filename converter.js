@@ -239,7 +239,7 @@ function buildRosterXml(data) {
     const catalogueUnit = DARK_ANGELS_CATALOGUE.units[canonical];
     if (!catalogueUnit) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);
 
-    const inSv = String(unit.stats.InvSv || (String(unit.stats.SV || "").includes("/") ? String(unit.stats.SV).split("/")[1] : "")).replace(/\\+{2}$/, "+");
+    const inSv = String(unit.stats.InvSv || (String(unit.stats.SV || "").includes("/") ? String(unit.stats.SV).split("/")[1] : "")).replace(/\+{2}$/, "+");
     const unitProfile = canonical === "Deathwing Knights" ? "" : profile(unit.name, "Unit", {
       M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
       T: unit.stats.T,
