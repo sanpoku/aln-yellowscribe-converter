@@ -1186,7 +1186,7 @@ test("ALN loadout resolver enforces required and exclusive catalogue wargear gro
 
 test("ALN div.nom and nested escouade headings parse the real Death Guard markup", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = \`
+  const html = `
     <html><head><title>Death Guard : Test v11</title></head><body>
       <table><tr><td>
         <div class="nom">[Seigneur de Guerre]<span class="escouade">Seigneur de la Virulence </span></div>
@@ -1232,7 +1232,7 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
           <div class="figs"><span class="libelle">Champion de la Peste</span><i>Equipement</i> : Fusil à plasma, Couteaux de la Peste, Gantelet énergétique</div>
         </div>
       </td></tr></table>
-    </body></html>\`;
+    </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.faction,"Death Guard");
   assert.equal(parsed.units.length,2);
