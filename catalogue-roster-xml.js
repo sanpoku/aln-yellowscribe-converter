@@ -179,10 +179,31 @@ function buildResolvedRosterXml({ pack, title, units, forceEntryName, forceName,
     '"><selections>' + unitXml + '</selections></force></forces></roster>';
 }
 
+
+async function buildResolvedRosterArchive(options = {}) {
+  const JSZip = require("jszip");
+  const xml = buildResolvedRosterXml(options);
+  const baseName = String(options.title || "Liste ALN")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9_-]+/gi,"_")
+    .replace(/^_+|_+$/g,"")
+    .slice(0,60) || "Roster";
+  const zip = new JSZip();
+  zip.file(baseName + ".ros",xml);
+  const buffer = await zip.generateAsync({
+    type:"nodebuffer",
+    compression:"DEFLATE",
+    compressionOptions:{level:8}
+  });
+  return { buffer, filename:baseName + ".rosz", xml };
+}
+
 module.exports = {
   renderProfile,
   renderAbilityName,
   renderCategories,
   renderResolvedUnit,
-  buildResolvedRosterXml
+  buildResolvedRosterXml,
+  buildResolvedRosterArchive
 };
