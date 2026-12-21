@@ -45,3 +45,14 @@ An isolated parser, `extractAlnListJson`, now reads the ALN unit-card structure 
 The public request path still uses the established `parseAlnHtml` parser. The structural extractor has not been selected for production because it still needs validation against a broader set of ALN list layouts and a side-by-side comparison with the current parser.
 
 The catalogue resolver also accepts optional catalogue collections to recover profiles attached to linked wargear targets, including equipment chosen on individual models. This is a reusable serialization capability; it does not supply or redistribute faction rules data.
+
+### Additional ALN layouts covered by the experimental parser
+
+Public ALN examples from Aeldari, Drukhari and Adeptus Astartes lists show a few meaningful variations that are now represented in regression tests:
+
+- model add-ons may be labelled with or without a leading `+`;
+- attached leaders may be headed `Meneur : Name` and must resolve by the underlying unit name while retaining the leader marker;
+- `Optimisations` may follow the faction keywords and must not be merged into the faction name;
+- weapon tables may contain non-numeric hit labels such as `N/A`, mixed dice expressions, or separate melee rows.
+
+The experimental extractor now retains the original heading, normalized leader name/role, model-specific equipment and enhancement text. These are parser findings only; the public export path remains unchanged until actual roster conversion tests prove that the parsed fields map correctly to catalogue selections.
