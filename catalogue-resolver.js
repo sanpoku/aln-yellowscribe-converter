@@ -135,6 +135,69 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
   return [...directModels, ...groupedModels];
 }
 
+
+function normalizeCatalogueName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Match ALN equipment names to options available on a single resolved model.
+ * The caller supplies French/English aliases explicitly; fuzzy partial matches
+ * are intentionally avoided because choosing the wrong wargear silently would
+ * create an invalid roster.
+ */
+function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
+  const available = [];
+  function visitGroups(groups) {
+    for (const group of groups || []) {
+      available.push(...(group.options || []));
+      visitGroups(group.selectionGroups || []);
+    }
+  }
+  available.push(...(model?.directOptions || []));
+  visitGroups(model?.selectionGroups || []);
+
+  const result = {
+    selectedOptionIds: [],
+    matches: [],
+    unmatched: [],
+    ambiguous: []
+  };
+  for (const item of requestedItems || []) {
+    const sourceName = String(item?.name || "").trim();
+    if (!sourceName) continue;
+    const alias = aliases[sourceName] || sourceName;
+    const target = normalizeCatalogueName(alias);
+    const candidates = available.filter(option =>
+      normalizeCatalogueName(option.name) === target
+    );
+    if (candidates.length === 1) {
+      result.matches.push({
+        sourceName,
+        option: candidates[0],
+        count: Number.isInteger(item.count) && item.count > 0 ? item.count : 1
+      });
+      if (!result.selectedOptionIds.includes(candidates[0].entryId)) {
+        result.selectedOptionIds.push(candidates[0].entryId);
+      }
+    } else if (candidates.length > 1) {
+      result.ambiguous.push({
+        sourceName,
+        candidateEntryIds: candidates.map(option => option.entryId)
+      });
+    } else {
+      result.unmatched.push(sourceName);
+    }
+  }
+  return result;
+}
+
 function findCatalogueEntry(catalogues, targetId) {
   if (!Array.isArray(catalogues) || !targetId) return null;
   const collectionKeys = [
@@ -189,5 +252,7 @@ module.exports = {
   findCatalogueEntry,
   resolveTopLevelEntry,
   resolveGroupOptions,
-  resolveModelEntries
+  resolveModelEntries,
+  normalizeCatalogueName,
+  matchModelEquipmentOptions
 };
