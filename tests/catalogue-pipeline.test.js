@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { matchModelEquipmentOptions } = require("../catalogue-resolver");
 
 function makePack(options = {}) {
   return {
@@ -139,4 +140,58 @@ test("generic ALN pipeline blocks ambiguous enhancements available on multiple m
   );
   assert.equal(result.ready, false);
   assert.equal(result.issues.some(issue => issue.code === "ambiguous_enhancement"), true);
+});
+
+
+test("equipment resolver prefers a unique standalone option over the same linked item inside a composite option", () => {
+  const model = {
+    directOptions: [],
+    selectionGroups: [{
+      name: "Wargear 3",
+      options: [
+        {
+          name: "Boltgun",
+          entryId: "composite-boltgun",
+          parentOptionName: "Boltgun, Icon of Despair (Aura)",
+          parentOptionId: "composite-option"
+        },
+        {
+          name: "Boltgun",
+          entryId: "standalone-boltgun",
+          parentOptionName: "Boltgun",
+          parentOptionId: "standalone-option"
+        }
+      ],
+      selectionGroups: []
+    }]
+  };
+  const result = matchModelEquipmentOptions(
+    model,
+    [{ name: "Plague Boltgun", count: 4 }],
+    { "Plague Boltgun": "Boltgun" }
+  );
+  assert.equal(result.matches.length, 1);
+  assert.equal(result.matches[0].option.entryId, "standalone-boltgun");
+  assert.deepEqual(result.unmatched, []);
+  assert.deepEqual(result.ambiguous, []);
+});
+
+test("equipment resolver keeps duplicate standalone parent options ambiguous", () => {
+  const model = {
+    directOptions: [],
+    selectionGroups: [{
+      options: [
+        { name: "Boltgun", entryId: "boltgun-a", parentOptionName: "Boltgun" },
+        { name: "Boltgun", entryId: "boltgun-b", parentOptionName: "Boltgun" }
+      ],
+      selectionGroups: []
+    }]
+  };
+  const result = matchModelEquipmentOptions(
+    model,
+    [{ name: "Plague Boltgun", count: 4 }],
+    { "Plague Boltgun": "Boltgun" }
+  );
+  assert.equal(result.matches.length, 0);
+  assert.equal(result.ambiguous.length, 1);
 });
