@@ -342,8 +342,13 @@ function makeUpgradeXml(upgrade, count, fallbackWeapons = []) {
 }
 
 function buildRosterXml(data) {
-  const faction = String(data.faction || "");
-  const catalogue = /aeldari|aldari|eldar|asuryani/i.test(faction) ? AELDARI_CATALOGUE : DARK_ANGELS_CATALOGUE;
+  const faction = String(data.faction || "").trim();
+  const isAeldari = /aeldari|aldari|eldar|asuryani/i.test(faction);
+  const isDarkAngels = /dark\\s*angels|anges\\s*de\\s*la\\s*mort/i.test(faction);
+  if (!isAeldari && !isDarkAngels) {
+    throw new Error("Faction non prise en charge pour le moment : " + (faction || "non identifiée") + ". Les catalogues actuellement validés sont Aeldari et Dark Angels.");
+  }
+  const catalogue = isAeldari ? AELDARI_CATALOGUE : DARK_ANGELS_CATALOGUE;
   const total = data.units.reduce((sum, u) => sum + u.points, 0);
   const unitSelections = data.units.map(unit => {
     const canonical = canonicalUnitName(unit.name).replace(/\s*:\s*$/, "");
