@@ -268,15 +268,21 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         });
         continue;
       }
+      const existing = modelCounts.get(model.entryId);
+      if (existing?.stats && row.stats && JSON.stringify(existing.stats) !== JSON.stringify(row.stats)) {
+        result.warnings.push("Conflicting ALN stat profiles were found for " + model.name + ".");
+      }
       modelCounts.set(model.entryId, {
         model,
-        count:(modelCounts.get(model.entryId)?.count || 0) + row.count
+        count:(existing?.count || 0) + row.count,
+        stats:existing?.stats || row.stats || null
       });
     }
   } else if (catalogueModels.length === 1 && Number.isInteger(alnUnit?.models) && alnUnit.models > 0) {
     modelCounts.set(catalogueModels[0].entryId, {
       model:catalogueModels[0],
-      count:alnUnit.models
+      count:alnUnit.models,
+      stats:alnUnit.stats || null
     });
   } else {
     result.unresolvedModels.push({
@@ -292,10 +298,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const perModel = new Map();
-  for (const {model,count} of modelCounts.values()) {
+  for (const {model,count,stats} of modelCounts.values()) {
     perModel.set(model.entryId, {
       model,
       number:count,
+      stats:stats || null,
       selectedOptionIds:[],
       selectedOptionCounts:{}
     });
