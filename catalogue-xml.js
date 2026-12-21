@@ -19,16 +19,16 @@ function numberAttr($node, name) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function parseProfiles($node) {
+function parseProfiles($node, $) {
   return $node.children("profiles").first().children("profile").toArray().flatMap(node => {
-    const $profile = cheerio.load(node, { xml: { xmlMode: true } }).root().children().first();
+    const $profile = $(node);
     const typeName = attr($profile, "typeName");
     // Ability descriptions can contain source rules prose. They are deliberately
     // excluded; the ALN parser supplies ability names and no prose is copied here.
     if (!PROFILE_TYPES.has(typeName)) return [];
     const characteristics = {};
     $profile.children("characteristics").first().children("characteristic").each((_, characteristic) => {
-      const $characteristic = cheerio.load(characteristic, { xml: { xmlMode: true } }).root().children().first();
+      const $characteristic = $(characteristic);
       const name = attr($characteristic, "name");
       if (name) characteristics[name] = $characteristic.text().trim();
     });
@@ -41,8 +41,8 @@ function parseProfiles($node) {
   });
 }
 
-function parseEntryLink(node) {
-  const $link = cheerio.load(node, { xml: { xmlMode: true } }).root().children().first();
+function parseEntryLink(node, $) {
+  const $link = $(node);
   const link = {
     id: attr($link, "id"),
     name: attr($link, "name"),
@@ -54,36 +54,36 @@ function parseEntryLink(node) {
   return link;
 }
 
-function parseCollection($node, containerName, itemName, parser) {
+function parseCollection($node, containerName, itemName, parser, $) {
   const $container = $node.children(containerName).first();
   if (!$container.length) return [];
-  return $container.children(itemName).toArray().map(parser);
+  return $container.children(itemName).toArray().map(node => parser(node, $));
 }
 
-function parseEntry(node) {
-  const $entry = cheerio.load(node, { xml: { xmlMode: true } }).root().children().first();
+function parseEntry(node, $) {
+  const $entry = $(node);
   const result = {
     id: attr($entry, "id"),
     name: attr($entry, "name"),
     type: attr($entry, "type") || "upgrade",
-    profiles: parseProfiles($entry),
-    selectionEntries: parseCollection($entry, "selectionEntries", "selectionEntry", parseEntry),
-    selectionEntryGroups: parseCollection($entry, "selectionEntryGroups", "selectionEntryGroup", parseGroup),
-    entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink)
+    profiles: parseProfiles($entry, $),
+    selectionEntries: parseCollection($entry, "selectionEntries", "selectionEntry", parseEntry, $),
+    selectionEntryGroups: parseCollection($entry, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
+    entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink, $)
   };
   const amount = numberAttr($entry, "defaultAmount");
   if (amount !== undefined) result.defaultAmount = amount;
   return result;
 }
 
-function parseGroup(node) {
-  const $group = cheerio.load(node, { xml: { xmlMode: true } }).root().children().first();
+function parseGroup(node, $) {
+  const $group = $(node);
   const result = {
     id: attr($group, "id"),
     name: attr($group, "name"),
-    selectionEntries: parseCollection($group, "selectionEntries", "selectionEntry", parseEntry),
-    selectionEntryGroups: parseCollection($group, "selectionEntryGroups", "selectionEntryGroup", parseGroup),
-    entryLinks: parseCollection($group, "entryLinks", "entryLink", parseEntryLink)
+    selectionEntries: parseCollection($group, "selectionEntries", "selectionEntry", parseEntry, $),
+    selectionEntryGroups: parseCollection($group, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
+    entryLinks: parseCollection($group, "entryLinks", "entryLink", parseEntryLink, $)
   };
   const defaultSelectionEntryId = attr($group, "defaultSelectionEntryId");
   if (defaultSelectionEntryId) result.defaultSelectionEntryId = defaultSelectionEntryId;
@@ -106,11 +106,11 @@ function parseCatalogueXml(xml) {
     gameSystemId: attr($catalogue, "gameSystemId"),
     gameSystemRevision: attr($catalogue, "gameSystemRevision"),
     library: attr($catalogue, "library") === "true",
-    entryLinks: parseCollection($catalogue, "entryLinks", "entryLink", parseEntryLink),
-    selectionEntries: parseCollection($catalogue, "selectionEntries", "selectionEntry", parseEntry),
-    selectionEntryGroups: parseCollection($catalogue, "selectionEntryGroups", "selectionEntryGroup", parseGroup),
-    sharedSelectionEntries: parseCollection($catalogue, "sharedSelectionEntries", "selectionEntry", parseEntry),
-    sharedSelectionEntryGroups: parseCollection($catalogue, "sharedSelectionEntryGroups", "selectionEntryGroup", parseGroup)
+    entryLinks: parseCollection($catalogue, "entryLinks", "entryLink", parseEntryLink, $),
+    selectionEntries: parseCollection($catalogue, "selectionEntries", "selectionEntry", parseEntry, $),
+    selectionEntryGroups: parseCollection($catalogue, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
+    sharedSelectionEntries: parseCollection($catalogue, "sharedSelectionEntries", "selectionEntry", parseEntry, $),
+    sharedSelectionEntryGroups: parseCollection($catalogue, "sharedSelectionEntryGroups", "selectionEntryGroup", parseGroup, $)
   };
   if (!result.id || !result.gameSystemId) {
     throw new Error("BattleScribe catalogue is missing its catalogue ID or game-system ID.");
