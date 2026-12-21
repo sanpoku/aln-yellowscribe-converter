@@ -1,0 +1,95 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+
+function makePack() {
+  return {
+    rootCatalogue: {
+      id: "root-cat",
+      name: "Example Faction",
+      entryLinks: [{
+        id: "hero-link",
+        name: "Example Hero",
+        targetId: "hero-entry"
+      }]
+    },
+    catalogues: [{
+      sharedSelectionEntries: [{
+        id: "hero-entry",
+        name: "Example Hero",
+        type: "model",
+        profiles: [],
+        selectionEntries: [],
+        selectionEntryGroups: [],
+        entryLinks: []
+      }]
+    }],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+}
+
+function makeUnit(overrides = {}) {
+  return {
+    name: "Example Hero",
+    sourceName: "Example Hero",
+    models: 1,
+    modelBreakdown: [{
+      name: "Example Hero",
+      count: 1,
+      stats: { M: "6", T: "4", SV: "3+", W: "5", LD: "6+", OC: "1" }
+    }],
+    weapons: [],
+    equipmentItems: [],
+    modelEquipment: [],
+    enhancements: [],
+    points: 100,
+    isWarlord: false,
+    ...overrides
+  };
+}
+
+test("generic ALN pipeline resolves a matching catalogue model without faction-specific mappings", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit()] },
+    makePack()
+  );
+  assert.equal(result.ready, true);
+  assert.equal(result.issues.length, 0);
+  assert.equal(result.resolvedUnits.length, 1);
+  assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
+  assert.deepEqual(result.reports[0].models, [{
+    name: "Example Hero",
+    count: 1,
+    equipment: []
+  }]);
+});
+
+test("generic ALN pipeline supports explicit unit-name aliases", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ name: "Héros d'exemple", sourceName: "Héros d'exemple" })] },
+    makePack(),
+    { unitAliases: { "Héros d'exemple": "Example Hero" } }
+  );
+  assert.equal(result.ready, true);
+  assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
+});
+
+test("generic ALN pipeline blocks unknown units instead of inventing catalogue IDs", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ name: "Unknown Unit", sourceName: "Unknown Unit" })] },
+    makePack()
+  );
+  assert.equal(result.ready, false);
+  assert.equal(result.resolvedUnits.length, 0);
+  assert.equal(result.issues[0].code, "unit_not_found");
+});
+
+test("generic ALN pipeline blocks enhancements until they have an explicit catalogue mapping", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ enhancements: ["Example Enhancement"] })] },
+    makePack()
+  );
+  assert.equal(result.ready, false);
+  assert.equal(result.resolvedUnits.length, 0);
+  assert.equal(result.issues.some(issue => issue.code === "enhancements_not_supported"), true);
+});
