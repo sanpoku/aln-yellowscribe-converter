@@ -29,7 +29,7 @@ function parseStatLine(line) {
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
-  const re = /^(.*?)\s+(Mêlée|Melee|\d+\")\s+(\d+|D\d+(?:[+-]\d+)?)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i;
+  const re = /^(.*?)\s+(Mêlée|Melee|\d+)\s+(\d+|D\d+(?:[+-]\d+)?)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i;
   const m = line.match(re);
   if (!m || !m[1].trim()) return null;
   return { name:m[1].trim(), Range:/mêlée|melee/i.test(m[2]) ? "Mêlée" : m[2], A:m[3], BSWS:m[4], S:m[5], AP:m[6], D:m[7], Keywords:(m[8] || "-").trim() || "-" };
@@ -41,9 +41,12 @@ function parseUnitCount(name) {
 function parseUnitHeading(line) {
   const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
   if (!m || !m[1].trim()) return null;
+  const copiesMatch = m[1].match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
+  const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
   const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").trim();
   const points = Number(m[2].replace(/[\s,]/g, ""));
-  if (!name || !Number.isFinite(points) || points > 10000) return null;
+  if (!name || !Number.isFinite(points) || points > 10000 || copies < 1 || copies > 20) return null;
+  return { name, points, copies };
   return { name, points };
 }
 function parseAlnHtml(html) {
@@ -88,10 +91,11 @@ function parseAlnHtml(html) {
     if (!weapons.length) unitWarnings.push("Aucune arme détectée dans le profil ALN.");
     if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
     const unitName = s.heading.name.replace(/\s+\[.*\]$/, "");
-    units.push({
+    const parsedUnit = {
       name: unitName, points:s.heading.points, models:parseUnitCount(unitName), category:s.category,
       stats:s.stats, weapons, abilities:[...new Set(abilities)], equipment, keywords:[...new Set(keywords)], warnings:unitWarnings
-    });
+    };
+    for (let copy=0; copy<s.heading.copies; copy++) units.push({ ...parsedUnit, warnings:[...unitWarnings] });
   }
   if (!faction) {
     const factionLine = lines.find(x => /^Mots-clés de faction\s*:/i.test(x));
