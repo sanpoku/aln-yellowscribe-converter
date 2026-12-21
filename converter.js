@@ -344,7 +344,7 @@ function makeUpgradeXml(upgrade, count, fallbackWeapons = []) {
 function buildRosterXml(data) {
   const faction = String(data.faction || "").trim();
   const isAeldari = /aeldari|aldari|eldar|asuryani/i.test(faction);
-  const isDarkAngels = /dark\\s*angels|anges\\s*de\\s*la\\s*mort/i.test(faction);
+  const isDarkAngels = /dark\s*angels|anges\s*de\s*la\s*mort/i.test(faction);
   if (!isAeldari && !isDarkAngels) {
     throw new Error("Faction non prise en charge pour le moment : " + (faction || "non identifiée") + ". Les catalogues actuellement validés sont Aeldari et Dark Angels.");
   }
