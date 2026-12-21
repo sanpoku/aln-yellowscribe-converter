@@ -853,7 +853,10 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
     {
       name:"Plague Champion",
       entryId:"unit::champion",
-      directOptions:[{ name:"Plague pistol", entryId:"unit::champion::pistol", profiles:[{name:"Plague pistol",typeName:"Ranged Weapons"}] }],
+      directOptions:[
+        { name:"Plague pistol", entryId:"unit::champion::pistol", profiles:[{name:"Plague pistol",typeName:"Ranged Weapons"}] },
+        { name:"Plague knives", entryId:"unit::champion::knives", profiles:[{name:"Plague knives",typeName:"Melee Weapons"}] }
+      ],
       selectionGroups:[]
     },
     {
@@ -873,7 +876,10 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
     equipmentItems:[{ name:"Couteaux de la Peste", count:9 }],
     modelEquipment:[{
       modelName:"Champion de la Peste",
-      items:[{ name:"Pistolet à plasma", count:1 }]
+      items:[
+        { name:"Pistolet à plasma", count:1 },
+        { name:"Couteaux de la Peste", count:1 }
+      ]
     }]
   };
   const loadout = resolveAlnModelLoadout(models,alnUnit,{
@@ -889,7 +895,7 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
     ["Plague Champion",1],
     ["Plague Marine",9]
   ]);
-  assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::champion::pistol":1});
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::champion::pistol":1,"unit::champion::knives":1});
   assert.deepEqual(loadout.models[1].selectedOptionCounts,{"unit::marine::knives":9});
 
   const championXml = serializeResolvedModel(loadout.models[0].model,{
@@ -905,7 +911,7 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
     renderProfile:profile=>'<profile name="' + profile.name + '"/>'
   });
   assert.match(championXml,/name="Plague pistol"[^>]*number="1"/);
-  assert.doesNotMatch(championXml,/Plague knives/);
+  assert.match(championXml,/name="Plague knives"[^>]*number="1"/);
   assert.match(marinesXml,/name="Plague knives"[^>]*number="9"/);
   assert.doesNotMatch(marinesXml,/Plague pistol/);
 });
