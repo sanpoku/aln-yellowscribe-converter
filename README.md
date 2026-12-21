@@ -136,4 +136,4 @@ Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header 
 }
 ```
 
-The generic pipeline deliberately blocks unsupported enhancements and any unmatched or ambiguous wargear. This API is an experimental route on the development branch; the public ALN conversion path and live Render deployment remain unchanged. The uploaded catalogue pack is used only for that request and is not stored by ArmyBridge.
+The web interface now exposes a separate universal catalogue panel. It can inspect the ZIP, preview each ALN-to-catalogue unit/model/equipment match, and enable ROSZ download only when the complete roster resolves safely. The mapping JSON is entered in the optional interface field. The generic pipeline deliberately blocks unsupported enhancements and any unmatched or ambiguous wargear. This is an experimental route on the development branch; the public ALN conversion path and live Render deployment remain unchanged. The uploaded catalogue pack is used only for that request and is not stored by ArmyBridge.
