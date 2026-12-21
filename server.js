@@ -2,7 +2,10 @@ const express = require("express");
 const cheerio = require("cheerio");
 const JSZip = require("jszip");
 const crypto = require("crypto");
-const { parseAlnHtml, buildRosterXml } = require("./converter");
+const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converter");
+const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
+const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
+const { buildResolvedRosterArchive } = require("./catalogue-roster-xml");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
@@ -18,7 +21,7 @@ function validAlnUrl(value) {
   return url;
 }
 
-async function loadList(value) {
+async function loadAlnHtml(value) {
   const url = validAlnUrl(value);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
@@ -33,15 +36,126 @@ async function loadList(value) {
     if (html.length > 3_000_000) throw new Error("La page ALN dépasse la taille maximale autorisée.");
     const $ = cheerio.load(html);
     const pageTitle = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
-    const parsed = parseAlnHtml(html);
-    parsed.title = pageTitle;
-    parsed.sourceUrl = url.href;
-    return parsed;
+    return { html, pageTitle, url };
   } catch (error) {
     if (error.name === "AbortError") throw new Error("ALN met trop de temps à répondre. Réessaie dans un instant.");
     throw error;
   } finally { clearTimeout(timer); }
 }
+
+async function loadList(value) {
+  const { html, pageTitle, url } = await loadAlnHtml(value);
+  const parsed = parseAlnHtml(html);
+  parsed.title = pageTitle;
+  parsed.sourceUrl = url.href;
+  return parsed;
+}
+
+async function loadStructuralList(value) {
+  const { html, url } = await loadAlnHtml(value);
+  const parsed = extractAlnListJson(html);
+  parsed.sourceUrl = url.href;
+  return parsed;
+}
+
+const catalogueArchiveUpload = express.raw({
+  type: ["application/zip", "application/x-zip-compressed", "application/octet-stream"],
+  limit: "25mb"
+});
+
+function readCatalogueConfig(req) {
+  const raw = req.headers["x-armybridge-config"];
+  if (!raw) return {};
+  if (Buffer.byteLength(raw, "utf8") > 8192) {
+    throw new Error("The X-ArmyBridge-Config header exceeds the 8 KB limit.");
+  }
+  let config;
+  try { config = JSON.parse(raw); }
+  catch { throw new Error("The X-ArmyBridge-Config header must contain valid JSON."); }
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    throw new Error("The X-ArmyBridge-Config header must contain a JSON object.");
+  }
+  return config;
+}
+
+async function importCatalogueFromRequest(req) {
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    throw new Error("Upload the catalogue pack as a ZIP request body.");
+  }
+  return loadCataloguePackArchive(req.body);
+}
+
+async function resolveUploadedCatalogueList(req) {
+  if (typeof req.query.url !== "string") {
+    throw new Error("The public ALN list URL is required in the url query parameter.");
+  }
+  const config = readCatalogueConfig(req);
+  const imported = await importCatalogueFromRequest(req);
+  const data = await loadStructuralList(req.query.url);
+  if (!data.units.length) {
+    throw new Error("Aucune unité exploitable n'a été détectée dans la structure ALN.");
+  }
+  const resolution = resolveAlnCatalogueUnits(data, imported.pack, config);
+  return { data, config, imported, resolution };
+}
+
+app.post("/api/catalogue/inspect", catalogueArchiveUpload, async (req, res) => {
+  try {
+    const imported = await importCatalogueFromRequest(req);
+    res.json({ ok: true, ...imported.summary });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Impossible d'importer ce catalogue." });
+  }
+});
+
+app.post("/api/catalogue/preview", catalogueArchiveUpload, async (req, res) => {
+  try {
+    const { data, imported, resolution } = await resolveUploadedCatalogueList(req);
+    res.json({
+      ok: resolution.ready,
+      title: data.title,
+      faction: data.faction,
+      points: data.points,
+      catalogue: imported.summary.catalogue,
+      gameSystem: imported.summary.gameSystem,
+      units: resolution.reports,
+      issues: resolution.issues
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Impossible d'analyser cette liste et ce catalogue." });
+  }
+});
+
+app.post("/api/catalogue/convert", catalogueArchiveUpload, async (req, res) => {
+  try {
+    const { data, config, imported, resolution } = await resolveUploadedCatalogueList(req);
+    if (!resolution.ready) {
+      return res.status(422).json({
+        error: "La liste contient des unités ou équipements qui ne peuvent pas encore être associés sans ambiguïté.",
+        catalogue: imported.summary.catalogue,
+        units: resolution.reports,
+        issues: resolution.issues
+      });
+    }
+    const archive = await buildResolvedRosterArchive({
+      pack: imported.pack,
+      title: data.title,
+      units: resolution.resolvedUnits,
+      forceEntryName: config.forceEntryName,
+      forceName: config.forceName,
+      costTypeName: config.costTypeName || "pts"
+    });
+    res.set({
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="${archive.filename}"`,
+      "Content-Length": archive.buffer.length,
+      "Cache-Control": "no-store"
+    });
+    res.send(archive.buffer);
+  } catch (error) {
+    res.status(400).json({ error: error.message || "La conversion générique a échoué." });
+  }
+});
 
 app.get("/healthz", (_req, res) => res.json({ ok: true, service: "aln-yellowscribe-converter" }));
 
