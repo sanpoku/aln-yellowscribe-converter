@@ -315,6 +315,6 @@ test("structured ALN extraction prototype recognizes unit headings from table-ce
   assert.equal(parsed.units.length, 2);
   assert.equal(parsed.units[0].name, "Avatar of Khaine");
   assert.equal(parsed.units[0].points, 250);
-  assert.equal(parsed.units[1].models, 11);
+  assert.equal(parsed.units[1].models, 5);
   assert.equal(parsed.points, 340);
 });
