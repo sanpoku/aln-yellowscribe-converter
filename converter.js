@@ -185,7 +185,9 @@ function buildRosterXml(data) {
     const parentProfiles = abilityProfiles(unit.abilities);
     const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: "+data.faction] : [])])];
     const categoryXml = categories.map(name=>`<category id="${uid()}" name="${esc(name)}" entryId="${uid()}"/>`).join("");
-    const canonical = canonicalUnitName(unit.name);\n    const catalogueEntryId = DARK_ANGELS_CATALOGUE.units[canonical];\n    if (!catalogueEntryId) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);\n    return `<selection id="${uid()}" name="${esc(canonical)}" entryId="${catalogueEntryId}" number="1" type="unit" from="entry"><profiles>${parentProfiles}</profiles><categories>${categoryXml}</categories><selections><selection id="${uid()}" name="${esc(unit.name)}" entryId="${uid()}" number="${unit.models}" type="model"><profiles>${modelProfiles}</profiles></selection></selections><costs><cost name="pts" typeId="points" value="${unit.points}"/></costs></selection>`;
+    const canonical = canonicalUnitName(unit.name);
+    const catalogueEntryId = DARK_ANGELS_CATALOGUE.units[canonical];
+    if (!catalogueEntryId) throw new Error("Unité non référencée dans le catalogue Dark Angels : " + canonical);\n    return `<selection id="${uid()}" name="${esc(canonical)}" entryId="${catalogueEntryId}" number="1" type="unit" from="entry"><profiles>${parentProfiles}</profiles><categories>${categoryXml}</categories><selections><selection id="${uid()}" name="${esc(unit.name)}" entryId="${uid()}" number="${unit.models}" type="model"><profiles>${modelProfiles}</profiles></selection></selections><costs><cost name="pts" typeId="points" value="${unit.points}"/></costs></selection>`;
   }).join("");
   const faction = esc(data.faction || "Faction inconnue");
   const rosterName = esc(data.title || "Liste ALN");
