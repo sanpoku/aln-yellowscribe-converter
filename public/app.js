@@ -119,11 +119,13 @@ function readCatalogueConfig(){
   }
   return value;
 }
-function catalogueHeaders(){
+function catalogueHeaders(includeConfig=true){
   const headers={"Content-Type":"application/zip"};
-  const config=readCatalogueConfig();
-  if(Object.keys(config).length){
-    headers["X-ArmyBridge-Config"]="uri:"+encodeURIComponent(JSON.stringify(config));
+  if(includeConfig){
+    const config=readCatalogueConfig();
+    if(Object.keys(config).length){
+      headers["X-ArmyBridge-Config"]="uri:"+encodeURIComponent(JSON.stringify(config));
+    }
   }
   return headers;
 }
@@ -146,8 +148,10 @@ function prepareCatalogueRequest(){
   if(!file)throw new Error("Sélectionne d’abord un pack de catalogue au format ZIP.");
   return {file,headers:catalogueHeaders()};
 }
-async function postCatalogue(endpoint,withListUrl){
-  const {file,headers}=prepareCatalogueRequest();
+async function postCatalogue(endpoint,withListUrl,includeConfig=true){
+  const file=currentCatalogueFile();
+  if(!file)throw new Error("Sélectionne d’abord un pack de catalogue au format ZIP.");
+  const headers=catalogueHeaders(includeConfig);
   let url=endpoint;
   if(withListUrl){
     const alnUrl=input.value.trim();
@@ -242,7 +246,7 @@ inspectBtn.addEventListener("click",async()=>{
   invalidateCataloguePreview();
   setBusy(inspectBtn,true,"Inspection…");
   try{
-    const {data}=await postCatalogue("/api/catalogue/inspect",false);
+    const {data}=await postCatalogue("/api/catalogue/inspect",false,false);
     renderCatalogueSummary(data);
   }catch(error){
     showCatalogueError(error.message);
