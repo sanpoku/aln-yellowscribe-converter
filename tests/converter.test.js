@@ -348,7 +348,11 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
   assert.equal(parsed.units[0].weapons[0].weaponType, "ranged");
   assert.equal(parsed.units[0].weapons[1].weaponType, "melee");
   assert.deepEqual(parsed.units[0].modelEquipment, [
-    { modelName:"Heavy Weapon Platform", equipment:"Shuriken cannon" }
+    {
+      modelName:"Heavy Weapon Platform",
+      equipment:"Shuriken cannon",
+      items:[{ name:"Shuriken cannon", count:1 }]
+    }
   ]);
   assert.deepEqual(parsed.units[0].equipmentItems, [
     { name:"Shuriken catapult", count:10 },
