@@ -63,26 +63,42 @@ function resolveGroupOptions(parent, group) {
 
 function resolveModelEntries(rootLink, unitEntry) {
   const rootPath = parentPath(rootLink);
-  return (unitEntry?.selectionEntryGroups || []).flatMap(group =>
-    (group.selectionEntries || [])
+  const resolveModel = (entry, path, groupInfo = null) => ({
+    name: entry.name,
+    entryId: path,
+    ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
+    profiles: entry.profiles || [],
+    selectionGroups: (entry.selectionEntryGroups || []).map(childGroup => ({
+      ...childGroup,
+      entryGroupId: linkedGroupPath(path, childGroup),
+      options: resolveGroupOptions(path, childGroup)
+    })),
+    directOptions: (entry.selectionEntries || []).map(option => ({
+      name: option.name,
+      entryId: linkedChildEntryPath(path, option),
+      from: "entry",
+      number: option.defaultAmount ?? 1,
+      type: option.type || "upgrade",
+      profiles: option.profiles || []
+    }))
+  });
+
+  const directModels = (unitEntry?.selectionEntries || [])
+    .filter(entry => entry.type === "model")
+    .map(entry => resolveModel(entry, linkedChildEntryPath(rootPath, entry)));
+
+  const groupedModels = (unitEntry?.selectionEntryGroups || []).flatMap(group => {
+    const groupPath = linkedGroupPath(rootPath, group);
+    return (group.selectionEntries || [])
       .filter(entry => entry.type === "model")
-      .map(entry => {
-        const path = linkedChildEntryPath(rootPath, entry);
-        return {
-          name: entry.name,
-          entryId: path,
-          entryGroupId: linkedGroupPath(rootPath, group),
-          from: "group",
-          group: group.name || "",
-          profiles: entry.profiles || [],
-          selectionGroups: (entry.selectionEntryGroups || []).map(childGroup => ({
-            ...childGroup,
-            entryGroupId: linkedGroupPath(path, childGroup),
-            options: resolveGroupOptions(path, childGroup)
-          }))
-        };
-      })
-  );
+      .map(entry => resolveModel(
+        entry,
+        linkedChildEntryPath(groupPath, entry),
+        { entryGroupId: groupPath, group: group.name || "" }
+      ));
+  });
+
+  return [...directModels, ...groupedModels];
 }
 
 function findCatalogueEntry(catalogues, targetId) {
