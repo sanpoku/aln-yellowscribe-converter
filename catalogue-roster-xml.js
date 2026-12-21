@@ -42,6 +42,51 @@ function renderAbilityName(name, gameSystem) {
     esc(descriptionId) + '">Description complète non fournie par la page ALN.</characteristic></characteristics></profile>';
 }
 
+
+function buildAlnUnitProfile(modelRecord, gameSystem) {
+  const hasCatalogueUnitProfile = (modelRecord.model.profiles || []).some(profile =>
+    profile.typeName === "Unit"
+  );
+  if (hasCatalogueUnitProfile) return null;
+  const stats = modelRecord.stats || {};
+  const definition = gameSystem?.profileTypes?.Unit;
+  if (!definition?.id) return null;
+
+  const characteristics = {};
+  const characteristicTypeIds = {};
+  const add = (name,value) => {
+    if (value === undefined || value === null || value === "") return;
+    const typeId = definition.characteristics?.[name];
+    if (!typeId) {
+      throw new Error("The .gst file does not define Unit characteristic " + name + ".");
+    }
+    characteristics[name] = String(value);
+    characteristicTypeIds[name] = typeId;
+  };
+  let move = stats.M;
+  if (move !== undefined && move !== null && move !== "" && !/["”]$/.test(String(move))) {
+    move = String(move) + '"';
+  }
+  const save = String(stats.SV || stats.Sv || "").split("/")[0];
+  const invulnerable = String(stats.InvSv || stats.InSv || "").replace(/\+{2}$/,"+");
+  add("M",move);
+  add("T",stats.T);
+  add("Sv",save);
+  add("W",stats.W);
+  add("LD",stats.LD);
+  add("OC",stats.OC);
+  add("InSv",invulnerable);
+  if (!Object.keys(characteristics).length) return null;
+  return {
+    id:uid(),
+    name:modelRecord.model.name,
+    typeId:definition.id,
+    typeName:"Unit",
+    characteristics,
+    characteristicTypeIds
+  };
+}
+
 function renderCategories(categoryLinks, isWarlord, gameSystem) {
   const categories = [];
   const seen = new Set();
@@ -109,7 +154,10 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       selectedOptionIds:model.selectedOptionIds,
       selectedOptionCounts:model.selectedOptionCounts,
       renderProfile:profile => renderProfile(profile,gameSystem),
-      extraProfiles:[]
+      extraProfiles:[
+        ...(buildAlnUnitProfile(model,gameSystem) ? [buildAlnUnitProfile(model,gameSystem)] : []),
+        ...abilityProfiles
+      ]
     });
     const withAbilities = modelXml.replace(
       "</profiles>",
@@ -131,7 +179,8 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       number:model.number,
       selectedOptionIds:model.selectedOptionIds,
       selectedOptionCounts:model.selectedOptionCounts,
-      renderProfile:profile => renderProfile(profile,gameSystem)
+      renderProfile:profile => renderProfile(profile,gameSystem),
+      extraProfiles:buildAlnUnitProfile(model,gameSystem) ? [buildAlnUnitProfile(model,gameSystem)] : []
     })
   ).join("");
   return '<selection id="' + uid() + '" name="' + esc(entry.name) + '" entryId="' +
