@@ -49,6 +49,22 @@ function parseProfiles($node, $) {
   });
 }
 
+function parseConstraints($node, $) {
+  return $node.children("constraints").first().children("constraint").toArray().map(node => {
+    const $constraint = $(node);
+    return {
+      id:attr($constraint,"id"),
+      field:attr($constraint,"field"),
+      scope:attr($constraint,"scope"),
+      type:attr($constraint,"type"),
+      value:numberAttr($constraint,"value"),
+      includeChildSelections:attr($constraint,"includeChildSelections") === "true",
+      includeChildForces:attr($constraint,"includeChildForces") === "true",
+      shared:attr($constraint,"shared") === "true"
+    };
+  });
+}
+
 function parseEntryLink(node, $) {
   const $link = $(node);
   const link = {
@@ -89,7 +105,8 @@ function parseEntry(node, $) {
     selectionEntries: parseCollection($entry, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($entry, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
     entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink, $),
-    categoryLinks: parseCollection($entry, "categoryLinks", "categoryLink", parseCategoryLink, $)
+    categoryLinks: parseCollection($entry, "categoryLinks", "categoryLink", parseCategoryLink, $),
+    constraints:parseConstraints($entry,$)
   };
   const amount = numberAttr($entry, "defaultAmount");
   if (amount !== undefined) result.defaultAmount = amount;
@@ -103,7 +120,8 @@ function parseGroup(node, $) {
     name: attr($group, "name"),
     selectionEntries: parseCollection($group, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($group, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
-    entryLinks: parseCollection($group, "entryLinks", "entryLink", parseEntryLink, $)
+    entryLinks: parseCollection($group, "entryLinks", "entryLink", parseEntryLink, $),
+    constraints:parseConstraints($group,$)
   };
   const defaultSelectionEntryId = attr($group, "defaultSelectionEntryId");
   if (defaultSelectionEntryId) result.defaultSelectionEntryId = defaultSelectionEntryId;
@@ -187,7 +205,8 @@ function parseGameSystemXml(xml) {
     return {
       id:attr($force,"id"),
       name:attr($force,"name"),
-      categoryLinks:parseCollection($force,"categoryLinks","categoryLink",parseCategoryLink,$)
+      categoryLinks:parseCollection($force,"categoryLinks","categoryLink",parseCategoryLink,$),
+      constraints:parseConstraints($force,$)
     };
   });
 
