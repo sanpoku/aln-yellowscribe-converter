@@ -1049,3 +1049,53 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.equal(await rosterFile.async("string"),archive.xml);
   assert.match(archive.xml,/name="Plague knives"[^>]*number="5"/);
 });
+
+
+test("catalogue group-level linked weapons preserve nested group names and target profiles", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const { serializeResolvedModel } = require("../death-guard-xml");
+  const rootPath = "dg-root-link::plague-unit";
+  const unit = {
+    selectionEntries:[{
+      id:"champion",
+      name:"Plague Champion",
+      type:"model",
+      selectionEntryGroups:[{
+        id:"wargear",
+        name:"Wargear",
+        selectionEntryGroups:[{
+          id:"ranged",
+          name:"Ranged Weapon",
+          entryLinks:[{
+            id:"pistol-link",
+            name:"Plague pistol",
+            targetId:"pistol-target",
+            type:"selectionEntry"
+          }]
+        }]
+      }]
+    }]
+  };
+  const library = {
+    sharedSelectionEntries:[{
+      id:"pistol-target",
+      name:"Plague pistol",
+      profiles:[{name:"Plague pistol",typeName:"Ranged Weapons",characteristics:{Range:"12"}}]
+    }]
+  };
+  const models=resolveModelEntries(rootPath,unit,[library]);
+  const option=models[0].selectionGroups[0].selectionGroups[0].options[0];
+  assert.equal(option.entryId,rootPath+"::champion::wargear::pistol-link::pistol-target");
+  assert.equal(option.entryGroupId,rootPath+"::champion::wargear::ranged");
+  assert.equal(option.group,"Wargear::Ranged Weapon");
+  assert.equal(option.profiles[0].name,"Plague pistol");
+
+  const xml=serializeResolvedModel(models[0],{
+    number:1,
+    selectedOptionIds:[option.entryId],
+    renderProfile:profile=>'<profile name="'+profile.name+'"/>'
+  });
+  assert.match(xml,/entryGroupId="dg-root-link::plague-unit::champion::wargear::ranged"/);
+  assert.match(xml,/group="Wargear::Ranged Weapon"/);
+  assert.match(xml,/name="Plague pistol"/);
+});
