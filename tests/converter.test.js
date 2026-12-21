@@ -580,6 +580,15 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
   assert.equal(parsed.units[3].name, "Marines de la Peste");
   assert.equal(parsed.units[3].models, 10);
   assert.equal(parsed.units[3].modelEquipment[0].modelName, "Champion de la Peste");
+  assert.deepEqual(parsed.units[3].equipmentItems, [
+    { name:"Fuseur", count:1 },
+    { name:"Couteau de la Peste", count:9 }
+  ]);
+  assert.deepEqual(parsed.units[3].modelEquipment[0].items, [
+    { name:"Fusil à plasma", count:1 },
+    { name:"Couteaux de la Peste", count:1 },
+    { name:"Gantelet énergétique", count:1 }
+  ]);
   assert.equal(parsed.units[4].name, "Corrupteur Nidoreux");
   assert.equal(parsed.units[4].isLeader, true);
 });
