@@ -34,3 +34,6 @@ button.button-secondary:hover{background:#334254}
 .catalogue-issue,.catalogue-blocked{grid-column:1/-1;color:#e5ca8d;font-size:10px;line-height:1.6;margin:3px 0 0;overflow-wrap:anywhere}
 .catalogue-blocked{padding:12px;border:1px solid #62512d;background:#282315;border-radius:6px}
 @media(max-width:620px){.catalogue-panel{padding:18px}.catalogue-heading{align-items:flex-start}.catalogue-actions{flex-direction:column}.catalogue-actions button{width:100%}.catalogue-unit{grid-template-columns:1fr}}
+
+.catalogue-issue-list{grid-column:1/-1;list-style:disc;padding:0 0 0 18px;margin:3px 0 0;color:#e5ca8d;font-size:10px;line-height:1.6}
+.catalogue-issue-list li{margin:2px 0;overflow-wrap:anywhere}
