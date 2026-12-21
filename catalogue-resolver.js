@@ -391,10 +391,40 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  const groupCounts = new Map();
+  for (const record of perModel.values()) {
+    if (!record.model.entryGroupId) continue;
+    const current = groupCounts.get(record.model.entryGroupId) || {
+      count:0,
+      name:record.model.group || record.model.entryGroupId,
+      constraints:record.model.entryGroupConstraints || []
+    };
+    current.count += record.number;
+    groupCounts.set(record.model.entryGroupId,current);
+  }
+  let compositionConstraintsValid = true;
+  for (const [groupId,group] of groupCounts) {
+    for (const constraint of group.constraints) {
+      if (constraint.field !== "selections" || !["min","max"].includes(constraint.type) ||
+          !Number.isFinite(constraint.value)) continue;
+      const failed = constraint.type === "min"
+        ? group.count < constraint.value
+        : group.count > constraint.value;
+      if (failed) {
+        compositionConstraintsValid = false;
+        result.warnings.push(
+          "Catalogue composition constraint " + constraint.type + " " + constraint.value +
+          " failed for group " + group.name + " (" + groupId + "): " + group.count + " models."
+        );
+      }
+    }
+  }
+
   result.models = [...perModel.values()];
   result.ready = result.unresolvedModels.length === 0 &&
     result.unmatchedEquipment.length === 0 &&
     result.ambiguousEquipment.length === 0 &&
+    compositionConstraintsValid &&
     !result.warnings.some(warning => warning.includes("do not equal"));
   return result;
 }
