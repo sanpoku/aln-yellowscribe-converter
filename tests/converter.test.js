@@ -973,7 +973,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     '<gameSystem id="sys-352e-adc2-7639-d610" name="Warhammer 40,000 11th Edition" revision="10602">',
     '<costTypes><costType id="points-id" name="pts" hidden="false"/></costTypes>',
     '<profileTypes>',
-    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/></characteristicTypes></profileType>',
+    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/><characteristicType id="save" name="Sv"/><characteristicType id="wounds" name="W"/><characteristicType id="leadership" name="LD"/><characteristicType id="objective" name="OC"/><characteristicType id="invulnerable" name="InSv"/></characteristicTypes></profileType>',
     '<profileType id="melee-type" name="Melee Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/><characteristicType id="ws" name="WS"/><characteristicType id="strength" name="S"/><characteristicType id="ap" name="AP"/><characteristicType id="damage" name="D"/></characteristicTypes></profileType>',
     '<profileType id="ability-type" name="Abilities"><characteristicTypes><characteristicType id="description-id" name="Description"/></characteristicTypes></profileType>',
     '</profileTypes>',
