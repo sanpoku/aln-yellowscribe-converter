@@ -72,14 +72,26 @@ function extractAlnListJson(html) {
     return (node.children || []).map(textWithSeparators).join(" ");
   }
   function parseHeading(value) {
-    let name = clean(value);
+    const sourceName = clean(value);
+    let name = sourceName;
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
     const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
     if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+    const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
+    const roleLabel = leaderMatch ? leaderMatch[1] : "";
+    if (leaderMatch) name = name.slice(leaderMatch[0].length).trim();
     const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
-    return { name, models: modelCounts.reduce((sum, n) => sum + n, 0), modelCounts, copies };
+    return {
+      name,
+      sourceName,
+      roleLabel,
+      isLeader: Boolean(leaderMatch),
+      models: modelCounts.reduce((sum, n) => sum + n, 0),
+      modelCounts,
+      copies
+    };
   }
   function labelledValue(text, labelNames, followingLabels) {
     const labels = labelNames.join("|");
@@ -113,7 +125,8 @@ function extractAlnListJson(html) {
     const equipment = labelledValue(optionsText, ["Equipement", "Équipement"], ["Aptitudes", "Mots-clés", "Mots-clés de faction"]);
     const abilitiesText = labelledValue(optionsText, ["Aptitudes"], ["Mots-clés", "Mots-clés de faction"]);
     const keywordsText = labelledValue(optionsText, ["Mots-clés"], ["Mots-clés de faction"]);
-    const factionText = labelledValue(optionsText, ["Mots-clés de faction"], []);
+    const factionText = labelledValue(optionsText, ["Mots-clés de faction"], ["Optimisations", "Enhancements"]);
+    const enhancementsText = labelledValue(optionsText, ["Optimisations", "Enhancements"], []);
     if (!faction && factionText) faction = factionText.split(/[,;]/).map(clean).filter(Boolean).pop() || "";
 
     const statsProfiles = [];
@@ -181,7 +194,7 @@ function extractAlnListJson(html) {
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
       const extra = clean($(figsNode).text());
-      const match = extra.match(/^\+\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
+      const match = extra.match(/^\+?\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
       if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]) });
     });
 
@@ -192,6 +205,9 @@ function extractAlnListJson(html) {
 
     const unit = {
       name: parsedHeading.name,
+      sourceName: parsedHeading.sourceName,
+      roleLabel: parsedHeading.roleLabel,
+      isLeader: parsedHeading.isLeader,
       models: parsedHeading.models,
       modelCounts: parsedHeading.modelCounts,
       modelBreakdown,
@@ -204,6 +220,7 @@ function extractAlnListJson(html) {
       modelEquipment,
       keywords: keywordsText ? keywordsText.split(/[,;]/).map(clean).filter(Boolean) : [],
       factionKeywords: factionText ? factionText.split(/[,;]/).map(clean).filter(Boolean) : [],
+      enhancements: enhancementsText ? [enhancementsText] : [],
       warnings: unitWarnings
     };
     for (let copy = 0; copy < parsedHeading.copies; copy++) units.push({ ...unit, warnings:[...unitWarnings] });
