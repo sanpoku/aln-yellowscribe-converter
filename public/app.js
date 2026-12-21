@@ -220,6 +220,7 @@ function renderCatalogueReport(data){
       if(issue.enhancement)appendCatalogueText(article,"p",issue.enhancement,"catalogue-issue");
       if(details?.length){
         const messages=details.map(item=>{
+          if(typeof item==="string")return item;
           const name=item.name||item.modelName||item.sourceName||item.reason||"Élément";
           const reason=item.reason?": "+item.reason:"";
           const candidates=item.candidateModelNames?.length
