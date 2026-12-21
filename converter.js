@@ -1,0 +1,134 @@
+const crypto = require("crypto");
+const GAME_SYSTEM_ID = "sys-352e-adc2-7639-d610";
+const NS = "http://www.battlescribe.net/schema/rosterSchema";
+const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const uid = () => crypto.randomUUID();
+
+function htmlToLines(html) {
+  const cheerio = require("cheerio");
+  const $ = cheerio.load(html);
+  $("script,style,noscript,nav,footer,header,form,iframe").remove();
+  const blocks = new Set(["address","article","aside","blockquote","br","dd","div","dl","dt","fieldset","figcaption","figure","footer","h1","h2","h3","h4","hr","li","main","ol","p","section","table","tbody","td","th","tr","ul"]);
+  let out = "";
+  function walk(node) {
+    if (node.type === "text") { out += node.data.replace(/\u00a0/g, " "); return; }
+    if (node.type !== "tag" && node.type !== "root") return;
+    const tag = node.name?.toLowerCase();
+    if (blocks.has(tag)) out += "\n";
+    for (const child of node.children || []) walk(child);
+    if (blocks.has(tag)) out += "\n";
+  }
+  walk($("body")[0] || $.root()[0]);
+  return out.split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+function parseStatLine(line) {
+  const tokens = line.trim().split(/\s+/);
+  if (tokens.length < 6) return null;
+  const [m,t,sv,w,ld,oc] = tokens;
+  if (!/^\d+\\"?$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
+  return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
+}
+function parseWeapon(line) {
+  const re = /^(.*?)\s+(Mêlée|Melee|\d+\")\s+(\d+|D\d+(?:[+-]\d+)?)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i;
+  const m = line.match(re);
+  if (!m || !m[1].trim()) return null;
+  return { name:m[1].trim(), Range:/mêlée|melee/i.test(m[2]) ? "Mêlée" : m[2], A:m[3], BSWS:m[4], S:m[5], AP:m[6], D:m[7], Keywords:(m[8] || "-").trim() || "-" };
+}
+function parseUnitCount(name) {
+  const match = name.match(/\((\d+)\)\s*$/);
+  return match ? Number(match[1]) : 1;
+}
+function parseUnitHeading(line) {
+  const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
+  if (!m || !m[1].trim()) return null;
+  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").trim();
+  const points = Number(m[2].replace(/[\s,]/g, ""));
+  if (!name || !Number.isFinite(points) || points > 10000) return null;
+  return { name, points };
+}
+function parseAlnHtml(html) {
+  const lines = htmlToLines(html);
+  const units = [];
+  const warnings = [];
+  let category = "Unités";
+  let faction = "";
+  let armyPoints = null;
+  const sectionNames = new Set(["Héros épiques","Héros","Ligne","Infanterie","Cavalerie","Véhicules","Monstres","Transports","Appui","Soutien","Attaque rapide","Élite","Seigneur de guerre","Fortifications","Autres"]);
+  const starts = [];
+  for (let i=0; i<lines.length-2; i++) {
+    if (/^M\s+E\s+SV\s+PV\s+CD\s+CO$/i.test(lines[i+1]) && parseStatLine(lines[i+2])) {
+      const heading = parseUnitHeading(lines[i]);
+      if (heading) starts.push({ index:i, heading, stats:parseStatLine(lines[i+2]), category });
+    }
+    if (sectionNames.has(lines[i])) category = lines[i];
+    const factionMatch = lines[i].match(/Mots-clés de faction\s*:\s*(.+)$/i);
+    if (factionMatch && !faction) faction = factionMatch[1].split(/[,;]/)[0].trim();
+    const total = lines[i].match(/^Points\s*:\s*(\d+)/i);
+    if (total) armyPoints = Number(total[1]);
+  }
+  for (let n=0; n<starts.length; n++) {
+    const s = starts[n], end = starts[n+1]?.index ?? lines.length;
+    const block = lines.slice(s.index+3, end);
+    const weapons = [], abilities = [], equipment = [], keywords = [], unitWarnings = [];
+    let inWeapons = false;
+    for (const line of block) {
+      if (/^Portée\s+A\s+C\/T\s+F\s+PA\s+D/i.test(line)) { inWeapons = true; continue; }
+      if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
+      if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x=>x.trim()).filter(Boolean)); continue; }
+      if (/^Mots-clés de faction\s*:/i.test(line)) { faction ||= line.split(":").slice(1).join(":").trim().split(/[,;]/)[0]; continue; }
+      if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x=>x.trim()).filter(Boolean)); continue; }
+      if (inWeapons) {
+        const weapon = parseWeapon(line);
+        if (weapon) weapons.push(weapon);
+      }
+    }
+    if (!weapons.length) unitWarnings.push("Aucune arme détectée dans le profil ALN.");
+    if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
+    const unitName = s.heading.name.replace(/\s+\[.*\]$/, "");
+    units.push({
+      name: unitName, points:s.heading.points, models:parseUnitCount(unitName), category:s.category,
+      stats:s.stats, weapons, abilities:[...new Set(abilities)], equipment, keywords:[...new Set(keywords)], warnings:unitWarnings
+    });
+  }
+  if (!faction) {
+    const factionLine = lines.find(x => /^Mots-clés de faction\s*:/i.test(x));
+    if (factionLine) faction = factionLine.split(":").slice(1).join(":").trim().split(/[,;]/)[0];
+  }
+  if (!faction) warnings.push("Faction non identifiée automatiquement à partir de la page.");
+  if (!armyPoints) armyPoints = units.reduce((sum,u)=>sum+u.points,0);
+  if (!units.length) warnings.push("Le format de cette page ALN n'a pas été reconnu.");
+  return { title:"Liste ALN", faction:faction || "Non spécifiée", points:armyPoints, units, warnings, sourceUrl:"" };
+}
+function profile(name, typeName, characteristics) {
+  const chars = Object.entries(characteristics).map(([k,v])=>`<characteristic name="${esc(k)}">${esc(v)}</characteristic>`).join("");
+  return `<profile id="${uid()}" name="${esc(name)}" typeId="${uid()}" typeName="${esc(typeName)}"><characteristics>${chars}</characteristics></profile>`;
+}
+function abilityProfiles(names) {
+  return names.map(name => profile(name, "Abilities", { Description:"Description complète non fournie par la page ALN." })).join("");
+}
+function weaponProfile(w) {
+  return profile(w.name, /mêlée|melee/i.test(w.Range) ? "Melee Weapons" : "Ranged Weapons", {
+    Range:w.Range, A:w.A, [ /mêlée|melee/i.test(w.Range) ? "WS" : "BS" ]:w.BSWS, S:w.S, AP:w.AP, D:w.D, Keywords:w.Keywords
+  });
+}
+function buildRosterXml(data) {
+  const total = data.units.reduce((sum,u)=>sum+u.points,0);
+  const unitSelections = data.units.map(unit => {
+    const modelProfiles = [
+      profile(unit.name, "Unit", { M:unit.stats.M, T:unit.stats.T, SV:unit.stats.SV, W:unit.stats.W, LD:unit.stats.LD, OC:unit.stats.OC, ...(unit.stats.InvSv ? { InvSv:unit.stats.InvSv } : {}) }),
+      ...unit.weapons.map(weaponProfile)
+    ].join("");
+    const parentProfiles = abilityProfiles(unit.abilities);
+    const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: "+data.faction] : [])])];
+    const categoryXml = categories.map(name=>`<category id="${uid()}" name="${esc(name)}" entryId="${uid()}"/>`).join("");
+    return `<selection id="${uid()}" name="${esc(unit.name)}" entryId="${uid()}" number="1" type="unit"><profiles>${parentProfiles}</profiles><categories>${categoryXml}</categories><selections><selection id="${uid()}" name="${esc(unit.name)}" entryId="${uid()}" number="${unit.models}" type="model"><profiles>${modelProfiles}</profiles></selection></selections><costs><cost name="pts" typeId="points" value="${unit.points}"/></costs></selection>`;
+  }).join("");
+  const faction = esc(data.faction || "Faction inconnue");
+  const rosterName = esc(data.title || "Liste ALN");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<roster id="${uid()}" name="${rosterName}" battleScribeVersion="2.03" generatedBy="ALN-Yellowscribe-Converter" gameSystemId="${GAME_SYSTEM_ID}" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="1" xmlns="${NS}">
+<costs><cost name="pts" typeId="points" value="${total}"/></costs>
+<forces><force id="${uid()}" name="${faction}" entryId="${uid()}" catalogueName="${faction}" catalogueId="${uid()}" entryName="${faction}"><selections>${unitSelections}</selections></force></forces>
+</roster>`;
+}
+module.exports = { parseAlnHtml, buildRosterXml };
