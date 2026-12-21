@@ -288,3 +288,33 @@ test("isolated Death Guard XML serializer keeps model-specific weapons nested un
   assert.doesNotMatch(specialistXml, /Plague pistol/);
   assert.throws(() => serializeResolvedModel(models[0], { number: 0 }), /positive integer/);
 });
+
+
+test("structured ALN extraction prototype recognizes unit headings from table-cell boundaries", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><head><title>Test ALN list</title></head><body>
+      <table>
+        <tr><td>Héros épiques</td></tr>
+        <tr><td>Avatar of Khaine</td><td>250</td></tr>
+        <tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td></tr>
+        <tr><td>10</td><td>11</td><td>2+/4++</td><td>14</td><td>6+</td><td>5</td></tr>
+        <tr><td>Equipement : Wailing Doom</td></tr>
+        <tr><td>Aptitudes : Molten Form, Battle Focus</td></tr>
+        <tr><td>Mots-clés : Aeldari, Monster</td></tr>
+        <tr><td>Mots-clés de faction : Asuryani</td></tr>
+      </table>
+      <table>
+        <tr><td>Guardian Defenders (10 + 1)</td><td>90</td></tr>
+        <tr><td>Equipement : Shuriken catapult (10), Close combat weapon (10)</td></tr>
+      </table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.title, "Test ALN list");
+  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.units.length, 2);
+  assert.equal(parsed.units[0].name, "Avatar of Khaine");
+  assert.equal(parsed.units[0].points, 250);
+  assert.equal(parsed.units[1].models, 11);
+  assert.equal(parsed.points, 340);
+});
