@@ -31,10 +31,13 @@ function parseStatLine(line) {
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
-  const re = /^(.*?)\s+(Mêlée|Melee|\d+)\s+(\d+|D\d+(?:[+-]\d+)?)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i;
-  const m = line.match(re);
-  if (!m || !m[1].trim()) return null;
-  return { name:m[1].trim(), Range:/mêlée|melee/i.test(m[2]) ? "Mêlée" : m[2], A:m[3], BSWS:m[4], S:m[5], AP:m[6], D:m[7], Keywords:(m[8] || "-").trim() || "-" };
+  const melee = line.match(/^(.*?)\\s+(Mêlée|Melee)\\s+(\\d+\\+)\\s+(\\d+)\\s+(-?\\d+)\\s+(\\d+|D\\d+(?:[+-]\\d+)?)(?:\\s+(.*))?$/i);
+  if (melee && melee[1].trim()) {
+    return { name: melee[1].trim(), Range: "Mêlée", A: "-", BSWS: melee[3], S: melee[4], AP: melee[5], D: melee[6], Keywords: (melee[7] || "-").trim() || "-" };
+  }
+  const ranged = line.match(/^(.*?)\\s+(\\d+)\\s+(\\d+|D\\d+(?:[+-]\\d+)?)\\s+(\\d+\\+)\\s+(\\d+)\\s+(-?\\d+)\\s+(\\d+|D\\d+(?:[+-]\\d+)?)(?:\\s+(.*))?$/i);
+  if (!ranged || !ranged[1].trim()) return null;
+  return { name: ranged[1].trim(), Range: ranged[2], A: ranged[3], BSWS: ranged[4], S: ranged[5], AP: ranged[6], D: ranged[7], Keywords: (ranged[8] || "-").trim() || "-" };
 }
 function parseUnitCount(name) {
   const match = name.match(/\((\d+)\)\s*$/);
