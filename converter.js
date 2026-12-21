@@ -178,7 +178,13 @@ const DARK_ANGELS_CATALOGUE = {
         { name: "Bladeguard Veterans", entryId: "be1a-7188-94e5-3cfe::48fe-1424-5571-d7ee", count: "remaining" }
       ]
     },
-    "Azrael": { entryId: "f6b9-ebd3-b25d-5ea8::81bd-ce4e-229f-a88", type: "model" },
+    "Azrael": {
+      entryId: "f6b9-ebd3-b25d-5ea8::81bd-ce4e-229f-a88", type: "model",
+      upgrades: [
+        { name: "Lion's Wrath", entryId: "f6b9-ebd3-b25d-5ea8::b4a7-5f8-b8d1-f3d7" },
+        { name: "The Sword of Secrets", entryId: "f6b9-ebd3-b25d-5ea8::5846-a08b-2bb7-ec5a" }
+      ]
+    },
     "Bladeguard Ancient": { entryId: "b596-18b1-d905-fd1d::9ca5-e5f4-f85d-bcca", type: "model" },
     "Apothecary": { entryId: "a74c-27a6-a054-e13c::8a9d-11f-fad-bd0f", type: "model" },
     "Chaplain": { entryId: "dfb5-f763-308d-e0d9::ceb5-55c7-2d49-d952", type: "model" },
@@ -186,11 +192,17 @@ const DARK_ANGELS_CATALOGUE = {
       entryId: "f474-4b0b-6292-38aa::a6cc-9a65-dbf1-71b0", type: "unit",
       group: "Deathwing Knights", groupId: "f474-4b0b-6292-38aa::5f7f-d291-8829-78e8",
       models: [
-        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining" },
-        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1 }
+        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining", weapon: { name: "Mace of Absolution", entryId: "f474-4b0b-6292-38aa::fb0b-108e-fa29-f212" } },
+        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1, weapon: { name: "Great Weapon of the Unforgiven", entryId: "f474-4b0b-6292-38aa::eb18-22be-ad2a-64a2" } }
       ]
     },
-    "Belial": { entryId: "f843-63ab-9fd1-7bc7::bf62-244b-f9db-6cf", type: "model" },
+    "Belial": {
+      entryId: "f843-63ab-9fd1-7bc7::bf62-244b-f9db-6cf", type: "model",
+      upgrades: [
+        { name: "Master-crafted storm bolter", entryId: "f843-63ab-9fd1-7bc7::4333-4e21-ec79-e05d" },
+        { name: "The Sword of Silence", entryId: "f843-63ab-9fd1-7bc7::1914-5431-ff58-3bc0" }
+      ]
+    },
     "Hellblaster Squad": {
       entryId: "4c8-e877-566b-a1ee::7102-b3a4-9bfc-1b84", type: "unit",
       group: "Hellblasters", groupId: "4c8-e877-566b-a1ee::622e-57d8-e77f-3e36",
@@ -231,11 +243,36 @@ function buildRosterXml(data) {
       const models = catalogueUnit.models.map(model => {
         const count = model.count === "remaining" ? Math.max(0, unit.models - 1) : model.count;
         if (!count) return "";
+        const stats = catalogueUnit.modelStats || {
+          M: unit.stats.M, T: unit.stats.T, Sv: unit.stats.SV, W: unit.stats.W,
+          LD: unit.stats.LD, OC: unit.stats.OC,
+          ...(unit.stats.InvSv ? { InSv: unit.stats.InvSv } : {})
+        };
+        const modelProfile = profile(model.name, "Unit", stats);
+        let upgrades = "";
+        if (model.weapon) {
+          const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(model.weapon.name.toLowerCase().split(" ")[0]));
+          const weaponProfiles = weapon ? weaponProfile(weapon) : "";
+          upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
+            '" entryId="' + model.weapon.entryId + '" number="' + count +
+            '" type="upgrade" from="group" entryGroupId="f474-4b0b-6292-38aa::7e6f-ec47-3c0a-4639" group="Unit Weapon Options"><profiles>' +
+            weaponProfiles + '</profiles></selection></selections>';
+        }
         return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
           '" entryGroupId="' + catalogueUnit.groupId + '" number="' + count +
-          '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"/>';
+          '" type="model" from="group" group="' + esc(catalogueUnit.group) + '"><profiles>' +
+          modelProfile + '</profiles>' + upgrades + '</selection>';
       }).join("");
       childSelections = "<selections>" + models + "</selections>";
+    } else if (catalogueUnit.upgrades) {
+      const upgrades = catalogueUnit.upgrades.map(upgrade => {
+        const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(upgrade.name.toLowerCase().split(" ")[0]));
+        const weaponProfiles = weapon ? weaponProfile(weapon) : "";
+        return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' +
+          upgrade.entryId + '" number="1" type="upgrade" from="entry"><profiles>' +
+          weaponProfiles + '</profiles></selection>';
+      }).join("");
+      childSelections = "<selections>" + upgrades + "</selections>";
     }
 
     return '<selection id="' + uid() + '" name="' + esc(canonical) + '" entryId="' + catalogueUnit.entryId +
