@@ -804,13 +804,15 @@ test("ALN equipment matcher resolves explicit French aliases and rejects ambigui
     }]
   };
   const result = matchModelEquipmentOptions(model, [
-    { name:"Couteaux de la Peste", count:9 },
+    { name:"Couteaux de la Peste", count:8 },
+    { name:"Couteaux de la Peste", count:1 },
     { name:"Plague pistol", count:1 },
     { name:"Bolt pistol", count:1 },
     { name:"Unmatched ALN weapon", count:1 }
   ], { "Couteaux de la Peste":"Plague knives" });
 
   assert.deepEqual(result.selectedOptionIds, ["knives-option", "pistol-option"]);
+  assert.deepEqual(result.selectedOptionCounts, { "knives-option":9, "pistol-option":1 });
   assert.deepEqual(result.matches.map(match=>[match.sourceName,match.option.name,match.count]), [
     ["Couteaux de la Peste","Plague knives",9],
     ["Plague pistol","Plague pistol",1]
@@ -820,5 +822,16 @@ test("ALN equipment matcher resolves explicit French aliases and rejects ambigui
     candidateEntryIds:["bolt-a","bolt-b"]
   }]);
   assert.deepEqual(result.unmatched, ["Unmatched ALN weapon"]);
+
+  const { serializeResolvedModel } = require("../death-guard-xml");
+  const modelXml = serializeResolvedModel({
+    name:"Plague Marine", entryId:"unit::model", directOptions:model.directOptions, selectionGroups:model.selectionGroups
+  }, {
+    number:1,
+    selectedOptionIds:result.selectedOptionIds,
+    selectedOptionCounts:result.selectedOptionCounts
+  });
+  assert.match(modelXml, /name="Plague knives"[^>]*number="9"/);
+  assert.match(modelXml, /name="Plague pistol"[^>]*number="1"/);
   assert.equal(normalizeCatalogueName("Couteaux de la Peste"), "couteaux de la peste");
 });
