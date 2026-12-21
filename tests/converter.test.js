@@ -232,7 +232,7 @@ test("catalogue resolver walks nested wargear groups on individual models", () =
   const inner = outer.selectionGroups[0];
   assert.equal(outer.entryGroupId, unitPath + "::champion::wargear");
   assert.equal(inner.entryGroupId, unitPath + "::champion::wargear::ranged-choice");
-  assert.equal(inner.options[0].entryId, unitPath + "::champion::wargear::ranged-choice::plague-pistol");
+  assert.equal(inner.options[0].entryId, unitPath + "::champion::wargear::plague-pistol");
   assert.equal(inner.options[0].entryGroupId, inner.entryGroupId);
   assert.equal(inner.options[0].group, "Ranged Weapon");
 });
