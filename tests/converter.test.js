@@ -341,6 +341,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
     ["Plate-forme d'Arme Lourde", 1]
   ]);
   assert.equal(parsed.units[0].points, 90);
+  assert.deepEqual(parsed.units[0].stats, { M:"7", T:"3", SV:"4+", W:"1", LD:"7+", OC:"2", InvSv:"" });
   assert.equal(parsed.units[0].weapons.length, 3);
   assert.equal(parsed.units[0].weapons[0].name, "Catapulte shuriken");
   assert.equal(parsed.units[0].weapons[0].weaponType, "ranged");
