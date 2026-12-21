@@ -107,10 +107,10 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   assert.equal(result.issues.length, 0);
   assert.deepEqual(
     result.resolvedUnits[0].loadout.models[0].selectedOptionIds,
-    ["hero-link::enhancement-id"]
+    ["hero-link::hero-entry::enhancement-id"]
   );
   assert.deepEqual(result.reports[0].models[0].equipment, [{
-    entryId: "hero-link::enhancement-id",
+    entryId: "hero-link::hero-entry::enhancement-id",
     name: "Example Enhancement",
     count: 1
   }]);
