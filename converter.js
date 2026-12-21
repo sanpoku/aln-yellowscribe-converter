@@ -1,6 +1,4 @@
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
 const GAME_SYSTEM_ID = "sys-352e-adc2-7639-d610";
 const NS = "http://www.battlescribe.net/schema/rosterSchema";
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -269,7 +267,7 @@ const AELDARI_CATALOGUE = {
     "Guardian Defenders": {
       entryId: "db9e-df49-2d53-3dca::e78a-4442-4ed2-66bf", type: "unit",
       models: [
-        { name: "Guardian Defender", entryId: "db9e-df49-2d53-3dca::aadc-3bf5-718f-9b32", count: "remaining", base: "28.5mm", stats: { M:"7\"", T:"3", Sv:"4+", W:"1", LD:"7+", OC:"2" },
+        { name: "Guardian Defender", entryId: "db9e-df49-2d53-3dca::aadc-3bf5-718f-9b32", count: "all", base: "28.5mm", stats: { M:"7\"", T:"3", Sv:"4+", W:"1", LD:"7+", OC:"2" },
           upgrades: [
             { name: "Close Combat Weapon", entryId: "db9e-df49-2d53-3dca::f515-8430-b8a2-dd5a::64b1-a3d5-740d-f277", count:"remaining", profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"1",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}} },
             { name: "Shuriken Catapult", entryId: "db9e-df49-2d53-3dca::db7f-7f6f-0b42-82cc::2860-d055-342e-9ad5", count:"remaining", profile:{typeName:"Ranged Weapons",characteristics:{Range:"18\"",A:"2",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault"}} }
@@ -286,7 +284,7 @@ const AELDARI_CATALOGUE = {
     "Storm Guardians": {
       entryId: "a203-f251-2149-a253::5452-c4a7-59fb-f05c", type: "unit",
       models: [
-        {name:"Storm Guardian",entryId:"a203-f251-2149-a253::6b4b-1204-180f-65ed",count:"remaining",group:"10 Storm Guardians",groupId:"a203-f251-2149-a253::f969-3730-2538-4a07",from:"group",base:"28.5mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"1",LD:"7+",OC:"2",InSv:"5+"},
+        {name:"Storm Guardian",entryId:"a203-f251-2149-a253::6b4b-1204-180f-65ed",count:"all",group:"10 Storm Guardians",groupId:"a203-f251-2149-a253::f969-3730-2538-4a07",from:"group",base:"28.5mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"1",LD:"7+",OC:"2",InSv:"5+"},
           upgrades:[
             {name:"Close Combat Weapon",entryId:"a203-f251-2149-a253::707a-0560-123f-83c4::6f5b-87a7-49f0-9721",count:"remaining",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"2",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}}},
             {name:"Shuriken Pistol",entryId:"a203-f251-2149-a253::64bf-ad64-5f41-cabf::6783-a483-98bc-4f87",count:"remaining",profile:{typeName:"Ranged Weapons",characteristics:{Range:"12\"",A:"1",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault, Pistol"}}}
@@ -321,6 +319,10 @@ const AELDARI_CATALOGUE = {
     }
   }
 };
+
+function normalizeMatchName(value) {
+  return String(value || "").replace(/[’‘]/g, "'").replace(/\\s*\\(\\d+\\)\\s*$/, "").replace(/\\s*:\\s*$/, "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
 
 function makeUpgradeXml(upgrade, count, fallbackWeapons = []) {
   const found = fallbackWeapons.find(w => normalizeMatchName(w.name) === normalizeMatchName(upgrade.name));
@@ -362,7 +364,7 @@ function buildRosterXml(data) {
     let childSelections = "";
     if (entry.type === "unit") {
       const models = entry.models.map(model => {
-        const count = model.count === "remaining" ? Math.max(0, unit.models - (entry.models.filter(m => m.count !== "remaining").reduce((n,m)=>n+(Number(m.count)||0),0))) : model.count;
+        const count = model.count === "all" ? unit.models : model.count === "remaining" ? Math.max(0, unit.models - (entry.models.filter(m => m.count !== "remaining" && m.count !== "all").reduce((n,m)=>n+(Number(m.count)||0),0))) : model.count;
         if (!count) return "";
         const st = model.stats || unit.stats;
         const modelStats = {
@@ -372,7 +374,8 @@ function buildRosterXml(data) {
           Base: model.base || "40mm"
         };
         const modelProfile = profile(model.name, "Unit", modelStats);
-        const upgrades = (model.upgrades || []).map(u => makeUpgradeXml(u, count, unit.weapons)).join("");
+        const modelUpgrades = model.upgrades || (model.weapon ? [model.weapon] : []);
+        const upgrades = modelUpgrades.map(u => makeUpgradeXml(u, count, unit.weapons)).join("");
         const groupAttrs = model.from === "group" ? ' entryGroupId="' + esc(model.groupId) + '" group="' + esc(model.group) + '"' : "";
         return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
           '" number="' + count + '" type="model" from="' + (model.from || "entry") + '"' + groupAttrs +
