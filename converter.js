@@ -11,7 +11,7 @@ function htmlToLines(html) {
   const blocks = new Set(["address","article","aside","blockquote","br","dd","dl","dt","fieldset","figcaption","figure","h1","h2","h3","h4","hr","li","main","ol","p","section","table","tbody","tr","ul"]);
   let out = "";
   function walk(node) {
-    if (node.type === "text") { out += node.data.replace(/\\u00a0/g, " "); return; }
+    if (node.type === "text") { out += node.data.replace(/\u00a0/g, " "); return; }
     if (node.type !== "tag" && node.type !== "root") return;
     const tag = node.name?.toLowerCase();
     if (blocks.has(tag)) out += "\\n";
@@ -21,7 +21,7 @@ function htmlToLines(html) {
     else if (tag === "div" || tag === "td" || tag === "th" || tag === "span") out += " ";
   }
   walk($("body")[0] || $.root()[0]);
-  return out.split(/\\r?\\n/).map(x => x.replace(/\\s+/g, " ").trim()).filter(Boolean);
+  return out.split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 function parseStatLine(line) {
   const tokens = line.trim().split(/\s+/);
@@ -31,7 +31,7 @@ function parseStatLine(line) {
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
-  const melee = line.match(/^(.*?)\\s+(Mêlée|Melee)\\s+(\\d+\\+)\\s+(\\d+)\\s+(-?\\d+)\\s+(\\d+|D\\d+(?:[+-]\\d+)?)(?:\\s+(.*))?$/i);
+  const melee = line.match(/^(.*?)\s+(Mêlée|Melee)\s+(\\d+\\+)\\s+(\\d+)\\s+(-?\\d+)\\s+(\\d+|D\\d+(?:[+-]\\d+)?)(?:\\s+(.*))?$/i);
   if (melee && melee[1].trim()) {
     return { name: melee[1].trim(), Range: "Mêlée", A: "-", BSWS: melee[3], S: melee[4], AP: melee[5], D: melee[6], Keywords: (melee[7] || "-").trim() || "-" };
   }
@@ -66,12 +66,12 @@ function parseAlnHtml(html) {
 
   const header = ["M","E","SV","PV","CD","CO"];
   function tokensFrom(start, maxLines = 14) {
-    return lines.slice(start, start + maxLines).join(" ").replace(/\\s+/g, " ").trim().split(" ");
+    return lines.slice(start, start + maxLines).join(" ").replace(/\s+/g, " ").trim().split(" ");
   }
   function lineAfterTokens(start, count) {
     let found = 0;
     for (let k = start; k < lines.length; k++) {
-      found += lines[k].split(/\\s+/).filter(Boolean).length;
+      found += lines[k].split(/\s+/).filter(Boolean).length;
       if (found >= count) return k + 1;
     }
     return lines.length;
@@ -96,7 +96,7 @@ function parseAlnHtml(html) {
     let heading = null;
     let headingIndex = i - 1;
     for (let back = 1; back <= 5 && i - back >= 0; back++) {
-      const joined = lines.slice(i - back, i).join(" ").replace(/\\s+/g, " ").trim();
+      const joined = lines.slice(i - back, i).join(" ").replace(/\s+/g, " ").trim();
       const parsed = parseUnitHeading(joined);
       if (parsed) { heading = parsed; headingIndex = i - back; break; }
     }
