@@ -266,6 +266,7 @@ test("isolated Death Guard XML serializer keeps model-specific weapons nested un
   };
   const models = resolveModelEntries(unitPath, catalogueUnit);
   const championWeapon = models[0].selectionGroups[0].selectionGroups[0].options[0];
+  assert.equal(championWeapon.profiles[0].name, "Plague pistol");
   const specialistWeapon = models[1].directOptions[0];
   const profileXml = p => '<profile name="' + p.name + '" typeName="' + p.typeName + '"/>';
   const championXml = serializeResolvedModel(models[0], {
