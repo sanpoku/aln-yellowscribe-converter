@@ -247,7 +247,7 @@ function buildRosterXml(data) {
       W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
       ...(inSv ? { InSv: inSv } : {}),
       Base: canonical === "Azrael" || canonical === "Belial" ? "50mm" :
-        canonical === "Lion'El Jonson" ? "60mm" : "32mm"
+        canonical === "Lion El'Jonson" ? "60mm" : "32mm"
     });
     const profiles = [
       ...abilityProfiles(unit.abilities),
@@ -269,9 +269,7 @@ function buildRosterXml(data) {
           M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
           T: unit.stats.T, Sv: String(unit.stats.SV || "").split("/")[0],
           W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
-          ...(unit.stats.InvSv || String(unit.stats.SV || "").includes("/") ? {
-            InSv: unit.stats.InvSv || String(unit.stats.SV).split("/")[1]
-          } : {}),
+          ...(inSv ? { InSv: inSv } : {}),
           Base: "40mm"
         };
         const modelProfile = profile(model.name, "Unit", stats);
