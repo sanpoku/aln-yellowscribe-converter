@@ -618,7 +618,7 @@ test("catalogue resolver finds linked equipment profiles inside nested shared en
 
 test("Death Guard ALN weapon rows preserve N/A hit values and variable attack/damage dice", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = \`
+  const html = `
     <html><body><table><tr><td>
       <p class="nom">Seigneur de la Virulence</p><p class="cout">130</p>
       <div class="profils"><div class="cont-profil type-profil-4"><table class="profil">
@@ -627,7 +627,7 @@ test("Death Guard ALN weapon rows preserve N/A hit values and variable attack/da
         <tr><td>Gantelet de la Peste lourd</td><td>Mêlée</td><td>5</td><td>2+</td><td>8</td><td>-2</td><td>2</td><td>Touches Fatales</td></tr>
       </table></div></div>
       <div class="options">Equipement : Gerbe-peste jumelé, Gantelet de la Peste lourd<br/>Mots-clés de faction : Death Guard</div>
-    </td></tr></table></body></html>\`;
+    </td></tr></table></body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.units.length, 1);
   assert.equal(parsed.units[0].weapons.length, 2);
