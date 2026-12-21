@@ -25,7 +25,7 @@ function parseStatLine(line) {
   const tokens = line.trim().split(/\s+/);
   if (tokens.length < 6) return null;
   const [m,t,sv,w,ld,oc] = tokens;
-  if (!/^\d+\\"?$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
+  if (!/^\d+"?$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
