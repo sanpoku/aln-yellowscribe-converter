@@ -72,14 +72,16 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     return xml;
   }
 
-  const catalogueXmls = await Promise.all(catalogueFiles.map(async file => ({
-    name: file.name,
-    xml: await readXml(file)
-  })));
-  const gameSystemXmls = await Promise.all(gameSystemFiles.map(async file => ({
-    name: file.name,
-    xml: await readXml(file)
-  })));
+  // Read entries sequentially so a ZIP containing many large XML files cannot
+  // inflate all of them at once and create an avoidable memory spike.
+  const catalogueXmls = [];
+  for (const file of catalogueFiles) {
+    catalogueXmls.push({ name: file.name, xml: await readXml(file) });
+  }
+  const gameSystemXmls = [];
+  for (const file of gameSystemFiles) {
+    gameSystemXmls.push({ name: file.name, xml: await readXml(file) });
+  }
 
   const parsedCatalogues = catalogueXmls.map(file => {
     try {
