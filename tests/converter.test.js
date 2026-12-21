@@ -93,6 +93,9 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
   assert.equal(models[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1");
   assert.equal(models[0].entryGroupId, "a8a4-008f-259c-f907::646e-5054-de90-9077");
   assert.equal(models[1].from, "group");
+  const championWeaponGroup = models[0].selectionGroups[0];
+  assert.equal(championWeaponGroup.entryGroupId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::5a96-a363-10cb-a79b");
+  assert.equal(championWeaponGroup.options[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::d07f-a904-1ad5-b945::cb66-ea67-29a2-316d");
 
   const wargear = {
     name: "Wargear 2",
@@ -108,4 +111,6 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
   const choices = resolveGroupOptions(rootLink, wargear);
   assert.equal(choices[0].entryId, "a8a4-008f-259c-f907::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
   assert.equal(choices[0].entryGroupId, "a8a4-008f-259c-f907::48a3-9d23-b145-1a3d");
+  const nestedChoices = resolveGroupOptions(models[0].entryId, wargear);
+  assert.equal(nestedChoices[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
 });
