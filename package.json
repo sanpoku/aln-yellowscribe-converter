@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --check server.js && node --check public/app.js && node --check catalogue-pack-archive.js && node --check catalogue-pipeline.js && node --test"
   },
   "engines": {
     "node": ">=20.19.0 <25.0.0"
