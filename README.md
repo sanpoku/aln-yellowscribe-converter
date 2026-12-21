@@ -11,15 +11,23 @@ Open http://localhost:3000.
 
 ## Deploy on Render
 
-Create a Node web service from this repository:
 - Build command: `npm install`
 - Start command: `npm start`
 - Health check: `/healthz`
 - Runtime: Node
 - Region: Frankfurt
 
-## Important compatibility note
+## Catalogue-driven export
 
-The converter currently builds a minimal 11th-edition BattleScribe roster document from information it can identify on the public ALN page. ALN page layouts and data visibility can vary, and a public list page may omit complete datasheet profiles or ability descriptions. The preview surfaces missing information. The generated archive must be validated in YellowScribe before tabletop use; this is not an official ALN or YellowScribe product.
+The exporter now builds model and equipment selections from faction catalogue definitions rather than assuming every roster is a single flat unit selection. It supports the following catalogue mappings:
 
-The current XML generator is an initial compatibility implementation, not a substitute for the complete official game catalogue. It does not invent hidden datasheet values.
+- Dark Angels (selected units in the current test roster)
+- Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
+
+The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
+
+## Current limitations
+
+This is the first data-driven step toward broader faction coverage, not yet a universal catalogue for every Warhammer 40,000 faction. A faction can only be exported when its unit, model and wargear catalogue IDs have been mapped. If a list contains an unmapped unit, ArmyBridge stops with an explicit error instead of inventing IDs.
+
+ALN pages may omit complete datasheet profiles or ability descriptions. Some ability descriptions are therefore placeholders, and the generated archive must be validated in YellowScribe and then in Tabletop Simulator with 40K Auto Models before tabletop use. This is not an official ALN or YellowScribe product.
