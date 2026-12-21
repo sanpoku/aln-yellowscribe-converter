@@ -50,7 +50,7 @@ function parseUnitHeading(line) {
   if (!m || !m[1].trim()) return null;
   const copiesMatch = m[1].match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
-  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").trim();
+  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
   const points = Number(m[2].replace(/[\s,]/g, ""));
   if (!name || !Number.isFinite(points) || points > 10000 || copies < 1 || copies > 20) return null;
   return { name, points, copies };
@@ -234,108 +234,169 @@ const DARK_ANGELS_CATALOGUE = {
 };
 const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+\)\s*$/, "").trim();
 
-const CATALOGUE_TEMPLATES = [
-  { key: "aeldari", file: "aeldari-reference.ros", faction: /aeldari|eldar|asuryani/i },
-  { key: "dark-angels", file: "dark-angels-reference.ros", faction: /dark angels/i }
-];
 
-function normalizeMatchName(value) {
-  return String(value || "")
-    .replace(/[’‘]/g, "'")
-    .replace(/\s*\(\d+\)\s*$/, "")
-    .replace(/\s*:\s*$/, "")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function loadCatalogueTemplate(data) {
-  const cheerio = require("cheerio");
-  const parsedUnits = (data.units || []).map(u => normalizeMatchName(canonicalUnitName(u.name)));
-  const ranked = CATALOGUE_TEMPLATES.map(template => {
-    const file = path.join(__dirname, "catalogues", template.file);
-    if (!fs.existsSync(file)) return { ...template, score: -1, missing: parsedUnits };
-    const $ = cheerio.load(fs.readFileSync(file, "utf8"), { xmlMode: true, decodeEntities: false });
-    const $force = $("roster").children("forces").children("force").first();
-    const $selections = $force.children("selections").children("selection");
-    const available = $selections.toArray()
-      .filter(el => ["model", "unit"].includes($(el).attr("type")))
-      .map(el => normalizeMatchName($(el).attr("name")));
-    const missing = parsedUnits.filter(name => !available.includes(name));
-    const score = parsedUnits.length - missing.length;
-    return { ...template, $, $force, $selections, score, missing };
-  }).sort((a,b) => b.score - a.score);
-  const selected = ranked[0];
-  if (!selected || selected.score !== parsedUnits.length) {
-    const factionTemplate = ranked.find(t => t.faction.test(data.faction || ""));
-    const best = factionTemplate || selected;
-    const missing = (best?.missing || parsedUnits).filter(Boolean);
-    throw new Error(
-      "Le catalogue de cette faction ne contient pas encore toutes les unités de la liste" +
-      (missing.length ? " : " + missing.join(", ") : "") +
-      ". Ajoute un export NewRecruit de référence pour compléter ce catalogue."
-    );
+const AELDARI_CATALOGUE = {
+  id: "34a5-8c7e-f468-82d1", revision: "2",
+  name: "Xenos - Aeldari", forceEntryId: "bb9d-299a-ed60-2d8a",
+  costTypeId: "51b2-306e-1021-d207",
+  units: {
+    "Avatar of Khaine": {
+      entryId: "115d-8239-dc6c-9e5d::554c-8b4f-1059-28a7", type: "model",
+      base: "80mm",
+      upgrades: [{
+        name: "The Wailing Doom", entryId: "115d-8239-dc6c-9e5d::89c5-a13b-ed5c-db5",
+        profiles: [
+          { typeName: "Ranged Weapons", characteristics: { Range: "12\"", A: "1", BS: "2+", S: "16", AP: "-4", D: "D6+2", Keywords: "Sustained Hits D3" } },
+          { typeName: "Melee Weapons", name: "➤ The Wailing Doom - Strike", characteristics: { Range: "Melee", A: "6", WS: "2+", S: "16", AP: "-4", D: "D6+2", Keywords: "" } },
+          { typeName: "Melee Weapons", name: "➤ The Wailing Doom - Sweep", characteristics: { Range: "Melee", A: "12", WS: "2+", S: "8", AP: "-2", D: "2", Keywords: "" } }
+        ]
+      }]
+    },
+    "Kharseth": {
+      entryId: "ef4f-7a5e-9eb2-66c7::4273-173c-e850-4071", type: "model", base: "32mm",
+      upgrades: [
+        { name: "Dread of the Deep Void", entryId: "ef4f-7a5e-9eb2-66c7::e12c-1d45-c124-96bd", profile: { typeName: "Ranged Weapons", characteristics: { Range: "24\"", A: "D6+2", BS: "3+", S: "3", AP: "-2", D: "1", Keywords: "Anti-Infantry 2+, Blast, Hazardous, Ignores Cover, Psychic" } } },
+        { name: "Waystave", entryId: "ef4f-7a5e-9eb2-66c7::c122-3f15-1358-eea6", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "3", WS: "2+", S: "3", AP: "0", D: "3", Keywords: "Anti-Infantry 2+, Psychic" } } }
+      ]
+    },
+    "Autarch": {
+      entryId: "acc4-30c4-39c0-71e::df57-7a59-75eb-ce63", type: "model", base: "32mm",
+      upgrades: [
+        { name: "Star Glaive", entryId: "acc4-30c4-39c0-71e::6326-e0ab-5426-6e5a", from: "group", group: "Wargear::Melee Weapon", groupId: "acc4-30c4-39c0-71e::e806-2606-2d7-fa1", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "4", WS: "2+", S: "6", AP: "-3", D: "3", Keywords: "" } } },
+        { name: "Shuriken Pistol", entryId: "acc4-30c4-39c0-71e::d375-c25d-432e-f5de", from: "group", group: "Wargear::Ranged Weapon", groupId: "acc4-30c4-39c0-71e::885b-ad55-1e0e-7394", profile: { typeName: "Ranged Weapons", characteristics: { Range: "12\"", A: "1", BS: "2+", S: "4", AP: "-1", D: "1", Keywords: "Assault, Pistol" } } }
+      ]
+    },
+    "Guardian Defenders": {
+      entryId: "db9e-df49-2d53-3dca::e78a-4442-4ed2-66bf", type: "unit",
+      models: [
+        { name: "Guardian Defender", entryId: "db9e-df49-2d53-3dca::aadc-3bf5-718f-9b32", count: "remaining", base: "28.5mm", stats: { M:"7\"", T:"3", Sv:"4+", W:"1", LD:"7+", OC:"2" },
+          upgrades: [
+            { name: "Close Combat Weapon", entryId: "db9e-df49-2d53-3dca::f515-8430-b8a2-dd5a::64b1-a3d5-740d-f277", count:"remaining", profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"1",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}} },
+            { name: "Shuriken Catapult", entryId: "db9e-df49-2d53-3dca::db7f-7f6f-0b42-82cc::2860-d055-342e-9ad5", count:"remaining", profile:{typeName:"Ranged Weapons",characteristics:{Range:"18\"",A:"2",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault"}} }
+          ]
+        },
+        { name: "Heavy Weapon Platform", entryId: "db9e-df49-2d53-3dca::a0fe-e6a5-ab71-82ca", count:1, base:"40mm", stats:{M:"7\"",T:"3",Sv:"4+",W:"2",LD:"7+",OC:"0"},
+          upgrades: [
+            {name:"Close Combat Weapon",entryId:"db9e-df49-2d53-3dca::66aa-ddaa-e84b-eccf::64b1-a3d5-740d-f277",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"1",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}}},
+            {name:"Shuriken Cannon",entryId:"db9e-df49-2d53-3dca::659d-c920-60f2-f13e::8c0e-e2ad-4bfd-bb1e::3924-7fd-61b4-f4ec",from:"group",group:"Heavy Weapons",groupId:"db9e-df49-2d53-3dca::659d-c920-60f2-f13e::c559-2f41-309b-620d",profile:{typeName:"Ranged Weapons",characteristics:{Range:"24\"",A:"3",BS:"3+",S:"6",AP:"-1",D:"2",Keywords:"Lethal Hits"}}}
+          ]
+        }
+      ]
+    },
+    "Storm Guardians": {
+      entryId: "a203-f251-2149-a253::5452-c4a7-59fb-f05c", type: "unit",
+      models: [
+        {name:"Storm Guardian",entryId:"a203-f251-2149-a253::6b4b-1204-180f-65ed",count:"remaining",group:"10 Storm Guardians",groupId:"a203-f251-2149-a253::f969-3730-2538-4a07",from:"group",base:"28.5mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"1",LD:"7+",OC:"2",InSv:"5+"},
+          upgrades:[
+            {name:"Close Combat Weapon",entryId:"a203-f251-2149-a253::707a-0560-123f-83c4::6f5b-87a7-49f0-9721",count:"remaining",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"2",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}}},
+            {name:"Shuriken Pistol",entryId:"a203-f251-2149-a253::64bf-ad64-5f41-cabf::6783-a483-98bc-4f87",count:"remaining",profile:{typeName:"Ranged Weapons",characteristics:{Range:"12\"",A:"1",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault, Pistol"}}}
+          ]
+        },
+        {name:"Serpent's Scale Platform",entryId:"a203-f251-2149-a253::efed-ef67-bd12-2330",count:1,base:"40mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"2",LD:"7+",OC:"0",InSv:"5+"},
+          upgrades:[
+            {name:"Close Combat Weapon",entryId:"a203-f251-2149-a253::4e04-3a2a-fa75-f84b::6f5b-87a7-49f0-9721",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"2",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}}},
+            {name:"Serpent Shield",entryId:"a203-f251-2149-a253::101f-7b6e-e38e-92ba",profile:{typeName:"Abilities",characteristics:{Description:"Invulnerable Save 5+ for models of the bearer's unit"}}}
+          ]
+        }
+      ]
+    },
+    "Wraithguard": {
+      entryId:"f3ea-ade3-be6-a95::5aa4-107-d7ee-f0f3",type:"unit",
+      models:[{name:"Wraithguard",entryId:"f3ea-ade3-be6-a95::5049-c34-3679-6ab9",count:"remaining",base:"40mm",stats:{M:"6\"",T:"6",Sv:"2+",W:"3",LD:"8+",OC:"1"},
+        upgrades:[
+          {name:"Close Combat Weapon",entryId:"f3ea-ade3-be6-a95::b8a2-ebd2-04d1-72ab",count:"remaining",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"3",WS:"4+",S:"5",AP:"0",D:"1",Keywords:""}}},
+          {name:"Wraithcannon",entryId:"f3ea-ade3-be6-a95::e676-de3-8c2f-2769",count:"remaining",from:"group",group:"Weapon",groupId:"f3ea-ade3-be6-a95::33c1-c486-f3a6-a523",profile:{typeName:"Ranged Weapons",characteristics:{Range:"18\"",A:"1",BS:"4+",S:"14",AP:"-4",D:"D6+1",Keywords:""}}}
+        ]
+      }]
+    },
+    "Starfangs": {
+      entryId:"932c-12b7-e16e-d9a0::a074-87f8-810d-492a",type:"unit",
+      models:[{name:"Starfang",entryId:"932c-12b7-e16e-d9a0::f972-78f9-204e-d55c",count:1,base:"120x92mm",stats:{M:"14\"",T:"6",Sv:"3+",W:"6",LD:"7+",OC:"2"},
+        upgrades:[
+          {name:"Disintegrator Cannon",entryId:"932c-12b7-e16e-d9a0::9a11-c5c4-9917-2f35",from:"group",group:"Wargear",groupId:"932c-12b7-e16e-d9a0::bfd8-9c5d-f581-4f4c",profile:{typeName:"Ranged Weapons",characteristics:{Range:"36\"",A:"3",BS:"3+",S:"6",AP:"-3",D:"2",Keywords:"Assault"}}},
+          {name:"Starfang Grenade Launcher",entryId:"932c-12b7-e16e-d9a0::3328-3450-57a6-5a21",from:"group",group:"Wargear",groupId:"932c-12b7-e16e-d9a0::bfd8-9c5d-f581-4f4c",profile:{typeName:"Ranged Weapons",characteristics:{Range:"36\"",A:"D3",BS:"3+",S:"6",AP:"-3",D:"2",Keywords:"Assault, Blast"}}},
+          {name:"Wraithbone hull",entryId:"932c-12b7-e16e-d9a0::1d81-e20d-4b11-5d77",from:"group",group:"Wargear",groupId:"932c-12b7-e16e-d9a0::bfd8-9c5d-f581-4f4c",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"3",WS:"4+",S:"6",AP:"0",D:"1",Keywords:""}}}
+        ]
+      }]
+    }
   }
-  return selected;
+};
+
+function makeUpgradeXml(upgrade, count, fallbackWeapons = []) {
+  const found = fallbackWeapons.find(w => normalizeMatchName(w.name) === normalizeMatchName(upgrade.name));
+  const profiles = upgrade.profiles
+    ? upgrade.profiles.map(p => profile(p.name || upgrade.name, p.typeName, p.characteristics)).join("")
+    : upgrade.profile
+      ? profile(upgrade.name, upgrade.profile.typeName, upgrade.profile.characteristics)
+      : found ? weaponProfile(found) : "";
+  const from = upgrade.from || "entry";
+  const groupAttrs = from === "group"
+    ? ' entryGroupId="' + esc(upgrade.groupId || "") + '" group="' + esc(upgrade.group || "") + '"'
+    : "";
+  const amount = upgrade.count === "remaining" ? count : (upgrade.count || count);
+  return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' + upgrade.entryId +
+    '" number="' + amount + '" type="upgrade" from="' + from + '"' + groupAttrs +
+    '><profiles>' + profiles + '</profiles></selection>';
 }
 
 function buildRosterXml(data) {
-  if (!data.units?.length) throw new Error("La liste ne contient aucune unité à exporter.");
-  const template = loadCatalogueTemplate(data);
-  const $ = template.$;
-  const $roster = $("roster").first();
-  const $force = template.$force;
-  const original = template.$selections.toArray();
-  const configuration = original
-    .filter(el => !["model", "unit"].includes($(el).attr("type")))
-    .map(el => $(el).clone());
-  const unitEntries = original
-    .filter(el => ["model", "unit"].includes($(el).attr("type")));
-  const used = new Map();
-  const outputUnits = [];
-
-  for (const unit of data.units) {
-    const key = normalizeMatchName(canonicalUnitName(unit.name));
-    const matches = unitEntries.filter(el => normalizeMatchName($(el).attr("name")) === key);
-    if (!matches.length) throw new Error("Unité absente du catalogue : " + unit.name);
-    const index = used.get(key) || 0;
-    const source = matches[Math.min(index, matches.length - 1)];
-    used.set(key, index + 1);
-    const $copy = $(source).clone();
-    const points = Number(unit.points);
-    if (Number.isFinite(points)) {
-      let $cost = $copy.children("costs").children("cost").first();
-      if (!$cost.length) {
-        if (!$copy.children("costs").length) $copy.append("<costs></costs>");
-        $copy.children("costs").append('<cost name="pts" typeId="51b2-306e-1021-d207" value="' + points + '"/>');
-      } else {
-        $cost.attr("value", String(points));
-      }
+  const faction = String(data.faction || "");
+  const catalogue = /aeldari|eldar|asuryani/i.test(faction) ? AELDARI_CATALOGUE : DARK_ANGELS_CATALOGUE;
+  const total = data.units.reduce((sum, u) => sum + u.points, 0);
+  const unitSelections = data.units.map(unit => {
+    const canonical = canonicalUnitName(unit.name).replace(/\s*:\s*$/, "");
+    const entry = catalogue.units[canonical];
+    if (!entry) throw new Error("Unité non référencée dans le catalogue " + catalogue.name + " : " + canonical);
+    const inSv = String(unit.stats.InvSv || (String(unit.stats.SV || "").includes("/") ? String(unit.stats.SV).split("/")[1] : "")).replace(/\+{2}$/, "+");
+    const parentProfiles = [
+      ...abilityProfiles(unit.abilities),
+      ...(entry.type === "model" ? [profile(unit.name, "Unit", {
+        M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
+        T: unit.stats.T, Sv: String(unit.stats.SV || "").split("/")[0],
+        W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
+        ...(inSv ? { InSv: inSv } : {}), Base: entry.base || "32mm"
+      })] : [])
+    ].join("");
+    const categories = [...new Set([...(unit.keywords || []), ...(data.faction ? ["Faction: " + data.faction] : [])])];
+    const categoryXml = categories.map(name => '<category id="' + uid() + '" name="' + esc(name) + '" entryId="' + uid() + '"/>').join("");
+    let childSelections = "";
+    if (entry.type === "unit") {
+      const models = entry.models.map(model => {
+        const count = model.count === "remaining" ? Math.max(0, unit.models - (entry.models.filter(m => m.count !== "remaining").reduce((n,m)=>n+(Number(m.count)||0),0))) : model.count;
+        if (!count) return "";
+        const st = model.stats || unit.stats;
+        const modelStats = {
+          M: /["”]$/.test(st.M) ? st.M : st.M + '"', T: st.T,
+          Sv: String(st.SV || st.Sv || "").split("/")[0], W: st.W, LD: st.LD, OC: st.OC,
+          ...(st.InvSv || st.InSv ? { InSv: st.InvSv || st.InSv } : {}),
+          Base: model.base || "40mm"
+        };
+        const modelProfile = profile(model.name, "Unit", modelStats);
+        const upgrades = (model.upgrades || []).map(u => makeUpgradeXml(u, count, unit.weapons)).join("");
+        const groupAttrs = model.from === "group" ? ' entryGroupId="' + esc(model.groupId) + '" group="' + esc(model.group) + '"' : "";
+        return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
+          '" number="' + count + '" type="model" from="' + (model.from || "entry") + '"' + groupAttrs +
+          '><profiles>' + modelProfile + '</profiles>' + (upgrades ? '<selections>' + upgrades + '</selections>' : "") + '</selection>';
+      }).join("");
+      childSelections = "<selections>" + models + "</selections>";
+    } else {
+      const upgrades = (entry.upgrades || []).map(u => makeUpgradeXml(u, 1, unit.weapons)).join("");
+      childSelections = upgrades ? "<selections>" + upgrades + "</selections>" : "";
     }
-    outputUnits.push($copy);
-  }
-
-  let $selectionContainer = $force.children("selections").first();
-  if (!$selectionContainer.length) {
-    $selectionContainer = $("<selections></selections>");
-    $force.append($selectionContainer);
-  }
-  $selectionContainer.empty();
-  for (const $selection of [...configuration, ...outputUnits]) $selectionContainer.append($selection);
-
-  const total = Number.isFinite(Number(data.points))
-    ? Number(data.points)
-    : data.units.reduce((sum, unit) => sum + (Number(unit.points) || 0), 0);
-  $roster.attr("id", uid());
-  $roster.attr("name", data.title || "Liste ALN");
-  $roster.attr("generatedBy", "ArmyBridge");
-  $force.attr("id", uid());
-  const $rootCost = $roster.children("costs").children("cost").first();
-  if ($rootCost.length) $rootCost.attr("value", String(total));
-  else {
-    if (!$roster.children("costs").length) $roster.prepend("<costs></costs>");
-    $roster.children("costs").append('<cost name="pts" typeId="51b2-306e-1021-d207" value="' + total + '"/>');
-  }
-
-  return $.xml();
+    const selectionType = entry.type;
+    return '<selection id="' + uid() + '" name="' + esc(canonical) + '" entryId="' + entry.entryId +
+      '" number="1" type="' + selectionType + '" from="entry"><profiles>' + parentProfiles +
+      '</profiles><categories>' + categoryXml + '</categories>' + childSelections +
+      '<costs><cost name="pts" typeId="' + catalogue.costTypeId + '" value="' + unit.points + '"/></costs></selection>';
+  }).join("");
+  const rosterName = esc(data.title || "Liste ALN");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<roster id="' + uid() + '" name="' + rosterName + '" battleScribeVersion="2.03" generatedBy="ArmyBridge" gameSystemId="' +
+    GAME_SYSTEM_ID + '" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="31" xmlns="' + NS + '">' +
+    '<costs><cost name="pts" typeId="' + catalogue.costTypeId + '" value="' + total + '"/></costs>' +
+    '<forces><force id="' + uid() + '" name="Matched Play" entryId="' + catalogue.forceEntryId +
+    '" catalogueName="' + catalogue.name + '" catalogueId="' + catalogue.id +
+    '" catalogueRevision="' + catalogue.revision + '"><selections>' + unitSelections +
+    '</selections></force></forces></roster>';
 }
 module.exports = { parseAlnHtml, buildRosterXml };
