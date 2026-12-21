@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
-function makePack() {
+function makePack(options = {}) {
   return {
     rootCatalogue: {
       id: "root-cat",
@@ -19,7 +19,7 @@ function makePack() {
         name: "Example Hero",
         type: "model",
         profiles: [],
-        selectionEntries: [],
+        selectionEntries: options.enhancementOptions || [],
         selectionEntryGroups: [],
         entryLinks: []
       }]
@@ -84,12 +84,59 @@ test("generic ALN pipeline blocks unknown units instead of inventing catalogue I
   assert.equal(result.issues[0].code, "unit_not_found");
 });
 
-test("generic ALN pipeline blocks enhancements until they have an explicit catalogue mapping", () => {
+test("generic ALN pipeline maps a French enhancement to the unique character catalogue option", () => {
+  const pack = makePack({
+    enhancementOptions: [{
+      id: "enhancement-id",
+      name: "Example Enhancement",
+      type: "upgrade",
+      profiles: [],
+      selectionEntries: [],
+      selectionEntryGroups: [],
+      entryLinks: [],
+      constraints: []
+    }]
+  });
   const result = resolveAlnCatalogueUnits(
-    { units: [makeUnit({ enhancements: ["Example Enhancement"] })] },
+    { units: [makeUnit({ enhancements: ["Amélioration exemple"] })] },
+    pack,
+    { enhancementAliases: { "Amélioration exemple": "Example Enhancement" } }
+  );
+
+  assert.equal(result.ready, true);
+  assert.equal(result.issues.length, 0);
+  assert.deepEqual(
+    result.resolvedUnits[0].loadout.models[0].selectedOptionIds,
+    ["hero-link::enhancement-id"]
+  );
+  assert.deepEqual(result.reports[0].models[0].equipment, [{
+    entryId: "hero-link::enhancement-id",
+    name: "Example Enhancement",
+    count: 1
+  }]);
+});
+
+test("generic ALN pipeline blocks an enhancement that is absent from the model catalogue", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ enhancements: ["Unknown Enhancement"] })] },
     makePack()
   );
   assert.equal(result.ready, false);
   assert.equal(result.resolvedUnits.length, 0);
-  assert.equal(result.issues.some(issue => issue.code === "enhancements_not_supported"), true);
+  assert.equal(result.issues.some(issue => issue.code === "unmatched_enhancement"), true);
+});
+
+test("generic ALN pipeline blocks ambiguous enhancements available on multiple model options", () => {
+  const pack = makePack({
+    enhancementOptions: [
+      { id: "enhancement-a", name: "Example Enhancement", type: "upgrade" },
+      { id: "enhancement-b", name: "Example Enhancement", type: "upgrade" }
+    ]
+  });
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ enhancements: ["Example Enhancement"] })] },
+    pack
+  );
+  assert.equal(result.ready, false);
+  assert.equal(result.issues.some(issue => issue.code === "ambiguous_enhancement"), true);
 });
