@@ -45,3 +45,31 @@ test("unknown units in a supported faction fail closed", () => {
     /Unité non référencée/
   );
 });
+
+
+test("catalogue resolver reconstructs NewRecruit composite entry and group IDs", () => {
+  const {
+    linkedEntryPath,
+    linkedChildEntryPath,
+    linkedGroupPath,
+    resolveTopLevelEntry
+  } = require("../catalogue-resolver");
+  const root = {
+    entryLinks: [{ name: "Plague Marines", id: "a8a4-008f-259c-f907", targetId: "8467-b3a2-2597-de0d" }]
+  };
+  const library = {
+    sharedSelectionEntries: [{ id: "8467-b3a2-2597-de0d", name: "Plague Marines", type: "unit" }]
+  };
+  const resolved = resolveTopLevelEntry(root, [library], "Plague Marines");
+  assert.equal(resolved.entryId, "a8a4-008f-259c-f907::8467-b3a2-2597-de0d");
+  assert.equal(linkedEntryPath(root.entryLinks[0], library.sharedSelectionEntries[0]), resolved.entryId);
+  assert.equal(linkedChildEntryPath(root.entryLinks[0], { id: "093b-1db9-4498-1db1" }), "a8a4-008f-259c-f907::093b-1db9-4498-1db1");
+  assert.equal(linkedChildEntryPath(root.entryLinks[0], { id: "target", link: { id: "weapon-link", targetId: "weapon-target" } }), "a8a4-008f-259c-f907::weapon-link::weapon-target");
+  assert.equal(linkedGroupPath(root.entryLinks[0], { id: "646e-5054-de90-9077" }), "a8a4-008f-259c-f907::646e-5054-de90-9077");
+});
+
+test("catalogue resolver rejects incomplete composite ID sources", () => {
+  const { linkedEntryPath, linkedGroupPath } = require("../catalogue-resolver");
+  assert.throws(() => linkedEntryPath({ id: "link" }, {}), /must have IDs/);
+  assert.throws(() => linkedGroupPath({}, { id: "group" }), /must have IDs/);
+});
