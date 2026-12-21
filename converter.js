@@ -8,18 +8,20 @@ function htmlToLines(html) {
   const cheerio = require("cheerio");
   const $ = cheerio.load(html);
   $("script,style,noscript,nav,footer,header,form,iframe").remove();
-  const blocks = new Set(["address","article","aside","blockquote","br","dd","div","dl","dt","fieldset","figcaption","figure","footer","h1","h2","h3","h4","hr","li","main","ol","p","section","table","tbody","td","th","tr","ul"]);
+  const blocks = new Set(["address","article","aside","blockquote","br","dd","dl","dt","fieldset","figcaption","figure","h1","h2","h3","h4","hr","li","main","ol","p","section","table","tbody","tr","ul"]);
   let out = "";
   function walk(node) {
-    if (node.type === "text") { out += node.data.replace(/\u00a0/g, " "); return; }
+    if (node.type === "text") { out += node.data.replace(/\\u00a0/g, " "); return; }
     if (node.type !== "tag" && node.type !== "root") return;
     const tag = node.name?.toLowerCase();
-    if (blocks.has(tag)) out += "\n";
+    if (blocks.has(tag)) out += "\\n";
+    else if (tag === "div" || tag === "td" || tag === "th" || tag === "span") out += " ";
     for (const child of node.children || []) walk(child);
-    if (blocks.has(tag)) out += "\n";
+    if (blocks.has(tag)) out += "\\n";
+    else if (tag === "div" || tag === "td" || tag === "th" || tag === "span") out += " ";
   }
   walk($("body")[0] || $.root()[0]);
-  return out.split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  return out.split(/\\r?\\n/).map(x => x.replace(/\\s+/g, " ").trim()).filter(Boolean);
 }
 function parseStatLine(line) {
   const tokens = line.trim().split(/\s+/);
