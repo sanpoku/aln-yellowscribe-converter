@@ -776,6 +776,7 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
 
   assert.equal(models[1].directOptions[0].entryId, "root-plague-link::plague-marines::models::plague-marine::knives-link::plague-knives");
   assert.equal(models[1].directOptions[0].profiles[0].name, "Plague knives");
+  assert.equal(models[1].directOptions[0].type, "upgrade");
 });
 
 test("BattleScribe XML catalogue pack rejects mismatched game systems and invalid root documents", () => {
@@ -1032,6 +1033,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.match(rosterXml,/<characteristic name="M" typeId="move">5&quot;<\/characteristic>/);
   assert.match(rosterXml,/<characteristic name="InSv" typeId="invulnerable">4\+<\/characteristic>/);
   assert.match(rosterXml,/name="Plague knives"[^>]*number="5"/);
+  assert.match(rosterXml,/name="Plague knives"[^>]*type="upgrade"/);
   assert.match(rosterXml,/name="Lord of Poxes"[^>]*type="model"/);
   assert.match(rosterXml,/name="Warlord" entryId="warlord-category"/);
   assert.match(rosterXml,/name="pts" typeId="points-id" value="175"/);
@@ -1086,6 +1088,7 @@ test("catalogue group-level linked weapons preserve nested group names and targe
     sharedSelectionEntries:[{
       id:"pistol-target",
       name:"Plague pistol",
+      type:"upgrade",
       profiles:[{name:"Plague pistol",typeName:"Ranged Weapons",characteristics:{Range:"12"}}]
     }]
   };
@@ -1095,6 +1098,7 @@ test("catalogue group-level linked weapons preserve nested group names and targe
   assert.equal(option.entryGroupId,rootPath+"::champion::wargear::ranged");
   assert.equal(option.group,"Wargear::Ranged Weapon");
   assert.equal(option.profiles[0].name,"Plague pistol");
+  assert.equal(option.type,"upgrade");
 
   const xml=serializeResolvedModel(models[0],{
     number:1,
