@@ -118,11 +118,30 @@ function extractAlnListJson(html) {
       $(row).find("td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
     ).filter(cells => cells.length);
   }
+  function findCardScope($heading) {
+    const $cell = $heading.closest("td");
+    if ($cell.length && $cell.find(".nom").length === 1 &&
+        $cell.find(".cout").length === 1 && $cell.find(".options").length > 0) {
+      return $cell;
+    }
+    for (const ancestor of $heading.parents().toArray()) {
+      const $candidate = $(ancestor);
+      if ($candidate.find(".nom").length === 1 &&
+          $candidate.find(".cout").length === 1 &&
+          $candidate.find(".options").length > 0) {
+        return $candidate;
+      }
+    }
+    const $row = $heading.closest("tr");
+    if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
+      return $row;
+    }
+    return $heading.parent();
+  }
 
   $(".nom").each((_, headingNode) => {
     const $heading = $(headingNode);
-    const $scope = $heading.closest("td").length ? $heading.closest("td") :
-      ($heading.closest("tr").length ? $heading.closest("tr") : $heading.parent());
+    const $scope = findCardScope($heading);
     const parsedHeading = parseHeading($heading.text());
     if (!parsedHeading.name) return;
 
