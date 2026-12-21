@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Convertisseur de listes ALN 40K vers un fichier YellowScribe .rosz pour Tabletop Simulator.">
+  <title>ALN → YellowScribe | Convertisseur</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">⚔</span><span>ARMY<span class="brand-muted">BRIDGE</span></span></a>
+      <span class="edition">WARHAMMER 40,000 · 11e ÉDITION</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> CONVERTISSEUR COMMUNAUTAIRE</div>
+      <h1>De ta liste ALN<br><em>à la table virtuelle.</em></h1>
+      <p class="intro">Colle le lien public de ta liste ALN 40K. Nous récupérons les unités et leurs profils pour fabriquer un fichier <strong>.rosz</strong> destiné à YellowScribe et Tabletop Simulator.</p>
+      <form id="convert-form">
+        <label for="aln-url">Lien de ta liste ALN 40K</label>
+        <div class="url-row">
+          <input id="aln-url" type="url" placeholder="https://40k.armylistnetwork.com/liste-..." required>
+          <button id="preview-btn" type="submit">Analyser la liste <span>↗</span></button>
+        </div>
+        <p class="hint">Le lien doit être public et accessible sans connexion.</p>
+      </form>
+      <div id="error" class="error" role="alert" hidden></div>
+    </section>
+    <section id="results" class="results" hidden>
+      <div class="results-head">
+        <div><div class="eyebrow">ANALYSE TERMINÉE</div><h2 id="list-title">Ta liste</h2></div>
+        <div class="total"><strong id="total-points">0</strong><span>POINTS</span></div>
+      </div>
+      <div class="meta"><span id="faction-name"></span><span id="unit-count"></span></div>
+      <div id="warnings" class="warnings" hidden></div>
+      <div id="unit-list" class="unit-list"></div>
+      <div class="download-row">
+        <div><strong>Prêt pour YellowScribe ?</strong><p>Le fichier sera téléchargé au format .rosz.</p></div>
+        <button id="download-btn" type="button">Télécharger le .rosz <span>↓</span></button>
+      </div>
+      <p class="disclaimer">Les aptitudes sont reprises telles qu'affichées par ALN. Lorsque la page ne fournit pas leur description complète, le fichier le signale au lieu d'inventer un texte. Vérifie toujours le résultat dans YellowScribe avant ta partie.</p>
+    </section>
+    <footer><span>ARMYBRIDGE · OUTIL NON OFFICIEL</span><span>ALN 40K → YELLOWSCRIBE → TTS</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
