@@ -482,7 +482,7 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
 
 test("ALN parser preserves French leader marker, untabbed model equipment and enhancements", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = \`
+  const html = `
     <html><body>
       <table><tr><td>
         <p class="nom">Cérastes (10)</p><p class="cout">90</p>
@@ -508,7 +508,7 @@ test("ALN parser preserves French leader marker, untabbed model equipment and en
           Optimisations : [Massacre d'Exhibition] Périapte des tourments
         </div>
       </td></tr></table>
-    </body></html>\`;
+    </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.faction, "Drukhari");
   assert.equal(parsed.units.length, 2);
