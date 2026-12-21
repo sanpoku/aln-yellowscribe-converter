@@ -192,8 +192,8 @@ const DARK_ANGELS_CATALOGUE = {
       entryId: "f474-4b0b-6292-38aa::a6cc-9a65-dbf1-71b0", type: "unit",
       group: "Deathwing Knights", groupId: "f474-4b0b-6292-38aa::5f7f-d291-8829-78e8",
       models: [
-        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining", weapon: { name: "Mace of Absolution", entryId: "f474-4b0b-6292-38aa::fb0b-108e-fa29-f212" } },
-        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1, weapon: { name: "Great Weapon of the Unforgiven", entryId: "f474-4b0b-6292-38aa::eb18-22be-ad2a-64a2" } }
+        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining", weapon: { name: "Mace of Absolution", entryId: "f474-4b0b-6292-38aa::fb0b-108e-fa29-f212", groupId: "f474-4b0b-6292-38aa::7e6f-ec47-3c0a-4639", group: "Unit Weapon Options" } },
+        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1, weapon: { name: "Great Weapon of the Unforgiven", entryId: "f474-4b0b-6292-38aa::eb18-22be-ad2a-64a2", groupId: "f474-4b0b-6292-38aa::e259-c15b-19f6-e269", group: "Master Weapon Option" } }
       ]
     },
     "Belial": {
@@ -255,7 +255,7 @@ function buildRosterXml(data) {
           const weaponProfiles = weapon ? weaponProfile(weapon) : "";
           upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
             '" entryId="' + model.weapon.entryId + '" number="' + count +
-            '" type="upgrade" from="group" entryGroupId="f474-4b0b-6292-38aa::7e6f-ec47-3c0a-4639" group="Unit Weapon Options"><profiles>' +
+            '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"><profiles>' +
             weaponProfiles + '</profiles></selection></selections>';
         }
         return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + model.entryId +
