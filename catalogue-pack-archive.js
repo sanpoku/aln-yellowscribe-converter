@@ -34,7 +34,10 @@ async function loadCataloguePackArchive(buffer, options = {}) {
 
   let zip;
   try {
-    zip = await JSZip.loadAsync(buffer, { checkCRC32: true });
+    // Do not request CRC verification for every archive entry here: that can
+    // inflate unrelated files before our per-XML size checks run. The parser
+    // reads only the bounded .cat/.gst entries required by the catalogue pack.
+    zip = await JSZip.loadAsync(buffer);
   } catch {
     throw new Error("The uploaded catalogue file is not a valid ZIP archive.");
   }
