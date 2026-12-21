@@ -614,3 +614,35 @@ test("catalogue resolver finds linked equipment profiles inside nested shared en
   const models = resolveModelEntries("dg-link::plague-marines", unit, [nestedCatalogue]);
   assert.equal(models[0].directOptions[0].profiles[0].name, "Plague pistol");
 });
+
+
+test("Death Guard ALN weapon rows preserve N/A hit values and variable attack/damage dice", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = \`
+    <html><body><table><tr><td>
+      <p class="nom">Seigneur de la Virulence</p><p class="cout">130</p>
+      <div class="profils"><div class="cont-profil type-profil-4"><table class="profil">
+        <tr><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+        <tr><td>Gerbe-peste jumelé</td><td>12</td><td>D6</td><td>N/A</td><td>5</td><td>-1</td><td>1</td><td>Anti-Infanterie 2+, Ignore Le Couvert, Torrent, Jumelé</td></tr>
+        <tr><td>Gantelet de la Peste lourd</td><td>Mêlée</td><td>5</td><td>2+</td><td>8</td><td>-2</td><td>2</td><td>Touches Fatales</td></tr>
+      </table></div></div>
+      <div class="options">Equipement : Gerbe-peste jumelé, Gantelet de la Peste lourd<br/>Mots-clés de faction : Death Guard</div>
+    </td></tr></table></body></html>\`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length, 1);
+  assert.equal(parsed.units[0].weapons.length, 2);
+  assert.deepEqual(parsed.units[0].weapons[0], {
+    name:"Gerbe-peste jumelé",
+    Range:"12",
+    A:"D6",
+    BSWS:"N/A",
+    S:"5",
+    AP:"-1",
+    D:"1",
+    Keywords:"Anti-Infanterie 2+, Ignore Le Couvert, Torrent, Jumelé",
+    weaponType:"ranged"
+  });
+  assert.equal(parsed.units[0].weapons[1].Range, "Mêlée");
+  assert.equal(parsed.units[0].weapons[1].weaponType, "melee");
+  assert.ok(parsed.units[0].warnings.includes("Aucun profil de caractéristiques n'a été détecté."));
+});
