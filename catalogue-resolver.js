@@ -101,7 +101,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
   const resolveModel = (entry, path, groupInfo = null) => ({
     name: entry.name,
     entryId: path,
-    ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
+    ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group, entryGroupConstraints:groupInfo.constraints || [] } : { from: "entry" }),
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
     constraints:entry.constraints || [],
@@ -145,7 +145,8 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
       const groupPath = linkedGroupPath(parent, group);
       const groupInfo = {
         entryGroupId: groupPath,
-        group: [...ancestors,group.name || ""].filter(Boolean).join("::")
+        group: [...ancestors,group.name || ""].filter(Boolean).join("::"),
+        constraints:group.constraints || []
       };
       for (const entry of group.selectionEntries || []) {
         if (entry.type === "model") {
