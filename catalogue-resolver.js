@@ -52,7 +52,7 @@ function resolveGroupOptions(parent, group) {
     return [{
       name: option.name,
       entryId: linkedChildEntryPath(parent, option),
-      entryGroupId: linkedGroupPath(rootLink, group),
+      entryGroupId: linkedGroupPath(parent, group),
       from: "group",
       group: group.name || "",
       number: option.defaultAmount ?? 1,
