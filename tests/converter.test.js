@@ -934,3 +934,101 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
   assert.deepEqual(assigned.models[1].selectedOptionCounts,{"marine::knives":9});
   assert.deepEqual(assigned.models[0].selectedOptionCounts,{});
 });
+
+
+test("generic catalogue-driven exporter creates an 11e roster from ALN model loadouts", () => {
+  const { parseCataloguePack } = require("../catalogue-xml");
+  const { resolveTopLevelEntry, resolveModelEntries, resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const { buildResolvedRosterXml } = require("../catalogue-roster-xml");
+
+  const rootXml = [
+    '<catalogue id="dg-root" name="Chaos - Death Guard" revision="12" gameSystemId="sys-352e-adc2-7639-d610" library="false">',
+    '<entryLinks>',
+    '<entryLink id="plague-link" name="Plague Marines" targetId="plague-unit" type="selectionEntry"/>',
+    '<entryLink id="pox-lord-link" name="Lord of Poxes" targetId="pox-lord" type="selectionEntry"/>',
+    '</entryLinks></catalogue>'
+  ].join("");
+
+  const libraryXml = [
+    '<catalogue id="dg-lib" name="Death Guard Library" revision="12" gameSystemId="sys-352e-adc2-7639-d610" library="true">',
+    '<selectionEntries>',
+    '<selectionEntry id="plague-unit" name="Plague Marines" type="unit">',
+    '<categoryLinks><categoryLink id="battleline-link" name="Battleline" targetId="battleline-category" primary="true"/><categoryLink id="dg-faction-link" name="Faction: Death Guard" targetId="death-guard-category"/></categoryLinks>',
+    '<selectionEntryGroups><selectionEntryGroup id="models" name="Models"><selectionEntries>',
+    '<selectionEntry id="plague-marine-model" name="Plague Marine" type="model">',
+    '<profiles><profile id="marine-stats" name="Plague Marine" typeId="unit-profile-type" typeName="Unit"><characteristics><characteristic name="M" typeId="move">5"</characteristic><characteristic name="T" typeId="toughness">6</characteristic></characteristics></profile></profiles>',
+    '<entryLinks><entryLink id="knives-link" name="Plague knives" targetId="plague-knives" type="selectionEntry"/></entryLinks>',
+    '</selectionEntry></selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
+    '<selectionEntry id="pox-lord" name="Lord of Poxes" type="model">',
+    '<profiles><profile id="pox-stats" name="Lord of Poxes" typeId="unit-profile-type" typeName="Unit"><characteristics><characteristic name="M" typeId="move">5"</characteristic><characteristic name="T" typeId="toughness">7</characteristic></characteristics></profile></profiles>',
+    '<categoryLinks><categoryLink id="character-link" name="Character" targetId="character-category" primary="true"/></categoryLinks>',
+    '</selectionEntry>',
+    '</selectionEntries>',
+    '<sharedSelectionEntries><selectionEntry id="plague-knives" name="Plague knives" type="upgrade">',
+    '<profiles><profile id="knives-profile" name="Plague knives" typeId="melee-type" typeName="Melee Weapons"><characteristics><characteristic name="Range" typeId="range">Melee</characteristic><characteristic name="A" typeId="attacks">3</characteristic><characteristic name="WS" typeId="ws">3+</characteristic><characteristic name="S" typeId="strength">4</characteristic><characteristic name="AP" typeId="ap">0</characteristic><characteristic name="D" typeId="damage">1</characteristic></characteristics></profile>',
+    '</selectionEntry></sharedSelectionEntries></catalogue>'
+  ].join("");
+
+  const gameSystemXml = [
+    '<gameSystem id="sys-352e-adc2-7639-d610" name="Warhammer 40,000 11th Edition" revision="10602">',
+    '<costTypes><costType id="points-id" name="pts" hidden="false"/></costTypes>',
+    '<profileTypes>',
+    '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/></characteristicTypes></profileType>',
+    '<profileType id="melee-type" name="Melee Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/><characteristicType id="ws" name="WS"/><characteristicType id="strength" name="S"/><characteristicType id="ap" name="AP"/><characteristicType id="damage" name="D"/></characteristicTypes></profileType>',
+    '<profileType id="ability-type" name="Abilities"><characteristicTypes><characteristicType id="description-id" name="Description"/></characteristicTypes></profileType>',
+    '</profileTypes>',
+    '<categoryEntries><categoryEntry id="warlord-category" name="Warlord" hidden="false"/></categoryEntries>',
+    '<forceEntries><forceEntry id="army-roster" name="Army Roster"/></forceEntries>',
+    '</gameSystem>'
+  ].join("");
+
+  const pack = parseCataloguePack({rootXml,libraryXmls:[libraryXml],gameSystemXml});
+
+  const plagueEntry = resolveTopLevelEntry(pack.rootCatalogue,pack.catalogues,"Plague Marines");
+  const plagueModels = resolveModelEntries(plagueEntry.entryId,plagueEntry.target,pack.catalogues);
+  const plagueLoadout = resolveAlnModelLoadout(plagueModels,{
+    name:"Marines de la Peste",
+    models:5,
+    points:95,
+    modelBreakdown:[{name:"Plague Marine",count:5}],
+    equipmentItems:[{name:"Couteaux de la Peste",count:5}],
+    modelEquipment:[],
+    abilities:["Infused with the Blessings of Nurgle"],
+    isWarlord:false
+  },{equipmentAliases:{"Couteaux de la Peste":"Plague knives"}});
+
+  const poxEntry = resolveTopLevelEntry(pack.rootCatalogue,pack.catalogues,"Lord of Poxes");
+  const poxModels = resolveModelEntries(poxEntry.entryId,poxEntry.target,pack.catalogues);
+  const poxLoadout = resolveAlnModelLoadout(poxModels,{
+    name:"Lord of Poxes",
+    models:1,
+    points:80,
+    modelBreakdown:[{name:"Lord of Poxes",count:1}],
+    equipmentItems:[],
+    modelEquipment:[],
+    abilities:[],
+    isWarlord:true
+  });
+
+  assert.equal(plagueLoadout.ready,true);
+  assert.equal(poxLoadout.ready,true);
+  const rosterXml = buildResolvedRosterXml({
+    pack,
+    title:"Death Guard ALN regression",
+    units:[
+      {alnUnit:{name:"Marines de la Peste",points:95,abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
+      {alnUnit:{name:"Lord of Poxes",points:80,abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
+    ]
+  });
+  assert.match(rosterXml,/gameSystemId="sys-352e-adc2-7639-d610"/);
+  assert.match(rosterXml,/gameSystemRevision="10602"/);
+  assert.match(rosterXml,/catalogueId="dg-root"/);
+  assert.match(rosterXml,/entryId="army-roster"/);
+  assert.match(rosterXml,/name="Plague Marine"[^>]*number="5"/);
+  assert.match(rosterXml,/name="Plague knives"[^>]*number="5"/);
+  assert.match(rosterXml,/name="Lord of Poxes"[^>]*type="model"/);
+  assert.match(rosterXml,/name="Warlord" entryId="warlord-category"/);
+  assert.match(rosterXml,/name="pts" typeId="points-id" value="175"/);
+  assert.match(rosterXml,/Description complète non fournie par la page ALN/);
+  assert.doesNotMatch(rosterXml,/This prose must not be imported/);
+});
