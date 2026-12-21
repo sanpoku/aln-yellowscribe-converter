@@ -40,7 +40,7 @@ function parseWeapon(line) {
   return { name: ranged[1].trim(), Range: ranged[2], A: ranged[3], BSWS: ranged[4], S: ranged[5], AP: ranged[6], D: ranged[7], Keywords: (ranged[8] || "-").trim() || "-" };
 }
 function parseUnitCount(name) {
-  const match = String(name || "").match(/\\((\\d+(?:\\s*\\+\\s*\\d+)*)\\)\\s*$/);
+  const match = String(name || "").match(/\((\d+(?:\s*\+\s*\d+)*)\)\s*$/);
   return match ? match[1].split("+").reduce((sum, value) => sum + Number(value.trim()), 0) : 1;
 }
 function parseUnitHeading(line) {
@@ -230,7 +230,7 @@ const DARK_ANGELS_CATALOGUE = {
     "Redemptor Dreadnought": { entryId: "fcb6-80ca-22a-4771::1d94-b3c8-9205-827e", type: "model" }
   }
 };
-const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\\s*\\(\\d+(?:\\s*\\+\\s*\\d+)*\\)\\s*$/, "").trim();
+const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").replace(/\s*\(\d+(?:\s*\+\s*\d+)*\)\s*$/, "").trim();
 
 
 const AELDARI_CATALOGUE = {
