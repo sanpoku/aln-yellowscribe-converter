@@ -106,6 +106,13 @@ function extractAlnListJson(html) {
     const match = clean(text).match(re);
     return match ? clean(match[1]) : "";
   }
+  function parseEquipmentItems(value) {
+    return clean(value).split(/[,;]/).map(part => {
+      const match = part.trim().match(/^(.*?)\s*\((\d+)\)\s*$/);
+      const name = clean(match ? match[1] : part);
+      return name ? { name, count:match ? Number(match[2]) : 1 } : null;
+    }).filter(Boolean);
+  }
   function rowsOf(table) {
     return $(table).find("tr").toArray().map(row =>
       $(row).find("td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
@@ -200,7 +207,7 @@ function extractAlnListJson(html) {
     $scope.find(".figs").each((__, figsNode) => {
       const extra = clean($(figsNode).text());
       const match = extra.match(/^\+?\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
-      if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]) });
+      if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]), items:parseEquipmentItems(match[2]) });
     });
 
     const unitWarnings = [];
@@ -224,6 +231,7 @@ function extractAlnListJson(html) {
       weapons,
       abilities: abilitiesText ? abilitiesText.split(/,\s*/).map(clean).filter(Boolean) : [],
       equipment: equipment ? [equipment] : [],
+      equipmentItems: parseEquipmentItems(equipment),
       modelEquipment,
       keywords: keywordsText ? keywordsText.split(/[,;]/).map(clean).filter(Boolean) : [],
       factionKeywords: factionText ? factionText.split(/[,;]/).map(clean).filter(Boolean) : [],
