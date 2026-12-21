@@ -55,36 +55,65 @@ function parseAlnHtml(html) {
   const lines = htmlToLines(html);
   const units = [];
   const warnings = [];
+  const sectionNames = new Set(["Héros épiques","Héros","Ligne","Infanterie","Cavalerie","Véhicules","Monstres","Transports","Appui","Soutien","Attaque rapide","Élite","Seigneur de guerre","Fortifications","Autres"]);
+  const starts = [];
   let category = "Unités";
   let faction = "";
   let armyPoints = null;
-  const sectionNames = new Set(["Héros épiques","Héros","Ligne","Infanterie","Cavalerie","Véhicules","Monstres","Transports","Appui","Soutien","Attaque rapide","Élite","Seigneur de guerre","Fortifications","Autres"]);
-  const starts = [];
-  for (let i=0; i<lines.length-2; i++) {
-    if (/^M\s+E\s+SV\s+PV\s+CD\s+CO$/i.test(lines[i+1]) && parseStatLine(lines[i+2])) {
-      const heading = parseUnitHeading(lines[i]);
-      if (heading) starts.push({ index:i, heading, stats:parseStatLine(lines[i+2]), category });
-    }
-    if (sectionNames.has(lines[i])) category = lines[i];
-    const factionMatch = lines[i].match(/Mots-clés de faction\s*:\s*(.+)$/i);
-    if (factionMatch && !faction) {
-      const values = factionMatch[1].split(/[,;]/).map(x=>x.trim()).filter(Boolean);
-      faction = values[values.length-1] || "";
-    }
-    const total = lines[i].match(/^Points\s*:\s*(\d+)/i);
-    if (total) armyPoints = Number(total[1]);
+
+  const header = ["M","E","SV","PV","CD","CO"];
+  function tokensFrom(start, maxLines = 14) {
+    return lines.slice(start, start + maxLines).join(" ").replace(/\\s+/g, " ").trim().split(" ");
   }
-  for (let n=0; n<starts.length; n++) {
-    const s = starts[n], end = starts[n+1]?.index ?? lines.length;
-    const block = lines.slice(s.index+3, end);
+  function lineAfterTokens(start, count) {
+    let found = 0;
+    for (let k = start; k < lines.length; k++) {
+      found += lines[k].split(/\\s+/).filter(Boolean).length;
+      if (found >= count) return k + 1;
+    }
+    return lines.length;
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    if (sectionNames.has(lines[i])) category = lines[i];
+    const factionMatch = lines[i].match(/Mots-clés de faction\\s*:\\s*(.+)$/i);
+    if (factionMatch) {
+      const values = factionMatch[1].split(/[,;]/).map(x => x.trim()).filter(Boolean);
+      if (values.length) faction = values[values.length - 1];
+    }
+    const total = lines[i].match(/^Points\\s*[:|]\\s*(\\d+)/i);
+    if (total) armyPoints = Number(total[1]);
+
+    const candidate = tokensFrom(i);
+    if (candidate.length < 12 || !header.every((v, n) => candidate[n]?.toUpperCase() === v)) continue;
+    const statLine = candidate.slice(6, 12).join(" ");
+    const stats = parseStatLine(statLine);
+    if (!stats) continue;
+
+    let heading = null;
+    let headingIndex = i - 1;
+    for (let back = 1; back <= 5 && i - back >= 0; back++) {
+      const joined = lines.slice(i - back, i).join(" ").replace(/\\s+/g, " ").trim();
+      const parsed = parseUnitHeading(joined);
+      if (parsed) { heading = parsed; headingIndex = i - back; break; }
+    }
+    if (!heading) continue;
+    const dataEnd = lineAfterTokens(i, 12);
+    if (!starts.some(s => s.index === headingIndex)) starts.push({ index: headingIndex, dataEnd, heading, stats, category });
+  }
+
+  starts.sort((a,b) => a.index - b.index);
+  for (let n = 0; n < starts.length; n++) {
+    const s = starts[n], end = starts[n + 1]?.index ?? lines.length;
+    const block = lines.slice(s.dataEnd, end);
     const weapons = [], abilities = [], equipment = [], keywords = [], unitWarnings = [];
     let inWeapons = false;
     for (const line of block) {
-      if (/^Portée\s+A\s+C\/T\s+F\s+PA\s+D/i.test(line)) { inWeapons = true; continue; }
-      if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
-      if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x=>x.trim()).filter(Boolean)); continue; }
-      if (/^Mots-clés de faction\s*:/i.test(line)) { faction ||= line.split(":").slice(1).join(":").trim().split(/[,;]/)[0]; continue; }
-      if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x=>x.trim()).filter(Boolean)); continue; }
+      if (/^Portée\\s+A\\s+C\\/T\\s+F\\s+PA\\s+D/i.test(line)) { inWeapons = true; continue; }
+      if (/^(Equipement|Équipement)\\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
+      if (/^Aptitudes\\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\\s*/).map(x => x.trim()).filter(Boolean)); continue; }
+      if (/^Mots-clés de faction\\s*:/i.test(line)) { continue; }
+      if (/^Mots-clés\\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (inWeapons) {
         const weapon = parseWeapon(line);
         if (weapon) weapons.push(weapon);
@@ -92,21 +121,25 @@ function parseAlnHtml(html) {
     }
     if (!weapons.length) unitWarnings.push("Aucune arme détectée dans le profil ALN.");
     if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
-    const unitName = s.heading.name.replace(/\s+\[.*\]$/, "");
+    const unitName = s.heading.name.replace(/\\s+\\[.*\\]$/, "");
     const parsedUnit = {
-      name: unitName, points:s.heading.points, models:parseUnitCount(unitName), category:s.category,
-      stats:s.stats, weapons, abilities:[...new Set(abilities)], equipment, keywords:[...new Set(keywords)], warnings:unitWarnings
+      name: unitName, points: s.heading.points, models: parseUnitCount(unitName), category: s.category,
+      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], warnings: unitWarnings
     };
-    for (let copy=0; copy<s.heading.copies; copy++) units.push({ ...parsedUnit, warnings:[...unitWarnings] });
+    for (let copy = 0; copy < s.heading.copies; copy++) units.push({ ...parsedUnit, warnings: [...unitWarnings] });
   }
+
   if (!faction) {
-    const factionLine = lines.find(x => /^Mots-clés de faction\s*:/i.test(x));
-    if (factionLine) faction = factionLine.split(":").slice(1).join(":").trim().split(/[,;]/)[0];
+    const factionLine = lines.find(x => /^Mots-clés de faction\\s*:/i.test(x));
+    if (factionLine) {
+      const values = factionLine.split(":").slice(1).join(":").trim().split(/[,;]/).map(x => x.trim()).filter(Boolean);
+      faction = values[values.length - 1] || "";
+    }
   }
   if (!faction) warnings.push("Faction non identifiée automatiquement à partir de la page.");
-  if (!armyPoints) armyPoints = units.reduce((sum,u)=>sum+u.points,0);
+  if (!armyPoints) armyPoints = units.reduce((sum, u) => sum + u.points, 0);
   if (!units.length) warnings.push("Le format de cette page ALN n'a pas été reconnu.");
-  return { title:"Liste ALN", faction:faction || "Non spécifiée", points:armyPoints, units, warnings, sourceUrl:"" };
+  return { title: "Liste ALN", faction: faction || "Non spécifiée", points: armyPoints, units, warnings, sourceUrl: "" };
 }
 function profile(name, typeName, characteristics) {
   const chars = Object.entries(characteristics).map(([k,v])=>`<characteristic name="${esc(k)}">${esc(v)}</characteristic>`).join("");
