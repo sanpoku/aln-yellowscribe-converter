@@ -189,7 +189,7 @@ function extractAlnListJson(html) {
       }
     });
 
-    const modelBreakdown = statsProfiles.length === parsedHeading.modelCounts.length
+    let modelBreakdown = statsProfiles.length === parsedHeading.modelCounts.length
       ? statsProfiles.map((model, index) => ({
           name: model.modelName,
           count: parsedHeading.modelCounts[index],
@@ -203,12 +203,26 @@ function extractAlnListJson(html) {
             stats: statsProfiles[index]?.stats || null
           })));
 
+
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
       const extra = clean($(figsNode).text());
       const match = extra.match(/^\+?\s*(.*?)\s+(?:Equipement|Équipement)\s*:\s*(.*)$/i);
       if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]), items:parseEquipmentItems(match[2]) });
     });
+
+    // A named model in an ALN .figs block is a distinct loadout owner. If
+    // ALN exposes only one shared stat row, preserve the named model separately
+    // and leave the remaining model count on the ordinary squad entry.
+    if (statsProfiles.length === 1 && modelEquipment.length > 0 && parsedHeading.models > 1) {
+      const namedModels = [...new Set(modelEquipment.map(item => item.modelName).filter(Boolean))];
+      if (namedModels.length > 0 && namedModels.length < parsedHeading.models) {
+        modelBreakdown = [
+          ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0].stats })),
+          { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0].stats }
+        ];
+      }
+    }
 
     const unitWarnings = [];
     if (!statsProfiles.length) unitWarnings.push("Aucun profil de caractéristiques n'a été détecté.");
