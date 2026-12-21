@@ -53,7 +53,7 @@ function serializeResolvedModel(model, options = {}) {
   const direct = (model.directOptions || []).map(option => serializeOption(option, option.number || 1)).join("");
   const grouped = (model.selectionGroups || []).map(group => serializeGroup(group)).join("");
   const children = direct + grouped;
-  const profiles = (model.profiles || []).map(renderProfile).join("");
+  const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(renderProfile).join("");
   const from = model.from || "entry";
   const attrs = from === "group"
     ? ' entryGroupId="' + esc(model.entryGroupId || "") + '" group="' + esc(model.group || "") + '"'
