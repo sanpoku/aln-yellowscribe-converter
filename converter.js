@@ -144,9 +144,28 @@ function parseAlnHtml(html) {
   if (!units.length) warnings.push("Le format de cette page ALN n'a pas été reconnu.");
   return { title: "Liste ALN", faction: faction || "Non spécifiée", points: armyPoints, units, warnings, sourceUrl: "" };
 }
+const PROFILE_TYPE_IDS = {
+  "Unit": "c547-1836-d8a-ff4f",
+  "Abilities": "9cc3-6d83-4dd3-9b64",
+  "Ranged Weapons": "f77d-b953-8fa4-b762",
+  "Melee Weapons": "8a40-4aaa-c780-9046"
+};
+const CHARACTERISTIC_TYPE_IDS = {
+  "M": "e703-ecb6-5ce7-aec1", "T": "d29d-cf75-fc2d-34a4",
+  "Sv": "450-a17e-9d5e-29da", "W": "750a-a2ec-90d3-21fe",
+  "LD": "58d2-b879-49c7-43bc", "OC": "bef7-942a-1a23-59f8",
+  "InSv": "55a7-5b54-c60d-11dc", "Base": "nr-base-size",
+  "Description": "9b8f-694b-e5e-b573",
+  "Range": "9896-9419-16a1-92fc", "A": "3bb-c35f-f54-fb08",
+  "BS": "94d-8a98-cf90-183e", "WS": "95d1-95f-45b4-11d6",
+  "S": "2229-f494-25db-c5d3", "AP": "9ead-8a10-520-de15",
+  "D": "a354-c1c8-a745-f9e3", "Keywords": "7f1b-8591-2fcf-d01c"
+};
 function profile(name, typeName, characteristics) {
-  const chars = Object.entries(characteristics).map(([k,v])=>`<characteristic name="${esc(k)}">${esc(v)}</characteristic>`).join("");
-  return `<profile id="${uid()}" name="${esc(name)}" typeId="${uid()}" typeName="${esc(typeName)}"><characteristics>${chars}</characteristics></profile>`;
+  const chars = Object.entries(characteristics).map(([k,v]) =>
+    `<characteristic name="${esc(k)}"${CHARACTERISTIC_TYPE_IDS[k] ? ` typeId="${CHARACTERISTIC_TYPE_IDS[k]}"` : ""}>${esc(v)}</characteristic>`
+  ).join("");
+  return `<profile id="${uid()}" name="${esc(name)}" hidden="false" typeId="${PROFILE_TYPE_IDS[typeName] || uid()}" typeName="${esc(typeName)}" from="entry"><characteristics>${chars}</characteristics></profile>`;
 }
 function abilityProfiles(names) {
   return names.map(name => profile(name, "Abilities", { Description:"Description complète non fournie par la page ALN." })).join("");
@@ -181,8 +200,8 @@ const DARK_ANGELS_CATALOGUE = {
     "Azrael": {
       entryId: "f6b9-ebd3-b25d-5ea8::81bd-ce4e-229f-a88", type: "model",
       upgrades: [
-        { name: "Lion's Wrath", entryId: "f6b9-ebd3-b25d-5ea8::b4a7-5f8-b8d1-f3d7" },
-        { name: "The Sword of Secrets", entryId: "f6b9-ebd3-b25d-5ea8::5846-a08b-2bb7-ec5a" }
+        { name: "Lion's Wrath", entryId: "f6b9-ebd3-b25d-5ea8::b4a7-5f8-b8d1-f3d7", profile: { typeName: "Ranged Weapons", characteristics: { Range: "24\"", A: "2", BS: "2+", S: "8", AP: "-3", D: "2", Keywords: "Anti-Infantry 4+, Devastating Wounds, Rapid Fire 1, Sustained Hits 1" } } },
+        { name: "The Sword of Secrets", entryId: "f6b9-ebd3-b25d-5ea8::5846-a08b-2bb7-ec5a", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "6", WS: "2+", S: "6", AP: "-4", D: "2", Keywords: "Devastating Wounds, Sustained Hits 1" } } }
       ]
     },
     "Bladeguard Ancient": { entryId: "b596-18b1-d905-fd1d::9ca5-e5f4-f85d-bcca", type: "model" },
@@ -192,15 +211,15 @@ const DARK_ANGELS_CATALOGUE = {
       entryId: "f474-4b0b-6292-38aa::a6cc-9a65-dbf1-71b0", type: "unit",
       group: "Deathwing Knights", groupId: "f474-4b0b-6292-38aa::5f7f-d291-8829-78e8",
       models: [
-        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining", weapon: { name: "Mace of Absolution", entryId: "f474-4b0b-6292-38aa::fb0b-108e-fa29-f212", groupId: "f474-4b0b-6292-38aa::7e6f-ec47-3c0a-4639", group: "Unit Weapon Options" } },
-        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1, weapon: { name: "Great Weapon of the Unforgiven", entryId: "f474-4b0b-6292-38aa::eb18-22be-ad2a-64a2", groupId: "f474-4b0b-6292-38aa::e259-c15b-19f6-e269", group: "Master Weapon Option" } }
+        { name: "Deathwing Knight", entryId: "f474-4b0b-6292-38aa::20cc-2680-4131-5b03", count: "remaining", weapon: { name: "Mace of Absolution", entryId: "f474-4b0b-6292-38aa::fb0b-108e-fa29-f212", groupId: "f474-4b0b-6292-38aa::7e6f-ec47-3c0a-4639", group: "Unit Weapon Options", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "4", WS: "2+", S: "6", AP: "-2", D: "2", Keywords: "Anti-Monster/Vehicle 4+" } } } },
+        { name: "Knight Master", entryId: "f474-4b0b-6292-38aa::d332-e963-4e2e-35df", count: 1, weapon: { name: "Great Weapon of the Unforgiven", entryId: "f474-4b0b-6292-38aa::eb18-22be-ad2a-64a2", groupId: "f474-4b0b-6292-38aa::e259-c15b-19f6-e269", group: "Master Weapon Option", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "6", AP: "-2", D: "2", Keywords: "Devastating Wounds, Sustained Hits 1" } } } }
       ]
     },
     "Belial": {
       entryId: "f843-63ab-9fd1-7bc7::bf62-244b-f9db-6cf", type: "model",
       upgrades: [
-        { name: "Master-crafted storm bolter", entryId: "f843-63ab-9fd1-7bc7::4333-4e21-ec79-e05d" },
-        { name: "The Sword of Silence", entryId: "f843-63ab-9fd1-7bc7::1914-5431-ff58-3bc0" }
+        { name: "Master-crafted storm bolter", entryId: "f843-63ab-9fd1-7bc7::4333-4e21-ec79-e05d", profile: { typeName: "Ranged Weapons", characteristics: { Range: "24\"", A: "2", BS: "2+", S: "5", AP: "-1", D: "2", Keywords: "Precision" } } },
+        { name: "The Sword of Silence", entryId: "f843-63ab-9fd1-7bc7::1914-5431-ff58-3bc0", profile: { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "6", WS: "2+", S: "6", AP: "-3", D: "2", Keywords: "" } } }
       ]
     },
     "Hellblaster Squad": {
@@ -252,7 +271,10 @@ function buildRosterXml(data) {
         let upgrades = "";
         if (model.weapon) {
           const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(model.weapon.name.toLowerCase().split(" ")[0]));
-          const weaponProfiles = weapon ? weaponProfile(weapon) : "";
+          const staticProfile = model.weapon.profile;
+          const weaponProfiles = staticProfile
+            ? profile(model.weapon.name, staticProfile.typeName, staticProfile.characteristics)
+            : (weapon ? weaponProfile(weapon) : "");
           upgrades = '<selections><selection id="' + uid() + '" name="' + esc(model.weapon.name) +
             '" entryId="' + model.weapon.entryId + '" number="' + count +
             '" type="upgrade" from="group" entryGroupId="' + model.weapon.groupId + '" group="' + esc(model.weapon.group) + '"><profiles>' +
@@ -267,7 +289,10 @@ function buildRosterXml(data) {
     } else if (catalogueUnit.upgrades) {
       const upgrades = catalogueUnit.upgrades.map(upgrade => {
         const weapon = unit.weapons.find(w => w.name.toLowerCase().includes(upgrade.name.toLowerCase().split(" ")[0]));
-        const weaponProfiles = weapon ? weaponProfile(weapon) : "";
+        const staticProfile = upgrade.profile;
+        const weaponProfiles = staticProfile
+          ? profile(upgrade.name, staticProfile.typeName, staticProfile.characteristics)
+          : (weapon ? weaponProfile(weapon) : "");
         return '<selection id="' + uid() + '" name="' + esc(upgrade.name) + '" entryId="' +
           upgrade.entryId + '" number="1" type="upgrade" from="entry"><profiles>' +
           weaponProfiles + '</profiles></selection>';
