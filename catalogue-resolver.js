@@ -297,6 +297,21 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     warnings: []
   };
 
+  const equipmentProfilesByName = {};
+  for (const weapon of alnUnit?.weapons || []) {
+    const key = normalizeCatalogueName(weapon.name);
+    if (!key) continue;
+    if (equipmentProfilesByName[key] &&
+        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
+      equipmentProfilesByName[key] = null;
+    } else if (!(key in equipmentProfilesByName)) {
+      equipmentProfilesByName[key] = weapon;
+    }
+  }
+  function matchOptions(model,itemList) {
+    return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
+  }
+
   function resolveModelName(sourceName) {
     const targetName = modelAliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(targetName);
@@ -458,7 +473,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       continue;
     }
     const items = Array.isArray(line.items) ? line.items : [];
-    const matched = matchModelEquipmentOptions(model, items, equipmentAliases);
+    const matched = matchOptions(model,items);
     addMatches(perModel.get(model.entryId), matched);
     if (matched.unmatched.length) {
       result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
@@ -492,7 +507,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     } else {
       candidates = catalogueModels.filter(model =>
         perModel.has(model.entryId) &&
-        matchModelEquipmentOptions(model,[item],equipmentAliases).matches.length === 1
+        matchOptions(model,[item]).matches.length === 1
       );
     }
     // Do not reassign an option that ALN already placed explicitly on a named
@@ -500,7 +515,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // model group (for example nine knives for the nine ordinary Marines).
     candidates = candidates.filter(model => {
       const target = perModel.get(model.entryId);
-      const match = matchModelEquipmentOptions(model,[item],equipmentAliases);
+      const match = matchOptions(model,[item]);
       return !match.selectedOptionIds.some(entryId => target.selectedOptionIds.includes(entryId));
     });
 
