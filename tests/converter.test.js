@@ -646,3 +646,94 @@ test("Death Guard ALN weapon rows preserve N/A hit values and variable attack/da
   assert.equal(parsed.units[0].weapons[1].weaponType, "melee");
   assert.ok(parsed.units[0].warnings.includes("Aucun profil de caractéristiques n'a été détecté."));
 });
+
+
+test("BattleScribe XML catalogue pack resolves composite paths, model groups and linked weapon profiles", () => {
+  const { parseCataloguePack } = require("../catalogue-xml");
+  const { resolveTopLevelEntry, resolveModelEntries } = require("../catalogue-resolver");
+  const { serializeResolvedModel } = require("../death-guard-xml");
+
+  const rootXml = [
+    '<?xml version="1.0"?>',
+    '<catalogue id="root-cat" name="Death Guard" revision="1" gameSystemId="sys-352e-adc2-7639-d610" library="false">',
+    '<entryLinks>',
+    '<entryLink id="root-plague-link" name="Plague Marines" targetId="plague-marines" type="selectionEntry"/>',
+    '</entryLinks>',
+    '</catalogue>'
+  ].join("");
+
+  const libraryXml = [
+    '<?xml version="1.0"?>',
+    '<catalogue id="dg-library" name="Death Guard Library" revision="1" gameSystemId="sys-352e-adc2-7639-d610" library="true">',
+    '<selectionEntries>',
+    '<selectionEntry id="plague-marines" name="Plague Marines" type="unit">',
+    '<profiles>',
+    '<profile id="unit-ability" name="Infused with the Blessings of Nurgle" typeName="Abilities"><characteristics><characteristic name="Description">This prose must not be imported.</characteristic></characteristics></profile>',
+    '</profiles>',
+    '<selectionEntryGroups><selectionEntryGroup id="models" name="Models">',
+    '<selectionEntries>',
+    '<selectionEntry id="champion" name="Plague Champion" type="model">',
+    '<profiles><profile id="champion-unit" name="Plague Champion" typeName="Unit"><characteristics><characteristic name="M">5"</characteristic><characteristic name="T">6</characteristic></characteristics></profile></profiles>',
+    '<selectionEntryGroups><selectionEntryGroup id="champion-wargear" name="Wargear">',
+    '<selectionEntryGroups><selectionEntryGroup id="ranged-choice" name="Ranged weapon">',
+    '<selectionEntries><selectionEntry id="pistol-choice" name="Plague pistol choice" type="upgrade">',
+    '<entryLinks><entryLink id="pistol-link" name="Plague pistol" targetId="plague-pistol" type="selectionEntry"/></entryLinks>',
+    '</selectionEntry></selectionEntries>',
+    '</selectionEntryGroup></selectionEntryGroups>',
+    '</selectionEntryGroup></selectionEntryGroups>',
+    '</selectionEntry>',
+    '<selectionEntry id="plague-marine" name="Plague Marine" type="model">',
+    '<profiles><profile id="marine-unit" name="Plague Marine" typeName="Unit"><characteristics><characteristic name="M">5"</characteristic><characteristic name="T">6</characteristic></characteristics></profile></profiles>',
+    '<entryLinks><entryLink id="knives-link" name="Plague knives" targetId="plague-knives" type="selectionEntry"/></entryLinks>',
+    '</selectionEntry>',
+    '</selectionEntries></selectionEntryGroup></selectionEntryGroups>',
+    '</selectionEntry>',
+    '</selectionEntries>',
+    '<sharedSelectionEntries>',
+    '<selectionEntry id="plague-pistol" name="Plague pistol" type="upgrade">',
+    '<profiles><profile id="pistol-profile" name="Plague pistol" typeName="Ranged Weapons"><characteristics><characteristic name="Range">12"</characteristic><characteristic name="A">1</characteristic><characteristic name="BS">3+</characteristic><characteristic name="S">4</characteristic><characteristic name="AP">0</characteristic><characteristic name="D">1</characteristic><characteristic name="Keywords">Pistol</characteristic></characteristics></profile></profiles>',
+    '</selectionEntry>',
+    '<selectionEntry id="plague-knives" name="Plague knives" type="upgrade">',
+    '<profiles><profile id="knives-profile" name="Plague knives" typeName="Melee Weapons"><characteristics><characteristic name="Range">Melee</characteristic><characteristic name="A">3</characteristic><characteristic name="WS">3+</characteristic><characteristic name="S">4</characteristic><characteristic name="AP">0</characteristic><characteristic name="D">1</characteristic></characteristics></profile></profiles>',
+    '</selectionEntry>',
+    '</sharedSelectionEntries>',
+    '</catalogue>'
+  ].join("");
+
+  const pack = parseCataloguePack({ rootXml, libraryXmls:[libraryXml] });
+  assert.equal(pack.gameSystemId, "sys-352e-adc2-7639-d610");
+  const resolvedUnit = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Plague Marines");
+  assert.equal(resolvedUnit.entryId, "root-plague-link::plague-marines");
+  assert.equal(resolvedUnit.target.name, "Plague Marines");
+  assert.deepEqual(resolvedUnit.target.profiles, []);
+
+  const models = resolveModelEntries(resolvedUnit.entryId, resolvedUnit.target, pack.catalogues);
+  assert.equal(models.length, 2);
+  assert.equal(models[0].name, "Plague Champion");
+  assert.equal(models[1].name, "Plague Marine");
+  assert.deepEqual(models[0].profiles.map(profile => profile.typeName), ["Unit"]);
+
+  const pistol = models[0].selectionGroups[0].selectionGroups[0].options[0];
+  assert.equal(pistol.entryId, "root-plague-link::plague-marines::models::champion::champion-wargear::ranged-choice::pistol-link::plague-pistol");
+  assert.equal(pistol.profiles[0].name, "Plague pistol");
+  const xml = serializeResolvedModel(models[0], {
+    number:1,
+    selectedOptionIds:[pistol.entryId],
+    renderProfile:profile => '<profile name="' + profile.name + '" typeName="' + profile.typeName + '"/>'
+  });
+  assert.match(xml, /name="Plague Champion"/);
+  assert.match(xml, /name="Plague pistol"/);
+  assert.doesNotMatch(xml, /This prose must not be imported/);
+
+  assert.equal(models[1].directOptions[0].entryId, "root-plague-link::plague-marines::models::plague-marine::knives-link::plague-knives");
+  assert.equal(models[1].directOptions[0].profiles[0].name, "Plague knives");
+});
+
+test("BattleScribe XML catalogue pack rejects mismatched game systems and invalid root documents", () => {
+  const { parseCataloguePack, parseCatalogueXml } = require("../catalogue-xml");
+  const rootXml = '<catalogue id="root" name="Root" gameSystemId="system-a" library="false"/>';
+  const wrongLibrary = '<catalogue id="library" name="Library" gameSystemId="system-b" library="true"/>';
+  assert.throws(() => parseCataloguePack({ rootXml, libraryXmls:[wrongLibrary] }), /different game systems/);
+  assert.throws(() => parseCatalogueXml("<notCatalogue/>"), /Expected a BattleScribe/);
+  assert.throws(() => parseCatalogueXml(""), /non-empty string/);
+});
