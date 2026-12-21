@@ -96,16 +96,30 @@ function resolveModelEntries(rootLink, unitEntry) {
     .filter(entry => entry.type === "model")
     .map(entry => resolveModel(entry, linkedChildEntryPath(rootPath, entry)));
 
-  const groupedModels = (unitEntry?.selectionEntryGroups || []).flatMap(group => {
-    const groupPath = linkedGroupPath(rootPath, group);
-    return (group.selectionEntries || [])
-      .filter(entry => entry.type === "model")
-      .map(entry => resolveModel(
-        entry,
-        linkedChildEntryPath(groupPath, entry),
-        { entryGroupId: groupPath, group: group.name || "" }
-      ));
-  });
+  // Catalogue compositions are not always one level deep. Walk every selection
+  // group so models nested under role/weapon subgroups keep their complete
+  // composite path and the immediate group required by the ROS selection.
+  const groupedModels = [];
+  function walkGroups(groups, parent, ancestors = []) {
+    for (const group of groups || []) {
+      const groupPath = linkedGroupPath(parent, group);
+      const groupInfo = {
+        entryGroupId: groupPath,
+        group: group.name || ancestors[ancestors.length - 1]?.group || ""
+      };
+      for (const entry of group.selectionEntries || []) {
+        if (entry.type === "model") {
+          groupedModels.push(resolveModel(
+            entry,
+            linkedChildEntryPath(groupPath, entry),
+            groupInfo
+          ));
+        }
+      }
+      walkGroups(group.selectionEntryGroups, groupPath, [...ancestors, groupInfo]);
+    }
+  }
+  walkGroups(unitEntry?.selectionEntryGroups, rootPath);
 
   return [...directModels, ...groupedModels];
 }
