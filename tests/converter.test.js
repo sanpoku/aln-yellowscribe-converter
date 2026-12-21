@@ -1140,3 +1140,41 @@ test("ALN loadout resolver blocks model compositions that violate catalogue grou
   assert.equal(invalid.ready,false);
   assert.ok(invalid.warnings.some(warning=>warning.includes("max 10")));
 });
+
+
+test("ALN loadout resolver enforces required and exclusive catalogue wargear groups", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model=[{
+    name:"Plague Champion",
+    entryId:"unit::champion",
+    directOptions:[],
+    selectionGroups:[{
+      id:"ranged",
+      entryGroupId:"unit::champion::ranged",
+      name:"Ranged Weapon",
+      constraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}],
+      options:[
+        {name:"Plague pistol",entryId:"unit::champion::pistol"},
+        {name:"Bolt pistol",entryId:"unit::champion::bolt-pistol"}
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const base={
+    name:"Plague Champion",
+    models:1,
+    modelBreakdown:[{name:"Plague Champion",count:1}],
+    equipmentItems:[],
+    modelEquipment:[]
+  };
+  const missing=resolveAlnModelLoadout(model,base);
+  assert.equal(missing.ready,false);
+  assert.ok(missing.warnings.some(warning=>warning.includes("min 1")));
+
+  const selected=resolveAlnModelLoadout(model,{
+    ...base,
+    equipmentItems:[{name:"Plague pistol",count:1}]
+  });
+  assert.equal(selected.ready,true);
+  assert.deepEqual(selected.models[0].selectedOptionIds,["unit::champion::pistol"]);
+});
