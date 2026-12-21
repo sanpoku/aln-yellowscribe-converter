@@ -45,6 +45,15 @@ async function loadList(value) {
 
 app.get("/healthz", (_req, res) => res.json({ ok: true, service: "aln-yellowscribe-converter" }));
 
+app.get("/api/preview", async (req, res) => {
+  try {
+    if (typeof req.query.url !== "string") return res.status(400).json({ error: "Lien ALN manquant." });
+    const data = await loadList(req.query.url);
+    if (!data.units.length) return res.status(422).json({ error: "Aucune unité exploitable n'a été détectée. Vérifie que le lien mène à une liste publique ALN 40K avec les profils affichés.", warnings: data.warnings });
+    res.json({ title: data.title, faction: data.faction, points: data.points, units: data.units.map(u => ({ name:u.name, models:u.models, points:u.points, category:u.category, weapons:u.weapons.map(w=>w.name), abilities:u.abilities, warnings:u.warnings })), warnings:data.warnings });
+  } catch (error) { res.status(400).json({ error: error.message || "Impossible de lire cette liste ALN." }); }
+});
+
 app.post("/api/preview", async (req, res) => {
   try {
     if (typeof req.body?.url !== "string") return res.status(400).json({ error: "Lien ALN manquant." });
