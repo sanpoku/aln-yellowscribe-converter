@@ -137,15 +137,27 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
 
 function findCatalogueEntry(catalogues, targetId) {
   if (!Array.isArray(catalogues) || !targetId) return null;
-  for (const catalogue of catalogues) {
-    const collections = [
-      catalogue?.sharedSelectionEntries,
-      catalogue?.selectionEntries,
-      catalogue?.entries
-    ];
-    for (const collection of collections) {
-      const found = (collection || []).find(entry => entry.id === targetId);
-      if (found) return found;
+  const collectionKeys = [
+    "sharedSelectionEntries",
+    "selectionEntries",
+    "entries",
+    "sharedSelectionEntryGroups",
+    "selectionEntryGroups"
+  ];
+  const pending = [...catalogues];
+  const visited = new Set();
+  while (pending.length) {
+    const current = pending.pop();
+    if (!current || typeof current !== "object") continue;
+    if (visited.has(current)) continue;
+    visited.add(current);
+    if (!Array.isArray(current) && current.id === targetId) return current;
+    if (Array.isArray(current)) {
+      for (const item of current) pending.push(item);
+      continue;
+    }
+    for (const key of collectionKeys) {
+      if (Array.isArray(current[key])) pending.push(...current[key]);
     }
   }
   return null;
