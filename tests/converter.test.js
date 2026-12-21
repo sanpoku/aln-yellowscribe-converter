@@ -420,3 +420,61 @@ test("catalogue resolver retains profiles from linked model-specific wargear tar
   assert.match(xml, /<profile name="Blight launcher"\/>/);
   assert.match(xml, /entryGroupId="dg-link::plague-marines::champion::champion-wargear"/);
 });
+
+
+test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 models", () => {
+  const { extractAlnListJson } = require("../converter");
+  const cards = [
+    { name:"Avatar of Khaine", points:250, models:1 },
+    { name:"Kharseth", points:80, models:1 },
+    { name:"Autarch", points:70, models:1 },
+    {
+      name:"Guardian Defenders", points:90, models:11, count:"10 + 1",
+      profiles:[["7","3","4+","1","7+","2","Gardiens Défenseurs"],["7","3","4+","2","7+","0","Plate-forme d'Arme Lourde"]],
+      platform:"Heavy Weapon Platform", platformEquipment:"Shuriken cannon"
+    },
+    {
+      name:"Storm Guardians", points:100, models:11, count:"10 + 1",
+      profiles:[["7","3","4+","1","7+","2","Gardiens de Choc"],["7","3","4+","2","7+","0","Plateforme écailles de serpent"]],
+      platform:"Serpent's scale platform", platformEquipment:"Serpent shield"
+    },
+    { name:"Wraithguard", points:145, models:5, count:"5" },
+    { name:"Starfangs", points:70, models:1 }
+  ];
+  const cardsHtml = cards.map(card => {
+    const profiles = card.profiles || [["7","3","4+","1","7+","2",""]];
+    const statRows = profiles.map(values =>
+      "<tr>" + values.map(value => "<td>" + value + "</td>").join("") + "</tr>"
+    ).join("");
+    const platform = card.platform
+      ? '<p class="figs">+ ' + card.platform + ' Equipement : ' + card.platformEquipment + '</p>'
+      : "";
+    return '<table><tr><td>' +
+      '<p class="nom">' + card.name + (card.count ? " (" + card.count + ")" : "") + '</p>' +
+      '<p class="cout">' + card.points + '</p>' +
+      '<div class="profils"><div class="cont-profil type-profil-1"><table class="profil">' +
+      '<tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>' +
+      statRows +
+      '</table></div><div class="cont-profil type-profil-4"><table class="profil">' +
+      '<tr><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>' +
+      '<tr><td>Test weapon</td><td>24</td><td>2</td><td>3+</td><td>4</td><td>-1</td><td>1</td><td>Assaut</td></tr>' +
+      '</table></div></div>' +
+      '<div class="options"><p>Equipement : Test weapon</p><p>Aptitudes : Battle Focus</p>' +
+      '<p>Mots-clés : Aeldari, Infantry</p><p>Mots-clés de faction : Asuryani</p>' + platform + '</div>' +
+      '</td></tr></table>';
+  }).join("");
+  const parsed = extractAlnListJson('<html><head><title>Aeldari : Aldari aln par Amalia</title></head><body>' + cardsHtml + '</body></html>');
+
+  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.units.length, 7);
+  assert.equal(parsed.points, 805);
+  assert.equal(parsed.units.reduce((sum, item) => sum + item.models, 0), 31);
+  assert.deepEqual(parsed.units.map(item => item.name), cards.map(item => item.name));
+  assert.deepEqual(parsed.units.slice(3, 5).map(item => item.modelCounts), [[10, 1], [10, 1]]);
+  assert.deepEqual(parsed.units[3].modelEquipment, [
+    { modelName:"Heavy Weapon Platform", equipment:"Shuriken cannon" }
+  ]);
+  assert.deepEqual(parsed.units[4].modelEquipment, [
+    { modelName:"Serpent's scale platform", equipment:"Serpent shield" }
+  ]);
+});
