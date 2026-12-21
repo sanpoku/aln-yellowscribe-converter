@@ -150,17 +150,7 @@ const PROFILE_TYPE_IDS = {
   "Ranged Weapons": "f77d-b953-8fa4-b762",
   "Melee Weapons": "8a40-4aaa-c780-9046"
 };
-const CHARACTERISTIC_TYPE_IDS = {
-  "M": "e703-ecb6-5ce7-aec1", "T": "d29d-cf75-fc2d-34a4",
-  "Sv": "450-a17e-9d5e-29da", "W": "750a-a2ec-90d3-21fe",
-  "LD": "58d2-b879-49c7-43bc", "OC": "bef7-942a-1a23-59f8",
-  "InSv": "55a7-5b54-c60d-11dc", "Base": "nr-base-size",
-  "Description": "9b8f-694b-e5e-b573",
-  "Range": "9896-9419-16a1-92fc", "A": "3bb-c35f-f54-fb08",
-  "BS": "94d-8a98-cf90-183e", "WS": "95d1-95f-45b4-11d6",
-  "S": "2229-f494-25db-c5d3", "AP": "9ead-8a10-520-de15",
-  "D": "a354-c1c8-a745-f9e3", "Keywords": "7f1b-8591-2fcf-d01c"
-};
+const CHARACTERISTIC_TYPE_IDS = {};
 function profile(name, typeName, characteristics) {
   const chars = Object.entries(characteristics).map(([k,v]) =>
     `<characteristic name="${esc(k)}"${CHARACTERISTIC_TYPE_IDS[k] ? ` typeId="${CHARACTERISTIC_TYPE_IDS[k]}"` : ""}>${esc(v)}</characteristic>`
@@ -245,9 +235,16 @@ function buildRosterXml(data) {
     const profiles = [
       ...abilityProfiles(unit.abilities),
       profile(unit.name, "Unit", {
-        M: unit.stats.M, T: unit.stats.T, SV: unit.stats.SV, W: unit.stats.W,
-        LD: unit.stats.LD, OC: unit.stats.OC,
-        ...(unit.stats.InvSv ? { InvSv: unit.stats.InvSv } : {})
+        M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
+        T: unit.stats.T,
+        Sv: String(unit.stats.SV || "").split("/")[0],
+        W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
+        ...(unit.stats.InvSv || String(unit.stats.SV || "").includes("/") ? {
+          InSv: unit.stats.InvSv || String(unit.stats.SV).split("/")[1]
+        } : {}),
+        Base: canonical === "Azrael" || canonical === "Belial" ? "50mm" :
+          canonical === "Deathwing Knights" ? "40mm" :
+          canonical === "Lion El'Jonson" ? "60mm" : "32mm"
       }),
       ...unit.weapons.map(weaponProfile)
     ].join("");
@@ -263,9 +260,13 @@ function buildRosterXml(data) {
         const count = model.count === "remaining" ? Math.max(0, unit.models - 1) : model.count;
         if (!count) return "";
         const stats = catalogueUnit.modelStats || {
-          M: unit.stats.M, T: unit.stats.T, Sv: unit.stats.SV, W: unit.stats.W,
-          LD: unit.stats.LD, OC: unit.stats.OC,
-          ...(unit.stats.InvSv ? { InSv: unit.stats.InvSv } : {})
+          M: /["”]$/.test(unit.stats.M) ? unit.stats.M : unit.stats.M + '"',
+          T: unit.stats.T, Sv: String(unit.stats.SV || "").split("/")[0],
+          W: unit.stats.W, LD: unit.stats.LD, OC: unit.stats.OC,
+          ...(unit.stats.InvSv || String(unit.stats.SV || "").includes("/") ? {
+            InSv: unit.stats.InvSv || String(unit.stats.SV).split("/")[1]
+          } : {}),
+          Base: "40mm"
         };
         const modelProfile = profile(model.name, "Unit", stats);
         let upgrades = "";
