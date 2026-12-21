@@ -49,7 +49,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         group:groupNamePath,
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
         type:link.type || "upgrade",
-        profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || []
+        profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
+        constraints:option.constraints || []
       })));
     } else {
       options.push({
@@ -74,7 +75,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
       group:groupNamePath,
       number:link.defaultAmount ?? 1,
       type:link.type || "upgrade",
-      profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || []
+      profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || [],
+      constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
     });
   }
   return options;
@@ -101,6 +103,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group } : { from: "entry" }),
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
+    constraints:entry.constraints || [],
     selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
@@ -109,7 +112,8 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
         from: "entry",
         number: option.defaultAmount ?? 1,
         type: option.type || "upgrade",
-        profiles: option.profiles || []
+        profiles: option.profiles || [],
+        constraints:option.constraints || []
       })),
       ...(entry.entryLinks || []).map(link => ({
         name: link.name,
@@ -117,7 +121,8 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
         from: "entry",
         number: link.defaultAmount ?? 1,
         type: link.type || "upgrade",
-        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || []
+        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || [],
+        constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
       }))
     ]
   });
