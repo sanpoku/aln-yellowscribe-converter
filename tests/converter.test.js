@@ -1011,8 +1011,8 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   });
 
   assert.equal(plagueLoadout.ready,true);
-  assert.equal(plagueModels[0].selectionGroups[0].constraints[0].type,"min");
-  assert.equal(plagueModels[0].selectionGroups[0].constraints[0].value,5);
+  assert.equal(plagueModels[0].entryGroupConstraints[0].type,"min");
+  assert.equal(plagueModels[0].entryGroupConstraints[0].value,5);
   assert.deepEqual(pack.categoryEntries[0].constraints.map(c=>[c.type,c.value]),[["min",1],["max",1]]);
   assert.equal(poxLoadout.ready,true);
   const rosterXml = buildResolvedRosterXml({
