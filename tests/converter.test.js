@@ -1026,7 +1026,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.match(rosterXml,/entryId="army-roster"/);
   assert.match(rosterXml,/name="Plague Marine"[^>]*number="5"/);
   assert.match(rosterXml,/<profile[^>]*name="Plague Marine"[^>]*typeName="Unit"/);
-  assert.match(rosterXml,/<characteristic name="M" typeId="move">5"<\/characteristic>/);
+  assert.match(rosterXml,/<characteristic name="M" typeId="move">5&quot;<\/characteristic>/);
   assert.match(rosterXml,/<characteristic name="InSv" typeId="invulnerable">4\+<\/characteristic>/);
   assert.match(rosterXml,/name="Plague knives"[^>]*number="5"/);
   assert.match(rosterXml,/name="Lord of Poxes"[^>]*type="model"/);
