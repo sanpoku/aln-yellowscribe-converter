@@ -195,3 +195,77 @@ test("equipment resolver keeps duplicate standalone parent options ambiguous", (
   assert.equal(result.matches.length, 0);
   assert.equal(result.ambiguous.length, 1);
 });
+
+
+test("resolver splits mixed exclusive Plague Marine wargear into per-loadout model groups", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = {
+    name: "Plague Marine",
+    entryId: "plague-link::plague-unit::models::plague-marine",
+    from: "group",
+    entryGroupId: "plague-link::plague-unit::models",
+    group: "Models",
+    entryGroupConstraints: [],
+    profiles: [],
+    directOptions: [],
+    constraints: [],
+    selectionGroups: [
+      {
+        id: "wargear-3",
+        name: "Wargear 3",
+        entryGroupId: "wargear-3",
+        constraints: [{ field: "selections", scope: "parent", type: "max", value: 1 }],
+        options: [
+          { name: "Boltgun", entryId: "boltgun-option", from: "group", entryGroupId: "wargear-3", group: "Wargear 3" },
+          { name: "Blight launcher", entryId: "blight-launcher-option", from: "group", entryGroupId: "wargear-3", group: "Wargear 3" }
+        ],
+        selectionGroups: []
+      },
+      {
+        id: "wargear-2",
+        name: "Wargear 2",
+        entryGroupId: "wargear-2",
+        constraints: [{ field: "selections", scope: "parent", type: "max", value: 1 }],
+        options: [
+          { name: "Plague knives", entryId: "plague-knives-option", from: "group", entryGroupId: "wargear-2", group: "Wargear 2" }
+        ],
+        selectionGroups: []
+      }
+    ]
+  };
+  const loadout = resolveAlnModelLoadout([model], {
+    name: "Plague Marines",
+    models: 4,
+    modelBreakdown: [{ name: "Plague Marine", count: 4 }],
+    equipmentItems: [
+      { name: "Plague Boltgun", count: 3 },
+      { name: "Blight launcher", count: 1 },
+      { name: "Plague knife", count: 4 }
+    ],
+    modelEquipment: []
+  }, {
+    equipmentAliases: {
+      "Plague Boltgun": "Boltgun",
+      "Plague knife": "Plague knives"
+    }
+  });
+
+  assert.equal(loadout.ready, true);
+  assert.deepEqual(loadout.warnings, []);
+  assert.deepEqual(loadout.models.map(record => ({
+    name: record.model.name,
+    count: record.number,
+    options: record.selectedOptionCounts
+  })), [
+    {
+      name: "Plague Marine",
+      count: 3,
+      options: { "boltgun-option": 3, "plague-knives-option": 3 }
+    },
+    {
+      name: "Plague Marine",
+      count: 1,
+      options: { "blight-launcher-option": 1, "plague-knives-option": 1 }
+    }
+  ]);
+});
