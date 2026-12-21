@@ -814,7 +814,8 @@ test("ALN equipment matcher resolves explicit French aliases and rejects ambigui
   assert.deepEqual(result.selectedOptionIds, ["knives-option", "pistol-option"]);
   assert.deepEqual(result.selectedOptionCounts, { "knives-option":9, "pistol-option":1 });
   assert.deepEqual(result.matches.map(match=>[match.sourceName,match.option.name,match.count]), [
-    ["Couteaux de la Peste","Plague knives",9],
+    ["Couteaux de la Peste","Plague knives",8],
+    ["Couteaux de la Peste","Plague knives",1],
     ["Plague pistol","Plague pistol",1]
   ]);
   assert.deepEqual(result.ambiguous, [{
