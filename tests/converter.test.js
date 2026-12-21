@@ -691,7 +691,7 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
     '</selectionEntries>',
     '<sharedSelectionEntries>',
     '<selectionEntry id="plague-pistol" name="Plague pistol" type="upgrade">',
-    '<profiles><profile id="pistol-profile" name="Plague pistol" typeName="Ranged Weapons"><characteristics><characteristic name="Range">12"</characteristic><characteristic name="A">1</characteristic><characteristic name="BS">3+</characteristic><characteristic name="S">4</characteristic><characteristic name="AP">0</characteristic><characteristic name="D">1</characteristic><characteristic name="Keywords">Pistol</characteristic></characteristics></profile></profiles>',
+    '<profiles><profile id="pistol-profile" name="Plague pistol" typeId="weapon-profile-type" typeName="Ranged Weapons"><characteristics><characteristic name="Range" typeId="range">12"</characteristic><characteristic name="A" typeId="attacks">1</characteristic><characteristic name="BS">3+</characteristic><characteristic name="S">4</characteristic><characteristic name="AP">0</characteristic><characteristic name="D">1</characteristic><characteristic name="Keywords">Pistol</characteristic></characteristics></profile></profiles>',
     '</selectionEntry>',
     '<selectionEntry id="plague-knives" name="Plague knives" type="upgrade">',
     '<profiles><profile id="knives-profile" name="Plague knives" typeName="Melee Weapons"><characteristics><characteristic name="Range">Melee</characteristic><characteristic name="A">3</characteristic><characteristic name="WS">3+</characteristic><characteristic name="S">4</characteristic><characteristic name="AP">0</characteristic><characteristic name="D">1</characteristic></characteristics></profile></profiles>',
@@ -728,6 +728,8 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
   assert.equal(pistol.entryId, "root-plague-link::plague-marines::models::champion::champion-wargear::pistol-link::plague-pistol");
   assert.equal(pistol.entryGroupId, "root-plague-link::plague-marines::models::champion::champion-wargear::ranged-choice");
   assert.equal(pistol.profiles[0].name, "Plague pistol");
+  assert.equal(pistol.profiles[0].typeId, "weapon-profile-type");
+  assert.deepEqual(pistol.profiles[0].characteristicTypeIds, { Range:"range", A:"attacks" });
   const xml = serializeResolvedModel(models[0], {
     number:1,
     selectedOptionIds:[pistol.entryId],
