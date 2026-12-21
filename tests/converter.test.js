@@ -926,7 +926,7 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
     name:"Plague Marines",
     models:10,
     modelBreakdown:[{name:"Plague Champion",count:1},{name:"Plague Marine",count:9}],
-    equipmentItems:[{name:"Plague knives",count:9}],
+    equipmentItems:[{name:"Plague knives",count:8}],
     modelEquipment:[]
   };
   const ambiguous = resolveAlnModelLoadout(models,unit);
