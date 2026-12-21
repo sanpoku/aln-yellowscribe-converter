@@ -27,17 +27,25 @@ function parseProfiles($node, $) {
     // excluded; the ALN parser supplies ability names and no prose is copied here.
     if (!PROFILE_TYPES.has(typeName)) return [];
     const characteristics = {};
+    const characteristicTypeIds = {};
     $profile.children("characteristics").first().children("characteristic").each((_, characteristic) => {
       const $characteristic = $(characteristic);
       const name = attr($characteristic, "name");
-      if (name) characteristics[name] = $characteristic.text().trim();
+      if (!name) return;
+      characteristics[name] = $characteristic.text().trim();
+      const typeId = attr($characteristic, "typeId");
+      if (typeId) characteristicTypeIds[name] = typeId;
     });
-    return [{
+    const profile = {
       id: attr($profile, "id"),
       name: attr($profile, "name"),
       typeName,
-      characteristics
-    }];
+      characteristics,
+      characteristicTypeIds
+    };
+    const typeId = attr($profile, "typeId");
+    if (typeId) profile.typeId = typeId;
+    return [profile];
   });
 }
 
