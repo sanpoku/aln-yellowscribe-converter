@@ -199,7 +199,7 @@ test("catalogue resolver preserves composite paths for models nested in subgroup
   assert.equal(models[0].entryId, "root-link::unit-target::outer-group::inner-group::special-model");
   assert.equal(models[0].entryGroupId, "root-link::unit-target::outer-group::inner-group");
   assert.equal(models[0].from, "group");
-  assert.equal(models[0].group, "Specialists");
+  assert.equal(models[0].group, "Squad options::Specialists");
 });
 
 test("catalogue resolver walks nested wargear groups on individual models", () => {
@@ -234,7 +234,7 @@ test("catalogue resolver walks nested wargear groups on individual models", () =
   assert.equal(inner.entryGroupId, unitPath + "::champion::wargear::ranged-choice");
   assert.equal(inner.options[0].entryId, unitPath + "::champion::wargear::plague-pistol");
   assert.equal(inner.options[0].entryGroupId, inner.entryGroupId);
-  assert.equal(inner.options[0].group, "Ranged Weapon");
+  assert.equal(inner.options[0].group, "Wargear::Ranged Weapon");
 });
 
 
