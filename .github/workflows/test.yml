@@ -14,4 +14,30 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Dependency audit (report only)
+        run: |
+          npm audit --json > npm-audit.json || true
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+          console.log("Dependency vulnerability totals:", JSON.stringify(report.metadata?.vulnerabilities || {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            const via = (item.via || []).map(entry =>
+              typeof entry === "string" ? entry : {
+                name:entry.name,
+                title:entry.title,
+                range:entry.range,
+                url:entry.url
+              }
+            );
+            console.log(JSON.stringify({
+              name,
+              severity:item.severity,
+              isDirect:item.isDirect,
+              range:item.range,
+              fixAvailable:item.fixAvailable,
+              via
+            }));
+          }
+          NODE
       - run: npm test
