@@ -67,3 +67,16 @@ A public Death Guard example also shows:
 - an `Optimisations` field following the faction-keyword field.
 
 These cases now have regression coverage. They improve data extraction only: they do not imply that the Death Guard catalogue is complete or that Death Guard exports are ready for YellowScribe/TTS validation.
+
+## Generic catalogue pack import and export prototype
+
+A catalogue-independent pipeline is now available as isolated modules:
+
+- `catalogue-xml.js` imports a BattleScribe faction `.cat`, its library `.cat` file(s), and the matching game-system `.gst`. It retains catalogue entry links, nested model and wargear groups, profile values, profile/characteristic IDs, force entries, points cost types and category links.
+- `catalogue-resolver.js` builds NewRecruit-style composite paths, resolves nested model groups and linked equipment profiles, matches ALN French equipment names using explicit aliases, and refuses ambiguous model/equipment assignments.
+- `catalogue-roster-xml.js` builds a generic 11th-edition ROS roster from resolved catalogue selections and packages it as a compressed `.rosz` archive.
+- `death-guard-xml.js` serializes model-owned wargear options with their exact selected quantities, preserving the distinction between an individual model and its parent squad.
+
+The generic test fixture covers a two-model-type Death Guard roster, a counted melee weapon selection, a named character marked as Warlord, game-system force/cost identifiers and a zipped ROSZ archive. The prototype excludes source ability descriptions from imported catalogues. ALN ability names are represented with an explicit “description not supplied” placeholder rather than copied or invented rules text.
+
+This pipeline is still isolated from the public web request path. It requires an authorized catalogue pack and a complete set of explicit ALN-to-catalogue aliases where names differ. Equipment that could belong to more than one model type is not guessed: the export is blocked until an explicit assignment is provided. No Death Guard catalogue data is bundled with ArmyBridge.
