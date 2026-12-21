@@ -80,3 +80,15 @@ A catalogue-independent pipeline is now available as isolated modules:
 The generic test fixture covers a two-model-type Death Guard roster, a counted melee weapon selection, a named character marked as Warlord, game-system force/cost identifiers and a zipped ROSZ archive. The prototype excludes source ability descriptions from imported catalogues. ALN ability names are represented with an explicit “description not supplied” placeholder rather than copied or invented rules text.
 
 This pipeline is still isolated from the public web request path. It requires an authorized catalogue pack and a complete set of explicit ALN-to-catalogue aliases where names differ. Equipment that could belong to more than one model type is not guessed: the export is blocked until an explicit assignment is provided. No Death Guard catalogue data is bundled with ArmyBridge.
+
+### Real ALN layout regression and model composition
+
+The parser fixtures now include a Death Guard card layout using `div.nom` and nested `.escouade` headings, and a model-specific `.figs` block placed beside (rather than inside) `.options`. The extractor accepts inline label markup such as `<i>Equipement</i>` even when adjacent tags have no separating whitespace.
+
+When ALN names a Champion in a `.figs` block but supplies one shared unit stat row, the experimental parser creates a separate one-model composition entry for that named Champion and leaves the remaining count on the ordinary squad row. The resolver then keeps the Champion's equipment on that model and uses explicit equipment quantities to narrow the allocation of squad-level wargear. If the quantity does not uniquely identify a catalogue model group, the loadout remains blocked.
+
+These are structural parsing and resolver tests, not proof that every Death Guard composition can already be exported. Multi-type squads still require an authorized catalogue pack and a complete set of validated aliases/assignments.
+
+### Dependency audit
+
+The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **30/30**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
