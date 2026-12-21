@@ -373,21 +373,59 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         matchModelEquipmentOptions(model,[item],equipmentAliases).matches.length === 1
       );
     }
+    // Do not reassign an option that ALN already placed explicitly on a named
+    // model. For remaining unit-level gear, quantities can identify a single
+    // model group (for example nine knives for the nine ordinary Marines).
+    candidates = candidates.filter(model => {
+      const target = perModel.get(model.entryId);
+      const match = matchModelEquipmentOptions(model,[item],equipmentAliases);
+      return !match.selectedOptionIds.some(entryId => target.selectedOptionIds.includes(entryId));
+    });
+
+    let allocations = [];
     if (candidates.length === 1) {
-      const target = perModel.get(candidates[0].entryId);
-      addMatches(target,matchModelEquipmentOptions(candidates[0],[item],equipmentAliases));
+      allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
     } else if (candidates.length > 1) {
-      result.ambiguousEquipment.push({
-        name:item.name,
-        count:item.count,
-        candidateModelNames:candidates.map(model=>model.name)
-      });
+      const exactCount = candidates.filter(model =>
+        perModel.get(model.entryId).number === Number(item.count)
+      );
+      if (exactCount.length === 1) {
+        allocations = [{ model:exactCount[0], count:Number(item.count) }];
+      } else {
+        const candidateTotal = candidates.reduce((sum,model) =>
+          sum + perModel.get(model.entryId).number,0
+        );
+        if (candidateTotal === Number(item.count)) {
+          allocations = candidates.map(model => ({
+            model,
+            count:perModel.get(model.entryId).number
+          }));
+        }
+      }
+      if (!allocations.length) {
+        result.ambiguousEquipment.push({
+          name:item.name,
+          count:item.count,
+          candidateModelNames:candidates.map(model=>model.name)
+        });
+        continue;
+      }
     } else {
       result.unmatchedEquipment.push({
         name:item.name,
         count:item.count,
         reason:"no matching catalogue model equipment option"
       });
+      continue;
+    }
+
+    for (const allocation of allocations) {
+      const target=perModel.get(allocation.model.entryId);
+      addMatches(target,matchModelEquipmentOptions(
+        allocation.model,
+        [{name:item.name,count:allocation.count}],
+        equipmentAliases
+      ));
     }
   }
 
