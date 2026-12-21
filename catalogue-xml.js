@@ -225,6 +225,9 @@ function parseCataloguePack({ rootXml, libraryXmls = [], gameSystemXml = null } 
     rootCatalogue,
     catalogues,
     gameSystem,
+    forceEntries:gameSystem?.forceEntries || [],
+    costTypes:gameSystem?.costTypes || [],
+    categoryEntries:gameSystem?.categoryEntries || [],
     gameSystemId: rootCatalogue.gameSystemId,
     gameSystemRevision: rootCatalogue.gameSystemRevision
   };
