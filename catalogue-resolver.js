@@ -165,6 +165,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
 
   const result = {
     selectedOptionIds: [],
+    selectedOptionCounts: {},
     matches: [],
     unmatched: [],
     ambiguous: []
@@ -178,14 +179,17 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
       normalizeCatalogueName(option.name) === target
     );
     if (candidates.length === 1) {
-      result.matches.push({
-        sourceName,
-        option: candidates[0],
-        count: Number.isInteger(item.count) && item.count > 0 ? item.count : 1
-      });
-      if (!result.selectedOptionIds.includes(candidates[0].entryId)) {
-        result.selectedOptionIds.push(candidates[0].entryId);
+      const count = item.count === undefined ? 1 : Number(item.count);
+      if (!Number.isInteger(count) || count < 1) {
+        result.unmatched.push(sourceName);
+        continue;
       }
+      const entryId = candidates[0].entryId;
+      result.matches.push({ sourceName, option:candidates[0], count });
+      if (!result.selectedOptionIds.includes(entryId)) {
+        result.selectedOptionIds.push(entryId);
+      }
+      result.selectedOptionCounts[entryId] = (result.selectedOptionCounts[entryId] || 0) + count;
     } else if (candidates.length > 1) {
       result.ambiguous.push({
         sourceName,
