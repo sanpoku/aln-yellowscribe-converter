@@ -50,7 +50,7 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
         type:link.type || "upgrade",
         profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
-        constraints:option.constraints || []
+        constraints:[...(option.constraints || []), ...(findCatalogueEntry(catalogues,link.targetId)?.constraints || [])]
       })));
     } else {
       options.push({
@@ -61,7 +61,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         group:groupNamePath,
         number:option.defaultAmount ?? 1,
         type:option.type || "upgrade",
-        profiles:option.profiles || []
+        profiles:option.profiles || [],
+        constraints:option.constraints || []
       });
     }
   }
