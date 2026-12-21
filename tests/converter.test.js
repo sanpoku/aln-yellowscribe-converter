@@ -201,3 +201,38 @@ test("catalogue resolver preserves composite paths for models nested in subgroup
   assert.equal(models[0].from, "group");
   assert.equal(models[0].group, "Specialists");
 });
+
+test("catalogue resolver walks nested wargear groups on individual models", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const unitPath = "dg-link::plague-marines";
+  const unit = {
+    selectionEntries: [{
+      id: "champion",
+      name: "Plague Champion",
+      type: "model",
+      selectionEntryGroups: [{
+        id: "wargear",
+        name: "Wargear",
+        selectionEntryGroups: [{
+          id: "ranged-choice",
+          name: "Ranged Weapon",
+          selectionEntries: [{
+            id: "plague-pistol",
+            name: "Plague pistol",
+            type: "upgrade",
+            profiles: [{ name: "Plague pistol", typeName: "Ranged Weapons" }]
+          }]
+        }]
+      }]
+    }]
+  };
+  const models = resolveModelEntries(unitPath, unit);
+  assert.equal(models.length, 1);
+  const outer = models[0].selectionGroups[0];
+  const inner = outer.selectionGroups[0];
+  assert.equal(outer.entryGroupId, unitPath + "::champion::wargear");
+  assert.equal(inner.entryGroupId, unitPath + "::champion::wargear::ranged-choice");
+  assert.equal(inner.options[0].entryId, unitPath + "::champion::wargear::ranged-choice::plague-pistol");
+  assert.equal(inner.options[0].entryGroupId, inner.entryGroupId);
+  assert.equal(inner.options[0].group, "Ranged Weapon");
+});
