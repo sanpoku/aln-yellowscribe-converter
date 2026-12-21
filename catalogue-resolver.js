@@ -244,7 +244,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const catalogueModels = Array.isArray(models) ? models : [];
   const modelAliases = options.modelAliases || {};
   const equipmentAliases = options.equipmentAliases || {};
-  const unitEquipmentAssignments = options.unitEquipmentAssignments || {};
+  const unitEquipmentAssignments = { ...(options.unitEquipmentAssignments || {}) };
+  const modelCompositionAliases = options.modelCompositionAliases || {};
   const result = {
     models: [],
     unresolvedModels: [],
@@ -263,9 +264,87 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const modelCounts = new Map();
-  const breakdown = Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [];
-  if (breakdown.length) {
-    for (const row of breakdown) {
+  const originalBreakdown = Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [];
+  const breakdown = originalBreakdown.map(row => ({...row}));
+  const specialComposition = new Map();
+
+  // An ALN equipment count can identify a model type when an explicit
+  // composition alias states which generic row it replaces. This is not
+  // inferred from a weapon name: the caller must provide both catalogue
+  // model and ALN source-row names.
+  for (const item of alnUnit?.equipmentItems || []) {
+    const mapping = modelCompositionAliases[item.name];
+    if (!mapping) continue;
+    const sourceModelName = typeof mapping === "object" ? mapping.sourceModelName : null;
+    const targetModelName = typeof mapping === "object"
+      ? (mapping.modelName || mapping.targetModelName)
+      : null;
+    const count = Number(item.count);
+    if (!sourceModelName || !targetModelName || !Number.isInteger(count) || count < 1) {
+      result.unresolvedModels.push({
+        sourceName:item.name,
+        count:item.count,
+        reason:"model composition aliases must specify sourceModelName, modelName and a positive equipment count"
+      });
+      continue;
+    }
+    const key = normalizeCatalogueName(sourceModelName) + "::" + normalizeCatalogueName(targetModelName);
+    const existing = specialComposition.get(key);
+    if (existing && existing.count !== count) {
+      result.unresolvedModels.push({
+        sourceName:item.name,
+        count,
+        reason:"conflicting counts were provided for the same catalogue model composition alias"
+      });
+      continue;
+    }
+    specialComposition.set(key,{
+      sourceModelName,
+      modelName:targetModelName,
+      count,
+      equipmentName:item.name
+    });
+    if (!unitEquipmentAssignments[item.name]) {
+      unitEquipmentAssignments[item.name] = targetModelName;
+    }
+  }
+
+  for (const mapping of specialComposition.values()) {
+    const sourceRows = breakdown.filter(row =>
+      normalizeCatalogueName(row.name) === normalizeCatalogueName(mapping.sourceModelName)
+    );
+    const targetModel = resolveModelName(mapping.modelName);
+    if (sourceRows.length !== 1 || !targetModel) {
+      result.unresolvedModels.push({
+        sourceName:mapping.sourceModelName,
+        count:mapping.count,
+        reason:sourceRows.length !== 1
+          ? "composition source row does not match exactly one ALN model row"
+          : "specialized catalogue model does not resolve uniquely"
+      });
+      continue;
+    }
+    const sourceRow = sourceRows[0];
+    if (!Number.isInteger(sourceRow.count) || mapping.count > sourceRow.count) {
+      result.unresolvedModels.push({
+        sourceName:mapping.sourceModelName,
+        count:mapping.count,
+        reason:"specialized model count exceeds the remaining ALN source-row count"
+      });
+      continue;
+    }
+    sourceRow.count -= mapping.count;
+    breakdown.push({
+      name:mapping.modelName,
+      count:mapping.count,
+      stats:sourceRow.stats || null,
+      compositionSource:mapping.sourceModelName
+    });
+  }
+
+  const effectiveBreakdown = breakdown.filter(row => row.count > 0);
+  if (effectiveBreakdown.length) {
+    for (const row of effectiveBreakdown) {
       const model = resolveModelName(row.name);
       if (!model || !Number.isInteger(row.count) || row.count < 1) {
         result.unresolvedModels.push({
