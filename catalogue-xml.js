@@ -118,7 +118,42 @@ function parseCatalogueXml(xml) {
   return result;
 }
 
-function parseCataloguePack({ rootXml, libraryXmls = [] } = {}) {
+function parseGameSystemXml(xml) {
+  if (typeof xml !== "string" || !xml.trim()) {
+    throw new Error("Game-system XML must be a non-empty string.");
+  }
+  const $ = cheerio.load(xml, { xml: { xmlMode: true, decodeEntities: true } });
+  const $gameSystem = $.root().children().first();
+  if ($gameSystem[0]?.name !== "gameSystem") {
+    throw new Error("Expected a BattleScribe <gameSystem> XML document.");
+  }
+  const profileTypes = {};
+  $gameSystem.children("profileTypes").first().children("profileType").each((_, profileType) => {
+    const $profileType = $(profileType);
+    const name = attr($profileType, "name");
+    if (!name) return;
+    const characteristics = {};
+    $profileType.children("characteristicTypes").first().children("characteristicType").each((__, characteristicType) => {
+      const $characteristicType = $(characteristicType);
+      const characteristicName = attr($characteristicType, "name");
+      if (characteristicName) characteristics[characteristicName] = attr($characteristicType, "id");
+    });
+    profileTypes[name] = {
+      id: attr($profileType, "id"),
+      characteristics
+    };
+  });
+  const result = {
+    id: attr($gameSystem, "id"),
+    name: attr($gameSystem, "name"),
+    revision: attr($gameSystem, "revision"),
+    profileTypes
+  };
+  if (!result.id) throw new Error("BattleScribe game system is missing its ID.");
+  return result;
+}
+
+function parseCataloguePack({ rootXml, libraryXmls = [], gameSystemXml = null } = {}) {
   const rootCatalogue = parseCatalogueXml(rootXml);
   if (rootCatalogue.library) throw new Error("The root catalogue file must not be marked as a library.");
   if (!Array.isArray(libraryXmls)) throw new Error("Catalogue libraries must be supplied as an array of XML strings.");
@@ -131,12 +166,17 @@ function parseCataloguePack({ rootXml, libraryXmls = [] } = {}) {
       throw new Error("Catalogue pack contains files from different game systems.");
     }
   }
+  const gameSystem = gameSystemXml ? parseGameSystemXml(gameSystemXml) : null;
+  if (gameSystem && gameSystem.id !== rootCatalogue.gameSystemId) {
+    throw new Error("Game-system file does not match the catalogue pack's game-system ID.");
+  }
   return {
     rootCatalogue,
     catalogues,
+    gameSystem,
     gameSystemId: rootCatalogue.gameSystemId,
     gameSystemRevision: rootCatalogue.gameSystemRevision
   };
 }
 
-module.exports = { parseCatalogueXml, parseCataloguePack };
+module.exports = { parseCatalogueXml, parseGameSystemXml, parseCataloguePack };
