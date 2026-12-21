@@ -1265,3 +1265,131 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
     {name:"Gantelet énergétique",count:1}
   ]);
 });
+
+
+test("Death Guard ALN composition aliases split generic Plague Marines into exact specialist model groups", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models = [
+    {
+      name:"Plague Champion",
+      entryId:"unit::champion",
+      directOptions:[
+        {name:"Plague pistol",entryId:"champion::pistol"},
+        {name:"Plague knives",entryId:"champion::knives"}
+      ],
+      selectionGroups:[]
+    },
+    {
+      name:"Plague Marine w/ boltgun",
+      entryId:"unit::boltgun",
+      directOptions:[{name:"Plague knives",entryId:"boltgun::knives"}],
+      selectionGroups:[]
+    },
+    {
+      name:"Plague Marine w/ heavy plague weapon",
+      entryId:"unit::heavy",
+      directOptions:[
+        {name:"Plague knives",entryId:"heavy::knives"},
+        {name:"Heavy plague weapon",entryId:"heavy::weapon"}
+      ],
+      selectionGroups:[]
+    },
+    {
+      name:"Plague Marine w/ bubotic weapons",
+      entryId:"unit::bubotic",
+      directOptions:[
+        {name:"Plague knives",entryId:"bubotic::knives"},
+        {name:"Bubotic weapons",entryId:"bubotic::weapon"}
+      ],
+      selectionGroups:[]
+    }
+  ];
+  const alnUnit = {
+    name:"Marines de la Peste",
+    models:10,
+    modelBreakdown:[
+      {name:"Champion de la Peste",count:1,stats:{M:"5",T:"6"}},
+      {name:"Marines de la Peste",count:9,stats:{M:"5",T:"6"}}
+    ],
+    equipmentItems:[
+      {name:"Couteaux de la Peste",count:9},
+      {name:"Arme lourde de la Peste",count:4},
+      {name:"Armes buboniques",count:4}
+    ],
+    modelEquipment:[{
+      modelName:"Champion de la Peste",
+      items:[
+        {name:"Pistolet à plasma",count:1},
+        {name:"Couteaux de la Peste",count:1}
+      ]
+    }]
+  };
+  const loadout = resolveAlnModelLoadout(models,alnUnit,{
+    modelAliases:{
+      "Champion de la Peste":"Plague Champion",
+      "Marines de la Peste":"Plague Marine w/ boltgun"
+    },
+    modelCompositionAliases:{
+      "Arme lourde de la Peste":{
+        sourceModelName:"Marines de la Peste",
+        modelName:"Plague Marine w/ heavy plague weapon"
+      },
+      "Armes buboniques":{
+        sourceModelName:"Marines de la Peste",
+        modelName:"Plague Marine w/ bubotic weapons"
+      }
+    },
+    equipmentAliases:{
+      "Pistolet à plasma":"Plague pistol",
+      "Couteaux de la Peste":"Plague knives",
+      "Arme lourde de la Peste":"Heavy plague weapon",
+      "Armes buboniques":"Bubotic weapons"
+    }
+  });
+
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models.map(record=>[record.model.name,record.number]),[
+    ["Plague Champion",1],
+    ["Plague Marine w/ boltgun",1],
+    ["Plague Marine w/ heavy plague weapon",4],
+    ["Plague Marine w/ bubotic weapons",4]
+  ]);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{
+    "champion::pistol":1,
+    "champion::knives":1
+  });
+  assert.deepEqual(loadout.models[1].selectedOptionCounts,{ "boltgun::knives":1 });
+  assert.deepEqual(loadout.models[2].selectedOptionCounts,{
+    "heavy::knives":4,
+    "heavy::weapon":4
+  });
+  assert.deepEqual(loadout.models[3].selectedOptionCounts,{
+    "bubotic::knives":4,
+    "bubotic::weapon":4
+  });
+});
+
+test("Death Guard ALN composition aliases reject over-allocation of a generic squad row", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models=[
+    {name:"Plague Marine",entryId:"unit::marine",directOptions:[],selectionGroups:[]},
+    {name:"Plague Marine w/ heavy plague weapon",entryId:"unit::heavy",directOptions:[],selectionGroups:[]}
+  ];
+  const loadout=resolveAlnModelLoadout(models,{
+    name:"Plague Marines",
+    models:5,
+    modelBreakdown:[{name:"Marines de la Peste",count:5}],
+    equipmentItems:[{name:"Arme lourde de la Peste",count:6}],
+    modelEquipment:[]
+  },{
+    modelAliases:{"Marines de la Peste":"Plague Marine"},
+    modelCompositionAliases:{
+      "Arme lourde de la Peste":{
+        sourceModelName:"Marines de la Peste",
+        modelName:"Plague Marine w/ heavy plague weapon"
+      }
+    }
+  });
+  assert.equal(loadout.ready,false);
+  assert.ok(loadout.unresolvedModels.some(item=>item.reason.includes("exceeds the remaining ALN source-row count")));
+});
