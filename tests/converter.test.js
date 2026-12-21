@@ -478,3 +478,45 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
     { modelName:"Serpent's scale platform", equipment:"Serpent shield" }
   ]);
 });
+
+
+test("ALN parser preserves French leader marker, untabbed model equipment and enhancements", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = \`
+    <html><body>
+      <table><tr><td>
+        <p class="nom">Cérastes (10)</p><p class="cout">90</p>
+        <div class="profils"><div class="cont-profil type-profil-4"><table class="profil">
+          <tr><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+          <tr><td>Pistolet éclateur</td><td>12</td><td>1</td><td>3+</td><td>2</td><td>0</td><td>1</td><td>Assaut</td></tr>
+        </table></div></div>
+        <div class="options">
+          Equipement<p> : Pistolet éclateur (9)</p>
+          Aptitudes<p> : Pas d'Échappatoire</p>
+          Mots-clés<p> : Aeldari, Cérastes</p>
+          Mots-clés de faction<p> : Drukhari</p>
+          <p class="figs">Hekatrix Equipement : Pistolet disloqueur, Arme énergétique</p>
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Meneur : Succube</p><p class="cout">70</p>
+        <div class="options">
+          Equipement : Vouge d'Archite et Neurocide<br/>
+          Aptitudes : Tempête de Lames<br/>
+          Mots-clés : Aeldari, Personnage, Succube<br/>
+          Mots-clés de faction : Drukhari<br/>
+          Optimisations : [Massacre d'Exhibition] Périapte des tourments
+        </div>
+      </td></tr></table>
+    </body></html>\`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Drukhari");
+  assert.equal(parsed.units.length, 2);
+  assert.equal(parsed.units[0].modelEquipment[0].modelName, "Hekatrix");
+  assert.equal(parsed.units[0].modelEquipment[0].equipment, "Pistolet disloqueur, Arme énergétique");
+  assert.equal(parsed.units[1].name, "Succube");
+  assert.equal(parsed.units[1].sourceName, "Meneur : Succube");
+  assert.equal(parsed.units[1].isLeader, true);
+  assert.equal(parsed.units[1].roleLabel, "Meneur");
+  assert.deepEqual(parsed.units[1].enhancements, ["[Massacre d'Exhibition] Périapte des tourments"]);
+});
