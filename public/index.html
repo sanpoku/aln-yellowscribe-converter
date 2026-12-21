@@ -27,6 +27,30 @@
         <p class="hint">Le lien doit être public et accessible sans connexion.</p>
       </form>
       <div id="error" class="error" role="alert" hidden></div>
+      <section class="catalogue-panel" aria-labelledby="catalogue-title">
+        <div class="catalogue-heading">
+          <div>
+            <div class="eyebrow">MODE UNIVERSEL · BÊTA</div>
+            <h2 id="catalogue-title">Importer un catalogue de faction</h2>
+          </div>
+          <span class="beta-tag">EXPÉRIMENTAL</span>
+        </div>
+        <p class="catalogue-intro">Charge un pack BattleScribe contenant le catalogue de faction <strong>.cat</strong>, ses bibliothèques éventuelles et le système de jeu <strong>.gst</strong> de Warhammer 40,000 11e édition. Le fichier est utilisé uniquement pour cette conversion.</p>
+        <label for="catalogue-file">Pack de catalogue (.zip)</label>
+        <input id="catalogue-file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+        <label for="catalogue-config">Correspondances manuelles (facultatif, JSON)</label>
+        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
+        <p class="hint">Utilise ces correspondances uniquement lorsque les noms français d’ALN diffèrent de ceux du catalogue. Les équipements ambigus ou non reconnus bloquent l’export.</p>
+        <div class="catalogue-actions">
+          <button id="catalogue-inspect-btn" type="button" class="button-secondary">Inspecter le catalogue</button>
+          <button id="catalogue-preview-btn" type="button" class="button-secondary">Associer à ma liste ALN</button>
+          <button id="catalogue-download-btn" type="button" disabled>Télécharger le .rosz</button>
+        </div>
+        <div id="catalogue-error" class="error" role="alert" hidden></div>
+        <div id="catalogue-summary" class="catalogue-summary" hidden></div>
+        <div id="catalogue-report" class="catalogue-report" hidden></div>
+        <p class="disclaimer">Ce mode utilise le parseur ALN structurel et un catalogue fourni par l’utilisateur. Il reste expérimental et n’est pas encore déployé sur le service public.</p>
+      </section>
     </section>
     <section id="results" class="results" hidden>
       <div class="results-head">
