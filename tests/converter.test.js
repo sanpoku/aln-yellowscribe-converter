@@ -576,3 +576,41 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
   assert.equal(parsed.units[4].name, "Corrupteur Nidoreux");
   assert.equal(parsed.units[4].isLeader, true);
 });
+
+
+test("catalogue resolver finds linked equipment profiles inside nested shared entry groups", () => {
+  const { findCatalogueEntry, resolveModelEntries } = require("../catalogue-resolver");
+  const nestedCatalogue = {
+    sharedSelectionEntryGroups: [{
+      id: "shared-weapons-group",
+      name: "Shared ranged weapons",
+      selectionEntryGroups: [{
+        id: "pistols",
+        name: "Pistols",
+        selectionEntries: [{
+          id: "nested-plague-pistol",
+          name: "Plague pistol",
+          profiles: [{ name: "Plague pistol", typeName: "Ranged Weapons" }]
+        }]
+      }]
+    }]
+  };
+  const entry = findCatalogueEntry([nestedCatalogue], "nested-plague-pistol");
+  assert.equal(entry.name, "Plague pistol");
+
+  const unit = {
+    selectionEntries: [{
+      id: "champion",
+      name: "Plague Champion",
+      type: "model",
+      entryLinks: [{
+        id: "pistol-link",
+        targetId: "nested-plague-pistol",
+        name: "Plague pistol",
+        type: "selectionEntry"
+      }]
+    }]
+  };
+  const models = resolveModelEntries("dg-link::plague-marines", unit, [nestedCatalogue]);
+  assert.equal(models[0].directOptions[0].profiles[0].name, "Plague pistol");
+});
