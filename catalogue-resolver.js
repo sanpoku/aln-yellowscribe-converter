@@ -34,7 +34,7 @@ function linkedGroupPath(parent, group) {
   return `${prefix}::${group.id}`;
 }
 
-function resolveGroupOptions(parent, group, catalogues = []) {
+function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = []) {
   if (!Array.isArray(group?.selectionEntries)) return [];
   return group.selectionEntries.flatMap(option => {
     const links = option.entryLinks || [];
@@ -44,7 +44,7 @@ function resolveGroupOptions(parent, group, catalogues = []) {
         entryId: linkedChildEntryPath(parent, { id: link.targetId, link }),
         entryGroupId: linkedGroupPath(parent, group),
         from: "group",
-        group: group.name || "",
+        group: [...parentGroupNames,group.name || ""].filter(Boolean).join("::"),
         number: link.defaultAmount ?? option.defaultAmount ?? 1,
         type: link.type || "upgrade",
         profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || option.profiles || []
@@ -55,7 +55,7 @@ function resolveGroupOptions(parent, group, catalogues = []) {
       entryId: linkedChildEntryPath(parent, option),
       entryGroupId: linkedGroupPath(parent, group),
       from: "group",
-      group: group.name || "",
+      group: [...parentGroupNames,group.name || ""].filter(Boolean).join("::"),
       number: option.defaultAmount ?? 1,
       type: option.type || "upgrade",
       profiles: option.profiles || []
@@ -63,14 +63,15 @@ function resolveGroupOptions(parent, group, catalogues = []) {
   });
 }
 
-function resolveNestedSelectionGroups(parent, groups, catalogues = []) {
+function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = []) {
   return (groups || []).map(group => {
     const groupPath = linkedGroupPath(parent, group);
+    const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
     return {
       ...group,
       entryGroupId: groupPath,
-      options: resolveGroupOptions(parent, group, catalogues),
-      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues)
+      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames),
+      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames)
     };
   });
 }
@@ -121,7 +122,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
       const groupPath = linkedGroupPath(parent, group);
       const groupInfo = {
         entryGroupId: groupPath,
-        group: group.name || ancestors[ancestors.length - 1]?.group || ""
+        group: [...ancestors,group.name || ""].filter(Boolean).join("::")
       };
       for (const entry of group.selectionEntries || []) {
         if (entry.type === "model") {
@@ -132,7 +133,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
           ));
         }
       }
-      walkGroups(group.selectionEntryGroups, groupPath, [...ancestors, groupInfo]);
+      walkGroups(group.selectionEntryGroups, groupPath, [...ancestors, group.name || ""]);
     }
   }
   walkGroups(unitEntry?.selectionEntryGroups, rootPath);
