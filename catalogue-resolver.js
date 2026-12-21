@@ -35,32 +35,49 @@ function linkedGroupPath(parent, group) {
 }
 
 function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = []) {
-  if (!Array.isArray(group?.selectionEntries)) return [];
-  return group.selectionEntries.flatMap(option => {
+  const groupPath = linkedGroupPath(parent,group);
+  const groupNamePath = [...parentGroupNames,group.name || ""].filter(Boolean).join("::");
+  const options = [];
+  for (const option of group.selectionEntries || []) {
     const links = option.entryLinks || [];
     if (links.length) {
-      return links.map(link => ({
-        name: link.name || option.name,
-        entryId: linkedChildEntryPath(parent, { id: link.targetId, link }),
-        entryGroupId: linkedGroupPath(parent, group),
-        from: "group",
-        group: [...parentGroupNames,group.name || ""].filter(Boolean).join("::"),
-        number: link.defaultAmount ?? option.defaultAmount ?? 1,
-        type: link.type || "upgrade",
-        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || option.profiles || []
-      }));
+      options.push(...links.map(link => ({
+        name:link.name || option.name,
+        entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
+        entryGroupId:groupPath,
+        from:"group",
+        group:groupNamePath,
+        number:link.defaultAmount ?? option.defaultAmount ?? 1,
+        type:link.type || "upgrade",
+        profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || []
+      })));
+    } else {
+      options.push({
+        name:option.name,
+        entryId:linkedChildEntryPath(parent,option),
+        entryGroupId:groupPath,
+        from:"group",
+        group:groupNamePath,
+        number:option.defaultAmount ?? 1,
+        type:option.type || "upgrade",
+        profiles:option.profiles || []
+      });
     }
-    return [{
-      name: option.name,
-      entryId: linkedChildEntryPath(parent, option),
-      entryGroupId: linkedGroupPath(parent, group),
-      from: "group",
-      group: [...parentGroupNames,group.name || ""].filter(Boolean).join("::"),
-      number: option.defaultAmount ?? 1,
-      type: option.type || "upgrade",
-      profiles: option.profiles || []
-    }];
-  });
+  }
+  for (const link of group.entryLinks || []) {
+    if (link.type === "selectionEntryGroup") continue;
+    options.push({
+      name:link.name,
+      entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
+      entryGroupId:groupPath,
+      from:"group",
+      group:groupNamePath,
+      number:link.defaultAmount ?? 1,
+      type:link.type || "upgrade",
+      profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || []
+    });
+  }
+  return options;
 }
 
 function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = []) {
