@@ -102,3 +102,38 @@ This supports compositions such as a Plague Marine squad split into a Champion, 
 ### ALN equipment profile matching across languages
 
 The resolver can now use the ALN weapon profile (range, attacks, hit value, strength, AP and damage) to identify an English catalogue wargear option when the ALN equipment label differs. This is an exact characteristic match, not fuzzy text matching. When several catalogue options have identical profiles, the resolver reports ambiguity and refuses to choose. Explicit equipment-to-profile aliases are supported for cases where an ALN equipment line uses a singular/plural or descriptive label that differs from its weapon-table heading.
+
+
+## Experimental universal catalogue API (not deployed)
+
+A separate API path now accepts a user-supplied ZIP containing one 11th-edition faction `.cat` file, its optional library `.cat` files, and the matching `.gst` game-system file. The archive is inspected in memory and is never extracted to the server filesystem. The loader rejects multiple root catalogues, mismatched game systems, and non-11th-edition system IDs.
+
+The experimental endpoints are:
+
+- `POST /api/catalogue/inspect`: upload the ZIP as the raw request body with `Content-Type: application/zip`. Returns the catalogue name/revision, game-system metadata, available unit names, force entries and cost types.
+- `POST /api/catalogue/preview?url=<public-ALN-list-URL>`: upload the same ZIP and receive a per-unit resolution report. This uses the structural ALN parser, not the legacy production parser.
+- `POST /api/catalogue/convert?url=<public-ALN-list-URL>`: upload the ZIP to generate a ROSZ only when every unit, model and equipment assignment resolves safely.
+
+Optional mapping rules are supplied as a JSON `X-ArmyBridge-Config` request header. Supported fields are `unitAliases`, `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `forceEntryName`, `forceName`, `costTypeName`, and a `units` object keyed by the ALN unit name. Each per-unit object may contain `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `unitEquipmentAssignments`, and `modelCompositionAliases`. For example:
+
+```json
+{
+  "unitAliases": {
+    "Nom ALN": "Catalogue Unit Name"
+  },
+  "units": {
+    "Plague Marines": {
+      "modelCompositionAliases": {
+        "Fusil à plasma (1)": {
+          "sourceModelName": "Plague Marine",
+          "modelName": "Plague Marine with Plasma Gun"
+        }
+      }
+    }
+  },
+  "forceEntryName": "Matched Play",
+  "costTypeName": "pts"
+}
+```
+
+The generic pipeline deliberately blocks unsupported enhancements and any unmatched or ambiguous wargear. This API is an experimental route on the development branch; the public ALN conversion path and live Render deployment remain unchanged. The uploaded catalogue pack is used only for that request and is not stored by ArmyBridge.
