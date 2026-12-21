@@ -120,7 +120,16 @@ function extractAlnListJson(html) {
             !/^\d+\+?(?:\/\d+\+?)?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
             !/^\d+\+?$/.test(values[4]) || !/^\d+$/.test(values[5])) continue;
         statsProfiles.push({
-          stats: { M:values[0], E:values[1], SV:values[2], PV:values[3], CD:values[4], CO:values[5] },
+          stats: {
+            M:values[0],
+            T:values[1],
+            SV:values[2],
+            W:values[3],
+            LD:values[4],
+            OC:values[5],
+            InvSv: values[2].includes("/") ? values[2].split("/")[1] : ""
+          },
+          sourceStats: { M:values[0], E:values[1], SV:values[2], PV:values[3], CD:values[4], CO:values[5] },
           modelName: cells[6] || parsedHeading.name
         });
       }
