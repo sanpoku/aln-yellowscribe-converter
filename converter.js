@@ -100,7 +100,9 @@ function extractAlnListJson(html) {
     const unitPoints = pointsMatch ? Number(pointsMatch[0].replace(/\s/g, "")) : NaN;
     if (!Number.isFinite(unitPoints) || unitPoints < 0 || unitPoints > 10000) return;
 
-    const optionsText = clean($scope.find(".options").first().text());
+    const $options = $scope.find(".options").first().clone();
+    $options.find(".figs").remove();
+    const optionsText = clean($options.text());
     const equipment = labelledValue(optionsText, ["Equipement", "Équipement"], ["Aptitudes", "Mots-clés", "Mots-clés de faction"]);
     const abilitiesText = labelledValue(optionsText, ["Aptitudes"], ["Mots-clés", "Mots-clés de faction"]);
     const keywordsText = labelledValue(optionsText, ["Mots-clés"], ["Mots-clés de faction"]);
