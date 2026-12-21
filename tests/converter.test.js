@@ -119,3 +119,23 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
   const nestedChoices = resolveGroupOptions(models[0].entryId, wargear);
   assert.equal(nestedChoices[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
 });
+
+
+test("Death Guard top-level catalogue links match the current BSData 11e identities", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const root = {
+    entryLinks: [
+      { name: "Typhus", id: "17ec-2b07-8c4c-cf1", targetId: "e6a4-7055-fd23-5123" },
+      { name: "Lord of Contagion", id: "10a1-5896-98da-8c7c", targetId: "8700-3d3-efbb-ef8d" },
+      { name: "Plague Marines", id: "7ff5-9b50-8c58-b32e", targetId: "8467-b3a2-2597-de0d" },
+      { name: "Poxwalkers", id: "87a0-216e-215b-d3c8", targetId: "7c30-1e92-2faa-eb03" },
+      { name: "Deathshroud Terminators", id: "76ab-697e-17ea-5edf", targetId: "83e8-ebb7-785a-2115" }
+    ]
+  };
+  const entries = root.entryLinks.map(link => ({ id: link.targetId, name: link.name, type: link.name.includes("Marines") || link.name.includes("Walkers") || link.name.includes("Terminators") ? "unit" : "model" }));
+  for (const link of root.entryLinks) {
+    const resolved = resolveTopLevelEntry(root, [{ selectionEntries: entries }], link.name);
+    assert.equal(resolved.entryId, link.id + "::" + link.targetId);
+    assert.equal(resolved.name, link.name);
+  }
+});
