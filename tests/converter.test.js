@@ -1464,3 +1464,45 @@ test("ALN weapon profile matching refuses catalogue options with identical weapo
     candidateEntryIds:["weapon-a","weapon-b"]
   }]);
 });
+
+
+test("ALN equipment profile aliases bridge different singular/plural French labels to catalogue wargear", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model=[{
+    name:"Plague Marine",
+    entryId:"unit::marine",
+    directOptions:[{
+      name:"Plague knives",
+      entryId:"unit::marine::knives",
+      profiles:[{
+        name:"Plague knives",
+        typeName:"Melee Weapons",
+        characteristics:{Range:"Melee",A:"3",WS:"3+",S:"4",AP:"0",D:"1"}
+      }]
+    }],
+    selectionGroups:[]
+  }];
+  const loadout=resolveAlnModelLoadout(model,{
+    name:"Plague Marines",
+    models:9,
+    modelBreakdown:[{name:"Plague Marine",count:9}],
+    equipmentItems:[{name:"Couteaux de la Peste",count:9}],
+    modelEquipment:[],
+    weapons:[{
+      name:"Couteau de la Peste",
+      Range:"Mêlée",
+      A:"3",
+      BSWS:"3+",
+      S:"4",
+      AP:"0",
+      D:"1",
+      weaponType:"melee"
+    }]
+  },{
+    equipmentProfileAliases:{
+      "Couteaux de la Peste":"Couteau de la Peste"
+    }
+  });
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::marine::knives":9});
+});
