@@ -284,7 +284,7 @@ const AELDARI_CATALOGUE = {
     "Storm Guardians": {
       entryId: "a203-f251-2149-a253::5452-c4a7-59fb-f05c", type: "unit",
       models: [
-        {name:"Storm Guardian",entryId:"a203-f251-2149-a253::6b4b-1204-180f-65ed",count:"all",group:"10 Storm Guardians",groupId:"a203-f251-2149-a253::f969-3730-2538-4a07",from:"group",base:"28.5mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"1",LD:"7+",OC:"2",InSv:"5+"},
+        {name:"Storm Guardian",entryId:"a203-f251-2149-a253::6b4b-1204-180f-65ed",count:"remaining",group:"10 Storm Guardians",groupId:"a203-f251-2149-a253::f969-3730-2538-4a07",from:"group",base:"28.5mm",stats:{M:"7\"",T:"3",Sv:"4+",W:"1",LD:"7+",OC:"2",InSv:"5+"},
           upgrades:[
             {name:"Close Combat Weapon",entryId:"a203-f251-2149-a253::707a-0560-123f-83c4::6f5b-87a7-49f0-9721",count:"remaining",profile:{typeName:"Melee Weapons",characteristics:{Range:"Melee",A:"2",WS:"3+",S:"3",AP:"0",D:"1",Keywords:""}}},
             {name:"Shuriken Pistol",entryId:"a203-f251-2149-a253::64bf-ad64-5f41-cabf::6783-a483-98bc-4f87",count:"remaining",profile:{typeName:"Ranged Weapons",characteristics:{Range:"12\"",A:"1",BS:"3+",S:"4",AP:"-1",D:"1",Keywords:"Assault, Pistol"}}}
