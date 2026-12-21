@@ -1229,8 +1229,8 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
           <i>Aptitudes</i> : Imprégné des Bienfaits de Nurgle<br/>
           <i>Mots-clés</i> : Chaos, Infanterie, Ligne, Marines de la Peste<br/>
           <i>Mots-clés de faction</i> : Death Guard
-          <div class="figs"><span class="libelle">Champion de la Peste</span><i>Equipement</i> : Fusil à plasma, Couteaux de la Peste, Gantelet énergétique</div>
         </div>
+        <div class="figs"><span class="libelle">Champion de la Peste</span><i>Equipement</i> : Fusil à plasma, Couteaux de la Peste, Gantelet énergétique</div>
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
