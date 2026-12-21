@@ -236,3 +236,54 @@ test("catalogue resolver walks nested wargear groups on individual models", () =
   assert.equal(inner.options[0].entryGroupId, inner.entryGroupId);
   assert.equal(inner.options[0].group, "Ranged Weapon");
 });
+
+
+test("isolated Death Guard XML serializer keeps model-specific weapons nested under their owner", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const { serializeResolvedModel } = require("../death-guard-xml");
+  const unitPath = "dg-link::plague-marines";
+  const catalogueUnit = {
+    selectionEntries: [{
+      id: "champion", name: "Plague Champion", type: "model",
+      selectionEntryGroups: [{
+        id: "wargear", name: "Wargear",
+        selectionEntryGroups: [{
+          id: "ranged-choice", name: "Ranged Weapon",
+          selectionEntries: [{
+            id: "plague-pistol", name: "Plague pistol", type: "upgrade",
+            profiles: [{ name: "Plague pistol", typeName: "Ranged Weapons" }]
+          }]
+        }]
+      }]
+    }],
+    selectionEntryGroups: [{
+      id: "specialists", name: "Specialists",
+      selectionEntries: [{
+        id: "blight-launcher-marine", name: "Plague Marine w/ blight launcher", type: "model",
+        entryLinks: [{ id: "launcher-link", targetId: "blight-launcher", name: "Blight launcher" }]
+      }]
+    }]
+  };
+  const models = resolveModelEntries(unitPath, catalogueUnit);
+  const championWeapon = models[0].selectionGroups[0].selectionGroups[0].options[0];
+  const specialistWeapon = models[1].directOptions[0];
+  const profileXml = p => '<profile name="' + p.name + '" typeName="' + p.typeName + '"/>';
+  const championXml = serializeResolvedModel(models[0], {
+    number: 1, selectedOptionIds: [championWeapon.entryId], renderProfile: profileXml
+  });
+  const specialistXml = serializeResolvedModel(models[1], {
+    number: 1, selectedOptionIds: [specialistWeapon.entryId], renderProfile: profileXml
+  });
+
+  assert.match(championXml, /name="Plague Champion"/);
+  assert.match(championXml, /name="Plague pistol"/);
+  assert.match(championXml, /entryGroupId="dg-link::plague-marines::champion::wargear::ranged-choice"/);
+  assert.ok(championXml.indexOf('name="Plague pistol"') > championXml.indexOf('name="Plague Champion"'));
+  assert.doesNotMatch(championXml, /Blight launcher/);
+
+  assert.match(specialistXml, /name="Plague Marine w\/ blight launcher"/);
+  assert.match(specialistXml, /name="Blight launcher"/);
+  assert.match(specialistXml, /entryGroupId="dg-link::plague-marines::specialists"/);
+  assert.doesNotMatch(specialistXml, /Plague pistol/);
+  assert.throws(() => serializeResolvedModel(models[0], { number: 0 }), /positive integer/);
+});
