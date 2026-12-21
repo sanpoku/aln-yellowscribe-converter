@@ -520,3 +520,59 @@ test("ALN parser preserves French leader marker, untabbed model equipment and en
   assert.equal(parsed.units[1].roleLabel, "Meneur");
   assert.deepEqual(parsed.units[1].enhancements, ["[Massacre d'Exhibition] Périapte des tourments"]);
 });
+
+
+test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champion and attached leader", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = \`
+    <html><body>
+      <table><tr><td>
+        <p class="nom">[Seigneur de Guerre] Seigneur de la Virulence</p><p class="cout">130</p>
+        <div class="options">
+          Equipement : Gerbe-peste jumelé, Gantelet de la Peste lourd<br/>
+          Aptitudes : Aura Virulente, Frappe en Profondeur<br/>
+          Mots-clés : Chaos, Infanterie, Personnage<br/>
+          Mots-clés de faction : Death Guard<br/>
+          Optimisations : [Marteau de Mortarion] Vrilles-Effluves
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">[2X] Rhino du Chaos</p><p class="cout">85</p>
+        <div class="options">Equipement : Combi-Bolter de la Peste, Lanceur Havoc<br/>Mots-clés de faction : Death Guard</div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Marines de la Peste (10)</p><p class="cout">190</p>
+        <div class="profils"><div class="cont-profil type-profil-4"><table class="profil">
+          <tr><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+          <tr><td>Fuseur</td><td>12</td><td>1</td><td>3+</td><td>9</td><td>-4</td><td>D6</td><td>Fusion 2</td></tr>
+        </table></div></div>
+        <div class="options">
+          Equipement<p> : Fuseur, Couteau de la Peste (9)</p>
+          Aptitudes<p> : Imprégné des Bienfaits de Nurgle</p>
+          Mots-clés<p> : Chaos, Infanterie, Ligne</p>
+          Mots-clés de faction<p> : Death Guard</p>
+          <p class="figs">Champion de la Peste Equipement : Fusil à plasma, Couteaux de la Peste, Gantelet énergétique</p>
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Meneur : Corrupteur Nidoreux</p><p class="cout">65</p>
+        <div class="options">Equipement : Lance à Peste, Arme de corps à corps<br/>Mots-clés de faction : Death Guard</div>
+      </td></tr></table>
+    </body></html>\`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.units.length, 5);
+  assert.equal(parsed.points, 555);
+  assert.equal(parsed.units[0].name, "Seigneur de la Virulence");
+  assert.equal(parsed.units[0].isWarlord, true);
+  assert.equal(parsed.units[0].warlordLabel, "Seigneur de Guerre");
+  assert.equal(parsed.units[0].enhancements[0], "[Marteau de Mortarion] Vrilles-Effluves");
+  assert.equal(parsed.units[1].name, "Rhino du Chaos");
+  assert.equal(parsed.units[1].copies, 2);
+  assert.equal(parsed.units[2].name, "Rhino du Chaos");
+  assert.equal(parsed.units[3].name, "Marines de la Peste");
+  assert.equal(parsed.units[3].models, 10);
+  assert.equal(parsed.units[3].modelEquipment[0].modelName, "Champion de la Peste");
+  assert.equal(parsed.units[4].name, "Corrupteur Nidoreux");
+  assert.equal(parsed.units[4].isLeader, true);
+});
