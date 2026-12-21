@@ -83,7 +83,12 @@ test("Death Guard catalogue resolves squad models and nested weapon choices", ()
       name: "Models",
       id: "646e-5054-de90-9077",
       selectionEntries: [
-        { name: "Plague Champion", id: "093b-1db9-4498-1db1", type: "model", profiles: [] },
+        { name: "Plague Champion", id: "093b-1db9-4498-1db1", type: "model", profiles: [], selectionEntryGroups: [{
+          name: "Wargear 1", id: "5a96-a363-10cb-a79b", selectionEntries: [{
+            name: "Bolt pistol", id: "41f4-64b8-a2f7-c49c", type: "upgrade",
+            entryLinks: [{ name: "Bolt pistol", id: "d07f-a904-1ad5-b945", targetId: "cb66-ea67-29a2-316d" }]
+          }]
+        }] },
         { name: "Plague Marine", id: "740c-93e4-2625-5e22", type: "model", profiles: [] }
       ]
     }]
