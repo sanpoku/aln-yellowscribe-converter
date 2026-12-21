@@ -56,3 +56,14 @@ Public ALN examples from Aeldari, Drukhari and Adeptus Astartes lists show a few
 - weapon tables may contain non-numeric hit labels such as `N/A`, mixed dice expressions, or separate melee rows.
 
 The experimental extractor now retains the original heading, normalized leader name/role, model-specific equipment and enhancement text. These are parser findings only; the public export path remains unchanged until actual roster conversion tests prove that the parsed fields map correctly to catalogue selections.
+
+### Death Guard ALN patterns validated in the parser fixture
+
+A public Death Guard example also shows:
+- `[Seigneur de Guerre]` as a prefix on the warlord's unit heading;
+- `[2X]` as a two-copy unit marker;
+- `Meneur : Name` for an attached leader;
+- Champion equipment under `.figs` without a leading plus sign;
+- an `Optimisations` field following the faction-keyword field.
+
+These cases now have regression coverage. They improve data extraction only: they do not imply that the Death Guard catalogue is complete or that Death Guard exports are ready for YellowScribe/TTS validation.
