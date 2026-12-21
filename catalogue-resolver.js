@@ -47,6 +47,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         entryGroupId:groupPath,
         from:"group",
         group:groupNamePath,
+        parentOptionName:option.name,
+        parentOptionId:option.id,
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
         type:findCatalogueEntry(catalogues,link.targetId)?.type || option.type || "upgrade",
         profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
@@ -59,6 +61,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         entryGroupId:groupPath,
         from:"group",
         group:groupNamePath,
+        parentOptionName:option.name,
+        parentOptionId:option.id,
         number:option.defaultAmount ?? 1,
         type:option.type || "upgrade",
         profiles:option.profiles || [],
@@ -74,6 +78,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
       entryGroupId:groupPath,
       from:"group",
       group:groupNamePath,
+      parentOptionName:link.name,
+      parentOptionId:link.id,
       number:link.defaultAmount ?? 1,
       type:findCatalogueEntry(catalogues,link.targetId)?.type || "upgrade",
       profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || [],
@@ -250,6 +256,17 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
         (option.profiles || []).some(profile => weaponProfileMatches(alnWeapon,profile))
       );
       if (profileCandidates.length) candidates = profileCandidates;
+    }
+    // A linked wargear item can appear more than once because a composite
+    // option (for example "Boltgun, Icon of Despair") also links the same
+    // underlying weapon as a standalone option. Prefer the unique option whose
+    // parent selection-entry name exactly matches the requested catalogue
+    // name. Keep the match ambiguous if zero or multiple exact parents exist.
+    if (candidates.length > 1) {
+      const exactParentCandidates = candidates.filter(option =>
+        normalizeCatalogueName(option.parentOptionName) === target
+      );
+      if (exactParentCandidates.length === 1) candidates = exactParentCandidates;
     }
     if (candidates.length === 1) {
       const count = item.count === undefined ? 1 : Number(item.count);
