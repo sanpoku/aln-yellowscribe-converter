@@ -200,11 +200,29 @@ function renderCatalogueReport(data){
       }
     }
     for(const issue of unit.issues||[]){
-      const detail=issue.details
-        ? JSON.stringify(issue.details)
-        : issue.message||issue.code||"Élément à vérifier";
-      appendCatalogueText(article,"p",detail,"catalogue-issue");
+      const details=Array.isArray(issue.details)?issue.details:null;
+      if(details?.length){
+        const messages=details.map(item=>{
+          const name=item.name||item.modelName||item.sourceName||item.reason||"Élément";
+          const reason=item.reason?": "+item.reason:"";
+          const candidates=item.candidateModelNames?.length
+            ? " (figurines possibles : "+item.candidateModelNames.join(", ")+")"
+            : "";
+          return name+reason+candidates;
+        });
+        appendCatalogueList(article,messages,"catalogue-issue-list");
+      }else{
+        appendCatalogueText(article,"p",issue.message||issue.code||"Élément à vérifier","catalogue-issue");
+      }
     }
+    catalogueReport.appendChild(article);
+  }
+  for(const issue of data.rosterIssues||[]){
+    const article=document.createElement("article");
+    article.className="catalogue-unit";
+    appendCatalogueText(article,"strong","Validation de la liste complète");
+    appendCatalogueText(article,"span","À corriger","status-warning");
+    appendCatalogueText(article,"p",issue.message||issue.code||"La liste n’a pas passé la validation finale.","catalogue-issue");
     catalogueReport.appendChild(article);
   }
   catalogueReport.hidden=false;
