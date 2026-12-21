@@ -731,16 +731,23 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
   const gameSystemXml = [
     '<?xml version="1.0"?>',
     '<gameSystem id="sys-352e-adc2-7639-d610" name="Warhammer 40,000 11th Edition" revision="10602">',
+    '<costTypes><costType id="points-cost" name="pts" hidden="false"/></costTypes>',
     '<profileTypes>',
     '<profileType id="unit-profile-type" name="Unit"><characteristicTypes><characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/></characteristicTypes></profileType>',
     '<profileType id="weapon-profile-type" name="Ranged Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/></characteristicTypes></profileType>',
-    '</profileTypes></gameSystem>'
+    '</profileTypes>',
+    '<categoryEntries><categoryEntry id="warlord-category" name="Warlord" hidden="false"/></categoryEntries>',
+    '<forceEntries><forceEntry id="army-roster-force" name="Army Roster"><categoryLinks><categoryLink id="battleline-link" name="Battleline" targetId="battleline-category" primary="true"/></categoryLinks></forceEntry></forceEntries></gameSystem>'
   ].join("");
   const pack = parseCataloguePack({ rootXml, libraryXmls:[libraryXml], gameSystemXml });
   assert.equal(pack.gameSystemId, "sys-352e-adc2-7639-d610");
   assert.equal(pack.gameSystem.profileTypes.Unit.id, "unit-profile-type");
   assert.equal(pack.gameSystem.profileTypes.Unit.characteristics.M, "move");
   assert.equal(pack.gameSystem.profileTypes["Ranged Weapons"].characteristics.A, "attacks");
+  assert.equal(pack.costTypes[0].id, "points-cost");
+  assert.equal(pack.forceEntries[0].id, "army-roster-force");
+  assert.equal(pack.forceEntries[0].categoryLinks[0].targetId, "battleline-category");
+  assert.equal(pack.categoryEntries[0].name, "Warlord");
   const resolvedUnit = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Plague Marines");
   assert.equal(resolvedUnit.entryId, "root-plague-link::plague-marines");
   assert.equal(resolvedUnit.target.name, "Plague Marines");
