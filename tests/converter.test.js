@@ -354,3 +354,57 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
   assert.equal(parsed.units[1].weapons[0].name, "Wraith cannon");
   assert.equal(parsed.points, 235);
 });
+
+
+test("catalogue resolver retains profiles from linked model-specific wargear targets", () => {
+  const { resolveModelEntries } = require("../catalogue-resolver");
+  const unitPath = "dg-link::plague-marines";
+  const unitEntry = {
+    selectionEntries: [{
+      id: "champion",
+      name: "Plague Champion",
+      type: "model",
+      entryLinks: [{
+        id: "pistol-link",
+        targetId: "plague-pistol-target",
+        name: "Plague pistol",
+        type: "selectionEntry"
+      }],
+      selectionEntryGroups: [{
+        id: "champion-wargear",
+        name: "Wargear",
+        selectionEntries: [{
+          id: "launcher-choice",
+          name: "Blight launcher option",
+          type: "upgrade",
+          entryLinks: [{
+            id: "launcher-link",
+            targetId: "blight-launcher-target",
+            name: "Blight launcher",
+            type: "selectionEntry"
+          }]
+        }]
+      }]
+    }]
+  };
+  const catalogue = {
+    sharedSelectionEntries: [
+      {
+        id: "plague-pistol-target",
+        name: "Plague pistol",
+        profiles: [{ name: "Plague pistol", typeName: "Ranged Weapons" }]
+      },
+      {
+        id: "blight-launcher-target",
+        name: "Blight launcher",
+        profiles: [{ name: "Blight launcher", typeName: "Ranged Weapons" }]
+      }
+    ]
+  };
+  const models = resolveModelEntries(unitPath, unitEntry, [catalogue]);
+  assert.equal(models[0].directOptions[0].profiles[0].name, "Plague pistol");
+  const grouped = models[0].selectionGroups[0].options[0];
+  assert.equal(grouped.profiles[0].name, "Blight launcher");
+  assert.equal(grouped.from, "group");
+  assert.match(grouped.entryId, /launcher-link::blight-launcher-target$/);
+});
