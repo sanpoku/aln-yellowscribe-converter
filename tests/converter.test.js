@@ -290,31 +290,67 @@ test("isolated Death Guard XML serializer keeps model-specific weapons nested un
 });
 
 
-test("structured ALN extraction prototype recognizes unit headings from table-cell boundaries", () => {
+test("structured ALN extraction preserves ALN unit, model-profile, weapon and platform structure", () => {
   const { extractAlnListJson } = require("../converter");
-  const html = `
+  const html = \`
     <html><head><title>Test ALN list</title></head><body>
-      <table>
-        <tr><td>Héros épiques</td></tr>
-        <tr><td>Avatar of Khaine</td><td>250</td></tr>
-        <tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td></tr>
-        <tr><td>10</td><td>11</td><td>2+/4++</td><td>14</td><td>6+</td><td>5</td></tr>
-        <tr><td>Equipement : Wailing Doom</td></tr>
-        <tr><td>Aptitudes : Molten Form, Battle Focus</td></tr>
-        <tr><td>Mots-clés : Aeldari, Monster</td></tr>
-        <tr><td>Mots-clés de faction : Asuryani</td></tr>
-      </table>
-      <table>
-        <tr><td>Guardian Defenders (10 + 1)</td><td>90</td></tr>
-        <tr><td>Equipement : Shuriken catapult (10), Close combat weapon (10)</td></tr>
-      </table>
-    </body></html>`;
+      <table><tr><td>
+        <p class="nom">Guardian Defenders (10 + 1)</p>
+        <p class="cout">90</p>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><cell/></tr>
+            <tr><td>7</td><td>3</td><td>4+</td><td>1</td><td>7+</td><td>2</td><td>Gardiens Défenseurs</td></tr>
+            <tr><td>7</td><td>3</td><td>4+</td><td>2</td><td>7+</td><td>0</td><td>Plate-forme d'Arme Lourde</td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr><cell/><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr><td>Catapulte shuriken</td><td>18</td><td>2</td><td>3+</td><td>4</td><td>-1</td><td>1</td><td>Assaut</td></tr>
+            <tr><td>Armes de mêlée</td><td>Mêlée</td><td>1</td><td>3+</td><td>3</td><td>0</td><td>1</td><cell/></tr>
+            <tr><td>Canon shuriken</td><td>24</td><td>3</td><td>3+</td><td>6</td><td>-1</td><td>2</td><td>Touches Fatales</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          Equipement<p> : Shuriken catapult (10), Close combat weapon (10)</p>
+          Aptitudes<p> : Fleet of Foot, Crewed Platform, Battle Focus</p>
+          Mots-clés<p> : Aeldari, Explosives, Guardians, Guardian Defenders, Infantry, Battleline</p>
+          Mots-clés de faction<p> : Asuryani</p>
+          <p class="figs">+ Heavy Weapon Platform Equipement : Shuriken cannon</p>
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Wraithguard (5)</p><p class="cout">145</p>
+        <div class="profils">
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr><cell/><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr><td>Wraith cannon</td><td>18</td><td>1</td><td>4+</td><td>14</td><td>-4</td><td>D6+1</td><cell/></tr>
+          </table></div>
+        </div>
+        <div class="options">Equipement : Wraith cannon (5), Close combat weapon (5)<br/>Mots-clés de faction : Asuryani</div>
+      </td></tr></table>
+    </body></html>\`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.title, "Test ALN list");
   assert.equal(parsed.faction, "Asuryani");
   assert.equal(parsed.units.length, 2);
-  assert.equal(parsed.units[0].name, "Avatar of Khaine");
-  assert.equal(parsed.units[0].points, 250);
+  assert.equal(parsed.units[0].name, "Guardian Defenders");
+  assert.equal(parsed.units[0].models, 11);
+  assert.deepEqual(parsed.units[0].modelCounts, [10, 1]);
+  assert.deepEqual(parsed.units[0].modelBreakdown.map(m => [m.name, m.count]), [
+    ["Gardiens Défenseurs", 10],
+    ["Plate-forme d'Arme Lourde", 1]
+  ]);
+  assert.equal(parsed.units[0].points, 90);
+  assert.equal(parsed.units[0].weapons.length, 3);
+  assert.equal(parsed.units[0].weapons[0].name, "Catapulte shuriken");
+  assert.equal(parsed.units[0].weapons[0].weaponType, "ranged");
+  assert.equal(parsed.units[0].weapons[1].weaponType, "melee");
+  assert.deepEqual(parsed.units[0].modelEquipment, [
+    { modelName:"Heavy Weapon Platform", equipment:"Shuriken cannon" }
+  ]);
+  assert.ok(parsed.units[0].abilities.includes("Crewed Platform"));
+  assert.ok(parsed.units[0].keywords.includes("Battleline"));
   assert.equal(parsed.units[1].models, 5);
-  assert.equal(parsed.points, 340);
+  assert.equal(parsed.units[1].weapons[0].name, "Wraith cannon");
+  assert.equal(parsed.points, 235);
 });
