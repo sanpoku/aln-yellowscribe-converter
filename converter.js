@@ -119,19 +119,18 @@ function extractAlnListJson(html) {
     ).filter(cells => cells.length);
   }
   function findCardScope($heading) {
-    const $cell = $heading.closest("td");
-    if ($cell.length && $cell.find(".nom").length === 1 &&
-        $cell.find(".cout").length === 1 && $cell.find(".options").length > 0) {
-      return $cell;
-    }
-    for (const ancestor of $heading.parents().toArray()) {
-      const $candidate = $(ancestor);
-      if ($candidate.find(".nom").length === 1 &&
-          $candidate.find(".cout").length === 1 &&
-          $candidate.find(".options").length > 0) {
-        return $candidate;
-      }
-    }
+    const ancestors = $heading.parents().toArray().map(node => $(node));
+    const valid = ancestors.filter($candidate =>
+      $candidate.find(".nom").length === 1 &&
+      $candidate.find(".cout").length === 1 &&
+      $candidate.find(".options").length > 0
+    );
+    // Some ALN layouts place .figs beside .options rather than inside it.
+    // Prefer the smallest containing card that preserves that model-specific
+    // sibling block, otherwise use the smallest regular card container.
+    const withModelEquipment = valid.find($candidate => $candidate.find(".figs").length > 0);
+    if (withModelEquipment) return withModelEquipment;
+    if (valid.length) return valid[0];
     const $row = $heading.closest("tr");
     if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
       return $row;
