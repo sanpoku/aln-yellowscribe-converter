@@ -48,7 +48,7 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         from:"group",
         group:groupNamePath,
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
-        type:link.type || "upgrade",
+        type:findCatalogueEntry(catalogues,link.targetId)?.type || option.type || "upgrade",
         profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
         constraints:[...(option.constraints || []), ...(findCatalogueEntry(catalogues,link.targetId)?.constraints || [])]
       })));
@@ -75,7 +75,7 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
       from:"group",
       group:groupNamePath,
       number:link.defaultAmount ?? 1,
-      type:link.type || "upgrade",
+      type:findCatalogueEntry(catalogues,link.targetId)?.type || "upgrade",
       profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || [],
       constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
     });
@@ -121,7 +121,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
         entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
         from: "entry",
         number: link.defaultAmount ?? 1,
-        type: link.type || "upgrade",
+        type: findCatalogueEntry(catalogues, link.targetId)?.type || "upgrade",
         profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || [],
         constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
       }))
