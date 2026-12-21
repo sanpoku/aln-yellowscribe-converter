@@ -73,3 +73,39 @@ test("catalogue resolver rejects incomplete composite ID sources", () => {
   assert.throws(() => linkedEntryPath({ id: "link" }, {}), /must have IDs/);
   assert.throws(() => linkedGroupPath({}, { id: "group" }), /must have IDs/);
 });
+
+
+test("Death Guard catalogue resolves squad models and nested weapon choices", () => {
+  const { resolveModelEntries, resolveGroupOptions } = require("../catalogue-resolver");
+  const rootLink = { id: "a8a4-008f-259c-f907" };
+  const plagueMarines = {
+    selectionEntryGroups: [{
+      name: "Models",
+      id: "646e-5054-de90-9077",
+      selectionEntries: [
+        { name: "Plague Champion", id: "093b-1db9-4498-1db1", type: "model", profiles: [] },
+        { name: "Plague Marine", id: "740c-93e4-2625-5e22", type: "model", profiles: [] }
+      ]
+    }]
+  };
+  const models = resolveModelEntries(rootLink, plagueMarines);
+  assert.equal(models.length, 2);
+  assert.equal(models[0].entryId, "a8a4-008f-259c-f907::093b-1db9-4498-1db1");
+  assert.equal(models[0].entryGroupId, "a8a4-008f-259c-f907::646e-5054-de90-9077");
+  assert.equal(models[1].from, "group");
+
+  const wargear = {
+    name: "Wargear 2",
+    id: "48a3-9d23-b145-1a3d",
+    selectionEntries: [{
+      name: "Manreaper, Plaguespurt gauntlet",
+      id: "8d12-3bbd-5d12-809d",
+      type: "upgrade",
+      defaultAmount: 1,
+      entryLinks: [{ name: "Manreaper", id: "4dec-54a7-9bf8-6d32", targetId: "b690-d39b-2706-7e57", type: "selectionEntry" }]
+    }]
+  };
+  const choices = resolveGroupOptions(rootLink, wargear);
+  assert.equal(choices[0].entryId, "a8a4-008f-259c-f907::4dec-54a7-9bf8-6d32::b690-d39b-2706-7e57");
+  assert.equal(choices[0].entryGroupId, "a8a4-008f-259c-f907::48a3-9d23-b145-1a3d");
+});
