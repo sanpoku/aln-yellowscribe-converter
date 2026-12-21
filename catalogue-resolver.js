@@ -182,7 +182,40 @@ function normalizeCatalogueName(value) {
  * are intentionally avoided because choosing the wrong wargear silently would
  * create an invalid roster.
  */
-function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
+function normalizeWeaponValue(value) {
+  return String(value ?? "")
+    .replace(/[’‘]/g,"'")
+    .replace(/mêlée/gi,"melee")
+    .replace(/["”]/g,"")
+    .replace(/\s+/g,"")
+    .toLowerCase();
+}
+
+function weaponProfileMatches(alnWeapon, catalogueProfile) {
+  if (!alnWeapon || !catalogueProfile?.characteristics) return false;
+  const range = alnWeapon.Range || "";
+  const melee = /mêlée|melee/i.test(range);
+  const expectedType = melee ? "Melee Weapons" : "Ranged Weapons";
+  if (catalogueProfile.typeName && catalogueProfile.typeName !== expectedType) return false;
+  const actual = catalogueProfile.characteristics;
+  const hit = melee
+    ? (actual.WS || actual["WS/BS"] || actual["WS/CT"])
+    : (actual.BS || actual["BS/WS"] || actual["CT/WS"]);
+  const expected = [
+    [range,actual.Range],
+    [alnWeapon.A,actual.A],
+    [alnWeapon.BSWS,hit],
+    [alnWeapon.S,actual.S],
+    [alnWeapon.AP,actual.AP],
+    [alnWeapon.D,actual.D]
+  ];
+  return expected.every(([left,right]) =>
+    left !== undefined && left !== null && right !== undefined && right !== null &&
+    normalizeWeaponValue(left) === normalizeWeaponValue(right)
+  );
+}
+
+function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipmentProfilesByName = {}) {
   const available = [];
   function visitGroups(groups) {
     for (const group of groups || []) {
@@ -205,9 +238,19 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}) {
     if (!sourceName) continue;
     const alias = aliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(alias);
-    const candidates = available.filter(option =>
+    let candidates = available.filter(option =>
       normalizeCatalogueName(option.name) === target
     );
+    const profileKey = normalizeCatalogueName(sourceName);
+    const alnWeapon = equipmentProfilesByName[profileKey] ||
+      equipmentProfilesByName[sourceName] ||
+      null;
+    if (alnWeapon && candidates.length !== 1) {
+      const profileCandidates = available.filter(option =>
+        (option.profiles || []).some(profile => weaponProfileMatches(alnWeapon,profile))
+      );
+      if (profileCandidates.length) candidates = profileCandidates;
+    }
     if (candidates.length === 1) {
       const count = item.count === undefined ? 1 : Number(item.count);
       if (!Number.isInteger(count) || count < 1) {
