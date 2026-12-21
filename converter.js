@@ -77,7 +77,8 @@ function extractAlnListJson(html) {
   function labelledValue(text, labelNames, followingLabels) {
     const labels = labelNames.join("|");
     const following = followingLabels.join("|");
-    const re = new RegExp("(?:^|\\\\s)(?:" + labels + ")\\\\s*:\\\\s*([\\\\s\\\\S]*?)(?=(?:\\\\s*)(?:" + following + ")\\\\s*:|$)", "i");
+    const boundary = followingLabels.length ? "(?=\\s*(?:" + following + ")\\s*:|$)" : "$";
+    const re = new RegExp("(?:^|\\s)(?:" + labels + ")\\s*:\\s*([\\s\\S]*?)" + boundary, "i");
     const match = clean(text).match(re);
     return match ? clean(match[1]) : "";
   }
