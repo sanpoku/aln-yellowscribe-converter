@@ -209,6 +209,14 @@ Le catalogue 11e public utilisé dans les fixtures est figé au commit `3020ada1
 
 Le contrôle automatisé charge les trois fichiers XML réels et vérifie que les **36 entrées Death Guard/Nurgle du périmètre** résolvent vers des modèles. Les 24 entrées Chevaliers, War Dogs et Titans restent hors de ce périmètre. Ce contrôle valide la lecture du catalogue et les chemins de modèles; il ne remplace pas les essais ALN, YellowScribe et TTS par équipement.
 
+### Couverture automatisée réelle
+
+Les lots 01 et 02 passent maintenant aussi par le pipeline complet avec le catalogue XML 11e figé :
+- Lot 01 : cinq unités, équipements regroupés, ROSZ généré et 15 modèles sérialisés.
+- Lot 02 : cinq unités, choix composites et options par défaut, ROSZ généré et 7 modèles sérialisés.
+
+Ces tests prouvent le total inscrit dans le ROSZ. Ils ne vérifient pas l'apparition visuelle des modèles dans TTS.
+
 ### État par unité
 
 Déjà couvertes dans les lots ou essais précédents :
