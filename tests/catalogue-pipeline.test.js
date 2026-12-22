@@ -685,7 +685,17 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
     }
   });
 
-  assert.equal(result.ready,true);
+  assert.equal(result.ready,true,JSON.stringify({
+    warnings:result.warnings,
+    unresolvedModels:result.unresolvedModels,
+    unmatchedEquipment:result.unmatchedEquipment,
+    ambiguousEquipment:result.ambiguousEquipment,
+    models:result.models.map(record=>({
+      number:record.number,
+      selectedOptionIds:record.selectedOptionIds,
+      selectedOptionCounts:record.selectedOptionCounts
+    }))
+  },null,2));
   assert.deepEqual(result.warnings,[]);
   assert.deepEqual(result.unmatchedEquipment,[]);
   assert.deepEqual(result.models[0].selectedOptionCounts,{
