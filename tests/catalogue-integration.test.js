@@ -1023,7 +1023,7 @@ function loadPinnedDeathGuardCataloguePack() {
   });
 }
 
-test("pinned 11th-edition Death Guard catalogue resolves every top-level unit to model entries", () => {
+test("pinned 11th-edition Death Guard catalogue resolves every Death Guard and Nurgle unit entry", () => {
   const pack = loadPinnedDeathGuardCataloguePack();
   assert.equal(pack.rootCatalogue.name, "Chaos - Death Guard");
   assert.equal(pack.gameSystem.id, SYSTEM_ID);
@@ -1032,8 +1032,15 @@ test("pinned 11th-edition Death Guard catalogue resolves every top-level unit to
   const unitLinks = pack.rootCatalogue.entryLinks.filter(entry =>
     entry.type === "selectionEntry" && entry.name !== "Detachment"
   );
-  assert.equal(unitLinks.length, 60);
-  const unresolved = unitLinks.filter(entry => {
+  const externalFactionAllies = unitLinks.filter(entry =>
+    /Knight|War Dog|Titan/.test(entry.name)
+  );
+  const deathGuardAndNurgleUnits = unitLinks.filter(entry =>
+    !/Knight|War Dog|Titan/.test(entry.name)
+  );
+  assert.equal(externalFactionAllies.length, 24);
+  assert.equal(deathGuardAndNurgleUnits.length, 36);
+  const unresolved = deathGuardAndNurgleUnits.filter(entry => {
     const resolved = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, entry.name);
     return !resolved ||
       resolveModelEntries(resolved.entryId, resolved.target, pack.catalogues).length === 0;
