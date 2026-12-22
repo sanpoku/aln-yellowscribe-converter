@@ -722,8 +722,8 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
     {name:"Sulfateuse",count:1},
     {name:"Chenilles blindées",count:1}
   ]);
-  assert.equal(data.units[0].stats.T,10);
-  assert.equal(data.units[0].stats.W,12);
+  assert.equal(data.units[0].stats.T,"10");
+  assert.equal(data.units[0].stats.W,"12");
   assert.equal(data.units[0].stats.InvSv,"5++");
   assert.deepEqual(data.units[0].weapons.map(w=>w.name),[
     "Canon Entropie",
