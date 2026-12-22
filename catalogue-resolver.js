@@ -461,10 +461,31 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   function resolveModelName(sourceName) {
     const targetName = modelAliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(targetName);
-    const candidates = catalogueModels.filter(model =>
+    const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
     );
-    return candidates.length === 1 ? candidates[0] : null;
+    if (exactCandidates.length === 1) return exactCandidates[0];
+    if (exactCandidates.length > 1 || !target) return null;
+
+    // ALN sometimes labels a single-model vehicle entry with the unit's
+    // plural name (e.g. "Myphitic Blight-Haulers"), while the catalogue's
+    // Models group contains the singular model name ("Myphitic Blight-hauler").
+    // Only try this conservative final-word singular form after exact matching
+    // fails, and only accept it when exactly one catalogue model matches.
+    const words = target.split(" ");
+    const finalWord = words[words.length - 1] || "";
+    let singularFinalWord = finalWord;
+    if (finalWord.length > 3 && finalWord.endsWith("ies")) {
+      singularFinalWord = finalWord.slice(0,-3) + "y";
+    } else if (finalWord.length > 2 && finalWord.endsWith("s") && !finalWord.endsWith("ss")) {
+      singularFinalWord = finalWord.slice(0,-1);
+    }
+    if (singularFinalWord === finalWord) return null;
+    const singularTarget = [...words.slice(0,-1),singularFinalWord].join(" ");
+    const singularCandidates = catalogueModels.filter(model =>
+      normalizeCatalogueName(model.name) === singularTarget
+    );
+    return singularCandidates.length === 1 ? singularCandidates[0] : null;
   }
 
   const modelCounts = new Map();
