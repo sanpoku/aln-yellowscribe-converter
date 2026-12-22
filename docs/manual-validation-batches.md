@@ -78,7 +78,7 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
 2. **Chaos Spawn** : 2 Chaos Spawn, chacun avec Hideous mutations.
 3. **Plagueburst Crawler** : Armoured tracks, Plagueburst mortar, 2 Entropy cannons et Heavy slugger.
 4. **Chaos Rhino** : 1 véhicule avec Armoured tracks, 2 Combi-bolters et 1 Havoc launcher.
-5. **Biologus Putrifier** : Hyper blight grenades, Injector pistol, Plague knives et Rejuvenating Swarm.
+5. **Biologus Putrifier** : Hyper blight grenades, Injector pistol et Plague knives ; aucun enhancement n'est sélectionné dans cette liste.
 
 ### Contrôle YellowScribe et Tabletop Simulator
 
@@ -90,7 +90,7 @@ Le lot est validé uniquement lorsque :
 - les cinq entrées sont présentes dans YellowScribe ;
 - les quantités et équipements correspondent au tableau ;
 - les 15 modèles/véhicules sont générés dans TTS ;
-- le profil des armes et l'amélioration du Biologus sont visibles.
+- les profils des armes du Biologus sont visibles.
 
 En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
 
