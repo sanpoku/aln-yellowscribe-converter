@@ -103,14 +103,39 @@ Le **test d'importation YellowScribe et de génération visuelle TTS du lot 01 e
 
 En cas d'échec lors des prochains lots, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
 
-## Lot 02 — à préparer après validation du lot 01
+## Lot 02 — cinq entrées à tester ensemble
 
-Le rapport ALN actuel contient déjà un **Myphitic Blight-Haulers** à 105 points, mais cette unité est volontairement réservée au deuxième lot pour conserver cinq unités au premier passage. Dans le catalogue, l'entrée d'armée s'appelle `Myphitic Blight-haulers`, tandis que le modèle à l'intérieur s'appelle `Myphitic Blight-hauler` au singulier. Les quatre équipements qui composent son choix catalogue sont `Bile spurt`, `Gnashing maw`, `Missile launcher` et `Multi-melta`. Le lot 02 utilisera donc ces correspondances : Le résolveur accepte désormais aussi automatiquement le passage du pluriel ALN au modèle singulier du catalogue lorsqu'il n'existe qu'une seule correspondance ; la ligne `modelAliases` ci-dessous reste utile pour rendre l'intention explicite.
+Ce lot diversifie les structures catalogue : un véhicule collectif à quatre armes liées, une escouade avec deux types de modèles, puis trois personnages dont l'équipement est fourni par des choix composites par défaut.
+
+| Nº | Nom ALN conseillé | Nom catalogue | Quantité | Équipement de référence |
+|---:|---|---|---:|---|
+| 1 | Myphitic Blight-Haulers | Myphitic Blight-haulers | 1 | Bile spurt, Gnashing maw, Missile launcher, Multi-melta |
+| 2 | Terminators Rouillarques (3) | Blightlord Terminators | 3 | Champion + 2 Terminators, équipement standard par défaut |
+| 3 | Plague Surgeon | Plague Surgeon | 1 | Balesword, Bolt pistol |
+| 4 | Corrupteur Nidoreux | Foul Blightspawn | 1 | Close combat weapon, Plague sprayer |
+| 5 | Typhus | Typhus | 1 | Lakrimae |
+
+Le catalogue actuel attribue les coûts suivants : Myphitic Blight-haulers 105 pts, Blightlord Terminators 115 pts pour la composition minimale de trois modèles, Plague Surgeon 50 pts, Foul Blightspawn 60 pts et Typhus 105 pts, soit **435 points attendus selon le pack catalogue fourni**. Le total affiché par ALN doit être contrôlé avant l'export ; si ALN présente un coût différent, conserve le rapport et ne corrige pas les points manuellement dans le JSON.
+
+Pour les Blightlord Terminators, sélectionne trois modèles au total : un Blightlord Champion et deux Blightlord Terminators. Ne choisis aucune arme spéciale pour cette première vérification ; conserve les choix standards (Bubotic blade et Combi-bolter) afin de tester la composition et les options par défaut sans ajouter une difficulté de sélection d'armes.
+
+Pour Plague Surgeon, Foul Blightspawn et Typhus, garde les équipements catalogue par défaut et n'ajoute aucun enhancement. Le but de ce lot est de vérifier les sélections composites automatiques de ces trois personnages.
+
+Le nom français `Terminators Rouillarques` est attesté dans une ancienne liste ALN ; si ta version d'ALN affiche un autre libellé, utilise le nom réellement affiché et ajoute-le dans `unitAliases` sans modifier le nom catalogue cible. `Corrupteur Nidoreux` est le nom français trouvé pour Foul Blightspawn dans une liste ALN Death Guard récente. Pour Plague Surgeon, le nom anglais catalogue est proposé en attendant de confirmer le libellé affiché par ta liste ALN.
+
+### Correspondances à coller dans « Correspondances manuelles »
 
 ```json
 {
   "unitAliases": {
-    "Myphitic Blight-Haulers": "Myphitic Blight-haulers"
+    "Myphitic Blight-Haulers": "Myphitic Blight-haulers",
+    "Terminators Rouillarques": "Blightlord Terminators",
+    "Blightlord Terminators": "Blightlord Terminators",
+    "Plague Surgeon": "Plague Surgeon",
+    "Chirurgien de la Peste": "Plague Surgeon",
+    "Corrupteur Nidoreux": "Foul Blightspawn",
+    "Foul Blightspawn": "Foul Blightspawn",
+    "Typhus": "Typhus"
   },
   "modelAliases": {
     "Myphitic Blight-Haulers": "Myphitic Blight-hauler"
@@ -119,9 +144,31 @@ Le rapport ALN actuel contient déjà un **Myphitic Blight-Haulers** à 105 poin
     "Giclée de bile": "Bile spurt",
     "Gueule grinçante": "Gnashing maw",
     "Lance-missiles": "Missile launcher",
-    "Multi-fuseur": "Multi-melta"
+    "Multi-fuseur": "Multi-melta",
+    "Combi-Bolter": "Combi-bolter",
+    "Hache de la Peste": "Bubotic blade",
+    "Lance à Peste": "Plague sprayer",
+    "Arme de corps à corps": "Close combat weapon",
+    "Pistolet bolter": "Bolt pistol",
+    "Lakrimae": "Lakrimae"
   }
 }
 ```
 
-Autres candidats retenus pour diversifier les structures : Blightlord Terminators, Plague Surgeon, Foul Blightspawn et Typhus. Leurs configurations exactes seront fixées avant le prochain test.
+### Composition attendue dans le rapport ArmyBridge
+
+1. **Myphitic Blight-haulers** : 1 modèle, avec les quatre équipements liés sélectionnés ensemble.
+2. **Blightlord Terminators** : 1 Blightlord Champion et 2 Blightlord Terminators, sans option d'arme spéciale ; le Champion reçoit Bubotic blade + Combi-bolter et les deux Terminators leur choix standard Bubotic blade + Combi-bolter.
+3. **Plague Surgeon** : 1 modèle, choix composite par défaut Balesword + Bolt pistol.
+4. **Foul Blightspawn** : 1 modèle, choix composite par défaut Close combat weapon + Plague sprayer.
+5. **Typhus** : 1 modèle, choix par défaut Lakrimae.
+
+**Total de modèles attendu : 7** (1 + 3 + 1 + 1 + 1). Le total des points doit être comparé au coût courant affiché par ALN avant de lancer l'export.
+
+### Contrôle YellowScribe et Tabletop Simulator
+
+Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le compte des modèles est de 7. Dans YellowScribe, vérifie les cinq fiches, les trois sélections composites par défaut des personnages et les armes liées du Myphitic. Dans TTS, vérifie l'apparition de 7 modèles, dont les trois Blightlord Terminators avec le Champion distinct.
+
+Le lot est validé lorsque les cinq entrées sont présentes dans YellowScribe, que les quantités et équipements correspondent au tableau et que les sept figurines sont générées dans TTS. Les profils d'armes individuels seront contrôlés sur les fiches TTS visibles.
+
+En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
