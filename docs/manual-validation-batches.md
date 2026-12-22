@@ -26,7 +26,7 @@ Référence publique pour les libellés ALN : [Death Guard : Test v11](https://4
 
 **Total attendu : 495 points, cinq unités ALN et quinze figurines/véhicules au total.**
 
-Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN marquée `[2X]`, car le parseur la développe en deux unités distinctes. Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisation **Essaim revigorant**. N'ajoute pas la seconde copie à 60 points.
+Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN marquée `[2X]`, car le parseur la développe en deux unités distinctes. Si la liste ALN utilise `Plague Burst Crawler` (avec un espace), l'alias alternatif prévu dans le JSON le convertit vers le nom catalogue `Plagueburst Crawler). Pour Poxwalkers, le catalogue attend le modèle singulier `Poxwalker`, et non le modèle `Poxwalkers`. Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisation **Essaim revigorant**. N'ajoute pas la seconde copie à 60 points.
 
 ### Correspondances à coller dans « Correspondances manuelles »
 
@@ -41,10 +41,14 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
   },
   "modelAliases": {
     "Véroleux": "Poxwalker",
+    "Poxwalkers": "Poxwalker",
     "Rejeton du Chaos": "Chaos Spawn",
     "Chenillé Crachepeste": "Plagueburst Crawler",
+    "Plague Burst Crawler": "Plagueburst Crawler",
     "Rhino du Chaos": "Chaos Rhino",
-    "Biologus Putréfacteur": "Biologus Putrifier"
+    "Biologus Putréfacteur": "Biologus Putrifier",
+    "Biologus Putrifier": "Biologus Putrifier",
+    "Myphitic Blight-Haulers": "Myphitic Blight-hauler"
   },
   "equipmentAliases": {
     "Arme improvisée": "Improvised weapon",
@@ -59,7 +63,11 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
     "Lanceur Havoc": "Havoc launcher",
     "Hyper grenades buboniques": "Hyper blight grenades",
     "Pistolet Injector": "Injector pistol",
-    "Couteaux de la Peste": "Plague knives"
+    "Couteaux de la Peste": "Plague knives",
+    "Bile spurt": "Bile spurt",
+    "Gnashing Maw": "Gnashing maw",
+    "Missile launcher": "Missile launcher",
+    "Multi-melta": "Multi-melta"
   },
   "enhancementAliases": {
     "Essaim revigorant": "Rejuvenating Swarm"
