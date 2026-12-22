@@ -788,6 +788,39 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     });
   }
 
+  // BattleScribe catalogues can define a required default option (often
+  // "None") for a wargear slot. When ALN does not explicitly choose anything
+  // in that slot, preserve the catalogue's declared default rather than
+  // leaving a required min-1 group empty.
+  function applyDefaultSelections(modelRecord) {
+    const selectedIds = new Set(modelRecord.selectedOptionIds);
+    function visit(groups) {
+      for (const group of groups || []) {
+        const defaultId = group.defaultSelectionEntryId;
+        if (defaultId) {
+          const alreadySelected = selectedOptionsInGroup(group,selectedIds).length > 0;
+          if (!alreadySelected) {
+            const defaults = (group.options || []).filter(option =>
+              option.parentOptionId === defaultId
+            );
+            for (const option of defaults) {
+              if (!selectedIds.has(option.entryId)) {
+                modelRecord.selectedOptionIds.push(option.entryId);
+                modelRecord.selectedOptionCounts[option.entryId] =
+                  Number(option.number || 1);
+                selectedIds.add(option.entryId);
+              }
+            }
+          }
+        }
+        visit(group.selectionGroups || []);
+      }
+    }
+    visit(modelRecord.model.selectionGroups || []);
+  }
+
+  for (const record of perModel.values()) applyDefaultSelections(record);
+
   function validateEquipmentGroups(modelRecord) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
