@@ -7,7 +7,7 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
 const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
-const { resolveModelEntries } = require("../catalogue-resolver");
+const { resolveModelEntries, resolveTopLevelEntry } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
@@ -1033,9 +1033,11 @@ test("pinned 11th-edition Death Guard catalogue resolves every top-level unit to
     entry.type === "selectionEntry" && entry.name !== "Detachment"
   );
   assert.equal(unitLinks.length, 60);
-  const unresolved = unitLinks.filter(entry =>
-    resolveModelEntries(entry.entryId, entry.target, pack.catalogues).length === 0
-  );
+  const unresolved = unitLinks.filter(entry => {
+    const resolved = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, entry.name);
+    return !resolved ||
+      resolveModelEntries(resolved.entryId, resolved.target, pack.catalogues).length === 0;
+  });
   assert.deepEqual(unresolved.map(entry => entry.name), []);
 
   const requiredDeathGuardUnits = [
