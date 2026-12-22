@@ -165,10 +165,18 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       "</profiles>",
       abilityProfiles + "</profiles>"
     );
-    return withAbilities.replace(
-      "</selection>",
-      (categories ? "<categories>" + categories + "</categories>" : "") + costs + "</selection>"
-    );
+    // The model selection can contain nested equipment selections. A plain
+    // replace("</selection>", ...) would insert unit categories and costs into
+    // the first nested weapon selection. YellowScribe expects them on the
+    // top-level model/unit selection, so insert before its final closing tag.
+    const closingTagIndex = withAbilities.lastIndexOf("</selection>");
+    if (closingTagIndex < 0) {
+      throw new Error("Serialized top-level model selection is missing its closing tag.");
+    }
+    const modelCategoriesAndCosts =
+      (categories ? "<categories>" + categories + "</categories>" : "") + costs;
+    return withAbilities.slice(0,closingTagIndex) +
+      modelCategoriesAndCosts + withAbilities.slice(closingTagIndex);
   }
   if (entry.type !== "unit") {
     throw new Error("Unsupported catalogue entry type for " + entry.name + ": " + entry.type);
