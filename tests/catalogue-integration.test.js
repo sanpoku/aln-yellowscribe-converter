@@ -1430,3 +1430,29 @@ test("Lot 05 vehicle and walker defaults resolve safely against the pinned Death
     assert.ok(report.models[0].equipment.length > 0, report.unit);
   }
 });
+
+
+test("Lot 06 Nurgle ally model groups resolve safely against the pinned Death Guard catalogue", () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  const data = {
+    title: "Death Guard Lot 06",
+    units: [["Beasts of Nurgle",1],["Great Unclean One",1],["Nurglings",3],["Plague Drones",3],["Plaguebearers",10]].map(([name, count]) => ({
+      name,
+      models: count,
+      modelBreakdown: [{ name, count }],
+      modelEquipment: [],
+      equipmentItems: [],
+      weapons: [],
+      enhancements: []
+    }))
+  };
+  const resolution = resolveAlnCatalogueUnits(data, pack);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 5);
+  assert.equal(
+    resolution.reports.reduce((sum, report) =>
+      sum + report.models.reduce((count, model) => count + model.count, 0), 0
+    ),
+    18
+  );
+});
