@@ -288,43 +288,81 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
         if (profileCandidates.length) candidates = profileCandidates;
       }
     }
+    request.candidates = candidates;
+  }
 
-    // Prefer a standalone option over a composite option when the requested
-    // catalogue name is itself the exact name of one unique parent selection.
-    if (candidates.length > 1) {
-      const exactParentCandidates = candidates.filter(option =>
-        normalizeCatalogueName(option.parentOptionName) === request.target
+  function optionAcceptsQuantity(option,count) {
+    const constraints = (option.linkConstraints || []).filter(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      ["min","max"].includes(constraint.type) &&
+      Number.isFinite(constraint.value)
+    );
+    return constraints.length === 0 || constraints.every(constraint =>
+      constraint.type === "min"
+        ? count >= constraint.value
+        : count <= constraint.value
+    );
+  }
+
+  // A composite parent is the only safe choice when several separately named
+  // ALN items jointly describe one catalogue option. Intersect the parent
+  // choices that satisfy each requested item's linked min/max quantity. This
+  // resolves bundles such as two Combi-bolters plus one Havoc launcher without
+  // mistaking them for two mutually exclusive Wargear 2 choices.
+  const bundleParentLocks = new Map();
+  const groupIds = [...new Set(available.map(option=>option.entryGroupId).filter(Boolean))];
+  for (const groupId of groupIds) {
+    const groupRequests = [...requestedByTarget.values()].map(request => {
+      const options = request.candidates.filter(option =>
+        option.entryGroupId === groupId &&
+        option.parentOptionId &&
+        optionAcceptsQuantity(option,request.count)
       );
-      if (exactParentCandidates.length === 1) candidates = exactParentCandidates;
-    }
+      return { request, options };
+    }).filter(item => item.options.length > 0);
+    if (groupRequests.length < 2) continue;
 
-    // Composite catalogue choices can expose the same linked item more than
-    // once. Their link-level min/max constraints distinguish alternatives such
-    // as one Plaguespurt gauntlet versus two. Only use quantity to disambiguate
-    // when several candidates exist: for a squad-level quantity, a unique
-    // option is counted across all models in the group, not per model.
-    let quantityDisambiguated = false;
-    if (candidates.length > 1) {
-      const quantityMatches = candidates.filter(option => {
-        const constraints = (option.linkConstraints || []).filter(constraint =>
-          constraint.field === "selections" &&
-          constraint.scope === "parent" &&
-          ["min","max"].includes(constraint.type) &&
-          Number.isFinite(constraint.value)
+    const parentSets = groupRequests.map(item => new Set(
+      item.options.map(option=>option.parentOptionId)
+    ));
+    const commonParents = [...parentSets[0]].filter(parentId =>
+      parentSets.every(set=>set.has(parentId))
+    );
+    if (commonParents.length === 1) bundleParentLocks.set(groupId,commonParents[0]);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    for (const [groupId,parentId] of bundleParentLocks) {
+      const hasGroupCandidate = request.candidates.some(option=>option.entryGroupId===groupId);
+      if (hasGroupCandidate) {
+        request.candidates = request.candidates.filter(option =>
+          option.entryGroupId !== groupId || option.parentOptionId === parentId
         );
-        return constraints.length > 0 && constraints.every(constraint =>
-          constraint.type === "min"
-            ? request.count >= constraint.value
-            : request.count <= constraint.value
-        );
-      });
-      if (quantityMatches.length === 1) {
-        candidates = quantityMatches;
-        quantityDisambiguated = true;
       }
     }
 
-    request.candidates = candidates;
+    // Prefer a standalone option only after the combined requested quantities
+    // have had the opportunity to identify a matching composite parent.
+    if (request.candidates.length > 1) {
+      const exactParentCandidates = request.candidates.filter(option =>
+        normalizeCatalogueName(option.parentOptionName) === request.target
+      );
+      if (exactParentCandidates.length === 1) request.candidates = exactParentCandidates;
+    }
+
+    // When the item alone distinguishes one linked choice (e.g. one vs. two
+    // gauntlets), use its min/max constraints. Otherwise retain ambiguity.
+    let quantityDisambiguated = false;
+    if (request.candidates.length > 1) {
+      const quantityMatches = request.candidates.filter(option =>
+        optionAcceptsQuantity(option,request.count)
+      );
+      if (quantityMatches.length === 1) {
+        request.candidates = quantityMatches;
+        quantityDisambiguated = true;
+      }
+    }
     request.quantityDisambiguated = quantityDisambiguated;
   }
 
