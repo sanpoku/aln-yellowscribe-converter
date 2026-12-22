@@ -850,3 +850,116 @@ test("single-model Rhino equipment lines aggregate into the matching 2x Combi-bo
     "rhino::two-havoc":1
   });
 });
+
+
+test("Myphitic Blight-Haulers plural ALN model resolves to the unique singular model and its four-item collective wargear choice", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const parentId = "myphitic-all-four-wargear";
+  const groupId = "myphitic-wargear-1";
+  const option = (name,id) => ({
+    name,
+    entryId:"myphitic::"+id,
+    entryGroupId:groupId,
+    parentOptionId:parentId,
+    parentOptionName:"Bile spurt, Gnashing maw, Missile launcher, Multi-melta",
+    linkConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:1}
+    ]
+  });
+  const model = {
+    name:"Myphitic Blight-hauler",
+    entryId:"myphitic-model",
+    from:"group",
+    entryGroupId:"myphitic-models",
+    group:"Models",
+    entryGroupConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:2}
+    ],
+    profiles:[],
+    categoryLinks:[],
+    constraints:[],
+    directOptions:[],
+    selectionGroups:[{
+      id:groupId,
+      name:"Wargear 1",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        option("Bile spurt","bile-spurt"),
+        option("Gnashing maw","gnashing-maw"),
+        option("Missile launcher","missile-launcher"),
+        option("Multi-melta","multi-melta")
+      ],
+      selectionGroups:[]
+    }]
+  };
+  const unit = {
+    name:"Myphitic Blight-Haulers",
+    models:1,
+    modelBreakdown:[{name:"Myphitic Blight-Haulers",count:1}],
+    modelEquipment:[],
+    equipmentItems:[
+      {name:"Bile spurt",count:1},
+      {name:"Gnashing maw",count:1},
+      {name:"Missile launcher",count:1},
+      {name:"Multi-melta",count:1}
+    ],
+    weapons:[],
+    enhancements:[]
+  };
+  const result = resolveAlnModelLoadout([model],unit);
+  assert.equal(result.ready,true,JSON.stringify({
+    warnings:result.warnings,
+    unresolvedModels:result.unresolvedModels,
+    unmatchedEquipment:result.unmatchedEquipment,
+    ambiguousEquipment:result.ambiguousEquipment
+  },null,2));
+  assert.deepEqual(result.warnings,[]);
+  assert.deepEqual(result.unresolvedModels,[]);
+  assert.deepEqual(result.unmatchedEquipment,[]);
+  assert.deepEqual(result.ambiguousEquipment,[]);
+  assert.equal(result.models.length,1);
+  assert.equal(result.models[0].model.name,"Myphitic Blight-hauler");
+  assert.deepEqual(result.models[0].selectedOptionCounts,{
+    "myphitic::bile-spurt":1,
+    "myphitic::gnashing-maw":1,
+    "myphitic::missile-launcher":1,
+    "myphitic::multi-melta":1
+  });
+});
+
+test("plural ALN model fallback rejects ambiguous singular catalogue model names", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const makeModel = (entryId) => ({
+    name:"Myphitic Blight-hauler",
+    entryId,
+    from:"group",
+    entryGroupId:"myphitic-models",
+    group:"Models",
+    entryGroupConstraints:[],
+    profiles:[],
+    categoryLinks:[],
+    constraints:[],
+    directOptions:[],
+    selectionGroups:[]
+  });
+  const result = resolveAlnModelLoadout([
+    makeModel("myphitic-model-a"),
+    makeModel("myphitic-model-b")
+  ],{
+    name:"Myphitic Blight-Haulers",
+    models:1,
+    modelBreakdown:[{name:"Myphitic Blight-Haulers",count:1}],
+    modelEquipment:[],
+    equipmentItems:[],
+    weapons:[],
+    enhancements:[]
+  });
+  assert.equal(result.ready,false);
+  assert.equal(result.unresolvedModels.length,1);
+  assert.equal(result.unresolvedModels[0].reason,"no unique catalogue model match");
+});
