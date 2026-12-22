@@ -77,14 +77,14 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
 
 ### Contrôle YellowScribe et Tabletop Simulator
 
-Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le total est de 580 points.
+Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le total est de 495 points.
 
 Dans YellowScribe, vérifie les cinq fiches, les équipements et l'amélioration du Biologus. Dans TTS, vérifie la génération des 10 Poxwalkers, des 2 Chaos Spawn, du Plagueburst Crawler, du Rhino et du Biologus Putrifier, soit 15 modèles/véhicules au total.
 
 Le lot est validé uniquement lorsque :
 - les cinq entrées sont présentes dans YellowScribe ;
 - les quantités et équipements correspondent au tableau ;
-- les 16 modèles/véhicules sont générés dans TTS ;
+- les 15 modèles/véhicules sont générés dans TTS ;
 - le profil des armes et l'amélioration du Biologus sont visibles.
 
 En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
