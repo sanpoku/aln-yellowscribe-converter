@@ -1,10 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const JSZip = require("jszip");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
 const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
+const { resolveModelEntries } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
@@ -1006,4 +1009,42 @@ test("complete ALN-to-catalogue pipeline resolves a ten-model Poxwalker squad an
   assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="65"/);
   assert.ok(xml.includes('number="10"'));
   assert.ok(xml.includes("Lethal Hits"));
+});
+
+
+function loadPinnedDeathGuardCataloguePack() {
+  const fixtureDirectory = path.join(__dirname, "fixtures", "death-guard-11e");
+  return parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(fixtureDirectory, "Chaos - Death Guard.cat"), "utf8"),
+    libraryXmls: [
+      fs.readFileSync(path.join(fixtureDirectory, "Chaos - Death Guard Library.cat"), "utf8")
+    ],
+    gameSystemXml: fs.readFileSync(path.join(fixtureDirectory, "Warhammer 40,000.gst"), "utf8")
+  });
+}
+
+test("pinned 11th-edition Death Guard catalogue resolves every top-level unit to model entries", () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  assert.equal(pack.rootCatalogue.name, "Chaos - Death Guard");
+  assert.equal(pack.gameSystem.id, SYSTEM_ID);
+  assert.equal(pack.rootCatalogue.entryLinks.length, 61);
+
+  const unitLinks = pack.rootCatalogue.entryLinks.filter(entry => entry.type === "selectionEntry");
+  assert.equal(unitLinks.length, 60);
+  const unresolved = unitLinks.filter(entry =>
+    resolveModelEntries(entry.entryId, entry.target, pack.catalogues).length === 0
+  );
+  assert.deepEqual(unresolved.map(entry => entry.name), []);
+
+  const requiredDeathGuardUnits = [
+    "Typhus", "Mortarion", "Biologus Putrifier", "Foul Blightspawn", "Icon Bearer",
+    "Lord of Contagion", "Lord of Poxes", "Lord of Virulence", "Malignant Plaguecaster",
+    "Noxious Blightbringer", "Plague Surgeon", "Tallyman", "Daemon Prince of Nurgle",
+    "Daemon Prince of Nurgle with Wings", "Plague Marines", "Chaos Rhino", "Chaos Spawn",
+    "Blightlord Terminators", "Deathshroud Terminators", "Poxwalkers", "Foetid Bloat-Drone",
+    "Foetid Bloat-Drone with Heavy Blight Launcher", "Myphitic Blight-haulers",
+    "Plagueburst Crawler", "Defiler", "Helbrute", "Miasmic Malignifier"
+  ];
+  const catalogueNames = new Set(unitLinks.map(entry => entry.name));
+  assert.deepEqual(requiredDeathGuardUnits.filter(name => !catalogueNames.has(name)), []);
 });
