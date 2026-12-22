@@ -697,7 +697,24 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       );
       if (maxOne) {
         const selected = selectedOptionsInGroup(group,selectedIds);
-        if (selected.length > 1) conflicts.push({group,selected});
+        const byParent = new Map();
+        for (const option of selected) {
+          const key = option.parentOptionId || option.entryId;
+          const values = byParent.get(key) || [];
+          values.push(option);
+          byParent.set(key,values);
+        }
+        // A composite catalogue option can contain multiple linked equipment
+        // entries but still occupies just one mutually-exclusive wargear slot.
+        if (byParent.size > 1) {
+          conflicts.push({
+            group,
+            selectedGroups:[...byParent.entries()].map(([parentOptionId,options])=>({
+              parentOptionId,
+              options
+            }))
+          });
+        }
       }
       for (const child of group.selectionGroups || []) visit(child);
     }
@@ -717,12 +734,24 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
 
     const conflict = conflicts[0];
-    const variants = conflict.selected.map(option => ({
-      option,
-      count:Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1)
-    }));
-    if (variants.some(variant => !Number.isInteger(variant.count) || variant.count < 1) ||
-        variants.reduce((sum,variant) => sum + variant.count,0) !== modelRecord.number) {
+    const variants = conflict.selectedGroups.map(group => {
+      const optionIds = group.options.map(option => option.entryId);
+      // A composite parent can contain quantities greater than one for one
+      // linked item (e.g. two gauntlets) while representing a single model.
+      // The smallest child quantity identifies how many models use the parent.
+      const counts = group.options.map(option =>
+        Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1)
+      );
+      return {
+        optionIds,
+        counts,
+        count:counts.length ? Math.min(...counts) : 0
+      };
+    });
+    if (variants.some(variant =>
+      !Number.isInteger(variant.count) || variant.count < 1 ||
+      variant.counts.some(count => !Number.isInteger(count) || count < 1)
+    ) || variants.reduce((sum,variant)=>sum+variant.count,0) !== modelRecord.number) {
       result.warnings.push(
         "Cannot safely split " + modelRecord.model.name + " in " +
         (conflict.group.name || "an equipment group") +
@@ -732,7 +761,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       return [modelRecord];
     }
 
-    const conflictingIds = new Set(conflict.selected.map(option => option.entryId));
+    const conflictingIds = new Set(variants.flatMap(variant=>variant.optionIds));
     const sharedOptionIds = modelRecord.selectedOptionIds.filter(id => !conflictingIds.has(id));
     const invalidShared = sharedOptionIds.find(id =>
       Number(modelRecord.selectedOptionCounts[id] ?? 1) !== modelRecord.number
@@ -745,9 +774,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       return [modelRecord];
     }
 
-    return variants.map(({option,count}) => {
-      const selectedOptionIds = [option.entryId,...sharedOptionIds];
-      const selectedOptionCounts = { [option.entryId]:count };
+    return variants.map(({optionIds,counts,count}) => {
+      const selectedOptionIds = [...optionIds,...sharedOptionIds];
+      const selectedOptionCounts = {};
+      optionIds.forEach((id,index)=>{ selectedOptionCounts[id]=counts[index]; });
       for (const id of sharedOptionIds) selectedOptionCounts[id] = count;
       return {
         ...modelRecord,
@@ -762,7 +792,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
     function check(group) {
-      const directSelected = (group.options || []).filter(option => selectedIds.has(option.entryId)).length;
+      const directSelected = new Set(
+        (group.options || [])
+          .filter(option => selectedIds.has(option.entryId))
+          .map(option => option.parentOptionId || option.entryId)
+      ).size;
       const childResults = (group.selectionGroups || []).map(check);
       const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
       for (const constraint of group.constraints || []) {
