@@ -168,10 +168,19 @@ Le nom français `Terminators Rouillarques` est attesté dans une ancienne liste
 
 **Total de modèles attendu : 7** (1 + 3 + 1 + 1 + 1). Le total des points doit être comparé au coût courant affiché par ALN avant de lancer l'export.
 
+### Résultat de l'association ALN — captures utilisateur du 22 décembre 2026
+
+Les cinq entrées du lot 02 sont maintenant en « Correspondance complète » : Typhus, Foul Blightspawn, Plague Surgeon, Blightlord Terminators et Myphitic Blight-haulers. Le rapport affiche aussi un Chaos Rhino complet, mais il s'agit d'une unité témoin supplémentaire déjà validée au lot précédent. L'association est donc validée ; le passage réel du ROSZ dans YellowScribe et la génération des sept modèles dans TTS restent à vérifier.
+
+Pour le test manuel par lot de cinq, retire le Rhino de la liste de test avant l'export. La liste de validation doit contenir exactement les cinq entrées ci-dessus, **435 points d'après le catalogue fourni et 7 modèles**. Si le Rhino est conservé comme contrôle, la liste affiche six entrées et 520 points : cela ne respecte plus le lot de cinq, même si sa présence n'empêche pas techniquement l'import.
+
+
 ### Contrôle YellowScribe et Tabletop Simulator
 
 Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le compte des modèles est de 7. Dans YellowScribe, vérifie les cinq fiches, les trois sélections composites par défaut des personnages et les armes liées du Myphitic. Dans TTS, vérifie l'apparition de 7 modèles, dont les trois Blightlord Terminators avec le Champion distinct.
 
 Le lot est validé lorsque les cinq entrées sont présentes dans YellowScribe, que les quantités et équipements correspondent au tableau et que les sept figurines sont générées dans TTS. Les profils d'armes individuels seront contrôlés sur les fiches TTS visibles.
 
-En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+Le contrôle de l'association ALN est désormais réussi. La prochaine action utilisateur est de retirer le Rhino témoin, de confirmer les cinq entrées / 435 points / 7 modèles, puis de télécharger le ROSZ pour YellowScribe et TTS.
+
+En cas d'échec lors de l'import ou de la génération, conserve le rapport et une capture de l'erreur. On corrige le lot avant de passer au suivant.
