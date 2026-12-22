@@ -20,13 +20,13 @@ Référence publique pour les libellés ALN : [Death Guard : Test v11](https://4
 |---:|---|---|---:|---:|
 | 1 | Véroleux (10) | Poxwalkers | 10 figurines | 65 |
 | 2 | Rejeton du Chaos (2) | Chaos Spawn | 2 figurines | 80 |
-| 3 | Chenillé Crachepeste | Plagueburst Crawler | 1 véhicule | 185 |
+| 3 | Plague Burst Crawler | Plagueburst Crawler | 1 véhicule | 170 |
 | 4 | Rhino du Chaos | Chaos Rhino | 1 véhicule | 85 |
 | 5 | Biologus Putrifer | Biologus Putrifier | 1 personnage | 60 |
 
 **Total attendu : 460 points, cinq unités ALN et quinze figurines/véhicules au total.**
 
-Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN marquée `[2X]`, car le parseur la développe en deux unités distinctes. Les libellés ALN `Combi-Bolter de la Peste` et `Combi-Bolter de la Peste additionnel` doivent tous deux pointer vers `Combi-bolter` ; le résolveur additionne leurs quantités pour identifier le choix composite `2x Combi-bolter, Havoc launcher). Si la liste ALN utilise `Plague Burst Crawler` (avec un espace), l'alias alternatif prévu dans le JSON le convertit vers le nom catalogue `Plagueburst Crawler). Pour Poxwalkers, le catalogue attend le modèle singulier `Poxwalker`, et non le modèle `Poxwalkers`. Dans la liste ALN actuelle, le nom est écrit `Biologus Putrifer` (une faute dans le libellé) et son coût est de 60 points ; il n'a pas d'amélioration sélectionnée.
+Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN marquée `[2X]`, car le parseur la développe en deux unités distinctes. Les libellés ALN `Combi-Bolter de la Peste` et `Combi-Bolter de la Peste additionnel` doivent tous deux pointer vers `Combi-bolter` ; le résolveur additionne leurs quantités pour identifier le choix composite `2x Combi-bolter, Havoc launcher`. Le Plague Burst Crawler coûte 170 points dans cette liste. Pour les Poxwalkers, le catalogue attend le modèle singulier `Poxwalker`. Le nom du personnage est écrit `Biologus Putrifer` sur ALN (une faute dans le libellé) et son coût est de 60 points ; il n'a pas d'amélioration sélectionnée.
 
 ### Correspondances à coller dans « Correspondances manuelles »
 
@@ -39,11 +39,7 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
     "Chenillé Crachepeste": "Plagueburst Crawler",
     "Plague Burst Crawler": "Plagueburst Crawler",
     "Rhino du Chaos": "Chaos Rhino",
-    "Biologus Putréfacteur": "Biologus Putrifier",
-    "Biologus Putrifer": "Biologus Putrifier",
-    "Biologus Putrifier": "Biologus Putrifier",
-    "Myphitic Blight-Haulers": "Myphitic Blight-haulers",
-    "Myphitic Blight-Haulers": "Myphitic Blight-haulers"
+    "Biologus Putrifer": "Biologus Putrifier"
   },
   "modelAliases": {
     "Véroleux": "Poxwalker",
@@ -52,11 +48,7 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
     "Chenillé Crachepeste": "Plagueburst Crawler",
     "Plague Burst Crawler": "Plagueburst Crawler",
     "Rhino du Chaos": "Chaos Rhino",
-    "Biologus Putréfacteur": "Biologus Putrifier",
-    "Biologus Putrifer": "Biologus Putrifier",
-    "Biologus Putrifier": "Biologus Putrifier",
-    "Myphitic Blight-Haulers": "Myphitic Blight-hauler",
-    "Myphitic Blight-Haulers": "Myphitic Blight-hauler"
+    "Biologus Putrifer": "Biologus Putrifier"
   },
   "equipmentAliases": {
     "Arme improvisée": "Improvised weapon",
@@ -67,25 +59,15 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
     "Chenilles blindées": "Armoured tracks",
     "Combi-Bolter de la Peste": "Combi-bolter",
     "Combi-Bolter de la Peste additionnel": "Combi-bolter",
-    "Combi-Bolter supp.": "Combi-bolter",
-    "Combi-Bolter de la Peste additionnel": "Combi-bolter",
     "Lanceur Havoc": "Havoc launcher",
-    "Hyper grenades buboniques": "Hyper blight grenades",
     "Hyper blight grenade": "Hyper blight grenades",
+    "Hyper grenades buboniques": "Hyper blight grenades",
     "Pistolet Injector": "Injector pistol",
     "Couteaux de la Peste": "Plague knives",
-    "Bile spurt": "Bile spurt",
-    "Gnashing Maw": "Gnashing maw",
-    "Missile launcher": "Missile launcher",
-    "Multi-melta": "Multi-melta",
     "Giclée de bile": "Bile spurt",
     "Gueule grinçante": "Gnashing maw",
-    "Gueule Grinçante": "Gnashing maw",
     "Lance-missiles": "Missile launcher",
     "Multi-fuseur": "Multi-melta"
-  },
-  "enhancementAliases": {
-    "Essaim revigorant": "Rejuvenating Swarm"
   }
 }
 ```
