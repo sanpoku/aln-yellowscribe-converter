@@ -573,3 +573,127 @@ test("catalogue XML parser retains linked-option quantity constraints", () => {
     ["max",2]
   ]);
 });
+
+
+test("resolver applies a required catalogue default when ALN leaves a wargear slot unspecified", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = {
+    name: "Deathshroud Champion",
+    entryId: "unit::champion",
+    from: "group",
+    entryGroupId: "unit::models",
+    group: "Models",
+    entryGroupConstraints: [
+      { field: "selections", scope: "parent", type: "min", value: 3 },
+      { field: "selections", scope: "parent", type: "max", value: 6 }
+    ],
+    directOptions: [],
+    selectionGroups: [
+      {
+        id: "wargear-1",
+        name: "Wargear 1",
+        defaultSelectionEntryId: "none-choice",
+        constraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ],
+        options: [
+          {
+            name: "None",
+            entryId: "unit::champion::none",
+            parentOptionId: "none-choice",
+            parentOptionName: "None",
+            number: 1
+          },
+          {
+            name: "Icon of Despair (Aura)",
+            entryId: "unit::champion::icon",
+            parentOptionId: "icon-choice",
+            parentOptionName: "Icon of Despair (Aura)",
+            number: 1
+          }
+        ],
+        selectionGroups: []
+      },
+      {
+        id: "wargear-2",
+        name: "Wargear 2",
+        constraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ],
+        options: [
+          {
+            name: "Manreaper",
+            entryId: "unit::champion::manreaper-one",
+            parentOptionId: "one-gauntlet",
+            parentOptionName: "Manreaper, Plaguespurt gauntlet",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Plaguespurt gauntlet",
+            entryId: "unit::champion::gauntlet-one",
+            parentOptionId: "one-gauntlet",
+            parentOptionName: "Manreaper, Plaguespurt gauntlet",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Manreaper",
+            entryId: "unit::champion::manreaper-two",
+            parentOptionId: "two-gauntlets",
+            parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Plaguespurt gauntlet",
+            entryId: "unit::champion::gauntlet-two",
+            parentOptionId: "two-gauntlets",
+            parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 2 },
+              { field: "selections", scope: "parent", type: "max", value: 2 }
+            ]
+          }
+        ],
+        selectionGroups: []
+      }
+    ]
+  };
+
+  const result = resolveAlnModelLoadout([model], {
+    name: "Deathshroud Terminators",
+    models: 1,
+    modelBreakdown: [{ name: "Deathshroud Champion", count: 1 }],
+    equipmentItems: [],
+    modelEquipment: [{
+      modelName: "Deathshroud Champion",
+      items: [
+        { name: "Plaguespurt gauntlet", count: 1 },
+        { name: "Additional Plaguespurt gauntlet", count: 1 },
+        { name: "Manreaper", count: 1 }
+      ]
+    }]
+  }, {
+    equipmentAliases: {
+      "Additional Plaguespurt gauntlet": "Plaguespurt gauntlet"
+    }
+  });
+
+  assert.equal(result.ready,true);
+  assert.deepEqual(result.warnings,[]);
+  assert.deepEqual(result.unmatchedEquipment,[]);
+  assert.deepEqual(result.models[0].selectedOptionCounts,{
+    "unit::champion::none":1,
+    "unit::champion::manreaper-two":1,
+    "unit::champion::gauntlet-two":2
+  });
+});
