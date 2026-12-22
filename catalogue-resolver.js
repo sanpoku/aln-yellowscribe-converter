@@ -252,17 +252,23 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     const alias = aliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(alias);
     const count = item.count === undefined ? 1 : Number(item.count);
-    if (!Number.isInteger(count) || count < 1) {
+    const constraintCount = item.constraintCount === undefined
+      ? count
+      : Number(item.constraintCount);
+    if (!Number.isInteger(count) || count < 1 ||
+        !Number.isInteger(constraintCount) || constraintCount < 1) {
       result.unmatched.push(sourceName);
       continue;
     }
     const current = requestedByTarget.get(target) || {
       target,
       count: 0,
+      constraintCount: 0,
       items: [],
       candidates: []
     };
     current.count += count;
+    current.constraintCount += constraintCount;
     current.items.push({ item, sourceName });
     requestedByTarget.set(target,current);
   }
@@ -317,7 +323,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       const options = request.candidates.filter(option =>
         option.entryGroupId === groupId &&
         option.parentOptionId &&
-        optionAcceptsQuantity(option,request.count)
+        optionAcceptsQuantity(option,request.constraintCount)
       );
       return { request, options };
     }).filter(item => item.options.length > 0);
@@ -356,7 +362,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     let quantityDisambiguated = false;
     if (request.candidates.length > 1) {
       const quantityMatches = request.candidates.filter(option =>
-        optionAcceptsQuantity(option,request.count)
+        optionAcceptsQuantity(option,request.constraintCount)
       );
       if (quantityMatches.length === 1) {
         request.candidates = quantityMatches;
@@ -663,13 +669,32 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   if (perModel.size === 1) {
     // All unit-level equipment lines belong to the same catalogue model type.
-    // Resolve them as one batch so multiple ALN labels/quantities can identify
-    // a single composite catalogue choice, such as 2x Combi-bolter + Havoc launcher.
+    // The ALN count is the total across the model group, whereas linked
+    // min/max constraints apply to one copy of that model. Keep both quantities:
+    // total count for ROSZ serialization, per-model count for bundle matching.
     const [record] = perModel.values();
-    const requestedItems = unitEquipmentItems.filter(item => {
+    const requestedItems = [];
+    for (const item of unitEquipmentItems) {
       const probe = matchOptions(record.model,[item]);
-      return !probe.selectedOptionIds.some(id => record.selectedOptionIds.includes(id));
-    });
+      if (probe.selectedOptionIds.some(id => record.selectedOptionIds.includes(id))) continue;
+      const totalCount = Number(item.count || 1);
+      const perModelCount = totalCount / record.number;
+      if (!Number.isInteger(perModelCount) || perModelCount < 1) {
+        result.ambiguousEquipment.push({
+          name:item.name,
+          count:item.count,
+          modelName:record.model.name,
+          modelCount:record.number,
+          reason:"equipment quantity cannot be distributed evenly across the resolved model group"
+        });
+        continue;
+      }
+      requestedItems.push({
+        ...item,
+        count:totalCount,
+        constraintCount:perModelCount
+      });
+    }
     if (requestedItems.length) {
       const matched = matchOptions(record.model,requestedItems);
       addMatches(record,matched);
@@ -688,80 +713,118 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       }
     }
   } else {
+    // First allocate each squad-level equipment row to its model type. A
+    // candidate remains eligible when a single item is ambiguous across
+    // several composite parents: the other ALN equipment rows may identify
+    // the unique bundle when they are matched together below.
+    const requestedByModel = new Map();
     for (const item of unitEquipmentItems) {
-    
-        const forcedModelName = unitEquipmentAssignments[item.name];
-        let candidates = [];
-        if (forcedModelName) {
-          const forced = resolveModelName(forcedModelName);
-          if (forced && perModel.has(forced.entryId)) candidates = [forced];
-          else {
-            result.unmatchedEquipment.push({
-              name:item.name,
-              count:item.count,
-              reason:"configured model assignment does not match a resolved catalogue model"
-            });
-            continue;
-          }
-        } else {
-          candidates = catalogueModels.filter(model =>
-            perModel.has(model.entryId) &&
-            matchOptions(model,[item]).matches.length === 1
-          );
-        }
-        // Do not reassign an option that ALN already placed explicitly on a named
-        // model. For remaining unit-level gear, quantities can identify a single
-        // model group (for example nine knives for the nine ordinary Marines).
-        candidates = candidates.filter(model => {
-          const target = perModel.get(model.entryId);
-          const match = matchOptions(model,[item]);
-          return !match.selectedOptionIds.some(entryId => target.selectedOptionIds.includes(entryId));
-        });
-    
-        let allocations = [];
-        if (candidates.length === 1) {
-          allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
-        } else if (candidates.length > 1) {
-          const exactCount = candidates.filter(model =>
-            perModel.get(model.entryId).number === Number(item.count)
-          );
-          if (exactCount.length === 1) {
-            allocations = [{ model:exactCount[0], count:Number(item.count) }];
-          } else {
-            const candidateTotal = candidates.reduce((sum,model) =>
-              sum + perModel.get(model.entryId).number,0
-            );
-            if (candidateTotal === Number(item.count)) {
-              allocations = candidates.map(model => ({
-                model,
-                count:perModel.get(model.entryId).number
-              }));
-            }
-          }
-          if (!allocations.length) {
-            result.ambiguousEquipment.push({
-              name:item.name,
-              count:item.count,
-              candidateModelNames:candidates.map(model=>model.name)
-            });
-            continue;
-          }
-        } else {
+      const forcedModelName = unitEquipmentAssignments[item.name];
+      let candidates = [];
+      if (forcedModelName) {
+        const forced = resolveModelName(forcedModelName);
+        if (forced && perModel.has(forced.entryId)) candidates = [forced];
+        else {
           result.unmatchedEquipment.push({
             name:item.name,
             count:item.count,
-            reason:"no matching catalogue model equipment option"
+            reason:"configured model assignment does not match a resolved catalogue model"
           });
           continue;
         }
-    
-        for (const allocation of allocations) {
-          const target=perModel.get(allocation.model.entryId);
-          addMatches(target,matchOptions(
-            allocation.model,
-            [{name:item.name,count:allocation.count}]
-          ));
+      } else {
+        candidates = catalogueModels.filter(model => {
+          if (!perModel.has(model.entryId)) return false;
+          const target = perModel.get(model.entryId);
+          const probe = matchOptions(model,[item]);
+          const hasCandidate = probe.matches.length > 0 || probe.ambiguous.length > 0;
+          const alreadySelected = probe.selectedOptionIds.length > 0 &&
+            probe.selectedOptionIds.every(id => target.selectedOptionIds.includes(id));
+          return hasCandidate && !alreadySelected;
+        });
+      }
+
+      let allocations = [];
+      if (candidates.length === 1) {
+        allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
+      } else if (candidates.length > 1) {
+        const exactCount = candidates.filter(model =>
+          perModel.get(model.entryId).number === Number(item.count)
+        );
+        if (exactCount.length === 1) {
+          allocations = [{ model:exactCount[0], count:Number(item.count) }];
+        } else {
+          const candidateTotal = candidates.reduce((sum,model) =>
+            sum + perModel.get(model.entryId).number,0
+          );
+          if (candidateTotal === Number(item.count)) {
+            allocations = candidates.map(model => ({
+              model,
+              count:perModel.get(model.entryId).number
+            }));
+          }
         }
+        if (!allocations.length) {
+          result.ambiguousEquipment.push({
+            name:item.name,
+            count:item.count,
+            candidateModelNames:candidates.map(model=>model.name)
+          });
+          continue;
+        }
+      } else {
+        result.unmatchedEquipment.push({
+          name:item.name,
+          count:item.count,
+          reason:"no matching catalogue model equipment option"
+        });
+        continue;
+      }
+
+      for (const allocation of allocations) {
+        const target = perModel.get(allocation.model.entryId);
+        const perModelCount = allocation.count / target.number;
+        if (!Number.isInteger(perModelCount) || perModelCount < 1) {
+          result.ambiguousEquipment.push({
+            name:item.name,
+            count:allocation.count,
+            modelName:allocation.model.name,
+            modelCount:target.number,
+            reason:"equipment quantity cannot be distributed evenly across the resolved model group"
+          });
+          continue;
+        }
+        const items = requestedByModel.get(allocation.model.entryId) || [];
+        items.push({
+          ...item,
+          count:allocation.count,
+          constraintCount:perModelCount
+        });
+        requestedByModel.set(allocation.model.entryId,items);
+      }
+    }
+
+    // Resolve every model type's allocated equipment as one bundle. This is
+    // essential for a two-model Blightlord group: Bubotic blade alone matches
+    // several parent choices, but together with Combi-bolter uniquely selects
+    // the "Bubotic blade, Combi-bolter" composite option.
+    for (const [modelEntryId,requestedItems] of requestedByModel) {
+      const target = perModel.get(modelEntryId);
+      const matched = matchOptions(target.model,requestedItems);
+      addMatches(target,matched);
+      if (matched.unmatched.length) {
+        result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
+          modelName:target.model.name,
+          name,
+          reason:"no matching catalogue equipment option"
+        })));
+      }
+      if (matched.ambiguous.length) {
+        result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
+          modelName:target.model.name,
+          ...item
+        })));
+      }
     }
   }
 
