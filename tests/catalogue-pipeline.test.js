@@ -623,6 +623,7 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
           {
             name: "Manreaper",
             entryId: "unit::champion::manreaper-one",
+            entryGroupId: "champ-wargear-2",
             parentOptionId: "one-gauntlet",
             parentOptionName: "Manreaper, Plaguespurt gauntlet",
             linkConstraints: [
@@ -633,6 +634,7 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
           {
             name: "Plaguespurt gauntlet",
             entryId: "unit::champion::gauntlet-one",
+            entryGroupId: "champ-wargear-2",
             parentOptionId: "one-gauntlet",
             parentOptionName: "Manreaper, Plaguespurt gauntlet",
             linkConstraints: [
@@ -643,6 +645,7 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
           {
             name: "Manreaper",
             entryId: "unit::champion::manreaper-two",
+            entryGroupId: "champ-wargear-2",
             parentOptionId: "two-gauntlets",
             parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
             linkConstraints: [
@@ -653,6 +656,7 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
           {
             name: "Plaguespurt gauntlet",
             entryId: "unit::champion::gauntlet-two",
+            entryGroupId: "champ-wargear-2",
             parentOptionId: "two-gauntlets",
             parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
             linkConstraints: [
