@@ -21,12 +21,12 @@ Référence publique pour les libellés ALN : [Death Guard : Test v11](https://4
 | 1 | Véroleux (10) | Poxwalkers | 10 figurines | 65 |
 | 2 | Rejeton du Chaos (2) | Chaos Spawn | 2 figurines | 80 |
 | 3 | Chenillé Crachepeste | Plagueburst Crawler | 1 véhicule | 185 |
-| 4 | [2X] Rhino du Chaos | Chaos Rhino | 2 véhicules | 170 au total |
+| 4 | Rhino du Chaos | Chaos Rhino | 1 véhicule | 85 |
 | 5 | Biologus Putréfacteur avec Essaim revigorant | Biologus Putrifier | 1 personnage | 80 |
 
-**Total attendu : 580 points, cinq entrées ALN et seize modèles/véhicules au total.**
+**Total attendu : 495 points, cinq unités ALN et quinze figurines/véhicules au total.**
 
-Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisation **Essaim revigorant**. N'ajoute pas la seconde copie à 60 points.
+Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN marquée `[2X]`, car le parseur la développe en deux unités distinctes. Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisation **Essaim revigorant**. N'ajoute pas la seconde copie à 60 points.
 
 ### Correspondances à coller dans « Correspondances manuelles »
 
@@ -72,14 +72,14 @@ Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisat
 1. **Poxwalkers** : 10 Poxwalkers, chacun avec une Improvised weapon.
 2. **Chaos Spawn** : 2 Chaos Spawn, chacun avec Hideous mutations.
 3. **Plagueburst Crawler** : Armoured tracks, Plagueburst mortar, 2 Entropy cannons et Heavy slugger.
-4. **Chaos Rhino** : 2 véhicules. Pour chaque Rhino : Armoured tracks, 2 Combi-bolters et 1 Havoc launcher.
+4. **Chaos Rhino** : 1 véhicule avec Armoured tracks, 2 Combi-bolters et 1 Havoc launcher.
 5. **Biologus Putrifier** : Hyper blight grenades, Injector pistol, Plague knives et Rejuvenating Swarm.
 
 ### Contrôle YellowScribe et Tabletop Simulator
 
 Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le total est de 580 points.
 
-Dans YellowScribe, vérifie les cinq fiches, les équipements et l'amélioration du Biologus. Dans TTS, vérifie la génération des 10 Poxwalkers, des 2 Chaos Spawn, du Plagueburst Crawler, des 2 Rhinos et du Biologus Putrifier, soit 16 modèles/véhicules au total.
+Dans YellowScribe, vérifie les cinq fiches, les équipements et l'amélioration du Biologus. Dans TTS, vérifie la génération des 10 Poxwalkers, des 2 Chaos Spawn, du Plagueburst Crawler, du Rhino et du Biologus Putrifier, soit 15 modèles/véhicules au total.
 
 Le lot est validé uniquement lorsque :
 - les cinq entrées sont présentes dans YellowScribe ;
