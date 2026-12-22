@@ -201,3 +201,70 @@ La vue du plateau TTS montre quatre figurines individuelles et le Rhino témoin,
 Dans TTS, affiche une vue rapprochée du plateau avec tous les modèles du lot 02, sans le Rhino témoin si possible. Nous devons compter les sept modèles séparément, notamment les trois Blightlord Terminators (un Champion et deux standards), le Myphitic et les trois personnages. Si certains modèles se trouvent sous un autre objet ou sont restés dans le sac de génération, déplace-les sur le plateau pour vérifier leur présence.
 
 En cas d'échec lors de l'import ou de la génération, conserve le rapport et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+
+
+## Périmètre Death Guard complet
+
+Le catalogue 11e public utilisé dans les fixtures est figé au commit `3020ada1eab676da822502293880cc0828835bc8` de [40kdc-data](https://github.com/wn-mitch/40kdc-data). Son catalogue Death Guard contient les unités Death Guard et les choix Nurgle associés, ainsi que des entrées de Chevaliers/Titans qui nécessitent d'autres catalogues.
+
+Le contrôle automatisé charge les trois fichiers XML réels et vérifie que les **36 entrées Death Guard/Nurgle du périmètre** résolvent vers des modèles. Les 24 entrées Chevaliers, War Dogs et Titans restent hors de ce périmètre. Ce contrôle valide la lecture du catalogue et les chemins de modèles; il ne remplace pas les essais ALN, YellowScribe et TTS par équipement.
+
+### État par unité
+
+Déjà couvertes dans les lots ou essais précédents :
+
+- Plague Marines
+- Deathshroud Terminators
+- Foetid Bloat-Drone with Heavy Blight Launcher
+- Poxwalkers
+- Chaos Spawn
+- Plagueburst Crawler
+- Chaos Rhino
+- Biologus Putrifier
+- Typhus
+- Foul Blightspawn
+- Plague Surgeon
+- Blightlord Terminators
+- Myphitic Blight-haulers
+
+Les 23 unités restantes sont réparties en lots d’essai. Chaque lot devra avoir ses associations ALN, un ROSZ accepté par YellowScribe, puis la génération TTS vérifiée. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
+
+### Lot 03 — personnages
+
+1. Lord of Poxes
+2. Lord of Contagion
+3. Lord of Virulence
+4. Tallyman
+5. Noxious Blightbringer
+
+### Lot 04 — personnages et princes démons
+
+1. Malignant Plaguecaster
+2. Icon Bearer
+3. Mortarion
+4. Daemon Prince of Nurgle
+5. Daemon Prince of Nurgle with Wings
+
+### Lot 05 — véhicules et marcheurs
+
+1. Chaos Predator Annihilator
+2. Chaos Predator Destructor
+3. Chaos Land Raider
+4. Defiler
+5. Helbrute
+
+### Lot 06 — alliés de Nurgle
+
+1. Beasts of Nurgle
+2. Great Unclean One
+3. Nurglings
+4. Plague Drones
+5. Plaguebearers
+
+### Lot 07 — fortification et variantes
+
+1. Foetid Bloat-Drone
+2. Miasmic Malignifier
+3. Rotigus
+
+Quand les lots 03 à 07 seront passés, les 36 entrées du périmètre auront chacune un contrôle manuel. Les profils et équipements de chaque fiche devront aussi être vérifiés avant de déclarer la Death Guard complète.
