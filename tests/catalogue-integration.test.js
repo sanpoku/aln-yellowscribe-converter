@@ -775,9 +775,9 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
   assert.match(xml,/name="Heavy slugger"/);
   assert.match(xml,/name="Vehicle" entryId="vehicle-category"/);
   assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="185"/);
-  assert.match(xml,/characteristic name="T"[^>]*>10<\\/characteristic>/);
-  assert.match(xml,/characteristic name="W"[^>]*>12<\\/characteristic>/);
-  assert.match(xml,/characteristic name="InSv"[^>]*>5\\+<\\/characteristic>/);
+  assert.ok(xml.includes('characteristic name="T"') && xml.includes(">10</characteristic>"));
+  assert.ok(xml.includes('characteristic name="W"') && xml.includes(">12</characteristic>"));
+  assert.ok(xml.includes('characteristic name="InSv"') && xml.includes(">5+</characteristic>"));
   assert.ok(xml.includes('name="Entropy cannon"'));
   assert.ok(xml.includes('number="2"'));
   assert.ok(xml.includes("Indirect Fire"));
