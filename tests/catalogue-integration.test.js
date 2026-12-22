@@ -1446,7 +1446,13 @@ test("Lot 06 Nurgle ally model groups resolve safely against the pinned Death Gu
       enhancements: []
     }))
   };
-  const resolution = resolveAlnCatalogueUnits(data, pack);
+  const config = {
+    modelAliases: {
+      "Beasts of Nurgle": "Beast of Nurgle",
+      "Nurglings": "Nurgling"
+    }
+  };
+  const resolution = resolveAlnCatalogueUnits(data, pack, config);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
   assert.equal(resolution.reports.length, 5);
   assert.equal(
