@@ -183,12 +183,21 @@ Le lot est validé lorsque les cinq entrées sont présentes dans YellowScribe, 
 
 Le contrôle de l'association ALN est désormais réussi. La prochaine action utilisateur est de retirer le Rhino témoin, de confirmer les cinq entrées / 435 points / 7 modèles, puis de télécharger le ROSZ pour YellowScribe et TTS.
 
-### Résultat provisoire YellowScribe / TTS — capture utilisateur du 22 décembre 2026
+### Résultat YellowScribe / TTS — captures utilisateur du 22 décembre 2026
 
-Le ROSZ a bien été accepté par YellowScribe : la capture montre les fiches Foul Blightspawn, Plague Surgeon, Chaos Rhino (unité témoin), Blightlord Terminators et Myphitic Blight-haulers, avec les équipements attendus. La fiche Typhus n'est pas visible dans la portion capturée ; elle peut être plus haut ou plus bas dans la liste et n'est donc pas considérée comme absente à ce stade.
+Le ROSZ a bien été accepté par YellowScribe. Les captures montrent maintenant les cinq fiches du lot 02 : Typhus, Foul Blightspawn, Plague Surgeon, Blightlord Terminators et Myphitic Blight-haulers. Le Rhino apparaît également comme unité témoin du lot précédent.
 
-Le profil du Myphitic affiche `Missile launcher - Krak` et `Missile launcher - Frag` séparément : ce sont les deux profils de tir du lanceur de missiles et non deux armes supplémentaires indépendantes.
+Profils et équipements visibles :
+- **Typhus** : Lakrimae - Sweep et Lakrimae - Strike.
+- **Foul Blightspawn** : Close combat weapon et Plague sprayer.
+- **Plague Surgeon** : Balesword et Bolt pistol.
+- **Blightlord Terminators** : le Champion distinct et les deux Terminators standards ont chacun Bubotic blade et Combi-bolter.
+- **Myphitic Blight-hauler** : le lanceur de missiles possède deux profils de tir, Krak et Frag ; ils correspondent aux deux modes de la même arme.
 
-La vue du plateau TTS montre plusieurs figurines et le Rhino, mais elle ne permet pas de confirmer visuellement les sept modèles attendus du lot 02. Statut du lot : **import YellowScribe accepté et génération TTS partiellement observée ; décompte final et présence de Typhus à confirmer**.
+La vue du plateau TTS montre quatre figurines individuelles et le Rhino témoin, soit cinq éléments visibles. Elle ne permet pas de confirmer les sept figurines attendues pour le lot 02 (Myphitic 1, Blightlords 3, personnages 3). Le lot a donc passé l'import YellowScribe, et la génération TTS est partiellement observée, mais **le décompte final des modèles reste ouvert**.
+
+### Vérification TTS encore nécessaire
+
+Dans TTS, affiche une vue rapprochée du plateau avec tous les modèles du lot 02, sans le Rhino témoin si possible. Nous devons compter les sept modèles séparément, notamment les trois Blightlord Terminators (un Champion et deux standards), le Myphitic et les trois personnages. Si certains modèles se trouvent sous un autre objet ou sont restés dans le sac de génération, déplace-les sur le plateau pour vérifier leur présence.
 
 En cas d'échec lors de l'import ou de la génération, conserve le rapport et une capture de l'erreur. On corrige le lot avant de passer au suivant.
