@@ -924,10 +924,15 @@ function findCatalogueEntry(catalogues, targetId) {
 }
 
 function resolveTopLevelEntry(rootCatalogue, catalogues, name) {
-  const link = (rootCatalogue?.entryLinks || []).find(entry =>
-    String(entry.name || "").trim().toLowerCase() === String(name || "").trim().toLowerCase()
+  const normalizedName = normalizeCatalogueName(name);
+  if (!normalizedName) return null;
+  const matches = (rootCatalogue?.entryLinks || []).filter(entry =>
+    normalizeCatalogueName(entry.name) === normalizedName
   );
-  if (!link) return null;
+  // Do not silently select the first link when punctuation/spacing
+  // normalization makes two distinct catalogue entries collide.
+  if (matches.length !== 1) return null;
+  const link = matches[0];
   const target = findCatalogueEntry(catalogues, link.targetId) ||
     (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
     (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId);
