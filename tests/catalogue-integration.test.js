@@ -784,3 +784,226 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
   assert.ok(xml.includes("Indirect Fire"));
   assert.ok(xml.includes("Lethal Hits"));
 });
+
+
+function makePoxwalkerPack() {
+  const rootXml = `
+    <catalogue id="death-guard-root" name="Chaos - Death Guard" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="false">
+      <entryLinks>
+        <entryLink id="poxwalkers-root-link" name="Poxwalkers"
+          targetId="poxwalkers-unit" type="selectionEntry"/>
+      </entryLinks>
+    </catalogue>`;
+
+  const libraryXml = `
+    <catalogue id="death-guard-library" name="Chaos - Death Guard Library" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="true">
+      <sharedSelectionEntries>
+        <selectionEntry id="poxwalkers-unit" name="Poxwalkers" type="unit">
+          <profiles>
+            <profile id="poxwalkers-ability-curse" name="Curse of the Walking Pox"
+              typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+              <characteristics>
+                <characteristic name="Description" typeId="9b8f-694b-e5-b573">This unit carries the Curse of the Walking Pox.</characteristic>
+              </characteristics>
+            </profile>
+            <profile id="poxwalkers-ability-fnp" name="Feel No Pain"
+              typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+              <characteristics>
+                <characteristic name="Description" typeId="9b8f-694b-e5-b573">This unit has Feel No Pain 5+.</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+          <categoryLinks>
+            <categoryLink name="Infantry" id="poxwalkers-infantry-link" targetId="infantry-category" primary="true"/>
+            <categoryLink name="Faction: Death Guard" id="poxwalkers-faction-link" targetId="death-guard-category" primary="false"/>
+          </categoryLinks>
+          <selectionEntryGroups>
+            <selectionEntryGroup id="poxwalkers-models" name="Models">
+              <constraints>
+                <constraint id="poxwalkers-models-min" field="selections" scope="parent" type="min" value="10"/>
+                <constraint id="poxwalkers-models-max" field="selections" scope="parent" type="max" value="20"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="poxwalker-model" name="Poxwalker" type="model">
+                  <constraints>
+                    <constraint id="poxwalker-min" field="selections" scope="parent" type="min" value="10"/>
+                    <constraint id="poxwalker-max" field="selections" scope="parent" type="max" value="20"/>
+                  </constraints>
+                  <profiles>
+                    <profile id="poxwalker-unit-profile" name="Poxwalker"
+                      typeId="c547-1836-d8a-ff4f" typeName="Unit">
+                      <characteristics>
+                        <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">5"</characteristic>
+                        <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">4</characteristic>
+                        <characteristic name="Sv" typeId="450-a17e-9d5e-29da">7+</characteristic>
+                        <characteristic name="W" typeId="750a-a2ec-90d3-21fe">1</characteristic>
+                        <characteristic name="LD" typeId="58d2-b879-49c7-43bc">8+</characteristic>
+                        <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+                        <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc"></characteristic>
+                        <characteristic name="Base" typeId="nr-base-size">25mm</characteristic>
+                      </characteristics>
+                    </profile>
+                  </profiles>
+                  <selectionEntryGroups>
+                    <selectionEntryGroup id="poxwalker-wargear" name="Wargear 1"
+                      defaultSelectionEntryId="poxwalker-weapon-choice">
+                      <constraints>
+                        <constraint id="poxwalker-wargear-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="poxwalker-wargear-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                      <selectionEntries>
+                        <selectionEntry id="poxwalker-weapon-choice" name="Improvised weapon" type="upgrade">
+                          <entryLinks>
+                            <entryLink id="poxwalker-weapon-link" name="Improvised weapon"
+                              targetId="poxwalker-weapon" type="selectionEntry">
+                              <constraints>
+                                <constraint id="poxwalker-weapon-min" field="selections" scope="parent" type="min" value="1"/>
+                                <constraint id="poxwalker-weapon-max" field="selections" scope="parent" type="max" value="1"/>
+                              </constraints>
+                            </entryLink>
+                          </entryLinks>
+                        </selectionEntry>
+                      </selectionEntries>
+                    </selectionEntryGroup>
+                  </selectionEntryGroups>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+          </selectionEntryGroups>
+        </selectionEntry>
+        <selectionEntry id="poxwalker-weapon" name="Improvised weapon" type="upgrade">
+          <profiles>
+            <profile id="poxwalker-weapon-profile" name="Improvised weapon"
+              typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+                <characteristic name="A" typeId="2337-daa1-6682-b110">2</characteristic>
+                <characteristic name="WS" typeId="95d1-95f-45b4-11d6">5+</characteristic>
+                <characteristic name="S" typeId="ab33-d393-96ce-ccba">3</characteristic>
+                <characteristic name="AP" typeId="41a0-1301-112a-e2f2">0</characteristic>
+                <characteristic name="D" typeId="3254-9fe6-d824-513e">1</characteristic>
+                <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+      </sharedSelectionEntries>
+    </catalogue>`;
+
+  const gameSystemXml = `
+    <gameSystem id="${SYSTEM_ID}" name="Warhammer 40,000 11th Edition" revision="10602">
+      <costTypes><costType id="51b2-306e-1021-d207" name="pts" hidden="false"/></costTypes>
+      <profileTypes>
+        <profileType id="c547-1836-d8a-ff4f" name="Unit">
+          <characteristicTypes>
+            <characteristicType id="e703-ecb6-5ce7-aec1" name="M"/>
+            <characteristicType id="d29d-cf75-fc2d-34a4" name="T"/>
+            <characteristicType id="450-a17e-9d5e-29da" name="Sv"/>
+            <characteristicType id="750a-a2ec-90d3-21fe" name="W"/>
+            <characteristicType id="58d2-b879-49c7-43bc" name="LD"/>
+            <characteristicType id="bef7-942a-1a23-59f8" name="OC"/>
+            <characteristicType id="55a7-5b54-c60d-11dc" name="InSv"/>
+            <characteristicType id="nr-base-size" name="Base"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="8a40-4aaa-c780-9046" name="Melee Weapons">
+          <characteristicTypes>
+            <characteristicType id="914c-b413-91e3-a132" name="Range"/>
+            <characteristicType id="2337-daa1-6682-b110" name="A"/>
+            <characteristicType id="95d1-95f-45b4-11d6" name="WS"/>
+            <characteristicType id="ab33-d393-96ce-ccba" name="S"/>
+            <characteristicType id="41a0-1301-112a-e2f2" name="AP"/>
+            <characteristicType id="3254-9fe6-d824-513e" name="D"/>
+            <characteristicType id="893f-9000-ccf7-648e" name="Keywords"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="9cc3-6d83-4dd3-9b64" name="Abilities">
+          <characteristicTypes><characteristicType id="9b8f-694b-e5-b573" name="Description"/></characteristicTypes>
+        </profileType>
+      </profileTypes>
+      <categoryEntries>
+        <categoryEntry id="infantry-category" name="Infantry" hidden="false"/>
+        <categoryEntry id="death-guard-category" name="Faction: Death Guard" hidden="false"/>
+      </categoryEntries>
+      <forceEntries><forceEntry id="bb9d-299a-ed60-2d8a" name="Army Roster"/></forceEntries>
+    </gameSystem>`;
+
+  return parseCataloguePack({ rootXml, libraryXmls:[libraryXml], gameSystemXml });
+}
+
+function makePoxwalkerAlnHtml() {
+  return `
+    <html>
+      <head><title>Death Guard : Test Poxwalkers</title></head>
+      <body>
+        <table><tr><td>
+          <p class="nom">Véroleux (10)</p>
+          <p class="cout">65</p>
+          <div class="profils">
+            <div class="cont-profil type-profil-4">
+              <table class="profil">
+                <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+                <tr class="line"><td>Arme improvisée</td><td>Mêlée</td><td>2</td><td>5+</td><td>3</td><td>0</td><td>1</td><td>Touches Fatales</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="options">
+            <p>Equipement : Arme improvisée (10)</p>
+            <p>Aptitudes : Malédiction de la Vérole Ambulante, Insensible à la Douleur 5+, Bienfait de Nurgle (Aura)</p>
+            <p>Mots-clés : Chaos, Infanterie, Nurgle, Poxwalkers</p>
+            <p>Mots-clés de faction : Death Guard</p>
+          </div>
+        </td></tr></table>
+      </body>
+    </html>`;
+}
+
+test("complete ALN-to-catalogue pipeline resolves a ten-model Poxwalker squad and writes one weapon per model to ROSZ", async () => {
+  const pack = makePoxwalkerPack();
+  const data = extractAlnListJson(makePoxwalkerAlnHtml());
+
+  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.points,65);
+  assert.equal(data.units.length,1);
+  assert.equal(data.units[0].name,"Véroleux");
+  assert.equal(data.units[0].models,10);
+  assert.deepEqual(data.units[0].equipmentItems,[
+    {name:"Arme improvisée",count:10}
+  ]);
+
+  const config = {
+    unitAliases:{"Véroleux":"Poxwalkers"},
+    modelAliases:{"Véroleux":"Poxwalker"},
+    equipmentAliases:{"Arme improvisée":"Improvised weapon"}
+  };
+  const resolution = resolveAlnCatalogueUnits(data,pack,config);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.issues));
+  assert.deepEqual(resolution.reports[0].models.map(model=>({
+    name:model.name,
+    count:model.count,
+    equipment:model.equipment.map(item=>({name:item.name,count:item.count}))
+  })),[{
+    name:"Poxwalker",
+    count:10,
+    equipment:[{name:"Improvised weapon",count:10}]
+  }]);
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title:data.title,
+    units:resolution.resolvedUnits
+  });
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const roster = opened.file(archive.filename.replace(/.rosz$/,".ros"));
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  assert.match(xml,/name="Poxwalkers"/);
+  assert.match(xml,/name="Poxwalker"[^>]*number="10"[^>]*type="model"/);
+  assert.match(xml,/name="Improvised weapon"/);
+  assert.match(xml,/name="Infantry" entryId="infantry-category"/);
+  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="65"/);
+  assert.ok(xml.includes('number="10"'));
+  assert.ok(xml.includes("Lethal Hits"));
+});
