@@ -1366,3 +1366,35 @@ test("Lot 03 character defaults resolve safely against the pinned Death Guard ca
     assert.ok(report.models[0].equipment.length > 0, report.unit);
   }
 });
+
+
+test("Lot 04 character and daemon defaults resolve safely against the pinned Death Guard catalogue", () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  const names = [
+    "Malignant Plaguecaster",
+    "Icon Bearer",
+    "Mortarion",
+    "Daemon Prince of Nurgle",
+    "Daemon Prince of Nurgle with Wings"
+  ];
+  const data = {
+    title: "Death Guard Lot 04",
+    units: names.map(name => ({
+      name,
+      models: 1,
+      modelBreakdown: [{ name, count: 1 }],
+      modelEquipment: [],
+      equipmentItems: [],
+      weapons: [],
+      enhancements: []
+    }))
+  };
+  const resolution = resolveAlnCatalogueUnits(data, pack);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 5);
+  for (const report of resolution.reports) {
+    assert.equal(report.ready, true, report.unit);
+    assert.equal(report.models.length, 1, report.unit);
+    assert.ok(report.models[0].equipment.length > 0, report.unit);
+  }
+});
