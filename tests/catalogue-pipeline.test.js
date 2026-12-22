@@ -963,3 +963,172 @@ test("plural ALN model fallback rejects ambiguous singular catalogue model names
   assert.equal(result.unresolvedModels.length,1);
   assert.equal(result.unresolvedModels[0].reason,"no unique catalogue model match");
 });
+
+
+test("Blightlord Terminators resolve ALN Plague combi-bolter and Bubotique blade on Champion plus two composite standard models", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+
+  const champion = {
+    name:"Blightlord Champion",
+    entryId:"blightlord::champion",
+    from:"group",
+    entryGroupId:"blightlord::models",
+    group:"Models",
+    entryGroupConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:1}
+    ],
+    profiles:[],
+    categoryLinks:[],
+    constraints:[],
+    directOptions:[],
+    selectionGroups:[
+      {
+        id:"blightlord::champion-wargear-1",
+        name:"Wargear 1",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ],
+        options:[{
+          name:"Bubotic blade",
+          entryId:"blightlord::champion-bubotic",
+          entryGroupId:"blightlord::champion-wargear-1",
+          parentOptionId:"blightlord::champion-bubotic-choice",
+          parentOptionName:"Bubotic blade",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }],
+        selectionGroups:[]
+      },
+      {
+        id:"blightlord::champion-wargear-2",
+        name:"Wargear 2",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ],
+        options:[{
+          name:"Combi-bolter",
+          entryId:"blightlord::champion-combi",
+          entryGroupId:"blightlord::champion-wargear-2",
+          parentOptionId:"blightlord::champion-combi-choice",
+          parentOptionName:"Combi-bolter",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }],
+        selectionGroups:[]
+      }
+    ]
+  };
+
+  const standard = {
+    name:"Blightlord Terminator",
+    entryId:"blightlord::terminator",
+    from:"group",
+    entryGroupId:"blightlord::models",
+    group:"Models",
+    entryGroupConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:2},
+      {field:"selections",scope:"parent",type:"max",value:9}
+    ],
+    profiles:[],
+    categoryLinks:[],
+    constraints:[],
+    directOptions:[],
+    selectionGroups:[{
+      id:"blightlord::terminator-wargear-3",
+      name:"Wargear 3",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Bubotic blade",
+          entryId:"blightlord::standard-bubotic",
+          entryGroupId:"blightlord::terminator-wargear-3",
+          parentOptionId:"blightlord::standard-bundle",
+          parentOptionName:"Bubotic blade, Combi-bolter",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Combi-bolter",
+          entryId:"blightlord::standard-combi",
+          entryGroupId:"blightlord::terminator-wargear-3",
+          parentOptionId:"blightlord::standard-bundle",
+          parentOptionName:"Bubotic blade, Combi-bolter",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }
+      ],
+      selectionGroups:[]
+    }]
+  };
+
+  const unit = {
+    name:"Blightlord Terminators",
+    models:3,
+    modelBreakdown:[
+      {name:"Blightlord Champion",count:1},
+      {name:"Blightlord Terminator",count:2}
+    ],
+    modelEquipment:[{
+      modelName:"Blightlord Champion",
+      equipment:"Champion loadout",
+      items:[
+        {name:"Plague combi-bolter",count:1},
+        {name:"Bubotique blade",count:1}
+      ]
+    }],
+    equipmentItems:[
+      {name:"Plague combi-bolter",count:2},
+      {name:"Bubotique blade",count:2}
+    ],
+    weapons:[],
+    enhancements:[]
+  };
+
+  const aliases = {
+    "Plague combi-bolter":"Combi-bolter",
+    "Bubotique blade":"Bubotic blade",
+    "Bubotic blade":"Bubotic blade"
+  };
+  const result = resolveAlnModelLoadout([champion,standard],unit,{
+    equipmentAliases:aliases
+  });
+
+  assert.equal(result.ready,true,JSON.stringify({
+    warnings:result.warnings,
+    unresolvedModels:result.unresolvedModels,
+    unmatchedEquipment:result.unmatchedEquipment,
+    ambiguousEquipment:result.ambiguousEquipment
+  },null,2));
+  assert.deepEqual(result.warnings,[]);
+  assert.deepEqual(result.unresolvedModels,[]);
+  assert.deepEqual(result.unmatchedEquipment,[]);
+  assert.deepEqual(result.ambiguousEquipment,[]);
+  assert.equal(result.models.length,2);
+
+  const championResult=result.models.find(row=>row.model.name==="Blightlord Champion");
+  const standardResult=result.models.find(row=>row.model.name==="Blightlord Terminator");
+  assert.equal(championResult.number,1);
+  assert.equal(standardResult.number,2);
+  assert.deepEqual(championResult.selectedOptionCounts,{
+    "blightlord::champion-bubotic":1,
+    "blightlord::champion-combi":1
+  });
+  assert.deepEqual(standardResult.selectedOptionCounts,{
+    "blightlord::standard-bubotic":2,
+    "blightlord::standard-combi":2
+  });
+});
