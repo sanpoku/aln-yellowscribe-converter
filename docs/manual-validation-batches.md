@@ -183,4 +183,12 @@ Le lot est validé lorsque les cinq entrées sont présentes dans YellowScribe, 
 
 Le contrôle de l'association ALN est désormais réussi. La prochaine action utilisateur est de retirer le Rhino témoin, de confirmer les cinq entrées / 435 points / 7 modèles, puis de télécharger le ROSZ pour YellowScribe et TTS.
 
+### Résultat provisoire YellowScribe / TTS — capture utilisateur du 22 décembre 2026
+
+Le ROSZ a bien été accepté par YellowScribe : la capture montre les fiches Foul Blightspawn, Plague Surgeon, Chaos Rhino (unité témoin), Blightlord Terminators et Myphitic Blight-haulers, avec les équipements attendus. La fiche Typhus n'est pas visible dans la portion capturée ; elle peut être plus haut ou plus bas dans la liste et n'est donc pas considérée comme absente à ce stade.
+
+Le profil du Myphitic affiche `Missile launcher - Krak` et `Missile launcher - Frag` séparément : ce sont les deux profils de tir du lanceur de missiles et non deux armes supplémentaires indépendantes.
+
+La vue du plateau TTS montre plusieurs figurines et le Rhino, mais elle ne permet pas de confirmer visuellement les sept modèles attendus du lot 02. Statut du lot : **import YellowScribe accepté et génération TTS partiellement observée ; décompte final et présence de Typhus à confirmer**.
+
 En cas d'échec lors de l'import ou de la génération, conserve le rapport et une capture de l'erreur. On corrige le lot avant de passer au suivant.
