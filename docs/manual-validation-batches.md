@@ -1,0 +1,94 @@
+# Validation manuelle par lots de cinq unités
+
+Le mode universel doit être vérifié dans YellowScribe et Tabletop Simulator par **lots de cinq entrées d'armée**. Chaque lot est une seule liste ALN et une seule conversion ROSZ. On ne demande pas à l'utilisateur de refaire une conversion après chaque unité.
+
+Le convertisseur reste libre de traiter des listes de toute taille : la règle des cinq concerne uniquement notre campagne de validation manuelle.
+
+## État des validations manuelles
+
+| Unité | État | Remarque |
+|---|---|---|
+| Plague Marines | Validée | Champion, armes spéciales et équipements mixtes |
+| Deathshroud Terminators | Validée | Champion et choix composite à deux Plaguespurt gauntlets |
+| Foetid Bloat-Drone with Heavy Blight Launcher | Validée | Véhicule, Heavy Blight Launcher et Plague probe |
+
+## Lot 01 — cinq entrées à tester ensemble
+
+Référence publique pour les libellés ALN : [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html). Cette page sert de référence pour les noms et équipements ; **ne colle pas directement cette liste complète dans le convertisseur**, car elle contient d'autres unités hors du lot. Crée une liste ALN de test avec seulement les cinq entrées ci-dessous.
+
+| Nº | Nom affiché sur ALN | Nom catalogue | Quantité | Points ALN |
+|---:|---|---|---:|---:|
+| 1 | Véroleux (10) | Poxwalkers | 10 figurines | 65 |
+| 2 | Rejeton du Chaos (2) | Chaos Spawn | 2 figurines | 80 |
+| 3 | Chenillé Crachepeste | Plagueburst Crawler | 1 véhicule | 185 |
+| 4 | [2X] Rhino du Chaos | Chaos Rhino | 2 véhicules | 170 au total |
+| 5 | Biologus Putréfacteur avec Essaim revigorant | Biologus Putrifier | 1 personnage | 80 |
+
+**Total attendu : 580 points, cinq entrées ALN et seize modèles/véhicules au total.**
+
+Pour le Biologus Putréfacteur, choisis la version à 80 points avec l'optimisation **Essaim revigorant**. N'ajoute pas la seconde copie à 60 points.
+
+### Correspondances à coller dans « Correspondances manuelles »
+
+```json
+{
+  "unitAliases": {
+    "Véroleux": "Poxwalkers",
+    "Rejeton du Chaos": "Chaos Spawn",
+    "Chenillé Crachepeste": "Plagueburst Crawler",
+    "Rhino du Chaos": "Chaos Rhino",
+    "Biologus Putréfacteur": "Biologus Putrifier"
+  },
+  "modelAliases": {
+    "Véroleux": "Poxwalker",
+    "Rejeton du Chaos": "Chaos Spawn",
+    "Chenillé Crachepeste": "Plagueburst Crawler",
+    "Rhino du Chaos": "Chaos Rhino",
+    "Biologus Putréfacteur": "Biologus Putrifier"
+  },
+  "equipmentAliases": {
+    "Arme improvisée": "Improvised weapon",
+    "Hideuses Mutations": "Hideous mutations",
+    "Canon Entropie": "Entropy cannon",
+    "Mortier Crachepeste": "Plagueburst mortar",
+    "Sulfateuse": "Heavy slugger",
+    "Chenilles blindées": "Armoured tracks",
+    "Combi-Bolter de la Peste": "Combi-bolter",
+    "Combi-Bolter supp.": "Combi-bolter",
+    "Combi-Bolter de la Peste additionnel": "Combi-bolter",
+    "Lanceur Havoc": "Havoc launcher",
+    "Hyper grenades buboniques": "Hyper blight grenades",
+    "Pistolet Injector": "Injector pistol",
+    "Couteaux de la Peste": "Plague knives"
+  },
+  "enhancementAliases": {
+    "Essaim revigorant": "Rejuvenating Swarm"
+  }
+}
+```
+
+### Composition attendue dans le rapport ArmyBridge
+
+1. **Poxwalkers** : 10 Poxwalkers, chacun avec une Improvised weapon.
+2. **Chaos Spawn** : 2 Chaos Spawn, chacun avec Hideous mutations.
+3. **Plagueburst Crawler** : Armoured tracks, Plagueburst mortar, 2 Entropy cannons et Heavy slugger.
+4. **Chaos Rhino** : 2 véhicules. Pour chaque Rhino : Armoured tracks, 2 Combi-bolters et 1 Havoc launcher.
+5. **Biologus Putrifier** : Hyper blight grenades, Injector pistol, Plague knives et Rejuvenating Swarm.
+
+### Contrôle YellowScribe et Tabletop Simulator
+
+Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance complète » et si le total est de 580 points.
+
+Dans YellowScribe, vérifie les cinq fiches, les équipements et l'amélioration du Biologus. Dans TTS, vérifie la génération des 10 Poxwalkers, des 2 Chaos Spawn, du Plagueburst Crawler, des 2 Rhinos et du Biologus Putrifier, soit 16 modèles/véhicules au total.
+
+Le lot est validé uniquement lorsque :
+- les cinq entrées sont présentes dans YellowScribe ;
+- les quantités et équipements correspondent au tableau ;
+- les 16 modèles/véhicules sont générés dans TTS ;
+- le profil des armes et l'amélioration du Biologus sont visibles.
+
+En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+
+## Lot 02 — à préparer après validation du lot 01
+
+Candidats retenus pour diversifier les structures : Myphitic Blight-haulers, Blightlord Terminators, Plague Surgeon, Foul Blightspawn et Typhus. Leurs correspondances et configurations exactes seront fixées avant de demander le prochain test.
