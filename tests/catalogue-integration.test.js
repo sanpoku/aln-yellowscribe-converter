@@ -421,4 +421,13 @@ test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Dro
   assert.match(xml,/name="Vehicle" entryId="dbd4-63-af05-998"/);
   assert.match(xml,/characteristic name="InSv"[^>]*>5\+<\/characteristic>/);
   assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="125"/);
+
+  // YellowScribe's parser reads categories from the top-level model/unit
+  // selection. Nested upgrades must never receive the parent vehicle's
+  // categories and costs.
+  assert.match(xml,/<\\/selections><categories><category[^>]*name="Vehicle"/);
+  assert.match(xml,/<\\/categories><costs><cost name="pts" typeId="51b2-306e-1021-d207" value="125"\\/><\\/costs><\\/selection><\\/selections><\\/force>/);
+  const heavySelection = xml.match(/<selection\\b(?=[^>]*name="Heavy blight launcher")[^>]*>([\\s\\S]*?)<\\/selection>/);
+  assert.ok(heavySelection);
+  assert.doesNotMatch(heavySelection[1],/<categories>|<costs>/);
 });
