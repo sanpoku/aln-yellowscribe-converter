@@ -1196,3 +1196,141 @@ test("complete Lot 02 Death Guard roster resolves against the pinned catalogue a
     assert.ok(xml.includes(name), name);
   }
 });
+
+
+test("complete Lot 01 Death Guard roster resolves against the pinned catalogue and writes fifteen model counts", async () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  const data = {
+    title: "Death Guard Lot 01",
+    units: [
+      {
+        name: "Véroleux",
+        points: 65,
+        models: 10,
+        modelBreakdown: [{ name: "Véroleux", count: 10 }],
+        modelEquipment: [],
+        equipmentItems: [{ name: "Arme improvisée", count: 10 }],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Rejeton du Chaos",
+        points: 80,
+        models: 2,
+        modelBreakdown: [{ name: "Rejeton du Chaos", count: 2 }],
+        modelEquipment: [],
+        equipmentItems: [{ name: "Hideuses Mutations", count: 2 }],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Plague Burst Crawler",
+        points: 170,
+        models: 1,
+        modelBreakdown: [{ name: "Plague Burst Crawler", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [
+          { name: "Chenilles blindées", count: 1 },
+          { name: "Mortier Crachepeste", count: 1 },
+          { name: "Canon Entropie", count: 2 },
+          { name: "Sulfateuse", count: 1 }
+        ],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Rhino du Chaos",
+        points: 85,
+        models: 1,
+        modelBreakdown: [{ name: "Rhino du Chaos", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [
+          { name: "Chenilles blindées", count: 1 },
+          { name: "Combi-Bolter de la Peste", count: 1 },
+          { name: "Combi-Bolter de la Peste additionnel", count: 1 },
+          { name: "Lanceur Havoc", count: 1 }
+        ],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Biologus Putrifer",
+        points: 60,
+        models: 1,
+        modelBreakdown: [{ name: "Biologus Putrifer", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [
+          { name: "Hyper blight grenade", count: 1 },
+          { name: "Pistolet Injector", count: 1 },
+          { name: "Couteaux de la Peste", count: 1 }
+        ],
+        weapons: [],
+        enhancements: []
+      }
+    ]
+  };
+  const config = {
+    unitAliases: {
+      "Véroleux": "Poxwalkers",
+      "Rejeton du Chaos": "Chaos Spawn",
+      "Plague Burst Crawler": "Plagueburst Crawler",
+      "Chenillé Crachepeste": "Plagueburst Crawler",
+      "Rhino du Chaos": "Chaos Rhino",
+      "Biologus Putrifer": "Biologus Putrifier"
+    },
+    modelAliases: {
+      "Véroleux": "Poxwalker",
+      "Poxwalkers": "Poxwalker",
+      "Rejeton du Chaos": "Chaos Spawn",
+      "Plague Burst Crawler": "Plagueburst Crawler",
+      "Chenillé Crachepeste": "Plagueburst Crawler",
+      "Rhino du Chaos": "Chaos Rhino",
+      "Biologus Putrifer": "Biologus Putrifier"
+    },
+    equipmentAliases: {
+      "Arme improvisée": "Improvised weapon",
+      "Hideuses Mutations": "Hideous mutations",
+      "Canon Entropie": "Entropy cannon",
+      "Mortier Crachepeste": "Plagueburst mortar",
+      "Sulfateuse": "Heavy slugger",
+      "Chenilles blindées": "Armoured tracks",
+      "Combi-Bolter de la Peste": "Combi-bolter",
+      "Combi-Bolter de la Peste additionnel": "Combi-bolter",
+      "Lanceur Havoc": "Havoc launcher",
+      "Hyper blight grenade": "Hyper blight grenades",
+      "Pistolet Injector": "Injector pistol",
+      "Couteaux de la Peste": "Plague knives"
+    }
+  };
+
+  const resolution = resolveAlnCatalogueUnits(data, pack, config);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 5);
+  assert.equal(
+    resolution.reports.reduce((sum, report) =>
+      sum + report.models.reduce((count, model) => count + model.count, 0), 0
+    ),
+    15
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: data.title,
+    units: resolution.resolvedUnits
+  });
+  const zip = await JSZip.loadAsync(archive.buffer);
+  const roster = zip.file("Death_Guard_Lot_01.ros");
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  const modelSelections = [...xml.matchAll(/<selection\\b([^>]*)>/g)]
+    .map(match => match[1])
+    .filter(attributes => /\\btype="model"/.test(attributes));
+  assert.equal(modelSelections.length, 5);
+  assert.equal(
+    modelSelections.reduce((sum, attributes) => {
+      const match = attributes.match(/\\bnumber="(\\d+)"/);
+      return sum + Number(match?.[1] || 0);
+    }, 0),
+    15
+  );
+});
