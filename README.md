@@ -116,7 +116,7 @@ Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loa
 Manual YellowScribe / Tabletop Simulator checks are organized in batches of five ALN roster entries, so one user test validates five units in a single conversion. The converter itself is not restricted to five units.
 
 - Completed manually: Plague Marines, Deathshroud Terminators, Foetid Bloat-Drone with Heavy Blight Launcher.
-- Next manual batch: Poxwalkers, Chaos Spawn, Plagueburst Crawler, two Chaos Rhinos (one ALN `[2X]` entry), and a Biologus Putrifier with Rejuvenating Swarm.
+- Next manual batch: Poxwalkers, Chaos Spawn, Plagueburst Crawler, one Chaos Rhino, and a Biologus Putrifier with Rejuvenating Swarm.
 - The next batch is described with exact French-to-catalogue aliases and expected equipment in [docs/manual-validation-batches.md](docs/manual-validation-batches.md).
 
 A batch is considered complete only after the five entries resolve in ArmyBridge, YellowScribe accepts the ROSZ, and the expected miniatures and weapons are present in Tabletop Simulator. Automated tests alone do not mark a manual batch as complete.
