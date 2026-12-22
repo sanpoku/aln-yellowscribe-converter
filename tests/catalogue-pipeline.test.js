@@ -779,6 +779,11 @@ test("single-model Rhino equipment lines aggregate into the matching 2x Combi-bo
         linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
       },
       {
+        name:"Combi-bolter",entryId:"rhino::two-combi-only",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"two-combi-only",parentOptionName:"2x Combi-bolter",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:2},{field:"selections",scope:"parent",type:"max",value:2}]
+      },
+      {
         name:"Combi-bolter",entryId:"rhino::default-combi",entryGroupId:"rhino-wargear-2",
         parentOptionId:"single-combi",parentOptionName:"Combi-bolter",
         linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
@@ -793,7 +798,7 @@ test("single-model Rhino equipment lines aggregate into the matching 2x Combi-bo
     profiles:[],
     categoryLinks:[],
     constraints:[],
-    directOptions:[track],
+    directOptions:[],
     selectionGroups:[
       {
         id:"rhino-wargear-1",
