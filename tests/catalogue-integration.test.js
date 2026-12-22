@@ -393,12 +393,12 @@ test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Dro
     count:1,
     equipment:[
       {
-        entryId:"bloat-link::bloat-model::bloat-wargear-1::heavy-link::heavy-gear",
+        entryId:"bloat-link::bloat-model::heavy-link::heavy-gear",
         name:"Heavy blight launcher",
         count:1
       },
       {
-        entryId:"bloat-link::bloat-model::bloat-wargear-2::probe-link::probe-gear",
+        entryId:"bloat-link::bloat-model::probe-link::probe-gear",
         name:"Plague probe",
         count:1
       }
