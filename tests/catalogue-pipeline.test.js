@@ -708,3 +708,33 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
     "unit::champion::gauntlet-two":2
   });
 });
+
+
+test("top-level catalogue name matching normalizes ALN case and punctuation and rejects collisions", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const catalogueEntry = {
+    id: "biologus-entry",
+    name: "Biologus Putrifier",
+    type: "model"
+  };
+  const root = {
+    entryLinks: [{
+      id: "biologus-link",
+      name: "Biologus Putrifier",
+      targetId: "biologus-entry"
+    }]
+  };
+  const catalogues = [{ sharedSelectionEntries: [catalogueEntry] }];
+
+  assert.ok(resolveTopLevelEntry(root,catalogues,"BIOLOGUS PUTRIFIER"));
+  assert.ok(resolveTopLevelEntry(root,catalogues,"Biologus-Putrifier"));
+  assert.ok(resolveTopLevelEntry(root,catalogues,"  Biologus   Putrifier  "));
+
+  const ambiguousRoot = {
+    entryLinks: [
+      { id:"myphitic-a", name:"Myphitic Blight-haulers", targetId:"a" },
+      { id:"myphitic-b", name:"Myphitic Blight haulers", targetId:"b" }
+    ]
+  };
+  assert.equal(resolveTopLevelEntry(ambiguousRoot,[], "Myphitic Blight Haulers"),null);
+});
