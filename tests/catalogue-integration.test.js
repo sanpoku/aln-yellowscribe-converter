@@ -160,3 +160,265 @@ test("complete ALN-to-catalogue pipeline resolves a real-shaped squad and genera
   assert.match(xml, /name="Test Ability"/);
   assert.match(xml, /name="pts" typeId="points-id" value="120"/);
 });
+
+
+function makeBloatDronePack() {
+  const rootXml = `
+    <catalogue id="death-guard-root" name="Chaos - Death Guard" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="false">
+      <entryLinks>
+        <entryLink id="bloat-link" name="Foetid Bloat-Drone with Heavy Blight Launcher"
+          targetId="bloat-model" type="selectionEntry"/>
+      </entryLinks>
+    </catalogue>`;
+
+  const libraryXml = `
+    <catalogue id="death-guard-library" name="Chaos - Death Guard Library" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="true">
+      <sharedSelectionEntries>
+        <selectionEntry id="bloat-model" name="Foetid Bloat-Drone with Heavy Blight Launcher" type="model">
+          <profiles>
+            <profile id="bloat-unit-profile" name="Foetid Bloat-Drone with Heavy Blight Launcher"
+              typeId="c547-1836-d8a-ff4f" typeName="Unit">
+              <characteristics>
+                <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">10"</characteristic>
+                <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">9</characteristic>
+                <characteristic name="Sv" typeId="450-a17e-9d5e-29da">3+</characteristic>
+                <characteristic name="W" typeId="750a-a2ec-90d3-21fe">10</characteristic>
+                <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                <characteristic name="OC" typeId="bef7-942a-1a23-59f8">3</characteristic>
+                <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">5+</characteristic>
+                <characteristic name="Base" typeId="nr-base-size">60mm</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+          <categoryLinks>
+            <categoryLink name="Vehicle" id="vehicle-link" targetId="dbd4-63-af05-998" primary="true"/>
+            <categoryLink name="Faction: Death Guard" id="faction-link" targetId="9888-ddb2-a141-6037" primary="false"/>
+            <categoryLink name="Fly" id="fly-link" targetId="425c-6884-e996-9a93" primary="false"/>
+          </categoryLinks>
+          <selectionEntryGroups>
+            <selectionEntryGroup id="bloat-wargear-1" name="Wargear 1"
+              defaultSelectionEntryId="heavy-option">
+              <constraints>
+                <constraint id="heavy-min" field="selections" scope="parent" type="min" value="1"/>
+                <constraint id="heavy-max" field="selections" scope="parent" type="max" value="1"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="heavy-option" name="Heavy blight launcher" type="upgrade">
+                  <entryLinks>
+                    <entryLink id="heavy-link" name="Heavy blight launcher" targetId="heavy-gear" type="selectionEntry">
+                      <constraints>
+                        <constraint id="heavy-link-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="heavy-link-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                    </entryLink>
+                  </entryLinks>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+            <selectionEntryGroup id="bloat-wargear-2" name="Wargear 2"
+              defaultSelectionEntryId="probe-option">
+              <constraints>
+                <constraint id="probe-min" field="selections" scope="parent" type="min" value="1"/>
+                <constraint id="probe-max" field="selections" scope="parent" type="max" value="1"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="probe-option" name="Plague probe" type="upgrade">
+                  <entryLinks>
+                    <entryLink id="probe-link" name="Plague probe" targetId="probe-gear" type="selectionEntry">
+                      <constraints>
+                        <constraint id="probe-link-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="probe-link-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                    </entryLink>
+                  </entryLinks>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+          </selectionEntryGroups>
+        </selectionEntry>
+        <selectionEntry id="heavy-gear" name="Heavy blight launcher" type="upgrade">
+          <profiles>
+            <profile id="heavy-profile" name="Heavy blight launcher"
+              typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+                <characteristic name="A" typeId="3bb-c35f-f54-fb08">D6+2</characteristic>
+                <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+                <characteristic name="S" typeId="2229-f494-25db-c5d3">10</characteristic>
+                <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+                <characteristic name="D" typeId="a354-c1c8-a745-f9e3">3</characteristic>
+                <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast, Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+        <selectionEntry id="probe-gear" name="Plague probe" type="upgrade">
+          <profiles>
+            <profile id="probe-profile" name="Plague probe"
+              typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+                <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+                <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+                <characteristic name="S" typeId="ab33-d393-96ce-ccba">6</characteristic>
+                <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-1</characteristic>
+                <characteristic name="D" typeId="3254-9fe6-d824-513e">1</characteristic>
+                <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+      </sharedSelectionEntries>
+    </catalogue>`;
+
+  const gameSystemXml = `
+    <gameSystem id="${SYSTEM_ID}" name="Warhammer 40,000 11th Edition" revision="10602">
+      <costTypes><costType id="51b2-306e-1021-d207" name="pts" hidden="false"/></costTypes>
+      <profileTypes>
+        <profileType id="c547-1836-d8a-ff4f" name="Unit">
+          <characteristicTypes>
+            <characteristicType id="e703-ecb6-5ce7-aec1" name="M"/>
+            <characteristicType id="d29d-cf75-fc2d-34a4" name="T"/>
+            <characteristicType id="450-a17e-9d5e-29da" name="Sv"/>
+            <characteristicType id="750a-a2ec-90d3-21fe" name="W"/>
+            <characteristicType id="58d2-b879-49c7-43bc" name="LD"/>
+            <characteristicType id="bef7-942a-1a23-59f8" name="OC"/>
+            <characteristicType id="55a7-5b54-c60d-11dc" name="InSv"/>
+            <characteristicType id="nr-base-size" name="Base"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="f77d-b953-8fa4-b762" name="Ranged Weapons">
+          <characteristicTypes>
+            <characteristicType id="9896-9419-16a1-92fc" name="Range"/>
+            <characteristicType id="3bb-c35f-f54-fb08" name="A"/>
+            <characteristicType id="94d-8a98-cf90-183e" name="BS"/>
+            <characteristicType id="2229-f494-25db-c5d3" name="S"/>
+            <characteristicType id="9ead-8a10-520-de15" name="AP"/>
+            <characteristicType id="a354-c1c8-a745-f9e3" name="D"/>
+            <characteristicType id="7f1b-8591-2fcf-d01c" name="Keywords"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="8a40-4aaa-c780-9046" name="Melee Weapons">
+          <characteristicTypes>
+            <characteristicType id="914c-b413-91e3-a132" name="Range"/>
+            <characteristicType id="2337-daa1-6682-b110" name="A"/>
+            <characteristicType id="95d1-95f-45b4-11d6" name="WS"/>
+            <characteristicType id="ab33-d393-96ce-ccba" name="S"/>
+            <characteristicType id="41a0-1301-112a-e2f2" name="AP"/>
+            <characteristicType id="3254-9fe6-d824-513e" name="D"/>
+            <characteristicType id="893f-9000-ccf7-648e" name="Keywords"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="9cc3-6d83-4dd3-9b64" name="Abilities">
+          <characteristicTypes><characteristicType id="9b8f-694b-e5-b573" name="Description"/></characteristicTypes>
+        </profileType>
+      </profileTypes>
+      <categoryEntries>
+        <categoryEntry id="dbd4-63-af05-998" name="Vehicle" hidden="false"/>
+        <categoryEntry id="9888-ddb2-a141-6037" name="Faction: Death Guard" hidden="false"/>
+        <categoryEntry id="425c-6884-e996-9a93" name="Fly" hidden="false"/>
+      </categoryEntries>
+      <forceEntries><forceEntry id="bb9d-299a-ed60-2d8a" name="Army Roster"/></forceEntries>
+    </gameSystem>`;
+
+  return parseCataloguePack({ rootXml, libraryXmls:[libraryXml], gameSystemXml });
+}
+
+function makeBloatDroneAlnHtml() {
+  return `
+    <html>
+      <head><title>Death Guard : Test Bloat Drone</title></head>
+      <body>
+        <div class="nom"><span class="escouade">Drone fétide avec Lance-peste lourd</span></div>
+        <div class="cout">125</div>
+        <div class="cont-profil type-profil-1">
+          <table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>10</td><td>9</td><td>3+/5++</td><td>10</td><td>6+</td><td>3</td><td class="libelle"></td></tr>
+          </table>
+        </div>
+        <div class="cont-profil type-profil-4">
+          <table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td>Lance-peste lourd</td><td>36</td><td>D6+2</td><td>3+</td><td>10</td><td>-2</td><td>3</td><td>Touches Fatales, Déflagration</td></tr>
+            <tr class="line"><td>Sonde de la Peste</td><td>Mêlée</td><td>3</td><td>3+</td><td>6</td><td>-1</td><td>1</td><td>Touches Fatales</td></tr>
+          </table>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Lance-peste lourd, Sonde de la Peste<br/>
+          <i>Aptitudes</i> : Fléau Explosif, Bienfait de Nurgle (Aura), Destruction Néfaste D3<br/>
+          <i>Mots-clés</i> : Chaos, Démon, Nurgle, Véhicule, Vol<br/>
+          <i>Mots-clés de faction</i> : Death Guard
+        </div>
+      </body>
+    </html>`;
+}
+
+test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Drone vehicle and writes both weapon profiles to ROSZ", async () => {
+  const pack = makeBloatDronePack();
+  const data = extractAlnListJson(makeBloatDroneAlnHtml());
+
+  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.points,125);
+  assert.equal(data.units.length,1);
+  assert.equal(data.units[0].name,"Drone fétide avec Lance-peste lourd");
+  assert.equal(data.units[0].models,1);
+  assert.deepEqual(data.units[0].equipmentItems,[
+    { name:"Lance-peste lourd", count:1 },
+    { name:"Sonde de la Peste", count:1 }
+  ]);
+  assert.equal(data.units[0].weapons.length,2);
+  assert.equal(data.units[0].weapons[0].A,"D6+2");
+  assert.equal(data.units[0].weapons[1].weaponType,"melee");
+  assert.equal(data.units[0].stats.InvSv,"5++");
+
+  const config = {
+    unitAliases:{
+      "Drone fétide avec Lance-peste lourd":"Foetid Bloat-Drone with Heavy Blight Launcher"
+    },
+    modelAliases:{
+      "Drone fétide avec Lance-peste lourd":"Foetid Bloat-Drone with Heavy Blight Launcher"
+    },
+    equipmentAliases:{
+      "Lance-peste lourd":"Heavy blight launcher",
+      "Sonde de la Peste":"Plague probe"
+    }
+  };
+  const resolution = resolveAlnCatalogueUnits(data,pack,config);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.issues));
+  assert.deepEqual(resolution.reports[0].models,[{
+    name:"Foetid Bloat-Drone with Heavy Blight Launcher",
+    count:1,
+    equipment:[
+      {
+        entryId:"bloat-link::bloat-model::bloat-wargear-1::heavy-link::heavy-gear",
+        name:"Heavy blight launcher",
+        count:1
+      },
+      {
+        entryId:"bloat-link::bloat-model::bloat-wargear-2::probe-link::probe-gear",
+        name:"Plague probe",
+        count:1
+      }
+    ]
+  }]);
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title:data.title,
+    units:resolution.resolvedUnits
+  });
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const roster = opened.file(archive.filename.replace(/.rosz$/,".ros"));
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  assert.match(xml,/gameSystemId="sys-352e-adc2-7639-d610"/);
+  assert.match(xml,/name="Foetid Bloat-Drone with Heavy Blight Launcher"/);
+  assert.match(xml,/name="Heavy blight launcher"/);
+  assert.match(xml,/name="Plague probe"/);
+  assert.match(xml,/name="Vehicle" entryId="dbd4-63-af05-998"/);
+  assert.match(xml,/characteristic name="InSv"[^>]*>5\+<\/characteristic>/);
+  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="125"/);
+});
