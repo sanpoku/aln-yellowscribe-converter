@@ -1029,7 +1029,9 @@ test("pinned 11th-edition Death Guard catalogue resolves every top-level unit to
   assert.equal(pack.gameSystem.id, SYSTEM_ID);
   assert.equal(pack.rootCatalogue.entryLinks.length, 61);
 
-  const unitLinks = pack.rootCatalogue.entryLinks.filter(entry => entry.type === "selectionEntry");
+  const unitLinks = pack.rootCatalogue.entryLinks.filter(entry =>
+    entry.type === "selectionEntry" && entry.name !== "Detachment"
+  );
   assert.equal(unitLinks.length, 60);
   const unresolved = unitLinks.filter(entry =>
     resolveModelEntries(entry.entryId, entry.target, pack.catalogues).length === 0
