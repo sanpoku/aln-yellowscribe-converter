@@ -1059,3 +1059,140 @@ test("pinned 11th-edition Death Guard catalogue resolves every Death Guard and N
   const catalogueNames = new Set(unitLinks.map(entry => entry.name));
   assert.deepEqual(requiredDeathGuardUnits.filter(name => !catalogueNames.has(name)), []);
 });
+
+
+test("complete Lot 02 Death Guard roster resolves against the pinned catalogue and writes seven model selections", async () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  const data = {
+    title: "Death Guard Lot 02",
+    units: [
+      {
+        name: "Myphitic Blight-Haulers",
+        points: 105,
+        models: 1,
+        modelBreakdown: [{ name: "Myphitic Blight-Haulers", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [
+          { name: "Giclée de bile", count: 1 },
+          { name: "Gueule grinçante", count: 1 },
+          { name: "Lance-missiles", count: 1 },
+          { name: "Multi-fuseur", count: 1 }
+        ],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Terminators Rouillarques",
+        points: 115,
+        models: 3,
+        modelBreakdown: [
+          { name: "Blightlord Champion", count: 1 },
+          { name: "Blightlord Terminator", count: 2 }
+        ],
+        modelEquipment: [{
+          modelName: "Blightlord Champion",
+          equipment: "Plague combi-bolter, Bubotique blade",
+          items: [
+            { name: "Plague combi-bolter", count: 1 },
+            { name: "Bubotique blade", count: 1 }
+          ]
+        }],
+        equipmentItems: [
+          { name: "Plague combi-bolter", count: 2 },
+          { name: "Bubotique blade", count: 2 }
+        ],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Plague Surgeon",
+        points: 50,
+        models: 1,
+        modelBreakdown: [{ name: "Plague Surgeon", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Corrupteur Nidoreux",
+        points: 60,
+        models: 1,
+        modelBreakdown: [{ name: "Foul Blightspawn", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [],
+        weapons: [],
+        enhancements: []
+      },
+      {
+        name: "Typhus",
+        points: 105,
+        models: 1,
+        modelBreakdown: [{ name: "Typhus", count: 1 }],
+        modelEquipment: [],
+        equipmentItems: [],
+        weapons: [],
+        enhancements: []
+      }
+    ]
+  };
+  const config = {
+    unitAliases: {
+      "Myphitic Blight-Haulers": "Myphitic Blight-haulers",
+      "Terminators Rouillarques": "Blightlord Terminators",
+      "Corrupteur Nidoreux": "Foul Blightspawn"
+    },
+    modelAliases: {
+      "Myphitic Blight-Haulers": "Myphitic Blight-hauler"
+    },
+    equipmentAliases: {
+      "Giclée de bile": "Bile spurt",
+      "Gueule grinçante": "Gnashing maw",
+      "Lance-missiles": "Missile launcher",
+      "Multi-fuseur": "Multi-melta",
+      "Plague combi-bolter": "Combi-bolter",
+      "Bubotique blade": "Bubotic blade"
+    }
+  };
+
+  const resolution = resolveAlnCatalogueUnits(data, pack, config);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 5);
+  assert.equal(
+    resolution.reports.reduce((sum, report) =>
+      sum + report.models.reduce((count, model) => count + model.count, 0), 0
+    ),
+    7
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: data.title,
+    units: resolution.resolvedUnits
+  });
+  const zip = await JSZip.loadAsync(archive.buffer);
+  const roster = zip.file("Death_Guard_Lot_02.ros");
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  const modelSelections = [...xml.matchAll(/<selection\\b([^>]*)>/g)]
+    .map(match => match[1])
+    .filter(attributes => /\\btype="model"/.test(attributes));
+  assert.equal(modelSelections.length, 6);
+  assert.equal(
+    modelSelections.reduce((sum, attributes) => {
+      const match = attributes.match(/\\bnumber="(\\d+)"/);
+      return sum + Number(match?.[1] || 0);
+    }, 0),
+    7
+  );
+  for (const name of [
+    "Myphitic Blight-hauler",
+    "Blightlord Champion",
+    "Blightlord Terminator",
+    "Plague Surgeon",
+    "Foul Blightspawn",
+    "Typhus"
+  ]) {
+    assert.match(xml, new RegExp(name.replace(/[.*+?^${}()|[\\]\\]/g, "\\\\$&")));
+  }
+});
