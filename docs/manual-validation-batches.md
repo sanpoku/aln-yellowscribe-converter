@@ -96,7 +96,7 @@ En cas d'échec, conserve le rapport d'association et une capture de l'erreur. O
 
 ## Lot 02 — à préparer après validation du lot 01
 
-Le rapport ALN actuel contient déjà un **Myphitic Blight-Haulers** à 105 points, mais cette unité est volontairement réservée au deuxième lot pour conserver cinq unités au premier passage. Dans le catalogue, l'entrée d'armée s'appelle `Myphitic Blight-haulers`, tandis que le modèle à l'intérieur s'appelle `Myphitic Blight-hauler` au singulier. Les quatre équipements qui composent son choix catalogue sont `Bile spurt`, `Gnashing maw`, `Missile launcher` et `Multi-melta`. Le lot 02 utilisera donc ces correspondances :
+Le rapport ALN actuel contient déjà un **Myphitic Blight-Haulers** à 105 points, mais cette unité est volontairement réservée au deuxième lot pour conserver cinq unités au premier passage. Dans le catalogue, l'entrée d'armée s'appelle `Myphitic Blight-haulers`, tandis que le modèle à l'intérieur s'appelle `Myphitic Blight-hauler` au singulier. Les quatre équipements qui composent son choix catalogue sont `Bile spurt`, `Gnashing maw`, `Missile launcher` et `Multi-melta`. Le lot 02 utilisera donc ces correspondances : Le résolveur accepte désormais aussi automatiquement le passage du pluriel ALN au modèle singulier du catalogue lorsqu'il n'existe qu'une seule correspondance ; la ligne `modelAliases` ci-dessous reste utile pour rendre l'intention explicite.
 
 ```json
 {
