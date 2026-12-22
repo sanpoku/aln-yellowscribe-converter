@@ -117,7 +117,7 @@ Ce lot diversifie les structures catalogue : un véhicule collectif à quatre ar
 
 Le catalogue actuel attribue les coûts suivants : Myphitic Blight-haulers 105 pts, Blightlord Terminators 115 pts pour la composition minimale de trois modèles, Plague Surgeon 50 pts, Foul Blightspawn 60 pts et Typhus 105 pts, soit **435 points attendus selon le pack catalogue fourni**. Le total affiché par ALN doit être contrôlé avant l'export ; si ALN présente un coût différent, conserve le rapport et ne corrige pas les points manuellement dans le JSON.
 
-Pour les Blightlord Terminators, sélectionne trois modèles au total : un Blightlord Champion et deux Blightlord Terminators. Ne choisis aucune arme spéciale pour cette première vérification ; conserve les choix standards (Bubotic blade et Combi-bolter) afin de tester la composition et les options par défaut sans ajouter une difficulté de sélection d'armes.
+Pour les Blightlord Terminators, sélectionne trois modèles au total : un Blightlord Champion et deux Blightlord Terminators. La liste ALN publique de test utilise les libellés exacts `Plague combi-bolter (2)` et `Bubotique blade (2)` pour les deux Terminators standards, puis répète ces deux équipements sur la fiche du Champion. Les alias du JSON convertissent ces libellés vers les noms catalogue `Combi-bolter` et `Bubotic blade`. Le Champion possède deux groupes d'équipement distincts, tandis que le modèle standard possède un choix composite `Bubotic blade, Combi-bolter` ; le test vérifie les deux structures dans la même escouade.
 
 Pour Plague Surgeon, Foul Blightspawn et Typhus, garde les équipements catalogue par défaut et n'ajoute aucun enhancement. Le but de ce lot est de vérifier les sélections composites automatiques de ces trois personnages.
 
@@ -146,6 +146,9 @@ Le nom français `Terminators Rouillarques` est attesté dans une ancienne liste
     "Lance-missiles": "Missile launcher",
     "Multi-fuseur": "Multi-melta",
     "Combi-Bolter": "Combi-bolter",
+    "Plague combi-bolter": "Combi-bolter",
+    "Bubotique blade": "Bubotic blade",
+    "Bubotic blade": "Bubotic blade",
     "Hache de la Peste": "Bubotic blade",
     "Lance à Peste": "Plague sprayer",
     "Arme de corps à corps": "Close combat weapon",
