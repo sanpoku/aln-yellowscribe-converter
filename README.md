@@ -91,7 +91,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **53/53**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **54/54**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
@@ -108,7 +108,7 @@ The resolver can now use the ALN weapon profile (range, attacks, hit value, stre
 The resolver now retains quantity constraints attached to nested catalogue entry links. When several composite options contain the same linked equipment, aggregated ALN quantities can distinguish the correct parent option (for example, one versus two Plaguespurt gauntlets) and associate its companion weapon with the same parent selection. Equipment links belonging to one composite option are counted as one choice for mutually exclusive wargear groups. Mixed choices for the same model type can still be split into separate model selections when their quantities account for the full model group.
 Required catalogue groups with a declared `defaultSelectionEntryId` now receive that default when ALN leaves the group unspecified (for example, a Champion's default `None` wargear choice). An explicit ALN selection always takes precedence over the default.
 
-Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loadout, the regular Deathshroud Terminator's standard linked weapons, and the French ALN card structure with a named Champion plus two ordinary Terminators. These are automated fixture tests; they do not replace the required YellowScribe and Tabletop Simulator checks on the live catalogue data.
+Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loadout, the regular Deathshroud Terminator's standard linked weapons, and the French ALN card structure with a named Champion plus two ordinary Terminators. A further end-to-end vehicle fixture uses the public ALN Death Guard card for a Foetid Bloat-Drone with Heavy Blight Launcher, resolves its French equipment labels to the catalogue's Heavy blight launcher and Plague probe, and writes both weapon profiles plus the Vehicle category into a ROSZ archive. These are automated fixture tests; they do not replace the required YellowScribe and Tabletop Simulator checks on the live catalogue data.
 
 
 ## Experimental universal catalogue API (not deployed)
