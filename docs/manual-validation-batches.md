@@ -96,4 +96,23 @@ En cas d'échec, conserve le rapport d'association et une capture de l'erreur. O
 
 ## Lot 02 — à préparer après validation du lot 01
 
-Candidats retenus pour diversifier les structures : Myphitic Blight-haulers, Blightlord Terminators, Plague Surgeon, Foul Blightspawn et Typhus. Leurs correspondances et configurations exactes seront fixées avant de demander le prochain test.
+Le rapport ALN actuel contient déjà un **Myphitic Blight-Haulers** à 105 points, mais cette unité est volontairement réservée au deuxième lot pour conserver cinq unités au premier passage. Dans le catalogue, l'entrée d'armée s'appelle `Myphitic Blight-haulers`, tandis que le modèle à l'intérieur s'appelle `Myphitic Blight-hauler` au singulier. Les quatre équipements qui composent son choix catalogue sont `Bile spurt`, `Gnashing maw`, `Missile launcher` et `Multi-melta`. Le lot 02 utilisera donc ces correspondances :
+
+```json
+{
+  "unitAliases": {
+    "Myphitic Blight-Haulers": "Myphitic Blight-haulers"
+  },
+  "modelAliases": {
+    "Myphitic Blight-Haulers": "Myphitic Blight-hauler"
+  },
+  "equipmentAliases": {
+    "Giclée de bile": "Bile spurt",
+    "Gueule grinçante": "Gnashing maw",
+    "Lance-missiles": "Missile launcher",
+    "Multi-fuseur": "Multi-melta"
+  }
+}
+```
+
+Autres candidats retenus pour diversifier les structures : Blightlord Terminators, Plague Surgeon, Foul Blightspawn et Typhus. Leurs configurations exactes seront fixées avant le prochain test.
