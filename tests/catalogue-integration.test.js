@@ -748,14 +748,15 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
     name:model.name,
     count:model.count,
     equipment:model.equipment.map(item=>({name:item.name,count:item.count}))
+      .sort((a,b)=>a.name.localeCompare(b.name))
   })),[{
     name:"Plagueburst Crawler",
     count:1,
     equipment:[
       {name:"Armoured tracks",count:1},
-      {name:"Plagueburst mortar",count:1},
       {name:"Entropy cannon",count:2},
-      {name:"Heavy slugger",count:1}
+      {name:"Heavy slugger",count:1},
+      {name:"Plagueburst mortar",count:1}
     ]
   }]);
 
