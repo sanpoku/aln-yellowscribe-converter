@@ -975,12 +975,15 @@ test("Blightlord Terminators resolve ALN Plague combi-bolter and Bubotique blade
     entryGroupId:"blightlord::models",
     group:"Models",
     entryGroupConstraints:[
-      {field:"selections",scope:"parent",type:"min",value:1},
-      {field:"selections",scope:"parent",type:"max",value:1}
+      {field:"selections",scope:"parent",type:"min",value:3},
+      {field:"selections",scope:"parent",type:"max",value:10}
     ],
     profiles:[],
     categoryLinks:[],
-    constraints:[],
+    constraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:1}
+    ],
     directOptions:[],
     selectionGroups:[
       {
@@ -1033,12 +1036,15 @@ test("Blightlord Terminators resolve ALN Plague combi-bolter and Bubotique blade
     entryGroupId:"blightlord::models",
     group:"Models",
     entryGroupConstraints:[
-      {field:"selections",scope:"parent",type:"min",value:2},
-      {field:"selections",scope:"parent",type:"max",value:9}
+      {field:"selections",scope:"parent",type:"min",value:3},
+      {field:"selections",scope:"parent",type:"max",value:10}
     ],
     profiles:[],
     categoryLinks:[],
-    constraints:[],
+    constraints:[
+      {field:"selections",scope:"parent",type:"min",value:2},
+      {field:"selections",scope:"parent",type:"max",value:9}
+    ],
     directOptions:[],
     selectionGroups:[{
       id:"blightlord::terminator-wargear-3",
