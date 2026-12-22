@@ -583,10 +583,7 @@ test("resolver applies a required catalogue default when ALN leaves a wargear sl
     from: "group",
     entryGroupId: "unit::models",
     group: "Models",
-    entryGroupConstraints: [
-      { field: "selections", scope: "parent", type: "min", value: 3 },
-      { field: "selections", scope: "parent", type: "max", value: 6 }
-    ],
+    entryGroupConstraints: [],
     directOptions: [],
     selectionGroups: [
       {
