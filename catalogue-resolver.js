@@ -241,56 +241,138 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     unmatched: [],
     ambiguous: []
   };
+
+  // Several ALN labels can describe the same catalogue item (for example a
+  // gauntlet plus an "additional gauntlet"). Aggregate their quantities before
+  // resolving a catalogue choice, but retain each source line for the report.
+  const requestedByTarget = new Map();
   for (const item of requestedItems || []) {
     const sourceName = String(item?.name || "").trim();
     if (!sourceName) continue;
     const alias = aliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(alias);
-    let candidates = available.filter(option =>
-      normalizeCatalogueName(option.name) === target
-    );
-    const profileKey = normalizeCatalogueName(sourceName);
-    const alnWeapon = equipmentProfilesByName[profileKey] ||
-      equipmentProfilesByName[sourceName] ||
-      null;
-    if (alnWeapon && candidates.length !== 1) {
-      const profileCandidates = available.filter(option =>
-        (option.profiles || []).some(profile => weaponProfileMatches(alnWeapon,profile))
-      );
-      if (profileCandidates.length) candidates = profileCandidates;
+    const count = item.count === undefined ? 1 : Number(item.count);
+    if (!Number.isInteger(count) || count < 1) {
+      result.unmatched.push(sourceName);
+      continue;
     }
-    // A linked wargear item can appear more than once because a composite
-    // option (for example "Boltgun, Icon of Despair") also links the same
-    // underlying weapon as a standalone option. Prefer the unique option whose
-    // parent selection-entry name exactly matches the requested catalogue
-    // name. Keep the match ambiguous if zero or multiple exact parents exist.
+    const current = requestedByTarget.get(target) || {
+      target,
+      count: 0,
+      items: [],
+      candidates: []
+    };
+    current.count += count;
+    current.items.push({ item, sourceName });
+    requestedByTarget.set(target,current);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    let candidates = available.filter(option =>
+      normalizeCatalogueName(option.name) === request.target
+    );
+
+    if (candidates.length !== 1) {
+      const profileKeys = request.items.map(({sourceName}) =>
+        normalizeCatalogueName(sourceName)
+      );
+      const alnWeapons = profileKeys
+        .map(key => equipmentProfilesByName[key] || equipmentProfilesByName[key.trim()])
+        .filter(Boolean);
+      if (alnWeapons.length) {
+        const profileCandidates = available.filter(option =>
+          (option.profiles || []).some(profile =>
+            alnWeapons.some(weapon => weaponProfileMatches(weapon,profile))
+          )
+        );
+        if (profileCandidates.length) candidates = profileCandidates;
+      }
+    }
+
+    // Prefer a standalone option over a composite option when the requested
+    // catalogue name is itself the exact name of one unique parent selection.
     if (candidates.length > 1) {
       const exactParentCandidates = candidates.filter(option =>
-        normalizeCatalogueName(option.parentOptionName) === target
+        normalizeCatalogueName(option.parentOptionName) === request.target
       );
       if (exactParentCandidates.length === 1) candidates = exactParentCandidates;
     }
-    if (candidates.length === 1) {
-      const count = item.count === undefined ? 1 : Number(item.count);
-      if (!Number.isInteger(count) || count < 1) {
-        result.unmatched.push(sourceName);
-        continue;
-      }
-      const entryId = candidates[0].entryId;
-      result.matches.push({ sourceName, option:candidates[0], count });
-      if (!result.selectedOptionIds.includes(entryId)) {
-        result.selectedOptionIds.push(entryId);
-      }
-      result.selectedOptionCounts[entryId] = (result.selectedOptionCounts[entryId] || 0) + count;
-    } else if (candidates.length > 1) {
-      result.ambiguous.push({
-        sourceName,
-        candidateEntryIds: candidates.map(option => option.entryId)
+
+    // Composite catalogue choices can expose the same linked item more than
+    // once. Their link-level min/max constraints distinguish alternatives such
+    // as one Plaguespurt gauntlet versus two. Only use quantity to disambiguate
+    // when several candidates exist: for a squad-level quantity, a unique
+    // option is counted across all models in the group, not per model.
+    let quantityDisambiguated = false;
+    if (candidates.length > 1) {
+      const quantityMatches = candidates.filter(option => {
+        const constraints = (option.linkConstraints || []).filter(constraint =>
+          constraint.field === "selections" &&
+          constraint.scope === "parent" &&
+          ["min","max"].includes(constraint.type) &&
+          Number.isFinite(constraint.value)
+        );
+        return constraints.length > 0 && constraints.every(constraint =>
+          constraint.type === "min"
+            ? request.count >= constraint.value
+            : request.count <= constraint.value
+        );
       });
-    } else {
-      result.unmatched.push(sourceName);
+      if (quantityMatches.length === 1) {
+        candidates = quantityMatches;
+        quantityDisambiguated = true;
+      }
+    }
+
+    request.candidates = candidates;
+    request.quantityDisambiguated = quantityDisambiguated;
+  }
+
+  // Once a quantity uniquely identifies a composite parent option in a group,
+  // use the same parent for its companion linked selections (e.g. Manreaper
+  // alongside the double Plaguespurt gauntlet).
+  const parentLocks = new Map();
+  for (const request of requestedByTarget.values()) {
+    if (!request.quantityDisambiguated || request.candidates.length !== 1) continue;
+    const option = request.candidates[0];
+    if (!option.entryGroupId || !option.parentOptionId) continue;
+    const existing = parentLocks.get(option.entryGroupId);
+    if (!existing) parentLocks.set(option.entryGroupId,option.parentOptionId);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    if (request.candidates.length > 1) {
+      request.candidates = request.candidates.filter(option => {
+        const lockedParent = parentLocks.get(option.entryGroupId);
+        return !lockedParent || option.parentOptionId === lockedParent;
+      });
     }
   }
+
+  for (const request of requestedByTarget.values()) {
+    if (request.candidates.length === 1) {
+      const option = request.candidates[0];
+      for (const {item,sourceName} of request.items) {
+        const count = item.count === undefined ? 1 : Number(item.count);
+        result.matches.push({ sourceName, option, count });
+        if (!result.selectedOptionIds.includes(option.entryId)) {
+          result.selectedOptionIds.push(option.entryId);
+        }
+        result.selectedOptionCounts[option.entryId] =
+          (result.selectedOptionCounts[option.entryId] || 0) + count;
+      }
+    } else if (request.candidates.length > 1) {
+      for (const {sourceName} of request.items) {
+        result.ambiguous.push({
+          sourceName,
+          candidateEntryIds: request.candidates.map(option => option.entryId)
+        });
+      }
+    } else {
+      for (const {sourceName} of request.items) result.unmatched.push(sourceName);
+    }
+  }
+
   return result;
 }
 
