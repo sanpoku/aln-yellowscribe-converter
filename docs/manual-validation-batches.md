@@ -8,9 +8,10 @@ Le convertisseur reste libre de traiter des listes de toute taille : la règle d
 
 | Unité | État | Remarque |
 |---|---|---|
-| Plague Marines | Validée | Champion, armes spéciales et équipements mixtes |
-| Deathshroud Terminators | Validée | Champion et choix composite à deux Plaguespurt gauntlets |
-| Foetid Bloat-Drone with Heavy Blight Launcher | Validée | Véhicule, Heavy Blight Launcher et Plague probe |
+| Plague Marines | Validée | YellowScribe et TTS, Champion et armes spéciales |
+| Deathshroud Terminators | Validée | YellowScribe et TTS, Champion et choix composite à deux Plaguespurt gauntlets |
+| Foetid Bloat-Drone with Heavy Blight Launcher | Validée | YellowScribe et TTS, véhicule, Heavy Blight Launcher et Plague probe |
+| Lot 01 — Poxwalkers, Chaos Spawn, Plagueburst Crawler, Chaos Rhino, Biologus Putrifier | Validé visuellement | Captures utilisateur : cinq entrées prévues reconnues dans YellowScribe et modèles générés dans TTS |
 
 ## Lot 01 — cinq entrées à tester ensemble
 
@@ -86,13 +87,21 @@ Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance compl
 
 Dans YellowScribe, vérifie les cinq fiches, les équipements et le profil du Biologus. Dans TTS, vérifie la génération des 10 Poxwalkers, des 2 Chaos Spawn, du Plagueburst Crawler, du Rhino et du Biologus Putrifier, soit 15 modèles/véhicules au total.
 
-Le lot est validé uniquement lorsque :
-- les cinq entrées sont présentes dans YellowScribe ;
-- les quantités et équipements correspondent au tableau ;
-- les 15 modèles/véhicules sont générés dans TTS ;
-- les profils des armes du Biologus sont visibles.
+### Résultat réel du premier passage — captures du 22 décembre 2026
 
-En cas d'échec, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+Les captures envoyées montrent les cinq entrées du lot 01 dans YellowScribe avec les équipements attendus, ainsi que leur génération visuelle dans Tabletop Simulator. Le Foetid Bloat-Drone apparaît également dans cette conversion comme **unité témoin supplémentaire déjà validée** ; il ne fait pas partie des cinq entrées du lot. La conversion contient donc six entrées ALN, 16 modèles/véhicules au total, dont les 15 attendus pour le lot 01.
+
+Éléments visibles et conformes :
+- Biologus Putrifier : Hyper blight grenades, Injector pistol, Plague knives.
+- Chaos Rhino : Armoured tracks, 2 Combi-bolters, Havoc launcher.
+- Poxwalkers : 10 modèles, 10 Improvised weapons.
+- Chaos Spawn : 2 modèles, Hideous mutations.
+- Plagueburst Crawler : Armoured tracks, Plagueburst mortar, 2 Entropy cannons, Heavy slugger.
+- Foetid Bloat-Drone témoin : Heavy blight launcher et Plague probe.
+
+Le **test d'importation YellowScribe et de génération visuelle TTS du lot 01 est validé**. Les captures générales ne montrent toutefois pas toutes les fiches de caractéristiques individuelles dans TTS ; ce niveau de vérification des profils d'armes n'est pas revendiqué comme effectué pour chacune des cinq unités.
+
+En cas d'échec lors des prochains lots, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
 
 ## Lot 02 — à préparer après validation du lot 01
 
