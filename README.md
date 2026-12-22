@@ -111,6 +111,16 @@ Required catalogue groups with a declared `defaultSelectionEntryId` now receive 
 Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loadout, the regular Deathshroud Terminator's standard linked weapons, and the French ALN card structure with a named Champion plus two ordinary Terminators. A further end-to-end vehicle fixture uses the public ALN Death Guard card for a Foetid Bloat-Drone with Heavy Blight Launcher, resolves its French equipment labels to the catalogue's Heavy blight launcher and Plague probe, and writes both weapon profiles plus the Vehicle category into a ROSZ archive. Another end-to-end fixture covers a Plagueburst Crawler using the three separate wargear groups, the Armoured tracks + Plagueburst mortar composite choice, the quantity-constrained 2x Entropy cannon option, and the Heavy slugger; it checks all four weapon profiles, vehicle characteristics, category and points in the generated ROSZ. A ten-model Poxwalker fixture also checks the unit/model group boundary, the ten-count Improvised weapon allocation, infantry category and one weapon per model in the generated roster. These are automated fixture tests; they do not replace the required YellowScribe and Tabletop Simulator checks on the live catalogue data.
 
 
+## Manual validation in batches of five
+
+Manual YellowScribe / Tabletop Simulator checks are organized in batches of five ALN roster entries, so one user test validates five units in a single conversion. The converter itself is not restricted to five units.
+
+- Completed manually: Plague Marines, Deathshroud Terminators, Foetid Bloat-Drone with Heavy Blight Launcher.
+- Next manual batch: Poxwalkers, Chaos Spawn, Plagueburst Crawler, two Chaos Rhinos (one ALN `[2X]` entry), and a Biologus Putrifier with Rejuvenating Swarm.
+- The next batch is described with exact French-to-catalogue aliases and expected equipment in [docs/manual-validation-batches.md](docs/manual-validation-batches.md).
+
+A batch is considered complete only after the five entries resolve in ArmyBridge, YellowScribe accepts the ROSZ, and the expected miniatures and weapons are present in Tabletop Simulator. Automated tests alone do not mark a manual batch as complete.
+
 ## Experimental universal catalogue API (not deployed)
 
 A separate API path now accepts a user-supplied ZIP containing one 11th-edition faction `.cat` file, its optional library `.cat` files, and the matching `.gst` game-system file. The archive is inspected in memory and is never extracted to the server filesystem. The loader rejects multiple root catalogues, mismatched game systems, and non-11th-edition system IDs.
