@@ -269,3 +269,281 @@ test("resolver splits mixed exclusive Plague Marine wargear into per-loadout mod
     }
   ]);
 });
+
+
+test("Deathshroud Terminators resolve Champion double-gauntlet composite wargear and two regular Terminators", () => {
+  const champ = {
+    name: "Deathshroud Champion",
+    entryId: "deathshroud-link::deathshroud-unit::models::champion",
+    from: "group",
+    entryGroupId: "deathshroud-models",
+    group: "Models",
+    entryGroupConstraints: [
+      { field: "selections", scope: "parent", type: "min", value: 3 },
+      { field: "selections", scope: "parent", type: "max", value: 6 }
+    ],
+    profiles: [],
+    categoryLinks: [],
+    constraints: [],
+    directOptions: [],
+    selectionGroups: [
+      {
+        id: "champ-wargear-1",
+        name: "Wargear 1",
+        constraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ],
+        options: [{
+          name: "Icon of Despair (Aura)",
+          entryId: "champ-icon",
+          entryGroupId: "champ-wargear-1",
+          parentOptionName: "Icon of Despair (Aura)",
+          parentOptionId: "champ-icon-parent",
+          linkConstraints: [
+            { field: "selections", scope: "parent", type: "min", value: 1 },
+            { field: "selections", scope: "parent", type: "max", value: 1 }
+          ]
+        }],
+        selectionGroups: []
+      },
+      {
+        id: "champ-wargear-2",
+        name: "Wargear 2",
+        constraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ],
+        options: [
+          {
+            name: "Manreaper",
+            entryId: "champ-manreaper-one",
+            entryGroupId: "champ-wargear-2",
+            parentOptionName: "Manreaper, Plaguespurt gauntlet",
+            parentOptionId: "champ-one-gauntlet-choice",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Plaguespurt gauntlet",
+            entryId: "champ-gauntlet-one",
+            entryGroupId: "champ-wargear-2",
+            parentOptionName: "Manreaper, Plaguespurt gauntlet",
+            parentOptionId: "champ-one-gauntlet-choice",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Manreaper",
+            entryId: "champ-manreaper-two",
+            entryGroupId: "champ-wargear-2",
+            parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
+            parentOptionId: "champ-two-gauntlets-choice",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 1 },
+              { field: "selections", scope: "parent", type: "max", value: 1 }
+            ]
+          },
+          {
+            name: "Plaguespurt gauntlet",
+            entryId: "champ-gauntlet-two",
+            entryGroupId: "champ-wargear-2",
+            parentOptionName: "Manreaper, 2x Plaguespurt gauntlet",
+            parentOptionId: "champ-two-gauntlets-choice",
+            linkConstraints: [
+              { field: "selections", scope: "parent", type: "min", value: 2 },
+              { field: "selections", scope: "parent", type: "max", value: 2 }
+            ]
+          }
+        ],
+        selectionGroups: []
+      }
+    ]
+  };
+
+  const terminator = {
+    name: "Deathshroud Terminator",
+    entryId: "deathshroud-link::deathshroud-unit::models::terminator",
+    from: "group",
+    entryGroupId: "deathshroud-models",
+    group: "Models",
+    entryGroupConstraints: champ.entryGroupConstraints,
+    profiles: [],
+    categoryLinks: [],
+    constraints: [],
+    directOptions: [],
+    selectionGroups: [{
+      id: "terminator-wargear",
+      name: "Wargear 3",
+      constraints: [
+        { field: "selections", scope: "parent", type: "min", value: 1 },
+        { field: "selections", scope: "parent", type: "max", value: 1 }
+      ],
+      options: [
+        {
+          name: "Manreaper",
+          entryId: "terminator-manreaper",
+          entryGroupId: "terminator-wargear",
+          parentOptionName: "Manreaper, Plaguespurt gauntlet",
+          parentOptionId: "terminator-standard-choice",
+          linkConstraints: [
+            { field: "selections", scope: "parent", type: "min", value: 1 },
+            { field: "selections", scope: "parent", type: "max", value: 1 }
+          ]
+        },
+        {
+          name: "Plaguespurt gauntlet",
+          entryId: "terminator-gauntlet",
+          entryGroupId: "terminator-wargear",
+          parentOptionName: "Manreaper, Plaguespurt gauntlet",
+          parentOptionId: "terminator-standard-choice",
+          linkConstraints: [
+            { field: "selections", scope: "parent", type: "min", value: 1 },
+            { field: "selections", scope: "parent", type: "max", value: 1 }
+          ]
+        }
+      ],
+      selectionGroups: []
+    }]
+  };
+
+  const unitEntry = {
+    id: "deathshroud-unit",
+    name: "Deathshroud Terminators",
+    type: "unit",
+    profiles: [],
+    categoryLinks: [],
+    selectionEntries: [],
+    selectionEntryGroups: [{
+      id: "deathshroud-models",
+      name: "Models",
+      constraints: [
+        { field: "selections", scope: "parent", type: "min", value: 3 },
+        { field: "selections", scope: "parent", type: "max", value: 6 }
+      ],
+      selectionEntries: [],
+      selectionEntryGroups: []
+    }]
+  };
+  const pack = {
+    rootCatalogue: {
+      id: "death-guard-root",
+      name: "Chaos - Death Guard",
+      entryLinks: [{
+        id: "deathshroud-link",
+        name: "Deathshroud Terminators",
+        targetId: "deathshroud-unit"
+      }]
+    },
+    catalogues: [{
+      sharedSelectionEntries: [unitEntry],
+      selectionEntries: []
+    }],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+  // Resolve the actual unit entry and then supply the catalogue model tree as
+  // a parsed pack would, keeping this regression focused on equipment mapping.
+  const data = {
+    units: [{
+      name: "Terminators du Linceul",
+      sourceName: "Terminators du Linceul",
+      models: 3,
+      points: 160,
+      modelBreakdown: [
+        { name: "Champion du Linceul", count: 1 },
+        { name: "Terminators du Linceul", count: 2 }
+      ],
+      equipmentItems: [
+        { name: "Gantelet Gicle-peste", count: 2 },
+        { name: "Faucheuse d'Hommes", count: 2 }
+      ],
+      modelEquipment: [{
+        modelName: "Champion du Linceul",
+        items: [
+          { name: "Gantelet Gicle-peste", count: 1 },
+          { name: "Gantelet Gicle-peste supplémentaire", count: 1 },
+          { name: "Faucheuse d'Hommes", count: 1 },
+          { name: "Icône du Désespoir (Aura)", count: 1 }
+        ]
+      }],
+      weapons: [],
+      abilities: ["Garde Silencieuse", "La Mort Approche", "Bienfait de Nurgle (Aura)", "Frappe en Profondeur"],
+      enhancements: [],
+      isWarlord: false
+    }]
+  };
+  // The models are returned by resolveModelEntries in the production path.
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const original = pack.catalogues[0].sharedSelectionEntries;
+  unitEntry.selectionEntryGroups[0].selectionEntries = [];
+  pack.catalogues[0].sharedSelectionEntries[0] = {
+    ...unitEntry,
+    selectionEntryGroups: [{
+      ...unitEntry.selectionEntryGroups[0],
+      selectionEntries: [],
+      // Inject the exact resolved model records that the XML resolver would
+      // return for these two catalogue entries.
+      selectionEntryGroups: []
+    }]
+  };
+  const resolvedEntry = resolveTopLevelEntry(pack.rootCatalogue,pack.catalogues,"Deathshroud Terminators");
+  assert.ok(resolvedEntry);
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+  const customPack = {
+    ...pack,
+    catalogues: [{
+      sharedSelectionEntries: [{
+        ...unitEntry,
+        selectionEntryGroups: [{
+          id: "deathshroud-models",
+          name: "Models",
+          constraints: champ.entryGroupConstraints,
+          selectionEntries: [],
+          selectionEntryGroups: []
+        }]
+      }]
+    }]
+  };
+  const resolution = resolveAlnModelLoadout([champ,terminator],data.units[0],{
+    modelAliases: {
+      "Champion du Linceul": "Deathshroud Champion",
+      "Terminators du Linceul": "Deathshroud Terminator"
+    },
+    equipmentAliases: {
+      "Gantelet Gicle-peste": "Plaguespurt gauntlet",
+      "Gantelet Gicle-peste supplémentaire": "Plaguespurt gauntlet",
+      "Faucheuse d'Hommes": "Manreaper",
+      "Icône du Désespoir (Aura)": "Icon of Despair (Aura)"
+    }
+  });
+  assert.equal(resolution.ready,true);
+  assert.deepEqual(resolution.warnings,[]);
+  assert.deepEqual(resolution.models.map(record => ({
+    name:record.model.name,
+    count:record.number,
+    options:record.selectedOptionCounts
+  })),[
+    {
+      name:"Deathshroud Champion",
+      count:1,
+      options:{
+        "champ-icon":1,
+        "champ-manreaper-two":1,
+        "champ-gauntlet-two":2
+      }
+    },
+    {
+      name:"Deathshroud Terminator",
+      count:2,
+      options:{
+        "terminator-manreaper":2,
+        "terminator-gauntlet":2
+      }
+    }
+  ]);
+});
