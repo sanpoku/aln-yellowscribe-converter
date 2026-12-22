@@ -738,3 +738,110 @@ test("top-level catalogue name matching normalizes ALN case and punctuation and 
   };
   assert.equal(resolveTopLevelEntry(ambiguousRoot,[], "Myphitic Blight Haulers"),null);
 });
+
+
+test("single-model Rhino equipment lines aggregate into the matching 2x Combi-bolter plus Havoc launcher composite", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const track = {
+    name:"Armoured tracks",
+    entryId:"rhino::tracks",
+    entryGroupId:"rhino::wargear-1",
+    parentOptionId:"tracks-choice",
+    parentOptionName:"Armoured tracks",
+    number:1
+  };
+  const wargearTwo = {
+    id:"rhino-wargear-2",
+    name:"Wargear 2",
+    constraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:1}
+    ],
+    options:[
+      {
+        name:"Combi-bolter",entryId:"rhino::one-combi",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"one-combi-havoc",parentOptionName:"Combi-bolter, Havoc launcher",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
+      },
+      {
+        name:"Havoc launcher",entryId:"rhino::one-havoc",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"one-combi-havoc",parentOptionName:"Combi-bolter, Havoc launcher",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
+      },
+      {
+        name:"Combi-bolter",entryId:"rhino::two-combi",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"two-combi-havoc",parentOptionName:"2x Combi-bolter, Havoc launcher",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:2},{field:"selections",scope:"parent",type:"max",value:2}]
+      },
+      {
+        name:"Havoc launcher",entryId:"rhino::two-havoc",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"two-combi-havoc",parentOptionName:"2x Combi-bolter, Havoc launcher",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
+      },
+      {
+        name:"Combi-bolter",entryId:"rhino::default-combi",entryGroupId:"rhino-wargear-2",
+        parentOptionId:"single-combi",parentOptionName:"Combi-bolter",
+        linkConstraints:[{field:"selections",scope:"parent",type:"min",value:1},{field:"selections",scope:"parent",type:"max",value:1}]
+      }
+    ],
+    selectionGroups:[]
+  };
+  const model = {
+    name:"Chaos Rhino",
+    entryId:"rhino-model",
+    from:"entry",
+    profiles:[],
+    categoryLinks:[],
+    constraints:[],
+    directOptions:[track],
+    selectionGroups:[
+      {
+        id:"rhino-wargear-1",
+        name:"Wargear 1",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ],
+        options:[track],
+        selectionGroups:[]
+      },
+      wargearTwo
+    ]
+  };
+  const unit = {
+    name:"Rhino du Chaos",
+    models:1,
+    equipmentItems:[
+      {name:"Combi-Bolter de la Peste",count:1},
+      {name:"Combi-Bolter de la Peste additionnel",count:1},
+      {name:"Lanceur Havoc",count:1},
+      {name:"Chenilles blindées",count:1}
+    ],
+    modelBreakdown:[],
+    modelEquipment:[],
+    weapons:[]
+  };
+  const result = resolveAlnModelLoadout([model],unit,{
+    equipmentAliases:{
+      "Combi-Bolter de la Peste":"Combi-bolter",
+      "Combi-Bolter de la Peste additionnel":"Combi-bolter",
+      "Lanceur Havoc":"Havoc launcher",
+      "Chenilles blindées":"Armoured tracks"
+    }
+  });
+  assert.equal(result.ready,true,JSON.stringify({
+    warnings:result.warnings,
+    unresolvedModels:result.unresolvedModels,
+    unmatchedEquipment:result.unmatchedEquipment,
+    ambiguousEquipment:result.ambiguousEquipment
+  },null,2));
+  assert.deepEqual(result.warnings,[]);
+  assert.deepEqual(result.unmatchedEquipment,[]);
+  assert.deepEqual(result.ambiguousEquipment,[]);
+  assert.equal(result.models.length,1);
+  assert.deepEqual(result.models[0].selectedOptionCounts,{
+    "rhino::tracks":1,
+    "rhino::two-combi":2,
+    "rhino::two-havoc":1
+  });
+});
