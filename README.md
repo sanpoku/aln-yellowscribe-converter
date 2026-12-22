@@ -91,7 +91,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **35/35**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **52/52**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
@@ -102,6 +102,12 @@ This supports compositions such as a Plague Marine squad split into a Champion, 
 ### ALN equipment profile matching across languages
 
 The resolver can now use the ALN weapon profile (range, attacks, hit value, strength, AP and damage) to identify an English catalogue wargear option when the ALN equipment label differs. This is an exact characteristic match, not fuzzy text matching. When several catalogue options have identical profiles, the resolver reports ambiguity and refuses to choose. Explicit equipment-to-profile aliases are supported for cases where an ALN equipment line uses a singular/plural or descriptive label that differs from its weapon-table heading.
+
+### Composite wargear options and mixed model equipment
+
+The resolver now retains quantity constraints attached to nested catalogue entry links. When several composite options contain the same linked equipment, aggregated ALN quantities can distinguish the correct parent option (for example, one versus two Plaguespurt gauntlets) and associate its companion weapon with the same parent selection. Equipment links belonging to one composite option are counted as one choice for mutually exclusive wargear groups. Mixed choices for the same model type can still be split into separate model selections when their quantities account for the full model group.
+
+Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loadout, the regular Deathshroud Terminator's standard linked weapons, and the French ALN card structure with a named Champion plus two ordinary Terminators. These are automated fixture tests; they do not replace the required YellowScribe and Tabletop Simulator checks on the live catalogue data.
 
 
 ## Experimental universal catalogue API (not deployed)
