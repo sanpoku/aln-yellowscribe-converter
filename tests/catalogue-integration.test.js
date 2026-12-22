@@ -1322,13 +1322,13 @@ test("complete Lot 01 Death Guard roster resolves against the pinned catalogue a
   const roster = zip.file("Death_Guard_Lot_01.ros");
   assert.ok(roster);
   const xml = await roster.async("string");
-  const modelSelections = [...xml.matchAll(/<selection\\b([^>]*)>/g)]
+  const modelSelections = [...xml.matchAll(/<selection\b([^>]*)>/g)]
     .map(match => match[1])
-    .filter(attributes => /\\btype="model"/.test(attributes));
+    .filter(attributes => /\btype="model"/.test(attributes));
   assert.equal(modelSelections.length, 5);
   assert.equal(
     modelSelections.reduce((sum, attributes) => {
-      const match = attributes.match(/\\bnumber="(\\d+)"/);
+      const match = attributes.match(/\bnumber="(\d+)"/);
       return sum + Number(match?.[1] || 0);
     }, 0),
     15
