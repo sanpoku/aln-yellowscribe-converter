@@ -1075,6 +1075,28 @@ test("Blightlord Terminators resolve ALN Plague combi-bolter and Bubotique blade
             {field:"selections",scope:"parent",type:"min",value:1},
             {field:"selections",scope:"parent",type:"max",value:1}
           ]
+        },
+        {
+          name:"Bubotic blade",
+          entryId:"blightlord::standard-bubotic-plague",
+          entryGroupId:"blightlord::terminator-wargear-3",
+          parentOptionId:"blightlord::standard-plague-bundle",
+          parentOptionName:"Bubotic blade, Plague spewer",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Plague spewer",
+          entryId:"blightlord::standard-plague-spewer",
+          entryGroupId:"blightlord::terminator-wargear-3",
+          parentOptionId:"blightlord::standard-plague-bundle",
+          parentOptionName:"Bubotic blade, Plague spewer",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
         }
       ],
       selectionGroups:[]
