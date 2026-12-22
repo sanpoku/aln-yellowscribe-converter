@@ -91,7 +91,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **61/61**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline now runs `npm audit` on each push and pull request. The current dependency overrides pin the vulnerable parser/selector transitives to fixed release lines (`parse5` 8.1.1+, its matching adapter/parser stream, and `css-what` 8.1.0+). The latest CI audit reports **0 known vulnerabilities** and the test suite passes **64/64**. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
