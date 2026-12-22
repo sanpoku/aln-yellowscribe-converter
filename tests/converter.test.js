@@ -1506,3 +1506,60 @@ test("ALN equipment profile aliases bridge different singular/plural French labe
   assert.equal(loadout.ready,true);
   assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::marine::knives":9});
 });
+
+
+test("Deathshroud ALN card separates the Champion and preserves the double-gauntlet loadout", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Terminators du Linceul (3)</span></div>
+        <div class="cout">160</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>7</td><td>2+/4++</td><td>4</td><td>6+</td><td>1</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Gantelet Gicle-peste</td><td>12</td><td>D6</td><td>N/A</td><td>3</td><td>0</td><td>1</td><td>Anti-Infanterie 4+, Torrent</td></tr>
+            <tr class="line"><td class="libelle">Faucheuse d'Hommes - Frappe</td><td>Mêlée</td><td>4</td><td>2+</td><td>8</td><td>-2</td><td>2</td><td>Touches Fatales</td></tr>
+            <tr class="line"><td class="libelle">Faucheuse d'Hommes - Balayage</td><td>Mêlée</td><td>8</td><td>3+</td><td>4</td><td>-1</td><td>1</td><td>Touches Fatales</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Gantelet Gicle-peste (2), Faucheuse d'Hommes (2)<br/>
+          <i>Aptitudes</i> : Garde Silencieuse, La Mort Approche, Bienfait de Nurgle (Aura), Frappe en Profondeur<br/>
+          <i>Mots-clés</i> : Chaos, Infanterie, Nurgle, Terminator, Terminators du Linceul<br/>
+          <i>Mots-clés de faction</i> : Death Guard
+          <div class="figs">
+            <span class="libelle">Champion du Linceul</span>
+            <i>Equipement</i> : Gantelet Gicle-peste, Gantelet Gicle-peste supplémentaire, Faucheuse d'Hommes, Icône du Désespoir (Aura)
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name,"Terminators du Linceul");
+  assert.equal(unit.models,3);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Champion du Linceul",1],
+    ["Terminators du Linceul",2]
+  ]);
+  assert.deepEqual(unit.equipmentItems,[
+    {name:"Gantelet Gicle-peste",count:2},
+    {name:"Faucheuse d'Hommes",count:2}
+  ]);
+  assert.deepEqual(unit.modelEquipment[0],{
+    modelName:"Champion du Linceul",
+    equipment:"Gantelet Gicle-peste, Gantelet Gicle-peste supplémentaire, Faucheuse d'Hommes, Icône du Désespoir (Aura)",
+    items:[
+      {name:"Gantelet Gicle-peste",count:1},
+      {name:"Gantelet Gicle-peste supplémentaire",count:1},
+      {name:"Faucheuse d'Hommes",count:1},
+      {name:"Icône du Désespoir (Aura)",count:1}
+    ]
+  });
+});
