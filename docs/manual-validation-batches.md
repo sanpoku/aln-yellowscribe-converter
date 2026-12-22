@@ -34,10 +34,14 @@ Pour le Rhino, sélectionne **un seul exemplaire** : n'utilise pas l'entrée ALN
 {
   "unitAliases": {
     "Véroleux": "Poxwalkers",
+    "Poxwalkers": "Poxwalkers",
     "Rejeton du Chaos": "Chaos Spawn",
     "Chenillé Crachepeste": "Plagueburst Crawler",
+    "Plague Burst Crawler": "Plagueburst Crawler",
     "Rhino du Chaos": "Chaos Rhino",
-    "Biologus Putréfacteur": "Biologus Putrifier"
+    "Biologus Putréfacteur": "Biologus Putrifier",
+    "Biologus Putrifier": "Biologus Putrifier",
+    "Myphitic Blight-Haulers": "Myphitic Blight-haulers"
   },
   "modelAliases": {
     "Véroleux": "Poxwalker",
