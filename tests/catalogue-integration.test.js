@@ -433,3 +433,353 @@ test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Dro
   assert.ok(!heavySelectionXml.includes("<categories>"));
   assert.ok(!heavySelectionXml.includes("<costs>"));
 });
+
+
+function makePlagueburstCrawlerPack() {
+  const rootXml = `
+    <catalogue id="death-guard-root" name="Chaos - Death Guard" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="false">
+      <entryLinks>
+        <entryLink id="crawler-link" name="Plagueburst Crawler"
+          targetId="crawler-model" type="selectionEntry"/>
+      </entryLinks>
+    </catalogue>`;
+
+  const libraryXml = `
+    <catalogue id="death-guard-library" name="Chaos - Death Guard Library" revision="10602"
+      gameSystemId="${SYSTEM_ID}" library="true">
+      <sharedSelectionEntries>
+        <selectionEntry id="crawler-model" name="Plagueburst Crawler" type="model">
+          <profiles>
+            <profile id="crawler-unit-profile" name="Plagueburst Crawler"
+              typeId="c547-1836-d8a-ff4f" typeName="Unit">
+              <characteristics>
+                <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">10"</characteristic>
+                <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">10</characteristic>
+                <characteristic name="Sv" typeId="450-a17e-9d5e-29da">2+</characteristic>
+                <characteristic name="W" typeId="750a-a2ec-90d3-21fe">12</characteristic>
+                <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                <characteristic name="OC" typeId="bef7-942a-1a23-59f8">3</characteristic>
+                <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">5+</characteristic>
+                <characteristic name="Base" typeId="nr-base-size">Hull</characteristic>
+              </characteristics>
+            </profile>
+            <profile id="crawler-ability-spores" name="Spore-laced Shock Waves"
+              typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+              <characteristics>
+                <characteristic name="Description" typeId="9b8f-694b-e5-b573">When this model selects its targets with Plagueburst mortar weapons, enemy units near the target can be struck by spores.</characteristic>
+              </characteristics>
+            </profile>
+            <profile id="crawler-ability-demise" name="Deadly Demise"
+              typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+              <characteristics>
+                <characteristic name="Description" typeId="9b8f-694b-e5-b573">When this model is destroyed, roll one D6.</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+          <categoryLinks>
+            <categoryLink name="Vehicle" id="crawler-vehicle-link" targetId="vehicle-category" primary="true"/>
+            <categoryLink name="Faction: Death Guard" id="crawler-faction-link" targetId="death-guard-category" primary="false"/>
+          </categoryLinks>
+          <selectionEntryGroups>
+            <selectionEntryGroup id="crawler-wargear-1" name="Wargear 1"
+              defaultSelectionEntryId="crawler-armour-mortar-choice">
+              <constraints>
+                <constraint id="crawler-wg1-min" field="selections" scope="parent" type="min" value="1"/>
+                <constraint id="crawler-wg1-max" field="selections" scope="parent" type="max" value="1"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="crawler-armour-mortar-choice"
+                  name="Armoured tracks, Plagueburst mortar" type="upgrade">
+                  <entryLinks>
+                    <entryLink id="crawler-tracks-link" name="Armoured tracks"
+                      targetId="crawler-tracks" type="selectionEntry">
+                      <constraints>
+                        <constraint id="crawler-tracks-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="crawler-tracks-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                    </entryLink>
+                    <entryLink id="crawler-mortar-link" name="Plagueburst mortar"
+                      targetId="crawler-mortar" type="selectionEntry">
+                      <constraints>
+                        <constraint id="crawler-mortar-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="crawler-mortar-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                    </entryLink>
+                  </entryLinks>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+            <selectionEntryGroup id="crawler-wargear-2" name="Wargear 2"
+              defaultSelectionEntryId="crawler-entropy-choice">
+              <constraints>
+                <constraint id="crawler-wg2-min" field="selections" scope="parent" type="min" value="1"/>
+                <constraint id="crawler-wg2-max" field="selections" scope="parent" type="max" value="1"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="crawler-entropy-choice" name="2x Entropy cannon" type="upgrade">
+                  <entryLinks>
+                    <entryLink id="crawler-entropy-link" name="Entropy cannon"
+                      targetId="crawler-entropy" type="selectionEntry">
+                      <constraints>
+                        <constraint id="crawler-entropy-min" field="selections" scope="parent" type="min" value="2"/>
+                        <constraint id="crawler-entropy-max" field="selections" scope="parent" type="max" value="2"/>
+                      </constraints>
+                    </entryLink>
+                  </entryLinks>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+            <selectionEntryGroup id="crawler-wargear-3" name="Wargear 3"
+              defaultSelectionEntryId="crawler-heavy-choice">
+              <constraints>
+                <constraint id="crawler-wg3-min" field="selections" scope="parent" type="min" value="1"/>
+                <constraint id="crawler-wg3-max" field="selections" scope="parent" type="max" value="1"/>
+              </constraints>
+              <selectionEntries>
+                <selectionEntry id="crawler-heavy-choice" name="Heavy slugger" type="upgrade">
+                  <entryLinks>
+                    <entryLink id="crawler-heavy-link" name="Heavy slugger"
+                      targetId="crawler-heavy-slugger" type="selectionEntry">
+                      <constraints>
+                        <constraint id="crawler-heavy-min" field="selections" scope="parent" type="min" value="1"/>
+                        <constraint id="crawler-heavy-max" field="selections" scope="parent" type="max" value="1"/>
+                      </constraints>
+                    </entryLink>
+                  </entryLinks>
+                </selectionEntry>
+              </selectionEntries>
+            </selectionEntryGroup>
+          </selectionEntryGroups>
+        </selectionEntry>
+        <selectionEntry id="crawler-tracks" name="Armoured tracks" type="upgrade">
+          <profiles>
+            <profile id="crawler-tracks-profile" name="Armoured tracks"
+              typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+                <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+                <characteristic name="WS" typeId="95d1-95f-45b4-11d6">4+</characteristic>
+                <characteristic name="S" typeId="ab33-d393-96ce-ccba">6</characteristic>
+                <characteristic name="AP" typeId="41a0-1301-112a-e2f2">0</characteristic>
+                <characteristic name="D" typeId="3254-9fe6-d824-513e">1</characteristic>
+                <characteristic name="Keywords" typeId="893f-9000-ccf7-648e"></characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+        <selectionEntry id="crawler-mortar" name="Plagueburst mortar" type="upgrade">
+          <profiles>
+            <profile id="crawler-mortar-profile" name="Plagueburst mortar"
+              typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="9896-9419-16a1-92fc">48"</characteristic>
+                <characteristic name="A" typeId="3bb-c35f-f54-fb08">D6+3</characteristic>
+                <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+                <characteristic name="S" typeId="2229-f494-25db-c5d3">8</characteristic>
+                <characteristic name="AP" typeId="9ead-8a10-520-de15">-1</characteristic>
+                <characteristic name="D" typeId="a354-c1c8-a745-f9e3">2</characteristic>
+                <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast, Indirect Fire, Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+        <selectionEntry id="crawler-entropy" name="Entropy cannon" type="upgrade">
+          <profiles>
+            <profile id="crawler-entropy-profile" name="Entropy cannon"
+              typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+                <characteristic name="A" typeId="3bb-c35f-f54-fb08">1</characteristic>
+                <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+                <characteristic name="S" typeId="2229-f494-25db-c5d3">10</characteristic>
+                <characteristic name="AP" typeId="9ead-8a10-520-de15">-3</characteristic>
+                <characteristic name="D" typeId="a354-c1c8-a745-f9e3">D6+1</characteristic>
+                <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+        <selectionEntry id="crawler-heavy-slugger" name="Heavy slugger" type="upgrade">
+          <profiles>
+            <profile id="crawler-heavy-profile" name="Heavy slugger"
+              typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+              <characteristics>
+                <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+                <characteristic name="A" typeId="3bb-c35f-f54-fb08">4</characteristic>
+                <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+                <characteristic name="S" typeId="2229-f494-25db-c5d3">5</characteristic>
+                <characteristic name="AP" typeId="9ead-8a10-520-de15">-1</characteristic>
+                <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+                <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Lethal Hits</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
+        </selectionEntry>
+      </sharedSelectionEntries>
+    </catalogue>`;
+
+  const gameSystemXml = `
+    <gameSystem id="${SYSTEM_ID}" name="Warhammer 40,000 11th Edition" revision="10602">
+      <costTypes><costType id="51b2-306e-1021-d207" name="pts" hidden="false"/></costTypes>
+      <profileTypes>
+        <profileType id="c547-1836-d8a-ff4f" name="Unit">
+          <characteristicTypes>
+            <characteristicType id="e703-ecb6-5ce7-aec1" name="M"/>
+            <characteristicType id="d29d-cf75-fc2d-34a4" name="T"/>
+            <characteristicType id="450-a17e-9d5e-29da" name="Sv"/>
+            <characteristicType id="750a-a2ec-90d3-21fe" name="W"/>
+            <characteristicType id="58d2-b879-49c7-43bc" name="LD"/>
+            <characteristicType id="bef7-942a-1a23-59f8" name="OC"/>
+            <characteristicType id="55a7-5b54-c60d-11dc" name="InSv"/>
+            <characteristicType id="nr-base-size" name="Base"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="f77d-b953-8fa4-b762" name="Ranged Weapons">
+          <characteristicTypes>
+            <characteristicType id="9896-9419-16a1-92fc" name="Range"/>
+            <characteristicType id="3bb-c35f-f54-fb08" name="A"/>
+            <characteristicType id="94d-8a98-cf90-183e" name="BS"/>
+            <characteristicType id="2229-f494-25db-c5d3" name="S"/>
+            <characteristicType id="9ead-8a10-520-de15" name="AP"/>
+            <characteristicType id="a354-c1c8-a745-f9e3" name="D"/>
+            <characteristicType id="7f1b-8591-2fcf-d01c" name="Keywords"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="8a40-4aaa-c780-9046" name="Melee Weapons">
+          <characteristicTypes>
+            <characteristicType id="914c-b413-91e3-a132" name="Range"/>
+            <characteristicType id="2337-daa1-6682-b110" name="A"/>
+            <characteristicType id="95d1-95f-45b4-11d6" name="WS"/>
+            <characteristicType id="ab33-d393-96ce-ccba" name="S"/>
+            <characteristicType id="41a0-1301-112a-e2f2" name="AP"/>
+            <characteristicType id="3254-9fe6-d824-513e" name="D"/>
+            <characteristicType id="893f-9000-ccf7-648e" name="Keywords"/>
+          </characteristicTypes>
+        </profileType>
+        <profileType id="9cc3-6d83-4dd3-9b64" name="Abilities">
+          <characteristicTypes><characteristicType id="9b8f-694b-e5-b573" name="Description"/></characteristicTypes>
+        </profileType>
+      </profileTypes>
+      <categoryEntries>
+        <categoryEntry id="vehicle-category" name="Vehicle" hidden="false"/>
+        <categoryEntry id="death-guard-category" name="Faction: Death Guard" hidden="false"/>
+      </categoryEntries>
+      <forceEntries><forceEntry id="bb9d-299a-ed60-2d8a" name="Army Roster"/></forceEntries>
+    </gameSystem>`;
+
+  return parseCataloguePack({ rootXml, libraryXmls:[libraryXml], gameSystemXml });
+}
+
+function makePlagueburstCrawlerAlnHtml() {
+  return `
+    <html>
+      <head><title>Death Guard : Test Plagueburst Crawler</title></head>
+      <body>
+        <table><tr><td>
+          <p class="nom">Chenillé Crachepeste</p>
+          <p class="cout">185</p>
+          <div class="profils">
+            <div class="cont-profil type-profil-1">
+              <table class="profil">
+                <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+                <tr class="line"><td>10</td><td>10</td><td>2+/5++</td><td>12</td><td>6+</td><td>3</td><td></td></tr>
+              </table>
+            </div>
+            <div class="cont-profil type-profil-4">
+              <table class="profil">
+                <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+                <tr class="line"><td>Canon Entropie</td><td>36</td><td>1</td><td>3+</td><td>10</td><td>-3</td><td>D6+1</td><td>Touches Fatales</td></tr>
+                <tr class="line"><td>Mortier Crachepeste</td><td>48</td><td>D6+3</td><td>3+</td><td>8</td><td>-1</td><td>2</td><td>Déflagration, Tir Indirect, Touches Fatales</td></tr>
+                <tr class="line"><td>Sulfateuse</td><td>36</td><td>4</td><td>3+</td><td>5</td><td>-1</td><td>1</td><td>Touches Fatales</td></tr>
+                <tr class="line"><td>Chenilles blindées</td><td>Mêlée</td><td>3</td><td>4+</td><td>6</td><td>0</td><td>1</td><td></td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="options">
+            <p>Equipement : Canon Entropie (2), Mortier Crachepeste, Sulfateuse, Chenilles blindées</p>
+            <p>Aptitudes : Ondes de Choc Mêlées de Spores, Destruction Néfaste, Bienfait de Nurgle (Aura)</p>
+            <p>Mots-clés : Chaos, Châssis, Chenillé Crache-peste, Démon, Nurgle, Véhicule</p>
+            <p>Mots-clés de faction : Death Guard</p>
+          </div>
+        </td></tr></table>
+      </body>
+    </html>`;
+}
+
+test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three wargear groups, composite twin Entropy cannons and all weapon profiles", async () => {
+  const pack = makePlagueburstCrawlerPack();
+  const data = extractAlnListJson(makePlagueburstCrawlerAlnHtml());
+
+  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.points,185);
+  assert.equal(data.units.length,1);
+  assert.equal(data.units[0].name,"Chenillé Crachepeste");
+  assert.equal(data.units[0].models,1);
+  assert.deepEqual(data.units[0].equipmentItems,[
+    {name:"Canon Entropie",count:2},
+    {name:"Mortier Crachepeste",count:1},
+    {name:"Sulfateuse",count:1},
+    {name:"Chenilles blindées",count:1}
+  ]);
+  assert.equal(data.units[0].stats.T,10);
+  assert.equal(data.units[0].stats.W,12);
+  assert.equal(data.units[0].stats.InvSv,"5++");
+  assert.deepEqual(data.units[0].weapons.map(w=>w.name),[
+    "Canon Entropie",
+    "Mortier Crachepeste",
+    "Sulfateuse",
+    "Chenilles blindées"
+  ]);
+
+  const config = {
+    unitAliases:{"Chenillé Crachepeste":"Plagueburst Crawler"},
+    modelAliases:{"Chenillé Crachepeste":"Plagueburst Crawler"},
+    equipmentAliases:{
+      "Canon Entropie":"Entropy cannon",
+      "Mortier Crachepeste":"Plagueburst mortar",
+      "Sulfateuse":"Heavy slugger",
+      "Chenilles blindées":"Armoured tracks"
+    }
+  };
+  const resolution = resolveAlnCatalogueUnits(data,pack,config);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.issues));
+  assert.deepEqual(resolution.reports[0].models.map(model=>({
+    name:model.name,
+    count:model.count,
+    equipment:model.equipment.map(item=>({name:item.name,count:item.count}))
+  })),[{
+    name:"Plagueburst Crawler",
+    count:1,
+    equipment:[
+      {name:"Armoured tracks",count:1},
+      {name:"Plagueburst mortar",count:1},
+      {name:"Entropy cannon",count:2},
+      {name:"Heavy slugger",count:1}
+    ]
+  }]);
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title:data.title,
+    units:resolution.resolvedUnits
+  });
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const roster = opened.file(archive.filename.replace(/.rosz$/,".ros"));
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  assert.match(xml,/name="Plagueburst Crawler"/);
+  assert.match(xml,/name="Armoured tracks"/);
+  assert.match(xml,/name="Plagueburst mortar"/);
+  assert.match(xml,/name="Entropy cannon"/);
+  assert.match(xml,/name="Heavy slugger"/);
+  assert.match(xml,/name="Vehicle" entryId="vehicle-category"/);
+  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="185"/);
+  assert.match(xml,/characteristic name="T"[^>]*>10<\\/characteristic>/);
+  assert.match(xml,/characteristic name="W"[^>]*>12<\\/characteristic>/);
+  assert.match(xml,/characteristic name="InSv"[^>]*>5\\+<\\/characteristic>/);
+  assert.ok(xml.includes('name="Entropy cannon"'));
+  assert.ok(xml.includes('number="2"'));
+  assert.ok(xml.includes("Indirect Fire"));
+  assert.ok(xml.includes("Lethal Hits"));
+});
