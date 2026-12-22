@@ -547,3 +547,29 @@ test("Deathshroud Terminators resolve Champion double-gauntlet composite wargear
     }
   ]);
 });
+
+
+test("catalogue XML parser retains linked-option quantity constraints", () => {
+  const { parseCatalogueXml } = require("../catalogue-xml");
+  const xml = `
+    <catalogue id="test-cat" name="Test" gameSystemId="test-system" library="true">
+      <sharedSelectionEntries>
+        <selectionEntry id="composite" name="Manreaper, 2x Plaguespurt gauntlet" type="upgrade">
+          <entryLinks>
+            <entryLink id="gauntlet-link" name="Plaguespurt gauntlet" targetId="gauntlet" type="selectionEntry">
+              <constraints>
+                <constraint id="gauntlet-min" field="selections" scope="parent" type="min" value="2"/>
+                <constraint id="gauntlet-max" field="selections" scope="parent" type="max" value="2"/>
+              </constraints>
+            </entryLink>
+          </entryLinks>
+        </selectionEntry>
+      </sharedSelectionEntries>
+    </catalogue>`;
+  const parsed = parseCatalogueXml(xml);
+  const link = parsed.sharedSelectionEntries[0].entryLinks[0];
+  assert.deepEqual(link.constraints.map(item=>[item.type,item.value]),[
+    ["min",2],
+    ["max",2]
+  ]);
+});
