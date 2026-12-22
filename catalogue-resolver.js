@@ -667,6 +667,18 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     ? alnUnit.equipmentItems
     : [];
 
+  function perModelConstraintCount(totalCount,modelCount) {
+    if (!Number.isInteger(totalCount) || totalCount < 1 ||
+        !Number.isInteger(modelCount) || modelCount < 1) return null;
+    // A total below the size of the model group describes a subset with one
+    // item per selected model (the later exclusive-wargear splitter assigns
+    // those models their own loadout row). A total at/above the group size is
+    // distributed evenly when possible, preserving true per-model multiples
+    // such as two gauntlets per Deathshroud or two bolters per Rhino.
+    if (totalCount < modelCount) return 1;
+    return totalCount % modelCount === 0 ? totalCount / modelCount : null;
+  }
+
   if (perModel.size === 1) {
     // All unit-level equipment lines belong to the same catalogue model type.
     // The ALN count is the total across the model group, whereas linked
@@ -678,8 +690,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const probe = matchOptions(record.model,[item]);
       if (probe.selectedOptionIds.some(id => record.selectedOptionIds.includes(id))) continue;
       const totalCount = Number(item.count || 1);
-      const perModelCount = totalCount / record.number;
-      if (!Number.isInteger(perModelCount) || perModelCount < 1) {
+      const perModelCount = perModelConstraintCount(totalCount,record.number);
+      if (perModelCount === null) {
         result.ambiguousEquipment.push({
           name:item.name,
           count:item.count,
@@ -783,8 +795,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
       for (const allocation of allocations) {
         const target = perModel.get(allocation.model.entryId);
-        const perModelCount = allocation.count / target.number;
-        if (!Number.isInteger(perModelCount) || perModelCount < 1) {
+        const perModelCount = perModelConstraintCount(allocation.count,target.number);
+        if (perModelCount === null) {
           result.ambiguousEquipment.push({
             name:item.name,
             count:allocation.count,
