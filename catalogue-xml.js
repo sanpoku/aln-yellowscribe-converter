@@ -75,6 +75,7 @@ function parseEntryLink(node, $) {
   };
   const amount = numberAttr($link, "defaultAmount");
   if (amount !== undefined) link.defaultAmount = amount;
+  link.constraints = parseConstraints($link, $);
   return link;
 }
 
