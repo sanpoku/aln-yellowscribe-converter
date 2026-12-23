@@ -17,7 +17,7 @@ const SOURCE = Object.freeze({
 
 const FACTION_CATALOGUES = Object.freeze([
   { id: "aeldari", name: "Aeldari", rootFile: "Aeldari - Craftworlds.cat", aliases: ["Aeldari", "Asuryani", "Craftworlds", "Eldar", "Harlequins", "Arlequins", "Ynnari"] },
-  { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar"] },
+  { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar", "Eldars Noirs"] },
   { id: "chaos-daemons", name: "Chaos Daemons", rootFile: "Chaos - Chaos Daemons.cat", aliases: ["Chaos Daemons", "Daemons", "Démons du Chaos"] },
   { id: "chaos-knights", name: "Chaos Knights", rootFile: "Chaos - Chaos Knights.cat", aliases: ["Chaos Knights", "Chevaliers du Chaos"] },
   { id: "chaos-space-marines", name: "Chaos Space Marines", rootFile: "Chaos - Chaos Space Marines.cat", aliases: ["Chaos Space Marines", "Marines du Chaos", "Space Marines du Chaos", "Heretic Astartes", "[Horus Heresy Legends] Heretic Astartes"] },
