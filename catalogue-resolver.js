@@ -545,7 +545,10 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     );
     const minimum = constraints.find(constraint => constraint.type === "min");
     const maximum = constraints.find(constraint => constraint.type === "max");
-    if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
+    if (constraints.length) {
+      if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
+      return null;
+    }
     const amount = Number(option.number ?? 1);
     return Number.isInteger(amount) && amount > 0 ? amount : null;
   }
