@@ -183,23 +183,67 @@ async function main() {
   for (const faction of FACTION_CATALOGUES) {
     reports.push(await auditFaction(faction));
   }
+
+  const unresolvedEntryLinkRecords = reports.flatMap(item =>
+    item.unresolvedEntryLinks.map(issue => ({ faction: item.faction, ...issue }))
+  );
+  const unresolvedCategoryLinkRecords = reports.flatMap(item =>
+    item.unresolvedCategoryLinks.map(issue => ({ faction: item.faction, ...issue }))
+  );
+  const unresolvedTargetRecords = reports.flatMap(item =>
+    item.unresolvedTargets.map(issue => ({ faction: item.faction, ...issue }))
+  );
+  const unresolvedCatalogueLinkRecords = reports.flatMap(item =>
+    item.unresolvedCatalogueLinks.map(issue => ({ faction: item.faction, ...issue }))
+  );
+  const linksWithoutModelEntryRecords = reports.flatMap(item =>
+    item.linksWithoutModelEntries.map(issue => ({ faction: item.faction, ...issue }))
+  );
+
+  // Keep CI logs small and readable even when a bad source archive produces
+  // thousands of diagnostics. Aggregate every count, but print only a bounded
+  // sample for each class of issue so failures remain actionable.
   const summary = {
     source: "40kdc-data",
     factionRoots: reports.length,
     totalTopLevelLinks: reports.reduce((sum, item) => sum + item.topLevelLinks, 0),
     totalResolvedTargets: reports.reduce((sum, item) => sum + item.resolvedTargets, 0),
-    unresolvedTargets: reports.reduce((sum, item) => sum + item.unresolvedTargets.length, 0),
-    unresolvedCatalogueLinks: reports.reduce((sum, item) => sum + item.unresolvedCatalogueLinks.length, 0),
-    unresolvedEntryLinks: reports.reduce((sum, item) => sum + item.unresolvedEntryLinks.length, 0),
-    unresolvedCategoryLinks: reports.reduce((sum, item) => sum + item.unresolvedCategoryLinks.length, 0),
-    linksWithoutModelEntries: reports.reduce((sum, item) => sum + item.linksWithoutModelEntries.length, 0),
+    unresolvedTargets: unresolvedTargetRecords.length,
+    unresolvedCatalogueLinks: unresolvedCatalogueLinkRecords.length,
+    unresolvedEntryLinks: unresolvedEntryLinkRecords.length,
+    unresolvedCategoryLinks: unresolvedCategoryLinkRecords.length,
+    linksWithoutModelEntries: linksWithoutModelEntryRecords.length,
     modelsWithoutUnitProfiles: reports.reduce((sum, item) => sum + item.modelsWithoutUnitProfiles, 0),
     modelsWithoutUnitProfileEntries: reports.flatMap(item => item.modelsWithoutUnitProfileEntries.map(model => ({
       faction: item.faction,
       ...model
     }))),
-    reports
+    diagnostics: {
+      unresolvedTargets: unresolvedTargetRecords.slice(0, 20),
+      unresolvedCatalogueLinks: unresolvedCatalogueLinkRecords.slice(0, 20),
+      unresolvedEntryLinks: unresolvedEntryLinkRecords.slice(0, 20),
+      unresolvedCategoryLinks: unresolvedCategoryLinkRecords.slice(0, 20),
+      linksWithoutModelEntries: linksWithoutModelEntryRecords.slice(0, 20)
+    },
+    reports: reports.map(item => ({
+      id: item.id,
+      faction: item.faction,
+      rootFile: item.rootFile,
+      unitNames: item.unitNames,
+      topLevelLinks: item.topLevelLinks,
+      catalogueDependencies: item.catalogueDependencies,
+      resolvedTargets: item.resolvedTargets,
+      unresolvedTargets: item.unresolvedTargets.length,
+      unresolvedCatalogueLinks: item.unresolvedCatalogueLinks.length,
+      unresolvedEntryLinks: item.unresolvedEntryLinks.length,
+      unresolvedCategoryLinks: item.unresolvedCategoryLinks.length,
+      linksWithoutModelEntries: item.linksWithoutModelEntries.length,
+      modelEntries: item.modelEntries,
+      modelsWithUnitProfiles: item.modelsWithUnitProfiles,
+      modelsWithoutUnitProfiles: item.modelsWithoutUnitProfiles
+    }))
   };
+
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
   if (summary.unresolvedTargets > 0 ||
       summary.unresolvedCatalogueLinks > 0 ||
