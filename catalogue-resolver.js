@@ -470,9 +470,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     warnings: []
   };
 
-  if (alnUnit?.modelCompositionKnown === false && Number(alnUnit.models || 1) > 1) {
+  if (alnUnit?.modelCompositionKnown === false &&
+      Number(alnUnit.models || 1) > 1 &&
+      catalogueModels.length !== 1) {
     result.warnings.push(
-      "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed."
+      "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed unless the catalogue contains exactly one model type."
     );
     result.ready = false;
     return result;
