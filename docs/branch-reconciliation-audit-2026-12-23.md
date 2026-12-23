@@ -401,3 +401,11 @@ The validator now compares the derived parent-selection count for every selected
 
 This is a source-level correction and an authored regression assertion. The automated test suite has not been run; the static test inventory remains 213 declarations across 18 files.
 
+## Ambiguous squad-equipment allocation no longer relies on a matching subgroup count
+
+The multi-model equipment allocator previously treated an equipment quantity equal to exactly one candidate model type's headcount as sufficient evidence to assign all those copies to that type. Static review showed this was not unique evidence: the same catalogue item could also be carried by a subset of another eligible model type, and the ALN unit-level total alone does not distinguish those allocations.
+
+The resolver now retains the automatic multi-candidate allocation only when the quantity equals the combined headcount of every eligible model type. When it matches one subgroup but not all eligible models, the equipment remains ambiguous and the roster must provide an explicit `unitEquipmentAssignments` mapping. The existing squad-allocation regression now covers both an eight-copy ambiguous case and a nine-copy case that exactly equals the Plague Marine subgroup size; both remain blocked without the explicit mapping and resolve when the mapping is supplied.
+
+This is a source-level safeguard plus additional assertions inside an existing test declaration. The 213 test declaration inventory is unchanged, and no automated test has been executed.
+
