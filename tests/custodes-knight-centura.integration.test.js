@@ -38,13 +38,13 @@ test("Custodes ALN roster resolves Knight-Centura, Vigilators and alternate Tele
   assert.equal(resolution.resolvedUnits.length, 6);
 
   const centura = resolution.reports.find(report => report.catalogueUnitName === "Knight-Centura");
-  assert.deepEqual(equipmentNames(centura), ["Executioner greatsword"]);
+  assert.deepEqual(equipmentNames(centura), ["Executioner greatblade"]);
   assert.ok(centura.enhancements.preservedAsNotes.includes(
     "[Dames du Néant] Oeil de la Chasseresse"
   ));
 
   const vigilators = resolution.reports.find(report => report.catalogueUnitName === "Vigilator Squad");
-  assert.deepEqual(equipmentNames(vigilators), ["Executioner greatsword"]);
+  assert.deepEqual(equipmentNames(vigilators), ["Executioner greatblade"]);
 
   const witchseekers = resolution.reports.find(report => report.catalogueUnitName === "Witchseeker Squad");
   assert.ok(equipmentNames(witchseekers).includes("Flamer"));
