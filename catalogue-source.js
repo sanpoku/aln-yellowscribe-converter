@@ -1,0 +1,201 @@
+const crypto = require("node:crypto");
+const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
+
+const SOURCE = Object.freeze({
+  name: "40kdc-data",
+  repository: "https://github.com/wn-mitch/40kdc-data",
+  revision: "3020ada1eab676da822502293880cc0828835bc8",
+  archiveUrl: "https://github.com/wn-mitch/40kdc-data/releases/download/bsdata-latest/wh40k-11e-40kdc-battlescribe.zip",
+  archiveSha256: "2660e3017264075c06aeb41cf7e1ba3e85b74dff8d96df0712df2502f2542e07",
+  license: "CC BY 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+  attribution: "Alpaca Software and 40kdc community contributors",
+  maxArchiveBytes: 12 * 1024 * 1024,
+  timeoutMs: 30000
+});
+
+const FACTION_CATALOGUES = Object.freeze([
+  { id: "aeldari", name: "Aeldari", rootFile: "Aeldari - Craftworlds.cat", aliases: ["Aeldari", "Asuryani", "Craftworlds", "Eldar", "Harlequins", "Ynnari"] },
+  { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar"] },
+  { id: "chaos-daemons", name: "Chaos Daemons", rootFile: "Chaos - Chaos Daemons.cat", aliases: ["Chaos Daemons", "Daemons", "Démons du Chaos"] },
+  { id: "chaos-knights", name: "Chaos Knights", rootFile: "Chaos - Chaos Knights.cat", aliases: ["Chaos Knights", "Chevaliers du Chaos"] },
+  { id: "chaos-space-marines", name: "Chaos Space Marines", rootFile: "Chaos - Chaos Space Marines.cat", aliases: ["Chaos Space Marines", "Marines du Chaos", "Space Marines du Chaos"] },
+  { id: "death-guard", name: "Death Guard", rootFile: "Chaos - Death Guard.cat", aliases: ["Death Guard", "Garde de la Mort"] },
+  { id: "emperors-children", name: "Emperor's Children", rootFile: "Chaos - Emperor's Children.cat", aliases: ["Emperor's Children", "Emperors Children", "Enfants de l'Empereur"] },
+  { id: "thousand-sons", name: "Thousand Sons", rootFile: "Chaos - Thousand Sons.cat", aliases: ["Thousand Sons", "Mille Fils"] },
+  { id: "chaos-titanicus", name: "Chaos Titanicus Traitoris", rootFile: "Chaos - Titanicus Traitoris.cat", aliases: ["Chaos Titanicus Traitoris", "Traitoris Titanicus", "Titans du Chaos"] },
+  { id: "world-eaters", name: "World Eaters", rootFile: "Chaos - World Eaters.cat", aliases: ["World Eaters", "Dévoreurs de Mondes"] },
+  { id: "genestealer-cults", name: "Genestealer Cults", rootFile: "Genestealer Cults.cat", aliases: ["Genestealer Cults", "Cultes Genestealers", "Cultes Genestealer"] },
+  { id: "adepta-sororitas", name: "Adepta Sororitas", rootFile: "Imperium - Adepta Sororitas.cat", aliases: ["Adepta Sororitas", "Sisters of Battle", "Sœurs de Bataille"] },
+  { id: "adeptus-custodes", name: "Adeptus Custodes", rootFile: "Imperium - Adeptus Custodes.cat", aliases: ["Adeptus Custodes", "Custodes"] },
+  { id: "adeptus-mechanicus", name: "Adeptus Mechanicus", rootFile: "Imperium - Adeptus Mechanicus.cat", aliases: ["Adeptus Mechanicus", "Mechanicus"] },
+  { id: "adeptus-titanicus", name: "Adeptus Titanicus", rootFile: "Imperium - Adeptus Titanicus.cat", aliases: ["Adeptus Titanicus"] },
+  { id: "agents-of-the-imperium", name: "Agents of the Imperium", rootFile: "Imperium - Agents of the Imperium.cat", aliases: ["Agents of the Imperium", "Imperial Agents", "Agents impériaux"] },
+  { id: "astra-militarum", name: "Astra Militarum", rootFile: "Imperium - Astra Militarum.cat", aliases: ["Astra Militarum", "Imperial Guard", "Garde Impériale"] },
+  { id: "black-templars", name: "Black Templars", rootFile: "Imperium - Black Templars.cat", aliases: ["Black Templars", "Templiers Noirs"], chapter: true },
+  { id: "blood-angels", name: "Blood Angels", rootFile: "Imperium - Blood Angels.cat", aliases: ["Blood Angels", "Anges de Sang"], chapter: true },
+  { id: "dark-angels", name: "Dark Angels", rootFile: "Imperium - Dark Angels.cat", aliases: ["Dark Angels", "Anges des Ténèbres"], chapter: true },
+  { id: "deathwatch", name: "Deathwatch", rootFile: "Imperium - Deathwatch.cat", aliases: ["Deathwatch", "Watch", "Guet de la Mort"], chapter: true },
+  { id: "grey-knights", name: "Grey Knights", rootFile: "Imperium - Grey Knights.cat", aliases: ["Grey Knights", "Chevaliers Gris"] },
+  { id: "imperial-fists", name: "Imperial Fists", rootFile: "Imperium - Imperial Fists.cat", aliases: ["Imperial Fists", "Poings Impériaux"], chapter: true },
+  { id: "imperial-knights", name: "Imperial Knights", rootFile: "Imperium - Imperial Knights.cat", aliases: ["Imperial Knights", "Chevaliers Impériaux"] },
+  { id: "iron-hands", name: "Iron Hands", rootFile: "Imperium - Iron Hands.cat", aliases: ["Iron Hands", "Mains de Fer"], chapter: true },
+  { id: "raven-guard", name: "Raven Guard", rootFile: "Imperium - Raven Guard.cat", aliases: ["Raven Guard", "Garde Corbeau"], chapter: true },
+  { id: "salamanders", name: "Salamanders", rootFile: "Imperium - Salamanders.cat", aliases: ["Salamanders", "Salamandres"], chapter: true },
+  { id: "space-marines", name: "Space Marines", rootFile: "Imperium - Space Marines.cat", aliases: ["Space Marines", "Adeptus Astartes", "Astartes"] },
+  { id: "space-wolves", name: "Space Wolves", rootFile: "Imperium - Space Wolves.cat", aliases: ["Space Wolves", "Loups de l'Espace"], chapter: true },
+  { id: "ultramarines", name: "Ultramarines", rootFile: "Imperium - Ultramarines.cat", aliases: ["Ultramarines", "Ultramarines"], chapter: true },
+  { id: "white-scars", name: "White Scars", rootFile: "Imperium - White Scars.cat", aliases: ["White Scars", "Scars Blancs"], chapter: true },
+  { id: "leagues-of-votann", name: "Leagues of Votann", rootFile: "Leagues of Votann.cat", aliases: ["Leagues of Votann", "Votann", "Ligues de Votann"] },
+  { id: "necrons", name: "Necrons", rootFile: "Necrons.cat", aliases: ["Necrons", "Nécrons"] },
+  { id: "orks", name: "Orks", rootFile: "Orks.cat", aliases: ["Orks", "Orks"] },
+  { id: "tau-empire", name: "T'au Empire", rootFile: "T'au Empire.cat", aliases: ["T'au Empire", "Tau Empire", "T'au", "Tau", "Empire T'au"] },
+  { id: "tyranids", name: "Tyranids", rootFile: "Tyranids.cat", aliases: ["Tyranids", "Tyranides"] },
+  { id: "unaligned-forces", name: "Unaligned Forces", rootFile: "Unaligned Forces.cat", aliases: ["Unaligned Forces", "Forces non alignées"] }
+]);
+
+function normalizeFactionName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const ALIAS_MAP = new Map();
+for (const faction of FACTION_CATALOGUES) {
+  for (const alias of [faction.name, ...faction.aliases]) {
+    const key = normalizeFactionName(alias);
+    const previous = ALIAS_MAP.get(key);
+    if (previous && previous.id !== faction.id) {
+      throw new Error("Duplicate faction alias in catalogue source registry: " + alias);
+    }
+    ALIAS_MAP.set(key, faction);
+  }
+}
+
+function resolveFactionCatalogue(factionName, units = []) {
+  const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
+  const keywordMatches = new Map();
+  const chapterMatches = new Map();
+
+  for (const unit of Array.isArray(units) ? units : []) {
+    for (const keyword of Array.isArray(unit.factionKeywords) ? unit.factionKeywords : []) {
+      const match = ALIAS_MAP.get(normalizeFactionName(keyword));
+      if (!match) continue;
+      keywordMatches.set(match.id, (keywordMatches.get(match.id) || 0) + 1);
+      if (match.chapter) chapterMatches.set(match.id, match);
+    }
+  }
+
+  if (chapterMatches.size === 1) return [...chapterMatches.values()][0];
+  if (chapterMatches.size > 1) {
+    if (direct?.chapter && chapterMatches.has(direct.id)) return direct;
+    throw new Error("Several Space Marine chapter catalogues were detected in this ALN list: " +
+      [...chapterMatches.values()].map(item => item.name).join(", ") + ".");
+  }
+
+  if (direct) return direct;
+  if (keywordMatches.size === 1) {
+    const id = keywordMatches.keys().next().value;
+    return FACTION_CATALOGUES.find(item => item.id === id);
+  }
+  if (keywordMatches.size > 1) {
+    const ranked = [...keywordMatches.entries()].sort((a, b) => b[1] - a[1]);
+    if (ranked[0][1] > ranked[1][1]) {
+      return FACTION_CATALOGUES.find(item => item.id === ranked[0][0]);
+    }
+    throw new Error("The ALN list contains several equally plausible faction keywords. Specify the faction explicitly.");
+  }
+
+  throw new Error(
+    'Faction "' + (factionName || "unknown") + '" is not recognized. Supported catalogues: ' +
+    FACTION_CATALOGUES.map(item => item.name).join(", ") + "."
+  );
+}
+
+let sourceArchivePromise = null;
+
+async function getSourceArchive() {
+  if (!sourceArchivePromise) {
+    sourceArchivePromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), SOURCE.timeoutMs);
+      try {
+        const response = await fetch(SOURCE.archiveUrl, {
+          signal: controller.signal,
+          headers: { "User-Agent": "ArmyBridge catalogue loader", "Accept": "application/zip, application/octet-stream" }
+        });
+        if (!response.ok) throw new Error("The community catalogue source returned HTTP " + response.status + ".");
+        const declaredLength = Number(response.headers.get("content-length"));
+        if (Number.isFinite(declaredLength) && declaredLength > SOURCE.maxArchiveBytes) {
+          throw new Error("The community catalogue archive exceeds the configured download limit.");
+        }
+        const buffer = Buffer.from(await response.arrayBuffer());
+        if (!buffer.length || buffer.length > SOURCE.maxArchiveBytes) {
+          throw new Error("The community catalogue archive is empty or exceeds the configured download limit.");
+        }
+        const digest = crypto.createHash("sha256").update(buffer).digest("hex");
+        if (digest !== SOURCE.archiveSha256) {
+          throw new Error("The community catalogue archive checksum does not match the pinned release.");
+        }
+        return buffer;
+      } finally {
+        clearTimeout(timer);
+      }
+    })().catch(error => {
+      sourceArchivePromise = null;
+      throw error;
+    });
+  }
+  return sourceArchivePromise;
+}
+
+async function loadFactionCataloguePack(factionName, units = []) {
+  const faction = resolveFactionCatalogue(factionName, units);
+  const archive = await getSourceArchive();
+  const imported = await loadCataloguePackArchive(archive, {
+    rootCatalogueFile: faction.rootFile,
+    allowSupplementalRoots: true
+  });
+  return {
+    ...imported,
+    faction,
+    source: {
+      name: SOURCE.name,
+      repository: SOURCE.repository,
+      revision: SOURCE.revision,
+      license: SOURCE.license,
+      licenseUrl: SOURCE.licenseUrl,
+      attribution: SOURCE.attribution
+    }
+  };
+}
+
+function getSupportedFactions() {
+  return FACTION_CATALOGUES.map(({ id, name, rootFile, chapter }) => ({
+    id, name, rootFile, chapter: Boolean(chapter)
+  }));
+}
+
+function getCatalogueSourceInfo() {
+  return {
+    name: SOURCE.name,
+    repository: SOURCE.repository,
+    revision: SOURCE.revision,
+    license: SOURCE.license,
+    licenseUrl: SOURCE.licenseUrl,
+    attribution: SOURCE.attribution
+  };
+}
+
+module.exports = {
+  FACTION_CATALOGUES,
+  normalizeFactionName,
+  resolveFactionCatalogue,
+  loadFactionCataloguePack,
+  getSupportedFactions,
+  getCatalogueSourceInfo
+};
