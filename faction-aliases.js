@@ -185,6 +185,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Ecumeurs": "Reavers",
       "Hellions": "Hellions"
     },
+    modelAliases: {
+      "Dame Malys": "Lady Malys",
+      "Archonte": "Archon",
+      "Saccageur": "Raider",
+      "Ravageur": "Ravager"
+    },
     units: {
       "Dame Malys": {
         equipmentAliases: {
