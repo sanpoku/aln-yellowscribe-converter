@@ -187,6 +187,16 @@ function renderCatalogueReport(data){
     appendCatalogueText(article,"strong",unit.unit||"Unité sans nom");
     appendCatalogueText(article,"span",status,unit.ready?"status-ready":"status-warning");
     if(unit.faction)appendCatalogueText(article,"p","Catalogue : "+unit.faction,"catalogue-model");
+    const routingLabels={
+      unit_keyword:"Faction identifiée sur la fiche ALN",
+      chapter_keyword:"Chapitre identifié sur la fiche ALN",
+      chapter_roster_default:"Chapitre repris du contexte de la liste",
+      roster_default:"Faction reprise du contexte de la liste",
+      explicit_override:"Faction imposée par la configuration"
+    };
+    if(routingLabels[unit.routingMethod]){
+      appendCatalogueText(article,"p",routingLabels[unit.routingMethod],"catalogue-model");
+    }
     for(const model of unit.models||[]){
       const modelLine=`${model.count} × ${model.name}`;
       appendCatalogueText(article,"p",modelLine,"catalogue-model");

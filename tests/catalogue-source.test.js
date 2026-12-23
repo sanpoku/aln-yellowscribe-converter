@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  FACTION_CATALOGUES,
   resolveFactionCatalogue,
   resolveFactionForUnit,
   getSupportedFactions,
@@ -226,5 +227,30 @@ test("Unaligned Forces is exposed as a catalogue library and never a standalone 
   assert.equal(
     resolveFactionForUnit({ factionKeywords: [] }, "Unaligned Forces").faction,
     null
+  );
+});
+
+
+test("every standalone catalogue faction name and registered alias routes to its own root", () => {
+  const factions = FACTION_CATALOGUES.filter(item => item.id !== "unaligned-forces");
+  assert.equal(factions.length,36);
+  for (const faction of factions) {
+    for (const alias of [faction.name,...faction.aliases]) {
+      const routed = resolveFactionForUnit({ factionKeywords: [alias] });
+      assert.equal(
+        routed.faction?.id,
+        faction.id,
+        'Expected "' + alias + '" to route to ' + faction.name + "."
+      );
+    }
+  }
+});
+
+test("the Unaligned Forces library is the only registry entry that cannot own a force", () => {
+  const factions = getSupportedFactions();
+  assert.equal(factions.filter(item => item.standaloneForce).length,36);
+  assert.deepEqual(
+    factions.filter(item => !item.standaloneForce).map(item => item.id),
+    ["unaligned-forces"]
   );
 });
