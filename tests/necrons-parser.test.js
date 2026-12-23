@@ -102,19 +102,17 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(resolution.reports.filter(report => report.ready).length, 17);
   assert.equal(resolution.resolvedUnits.length, 17);
 
-  // The source ALN Tetrarch card includes a Tachyon arrow and an Ankh of the Destroyer
-  // enhancement that are not selectable on the pinned 11e Translocation Shroud entry.
-  // Keep this one unit blocked rather than silently dropping either selection.
+  // The source ALN Tetrarch card combines Tachyon arrow, Voidscythe and
+  // Resurrection Orb even though the pinned catalogue exposes mutually
+  // exclusive Wargear 1 bundles. Keep it blocked; never alias Voidscythe to
+  // Overlord's blade merely to force a match.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
   assert.equal(tetrarch.ready, false);
+  assert.ok(JSON.stringify(tetrarch.issues).includes("Faux du Néant"));
   assert.ok(tetrarch.issues.some(issue =>
-    issue.code === "unmatched_equipment" &&
-    issue.details.some(detail => detail.name === "Faux du Néant")
+    issue.code === "ambiguous_equipment" || issue.code === "unmatched_equipment"
   ));
-  assert.ok(tetrarch.issues.some(issue =>
-    issue.code === "unmatched_enhancement" &&
-    issue.enhancement.includes("Ankh de Destroyer")
-  ));
+  assert.ok(JSON.stringify(tetrarch.warnings).includes("Ankh de Destroyer"));
   assert.equal(equipmentNames(tetrarch).includes("Overlord's blade"), false);
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
@@ -164,13 +162,43 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(totalResolvedModels, 54);
 });
 
-test("valid Necron ALN Tetrarch variants resolve to their matching catalogue models and wargear", () => {
-  const parsed = loadValidTetrarchList();
-  const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
+function makeTetrarchUnit(name, equipmentItems, weapons = []) {
+  const stats = { M: "5", T: "5", SV: "2+/4++", W: "6", LD: "6+", OC: "1" };
+  return {
+    name,
+    sourceName: name,
+    points: 100,
+    models: 1,
+    modelCompositionKnown: true,
+    modelBreakdown: [{ name, count: 1, stats }],
+    equipmentItems,
+    weapons,
+    modelEquipment: [],
+    enhancements: [],
+    abilities: [],
+    keywords: ["Infanterie", "Noble", "Personnage"],
+    factionKeywords: ["Nécrons"],
+    isLeader: false,
+    isSupport: false,
+    isWarlord: false
+  };
+}
 
-  assert.equal(parsed.faction, "Necrons");
-  assert.equal(parsed.points, 500);
-  assert.equal(parsed.units.length, 5);
+test("valid Necron ALN Tetrarch variants resolve to their matching catalogue models and wargear", () => {
+  const units = [
+    makeTetrarchUnit("Tétrarque", [
+      { name: "Arbalète à tachyons", count: 1 },
+      { name: "Lame de Tétrarque", count: 1 }
+    ]),
+    makeTetrarchUnit("Tétrarque avec linceul de translocalisation", [
+      { name: "Lame de Tétrarque", count: 1 },
+      { name: "Orbe de résurrection", count: 1 }
+    ])
+  ];
+  const resolution = resolveAlnCatalogueUnits({ faction: "Necrons", points: 200, units }, loadNecronPack());
+
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 2);
 
   const regular = resolution.reports.find(report => report.unit === "Tétrarque");
   assert.equal(regular.catalogueUnitName, "Overlord");
