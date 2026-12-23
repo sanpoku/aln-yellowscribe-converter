@@ -43,7 +43,7 @@ The current documented source-backed slices include:
 - Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
 - Adeptus Custodes: source-backed fixtures cover 46 records across 20 unit types. Oversized selections remain blocked in the 2,000-point case, and the 970-point legacy page verifies parser/routing/equipment extraction while all five multi-model units remain blocked because per-model composition is unavailable.
 - Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
-- Necrons: 17 of 18 entries are expected to resolve in the larger roster; the unsupported Tetrarch enhancement is retained as a visible note without blocking otherwise valid model import. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
+- Necrons: all 18 entries are expected to resolve in the larger structural roster; the unsupported Tetrarch enhancement is retained as a visible note without blocking otherwise valid model import. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
 
 These are documented fixture outcomes, not a claim that the entire faction is complete.
 
