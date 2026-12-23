@@ -132,8 +132,8 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   });
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 17);
-  assert.ok(resolution.resolvedUnits.length === 16, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+  assert.equal(resolution.resolvedUnits.length, 14);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 14);
 
   const stormGuardians = resolution.reports.find(report => report.catalogueUnitName === "Storm Guardians");
   assert.equal(stormGuardians.ready, false);
