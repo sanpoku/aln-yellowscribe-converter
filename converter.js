@@ -151,11 +151,31 @@ function extractAlnListJson(html) {
     const $options = $scope.find(".options").first().clone();
     $options.find(".figs").remove();
     const optionsText = clean(textWithSeparators($options[0]));
-    const equipment = labelledValue(optionsText, ["Equipement", "Équipement", "Equipment"], ["Aptitudes", "Abilities", "Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
-    const abilitiesText = labelledValue(optionsText, ["Aptitudes", "Abilities"], ["Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
-    const keywordsText = labelledValue(optionsText, ["Mots-clés", "Mots clés", "Keywords"], ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
-    const factionText = labelledValue(optionsText, ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"], ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities", "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
-    const enhancementsText = labelledValue(optionsText, ["Optimisations", "Enhancements"], []);
+    const equipment = labelledValue(optionsText,
+      ["Equipement", "Équipement", "Equipment"],
+      ["Aptitudes", "Abilities", "Mots-clés", "Mots clés", "Keywords",
+        "Mots-clés de faction", "Mots clés de faction", "Faction keywords",
+        "Etiquettes", "Étiquettes", "Optimisations", "Enhancements"]);
+    const abilitiesText = labelledValue(optionsText,
+      ["Aptitudes", "Abilities"],
+      ["Equipement", "Équipement", "Equipment", "Mots-clés", "Mots clés",
+        "Keywords", "Mots-clés de faction", "Mots clés de faction",
+        "Faction keywords", "Etiquettes", "Étiquettes", "Optimisations", "Enhancements"]);
+    const keywordsText = labelledValue(optionsText,
+      ["Mots-clés", "Mots clés", "Keywords"],
+      ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
+        "Mots-clés de faction", "Mots clés de faction", "Faction keywords",
+        "Etiquettes", "Étiquettes", "Optimisations", "Enhancements"]);
+    const factionText = labelledValue(optionsText,
+      ["Mots-clés de faction", "Mots clés de faction", "Faction keywords",
+        "Etiquettes", "Étiquettes"],
+      ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
+        "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
+    const enhancementsText = labelledValue(optionsText,
+      ["Optimisations", "Enhancements"],
+      ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
+        "Mots-clés", "Mots clés", "Keywords", "Mots-clés de faction",
+        "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
 
     const statsProfiles = [];
     $scope.find(".cont-profil.type-profil-1 table.profil, .type-profil-1 table.profil").each((__, table) => {

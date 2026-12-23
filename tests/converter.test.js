@@ -2009,3 +2009,51 @@ test("structural ALN parser keeps mixed faction keywords per unit and leaves ros
     false
   );
 });
+
+
+test("ALN card labels remain separate when faction keywords and enhancements change order", () => {
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <p class="nom">Plague Marines (5)</p>
+        <p class="cout">100</p>
+        <div class="options">
+          Optimisations : The Droning<br/>
+          Mots clés de faction : Death Guard<br/>
+          Mots clés : Infanterie, Ligne<br/>
+          Aptitudes : Disgustingly Resilient<br/>
+          Equipement : Boltgun (5), Plague knife (5)
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Intercessors (5)</p>
+        <p class="cout">90</p>
+        <div class="options">
+          Equipment : Bolt rifle (5)<br/>
+          Abilities : Oath of Moment<br/>
+          Keywords : Infantry, Battleline<br/>
+          Faction keywords : Adeptus Astartes, Ultramarines<br/>
+          Enhancements : Adept of the Codex
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,2);
+
+  const plague = parsed.units[0];
+  assert.deepEqual(plague.equipmentItems,[
+    {name:"Boltgun",count:5},
+    {name:"Plague knife",count:5}
+  ]);
+  assert.deepEqual(plague.abilities,["Disgustingly Resilient"]);
+  assert.deepEqual(plague.keywords,["Infanterie","Ligne"]);
+  assert.deepEqual(plague.factionKeywords,["Death Guard"]);
+  assert.deepEqual(plague.enhancements,["The Droning"]);
+
+  const marines = parsed.units[1];
+  assert.deepEqual(marines.equipmentItems,[{name:"Bolt rifle",count:5}]);
+  assert.deepEqual(marines.abilities,["Oath of Moment"]);
+  assert.deepEqual(marines.keywords,["Infantry","Battleline"]);
+  assert.deepEqual(marines.factionKeywords,["Adeptus Astartes","Ultramarines"]);
+  assert.deepEqual(marines.enhancements,["Adept of the Codex"]);
+});
