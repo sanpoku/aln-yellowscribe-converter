@@ -79,3 +79,49 @@ test("preserves nested option paths, profiles, and quantity constraints", () => 
   assert.equal(result.options[0].quantityConstraints[0].type, "max");
   assert.equal(result.options[0].profiles[0].characteristics.S, "10");
 });
+
+test("follows nested imported roots, preserves separate import paths, and stops catalogue cycles", () => {
+  const root = {
+    id: "root",
+    name: "Root",
+    entryLinks: [],
+    selectionEntries: [{ id: "root-selection", name: "Root selection" }],
+    sharedSelectionEntries: [{ id: "root-shared", name: "Root shared" }],
+    catalogueLinks: [
+      { id: "first-import", targetId: "shared", importRootEntries: true },
+      { id: "second-import", targetId: "shared", importRootEntries: true }
+    ]
+  };
+  const shared = {
+    id: "shared",
+    name: "Shared",
+    entryLinks: [{ id: "shared-link", name: "Shared unit", targetId: "shared-unit" }],
+    catalogueLinks: [
+      { id: "nested-import", targetId: "nested", importRootEntries: true }
+    ]
+  };
+  const nested = {
+    id: "nested",
+    name: "Nested",
+    entryLinks: [{ id: "nested-link", name: "Nested unit", targetId: "nested-unit" }],
+    catalogueLinks: [
+      { id: "cycle-to-root", targetId: "root", importRootEntries: true }
+    ]
+  };
+
+  const records = collectCatalogueRootLinks(root, [root, shared, nested]);
+  const paths = records.map(record => record.link.id);
+
+  assert.deepEqual(paths, [
+    "root-selection",
+    "root-shared",
+    "first-import::shared-link",
+    "first-import::nested-import::nested-link",
+    "second-import::shared-link",
+    "second-import::nested-import::nested-link"
+  ]);
+  assert.equal(records[3].link.targetId, "nested-unit");
+  assert.equal(records[3].sourceCatalogue.name, "Nested");
+  assert.equal(records[5].link.targetId, "nested-unit");
+  assert.equal(records[5].sourceCatalogue.name, "Nested");
+});
