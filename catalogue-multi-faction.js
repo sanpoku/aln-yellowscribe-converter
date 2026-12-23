@@ -118,6 +118,28 @@ function getFactionCatalogueConfig(config, faction) {
     }
   }
 
+  // Built-in ALN aliases are applied after shared and faction-scoped settings.
+  // User-provided entries win on normalized-key collisions.
+  if (faction?.id === "death-guard") {
+    const currentUnits = configRecord(result.units);
+    const matchingUnit = Object.entries(currentUnits).find(([name]) =>
+      normalizeCatalogueName(name) === normalizeCatalogueName("Miasmic Malignifier")
+    );
+    const currentUnit = configRecord(matchingUnit?.[1]);
+    const equipmentAliases = mergeConfigMap(
+      { "Noxious stink": "Miasmic gouts" },
+      currentUnit.equipmentAliases
+    );
+    if (matchingUnit) delete currentUnits[matchingUnit[0]];
+    result.units = {
+      ...currentUnits,
+      "Miasmic Malignifier": {
+        ...currentUnit,
+        equipmentAliases
+      }
+    };
+  }
+
   return result;
 }
 
@@ -531,6 +553,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
 
 module.exports = {
   determineDefaultFaction,
+  getFactionCatalogueConfig,
   mapWithConcurrency,
   resolveAlnMultiFactionCatalogueUnits
 };
