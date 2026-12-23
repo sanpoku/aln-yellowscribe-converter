@@ -345,31 +345,36 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
   }
 
   for (const request of requestedByTarget.values()) {
-    let candidates = available.filter(option =>
+    const namedCandidates = available.filter(option =>
       normalizeCatalogueName(option.name) === request.target
     );
+    let candidates = namedCandidates;
 
-    if (candidates.length !== 1) {
-      const profileKeys = request.items.map(({sourceName}) =>
-        normalizeCatalogueName(sourceName)
-      );
-      const alnWeapons = profileKeys.flatMap(key => {
-        const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
-        if (Array.isArray(mapped)) return mapped;
-        return mapped ? [mapped] : [];
+    const profileKeys = request.items.map(({sourceName}) =>
+      normalizeCatalogueName(sourceName)
+    );
+    const alnWeapons = profileKeys.flatMap(key => {
+      const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
+      if (Array.isArray(mapped)) return mapped;
+      return mapped ? [mapped] : [];
+    });
+    if (alnWeapons.length) {
+      // An equipment alias may represent several ALN profile rows (for
+      // example a spear's ranged and melee profiles). A catalogue option
+      // must account for every supplied row, even when its name already
+      // resolves uniquely. A name match that contradicts the ALN profiles
+      // is not safe to export.
+      const profileCandidates = available.filter(option => {
+        const optionProfiles = option.profiles || [];
+        return alnWeapons.every(weapon =>
+          optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
+        );
       });
-      if (alnWeapons.length) {
-        // An equipment alias may represent several ALN profile rows (for
-        // example a spear's ranged and melee profiles). A catalogue option
-        // must account for every supplied row; matching only one mode could
-        // select a weapon that is not actually the same complete item.
-        const profileCandidates = available.filter(option => {
-          const optionProfiles = option.profiles || [];
-          return alnWeapons.every(weapon =>
-            optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
-          );
-        });
-        if (profileCandidates.length) candidates = profileCandidates;
+      if (namedCandidates.length) {
+        const profileCandidateSet = new Set(profileCandidates);
+        candidates = namedCandidates.filter(option => profileCandidateSet.has(option));
+      } else {
+        candidates = profileCandidates;
       }
     }
     request.candidates = candidates;
