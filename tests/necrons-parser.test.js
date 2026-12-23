@@ -80,14 +80,14 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
-  assert.equal(resolution.resolvedUnits.length, 17);
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 18);
+  assert.equal(resolution.resolvedUnits.length, 18);
 
-  // The ordinary Overlord wargear resolves, but the unsupported detachment
-  // enhancement is preserved as a note and blocks this one roster entry.
+  // The ordinary Overlord wargear resolves. The unsupported detachment
+  // enhancement remains visible as a note without blocking model import.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
-  assert.equal(tetrarch.ready, false);
+  assert.equal(tetrarch.ready, true);
   assert.ok(equipmentNames(tetrarch).includes("Tachyon arrow"));
   assert.ok(equipmentNames(tetrarch).includes("Voidscythe"));
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
