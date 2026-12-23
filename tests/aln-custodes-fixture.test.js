@@ -228,6 +228,7 @@ test("Custodes ALN fixture preserves the attached leader and all nine battlefiel
     "Venatari avec lances verutum",
     "Char antigrav Caladius Annihilator",
     "Dreadnought Contemptor-Galatus",
+    "Dreadnought Contemptor-Galatus",
     "Dreadnought Lourd Telemon"
   ]);
 
