@@ -1966,3 +1966,46 @@ test("ALN structural parser recognizes legacy faction labels and stops before at
     {name:"Disloqueur",count:1}
   ]);
 });
+
+
+test("structural ALN parser keeps mixed faction keywords per unit and leaves roster faction neutral", () => {
+  const html = `
+    <html><body>
+      <h1>Mixed ALN roster</h1>
+      <table><tr><td>
+        <p class="nom">Plague Marines (5)</p><p class="cout">100</p>
+        <div class="options">
+          Equipement : Bolter (4), Plague knife (5)<br/>
+          Mots-clés : Infanterie, Ligne<br/>
+          Mots-clés de faction : Death Guard
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Kabalite Warriors (10)</p><p class="cout">110</p>
+        <div class="options">
+          Equipement : Splinter rifle (10)<br/>
+          Mots-clés : Infanterie, Ligne<br/>
+          Mots-clés de faction : Drukhari
+        </div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Unknown Fortification</p><p class="cout">80</p>
+        <div class="options">
+          Equipement : Defence array
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+
+  assert.equal(parsed.faction,"Non spécifiée");
+  assert.equal(parsed.units.length,3);
+  assert.deepEqual(parsed.units.map(unit=>unit.factionKeywords),[
+    ["Death Guard"],
+    ["Drukhari"],
+    []
+  ]);
+  assert.equal(
+    parsed.warnings.some(warning=>/Aucun mot-clé de faction/.test(warning)),
+    false
+  );
+});

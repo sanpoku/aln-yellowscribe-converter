@@ -19,12 +19,12 @@ Open http://localhost:3000.
 
 ## Catalogue-driven export
 
-The exporter now builds model and equipment selections from faction catalogue definitions rather than assuming every roster is a single flat unit selection. It supports the following catalogue mappings:
+The catalogue-driven exporter builds model and equipment selections from BattleScribe faction catalogue definitions rather than assuming every roster is a single flat unit selection. The existing hand-authored regression fixtures currently demonstrate two representative mapping families:
 
-- Dark Angels (selected units in the current test roster)
-- Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
+- Dark Angels, with selected units, squad model groups and nested weapon upgrades.
+- Aeldari, including Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs.
 
-The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
+These fixtures are examples of specific compositions already represented in code, not a claim that the two factions or their listed units are the complete supported scope. The automatic catalogue pipeline is being generalized across all 36 standalone roots; every faction remains marked In progress until its ALN names, model composition, equipment, quantities and enhancements have complete mapping coverage and regression cases.
 
 ## Faction catalogue coverage
 
@@ -40,7 +40,7 @@ All manual acceptance checks in YellowScribe and Tabletop Simulator are intentio
 
 An isolated XML serializer now handles catalogue-resolved model selections and keeps each model's selected wargear nested beneath that model. The resolver also retains profiles attached to wargear options. Regression coverage currently exercises a Plague Champion's nested pistol choice and a separate Plague Marine specialist's blight-launcher selection.
 
-This is an engineering prototype only. It is not connected to the public ALN conversion path, does not yet include a complete verified Death Guard catalogue, and has not been tested in YellowScribe or Tabletop Simulator. The live Render service remains on the previously validated release.
+This standalone serializer remains an isolated engineering prototype and is not the active path used by the generic multi-faction catalogue pipeline. Death Guard units can now enter that shared pipeline through the automatic faction router, but the faction's ALN names, mixed model compositions, equipment options and quantity constraints are not yet declared complete. No YellowScribe or Tabletop Simulator acceptance has been performed. The live Render service remains on the previously validated release.
 
 ## Experimental ALN structural extraction (not deployed)
 
