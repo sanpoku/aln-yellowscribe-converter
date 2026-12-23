@@ -14,6 +14,14 @@ function loadNecronList() {
   return extractAlnListJson(html);
 }
 
+function loadValidTetrarchList() {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-necrons-valid-tetrarchs.html"),
+    "utf8"
+  );
+  return extractAlnListJson(html);
+}
+
 function loadNecronPack() {
   const directory = path.join(__dirname, "fixtures", "necrons-11e");
   return parseCataloguePack({
@@ -58,18 +66,17 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   // The source ALN Tetrarch card includes a Tachyon arrow and an Ankh of the Destroyer
   // enhancement that are not selectable on the pinned 11e Translocation Shroud entry.
   // Keep this one unit blocked rather than silently dropping either selection.
-  const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord with Translocation Shroud");
+  const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
   assert.equal(tetrarch.ready, false);
   assert.ok(tetrarch.issues.some(issue =>
     issue.code === "unmatched_equipment" &&
-    issue.details.some(detail => detail.name === "Arbalète à tachyons")
+    issue.details.some(detail => detail.name === "Faux du Néant")
   ));
   assert.ok(tetrarch.issues.some(issue =>
     issue.code === "unmatched_enhancement" &&
     issue.enhancement.includes("Ankh de Destroyer")
   ));
-  assert.ok(equipmentNames(tetrarch).includes("Overlord's blade"));
-  assert.ok(equipmentNames(tetrarch).includes("Resurrection Orb"));
+  assert.equal(equipmentNames(tetrarch).includes("Overlord's blade"), false);
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
   assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
@@ -116,4 +123,27 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
     0
   );
   assert.equal(totalResolvedModels, 54);
+});
+
+test("valid Necron ALN Tetrarch variants resolve to their matching catalogue models and wargear", () => {
+  const parsed = loadValidTetrarchList();
+  const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
+
+  assert.equal(parsed.faction, "Necrons");
+  assert.equal(parsed.points, 500);
+  assert.equal(parsed.units.length, 5);
+
+  const regular = resolution.reports.find(report => report.unit === "Tétrarque");
+  assert.equal(regular.catalogueUnitName, "Overlord");
+  assert.equal(regular.ready, true);
+  assert.ok(equipmentNames(regular).includes("Tachyon arrow"));
+  assert.ok(equipmentNames(regular).includes("Overlord's blade"));
+
+  const shroud = resolution.reports.find(report =>
+    report.unit === "Tétrarque avec linceul de translocalisation"
+  );
+  assert.equal(shroud.catalogueUnitName, "Overlord with Translocation Shroud");
+  assert.equal(shroud.ready, true);
+  assert.ok(equipmentNames(shroud).includes("Overlord's blade"));
+  assert.ok(equipmentNames(shroud).includes("Resurrection Orb"));
 });
