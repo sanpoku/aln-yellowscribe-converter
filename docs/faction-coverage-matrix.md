@@ -57,6 +57,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 The shared resolver is being strengthened before faction-specific coverage is marked complete:
 
 - Catalogue names normalize French diacritics, ligatures (œ/æ), apostrophe variants, punctuation and spacing.
+- ALN card extraction recognizes current French labels and common legacy/alternate labels for equipment, abilities, faction keywords and enhancements, including `Etiquettes` where older lists use it instead of `Mots-clés de faction`.
 - A single-model catalogue entry may use its parent unit's Unit profile for matching when the child model has no Unit profile of its own. This fallback is deliberately disabled for multi-model compositions to avoid copying a squad profile onto unlike models.
 - When several model types share a Unit statline, ALN weapon profiles must independently confirm the candidate before the resolver accepts an ambiguous model composition.
 - When a model row has neither a usable Unit profile nor an exact translated label, its own ALN `.figs` equipment block can identify the catalogue model, with weapon-profile matching used to reconcile translated equipment names.
