@@ -80,6 +80,18 @@ function parseEntryLink(node, $) {
 }
 
 
+function parseCatalogueLink(node, $) {
+  const $link = $(node);
+  return {
+    id: attr($link, "id"),
+    name: attr($link, "name"),
+    targetId: attr($link, "targetId"),
+    type: attr($link, "type") || "catalogue",
+    importRootEntries: attr($link, "importRootEntries") === "true",
+    importChildEntries: attr($link, "importChildEntries") === "true"
+  };
+}
+
 function parseCategoryLink(node, $) {
   const $link = $(node);
   return {
@@ -145,6 +157,7 @@ function parseCatalogueXml(xml) {
     gameSystemId: attr($catalogue, "gameSystemId"),
     gameSystemRevision: attr($catalogue, "gameSystemRevision"),
     library: attr($catalogue, "library") === "true",
+    catalogueLinks: parseCollection($catalogue, "catalogueLinks", "catalogueLink", parseCatalogueLink, $),
     entryLinks: parseCollection($catalogue, "entryLinks", "entryLink", parseEntryLink, $),
     selectionEntries: parseCollection($catalogue, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($catalogue, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
