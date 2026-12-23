@@ -2098,6 +2098,10 @@ test("catalogue wargear group constraints count repeated copies of one selected 
     "unit::wraithlord::missile-launcher":2,
     "unit::wraithlord::flamer":2
   });
+  assert.deepEqual(valid.models[0].selectedOptionConstraintCounts,{
+    "unit::wraithlord::missile-launcher":2,
+    "unit::wraithlord::flamer":2
+  });
 
   const overSelected = resolveAlnModelLoadout(model,{
     ...base,
@@ -2136,6 +2140,47 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(squad.models[0].number,3);
   assert.equal(squad.models[0].selectedOptionCounts["unit::guardian::catapult"],3);
   assert.equal(squad.models[0].selectedOptionConstraintCounts["unit::guardian::catapult"],1);
+
+  const compositeModel = [{
+    name:"Blightlord Terminator",
+    entryId:"unit::blightlord",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Composite Wargear",
+      entryGroupId:"unit::blightlord::composite-wargear",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Power fist",
+          entryId:"unit::blightlord::composite-wargear::power-fist",
+          entryGroupId:"unit::blightlord::composite-wargear",
+          parentOptionId:"unit::blightlord::composite-choice"
+        },
+        {
+          name:"Twin plague spewer",
+          entryId:"unit::blightlord::composite-wargear::spewer",
+          entryGroupId:"unit::blightlord::composite-wargear",
+          parentOptionId:"unit::blightlord::composite-choice"
+        }
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const composite = resolveAlnModelLoadout(compositeModel,{
+    name:"Blightlord Terminator",
+    models:1,
+    modelBreakdown:[{name:"Blightlord Terminator",count:1}],
+    equipmentItems:[
+      {name:"Power fist",count:1},
+      {name:"Twin plague spewer",count:1}
+    ],
+    modelEquipment:[]
+  });
+  assert.equal(composite.ready,true,JSON.stringify(composite.warnings,null,2));
+  assert.equal(composite.models[0].selectedOptionIds.length,2);
 });
 
 
