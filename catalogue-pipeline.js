@@ -8,7 +8,7 @@ const {
 } = require("./catalogue-resolver");
 
 const DEFAULT_FACTION_ALIASES = {
-  "adeptus-custodes": {
+  "adeptus custodes": {
     unitAliases: {
       "Custodiens Allarus": "Allarus Custodians",
       "Escouade de Prosecutors": "Prosecutor Squad",
@@ -93,7 +93,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
   }
 
   const suppliedSettings = plainRecord(config);
-  const defaults = plainRecord(DEFAULT_FACTION_ALIASES[pack.rootCatalogue.id]);
+  const defaults = plainRecord(DEFAULT_FACTION_ALIASES[normalizeCatalogueName(pack.rootCatalogue.name)]);
   // Ship verified ALN-to-catalogue aliases with the faction resolver while
   // allowing a caller's explicit mappings to override them.
   const settings = {
