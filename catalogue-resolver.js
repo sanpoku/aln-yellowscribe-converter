@@ -1468,6 +1468,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       // however, so count the maximum quantity per parent rather than adding
       // every linked child's copy count together.
       const directCountsByParent = new Map();
+      const inconsistentParentCounts = new Set();
       for (const option of group.options || []) {
         if (!selectedIds.has(option.entryId)) continue;
         const parentId = option.parentOptionId || option.entryId;
@@ -1487,9 +1488,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         // parent choice (e.g. two gauntlets). Convert item quantity back to
         // the number of parent selections before validating the outer group.
         const parentSelectionCount = itemCountPerModel / itemAmountPerParent;
+        const previousParentCount = directCountsByParent.get(parentId);
+        if (previousParentCount !== undefined &&
+            previousParentCount !== parentSelectionCount &&
+            !inconsistentParentCounts.has(parentId)) {
+          messages.push(
+            "Catalogue equipment constraint quantities are inconsistent across linked items in " +
+            (option.parentOptionName || option.name) +
+            "; the parent choice count cannot be verified."
+          );
+          inconsistentParentCounts.add(parentId);
+        }
         directCountsByParent.set(
           parentId,
-          Math.max(directCountsByParent.get(parentId) || 0,parentSelectionCount)
+          Math.max(previousParentCount || 0,parentSelectionCount)
         );
       }
       const directSelected = [...directCountsByParent.values()]
