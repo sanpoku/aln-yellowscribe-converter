@@ -303,3 +303,15 @@ The two Caladius weapon labels remain handled by exact weapon-profile comparison
 A source-label scan found no explicit alias for ALN's `Gantelet de la Peste lourd` or `Gerbe-peste jumelé`. No global alias was added. Inspection of the actual Lord of Virulence model's linked options in the pinned Death Guard library confirms that its own linked `Power fist` profile exactly matches the ALN melee profile (Melee, 5 attacks, 2+, Strength 8, AP -2, Damage 2), and `Twin plague spewer` matches the ALN ranged profile (12", D6, N/A, Strength 5, AP -1, Damage 1). The library also contains generic `Power fist` entries for other model types with different profiles, so relying on the model-scoped profile match is materially safer than adding a global name alias.
 
 The second Death Guard source-roster integration test now asserts that the Lord of Virulence resolves with exactly `Power fist` and `Twin plague spewer`. This remains an authored assertion, not an executed result. No additional code mapping was necessary. Commit: `627fefcf`.
+
+
+## Test-source coherence and equipment reconciliation pass
+
+The Death Guard source-roster integration test referenced `equipmentNames(report)` after the profile-matching assertion was added, but the helper had not yet been declared in that file. Added the same report-flattening helper already used by the Custodes and Necron tests. Commit: `d21fdbcd`. This was a static source defect; no test was run.
+
+A further cross-check of the source fixture labels against the pinned faction catalogues and the built-in alias tables found the following remaining labels without direct name aliases:
+- Custodes: `Vexilla`, plus Caladius weapon labels that have explicit catalogue entries and ALN weapon profiles.
+- Death Guard: `Gerbe-peste jumelé`, `Gantelet de la Peste lourd`, `Gantelet énergétique`, and `Lakrimae`. The latter two have direct catalogue/alias paths; the first two are covered by model-scoped weapon profiles on the exact character models.
+- Aeldari and Necrons: no remaining source equipment labels in the scanned roster fixtures lacked either an alias or a catalogue/profile candidate.
+
+The Caladius hull gap was already closed with the explicit `Coque blindée` alias. The remaining labels were checked against catalogue contents; no speculative global aliases were added. Exact model/profile matching is retained where the same generic weapon name appears on models with different statistics. This is a text-level inventory only, not a resolution result or test pass.
