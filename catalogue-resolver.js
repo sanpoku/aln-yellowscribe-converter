@@ -1305,7 +1305,12 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   if (!rows.length && alnUnit?.stats && Object.keys(alnUnit.stats).length) {
     rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
   }
-  if (!rows.length) return null;
+  const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
+  // Some ALN unit cards omit their Unit characteristic table entirely while
+  // still listing complete weapon profiles. A translated unit can be resolved
+  // from weapon profiles only when every ALN weapon row matches a catalogue
+  // profile and exactly one catalogue candidate survives.
+  if (!rows.length && !weapons.length) return null;
 
   const candidates = [];
   for (const record of links) {
@@ -1317,13 +1322,13 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     const rowMatches = rows.map(row =>
       models.filter(model => unitProfileMatches(row.stats, model.profiles))
     );
-    if (rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
+    if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
 
     const weaponProfiles = collectModelWeaponProfiles(models);
-    const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
+    if (!rows.length && (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
     candidates.push({
       link,
       target,
