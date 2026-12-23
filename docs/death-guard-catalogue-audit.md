@@ -107,7 +107,29 @@ La Death Guard reste donc **En cours** dans la matrice de couverture. Les donné
 
 The public ALN list [Death Guard - Vectorium](https://40k.armylistnetwork.com/liste-2091130-liste_complete_death_guard.html) provides a useful source-label sample. It uses French labels including `Intendant`, `Prince Démon de Nurgle`, `Marines de la Peste`, `Rhino du Chaos`, `Terminators du Linceul`, `Seigneur de la Contagion`, `Terminators Rouillarques`, `Seigneur de la Virulence`, `Véroleux`, `Profanateur` and `Semi-chenillé méphitique`. It also shows attached `Meneur` entries and a `[2X]` duplicate marker. ALN reports 11 units and 39 models for this list. It is a useful extraction/mapping reference, but it is not a five-unit final acceptance batch.
 
-One especially clear name/profile correspondence is `Intendant` → `Tallyman`: the ALN profile is M 5", T 6, Sv 3+, W 4, LD 6+, OC 1, which matches the Tallyman Unit profile in the pinned Death Guard Library. The label is therefore a strong candidate for a unit alias; its plasma pistol and close combat weapon labels still need to be checked against the exact catalogue options in an end-to-end resolution.
+The ALN label `Intendant` is a candidate for `Tallyman`, but its Unit statline alone is not unique. The profile M 5", T 6, Sv 3+, W 4, LD 6+, OC 1 matches six model entries in the Death Guard Library: Tallyman, Biologus Putrifier, Plague Surgeon, Noxious Blightbringer, Malignant Plaguecaster and Foul Blightspawn. The ALN weapon rows for the plasma pistol (standard and overcharged) and melee weapon match the Tallyman's linked `Plasma pistol` and `Close combat weapon` profiles. The full weapon-profile evidence is therefore what identifies the Tallyman; the statline by itself must not select it.
+
+
+
+### Correspondances ALN candidates contrôlées par profil
+
+Le relevé ci-dessous compare les caractéristiques de la liste Vectorium aux profils `Unit` des modèles du catalogue épinglé. « Profil unique » signifie que le profil de caractéristiques n'a qu'un seul modèle candidat dans le catalogue Death Guard/Nurgle. Lorsque plusieurs modèles partagent ce profil, les armes, les quantités et la composition doivent fournir la preuve supplémentaire.
+
+| Libellé ALN | Cible catalogue candidate | Résultat du profil |
+|---|---|---|
+| Intendant | Tallyman | Profil partagé par 6 personnages ; le couple Plasma pistol + Close combat weapon et les profils de tir du plasma départagent le Tallyman. |
+| Prince Démon de Nurgle | Daemon Prince of Nurgle | Profil unique dans le périmètre Death Guard/Nurgle. |
+| Marines de la Peste | Plague Marines | Le profil est partagé par Plague Champion et Plague Marine ; composition et équipements par modèle nécessaires. |
+| Rhino du Chaos | Chaos Rhino | Profil unique. |
+| Terminators du Linceul | Deathshroud Terminators | Même profil pour Deathshroud Champion et Deathshroud Terminator ; composition et quantités d'équipement nécessaires. |
+| Seigneur de la Contagion | Lord of Contagion | Profil partagé avec Lord of Virulence et Typhus ; les profils d'armes doivent confirmer le choix. |
+| Terminators Rouillarques | Blightlord Terminators | Même profil pour Blightlord Champion et Blightlord Terminator ; composition et équipement nécessaires. |
+| Seigneur de la Virulence | Lord of Virulence | Profil partagé avec Lord of Contagion et Typhus ; les profils d'armes doivent confirmer le choix. |
+| Véroleux | Poxwalkers | Profil unique. |
+| Profanateur | Defiler | Profil unique. |
+| Semi-chenillé méphitique | Myphitic Blight-haulers | Profil partagé avec les deux variantes Foetid Bloat-Drone ; les profils d'armes identifient le Myphitic. |
+
+Les onze correspondances constituent un premier jeu de noms ALN à intégrer au travail de mapping. Elles ne sont pas déclarées prêtes à l'export uniquement sur la base de cette table : les entrées à composition multiple doivent encore démontrer la répartition des modèles et l'affectation de l'équipement. Le résolveur doit continuer à refuser les candidats ambigus lorsqu'il manque les profils d'armes ou la composition nécessaires.
 
 A separate ALN list, [Dgh](https://40k.armylistnetwork.com/liste-2092004-dgh.html), displays `Mots-clés de faction : Legions de la Peste` on Rotigus. The 11th-edition Death Guard rules use the `PLAGUE LEGIONS` keyword for eligible Nurgle daemon allies and explicitly state that those units do not have the `DEATH GUARD` Faction keyword; the same rules list Rotigus among them ([rules reference](https://wahapedia.ru/wh40k11ed/factions/death-guard/datasheets-tooltips.html)). The Death Guard catalogue also exposes the Nurgle daemon entries through its ally structure.
 
