@@ -130,6 +130,16 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
         weapon("Lance de Ténèbres", "36", "1", "3+", "12", "-3", "D6+2"),
         weapon("Ailerons acérés", "Mêlée", "3", "4+", "6", "-1", "1")
       ]
+    ),
+    makeUnit(
+      "Ravageur",
+      "Ravageur",
+      { M:"14", T:"9", SV:"4+", W:"11", LD:"7+", OC:"3", InvSv:"6++" },
+      [{ name:"Canon désintégrateur", count:3 }, { name:"Ailerons acérés" }],
+      [
+        weapon("Canon désintégrateur", "36", "3", "3+", "6", "-3", "2"),
+        weapon("Ailerons acérés", "Mêlée", "3", "4+", "6", "-1", "1")
+      ]
     )
   ];
 
@@ -160,9 +170,18 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     ["Splinter cannon", 2]
   ]);
 
-  const ravagerGear = findReport(result, "Ravageur").models[0].equipment;
-  assert.equal(ravagerGear.find(item => item.name === "Dark lance")?.count, 3);
-  assert.equal(ravagerGear.find(item => item.name === "Bladevanes")?.count, 1);
+  const ravagerReports = result.reports.filter(report => report.unit === "Ravageur");
+  assert.equal(ravagerReports.length, 2);
+  const lanceRavagerGear = ravagerReports.find(report =>
+    report.models[0].equipment.some(item => item.name === "Dark lance")
+  ).models[0].equipment;
+  const disintegratorRavagerGear = ravagerReports.find(report =>
+    report.models[0].equipment.some(item => item.name === "Disintegrator cannon")
+  ).models[0].equipment;
+  assert.equal(lanceRavagerGear.find(item => item.name === "Dark lance")?.count, 3);
+  assert.equal(disintegratorRavagerGear.find(item => item.name === "Disintegrator cannon")?.count, 3);
+  assert.equal(lanceRavagerGear.find(item => item.name === "Bladevanes")?.count, 1);
+  assert.equal(disintegratorRavagerGear.find(item => item.name === "Bladevanes")?.count, 1);
 
   const cronos = findReport(result, "Cronos");
   assert.deepEqual(cronos.models.map(model => model.count).sort(), [1,1]);
