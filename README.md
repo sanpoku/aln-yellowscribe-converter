@@ -103,7 +103,7 @@ The Converter tests workflow runs for pull requests and pushes to main; it does 
 
 ### Explicit model-composition aliases
 
-For mixed squads where ALN describes one generic model row but lists special weapons with per-model quantities, `resolveAlnModelLoadout` accepts an explicit `modelCompositionAliases` map. Each entry names both the generic ALN source row and the exact catalogue model type that the counted equipment represents. The resolver subtracts that count from the generic row, creates the corresponding specialist model group, and assigns the weapon to that group. It rejects missing aliases, unknown catalogue models and over-allocation rather than guessing.
+For mixed squads where ALN describes one generic model row but lists special weapons with per-model quantities, `resolveAlnModelLoadout` accepts an explicit `modelCompositionAliases` map. Each entry names both the ALN source row and the exact catalogue model type that the counted equipment represents. By default, the resolver subtracts that count from the source row, creates the specialist model group, and assigns the weapon to it. An explicit `additional: true` flag instead adds the specialist model without reducing the generic row, and `skipEquipment: true` marks the ALN line as a composition indicator that must not be resolved again as wargear. Additional model counts are included in the resolved roster total. Missing aliases, unknown catalogue models and over-allocation are rejected rather than guessed.
 
 This supports compositions such as a Plague Marine squad split into a Champion, standard Marines and specialist weapon models, provided the mapping is explicitly configured and the imported catalogue exposes the corresponding model entries.
 
