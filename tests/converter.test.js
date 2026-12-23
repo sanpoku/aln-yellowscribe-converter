@@ -917,42 +917,97 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
 });
 
 
-test("ALN Plague Marine loadout keeps singular knife separate from the Champion's plural knives", () => {
+test("ALN Plague Marine cards split Wargear 3 choices while preserving Champion equipment", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
   const models = [
     {
       name:"Plague Champion",
       entryId:"unit::champion",
-      directOptions:[{
-        name:"Plague knives",
-        entryId:"unit::champion::knives"
-      }],
-      selectionGroups:[]
+      selectionGroups:[
+        {
+          name:"Wargear 1",
+          entryGroupId:"champion::wargear-1",
+          constraints:minMax,
+          options:[{
+            name:"Plasma gun",
+            entryId:"champion::plasma-gun",
+            entryGroupId:"champion::wargear-1",
+            parentOptionId:"champion::plasma-gun-parent"
+          }]
+        },
+        {
+          name:"Wargear 2",
+          entryGroupId:"champion::wargear-2",
+          constraints:minMax,
+          options:[{
+            name:"Power fist",
+            entryId:"champion::power-fist",
+            entryGroupId:"champion::wargear-2",
+            parentOptionId:"champion::power-fist-parent"
+          }]
+        }
+      ],
+      directOptions:[]
     },
     {
       name:"Plague Marine",
       entryId:"unit::marine",
-      directOptions:[{
-        name:"Plague knife",
-        entryId:"unit::marine::knife"
-      }],
-      selectionGroups:[]
+      selectionGroups:[
+        {
+          name:"Wargear 3",
+          entryGroupId:"marine::wargear-3",
+          constraints:minMax,
+          options:[
+            {
+              name:"Boltgun",
+              entryId:"marine::boltgun",
+              entryGroupId:"marine::wargear-3",
+              parentOptionId:"marine::boltgun-parent"
+            },
+            {
+              name:"Blight launcher",
+              entryId:"marine::blight-launcher",
+              entryGroupId:"marine::wargear-3",
+              parentOptionId:"marine::blight-launcher-parent"
+            }
+          ]
+        },
+        {
+          name:"Wargear 4",
+          entryGroupId:"marine::wargear-4",
+          constraints:minMax,
+          options:[{
+            name:"Plague knives",
+            entryId:"marine::plague-knives",
+            entryGroupId:"marine::wargear-4",
+            parentOptionId:"marine::plague-knives-parent"
+          }]
+        }
+      ],
+      directOptions:[]
     }
   ];
   const alnUnit = {
     name:"Marines de la Peste",
-    models:10,
+    models:5,
     modelBreakdown:[
-      { name:"Plague Champion", count:1 },
-      { name:"Plague Marine", count:9 }
+      { name:"Champion de la Peste", count:1 },
+      { name:"Marines de la Peste", count:4 }
     ],
     equipmentItems:[
-      { name:"Couteau de la Peste", count:9 }
+      { name:"Bolter de la Peste", count:3 },
+      { name:"Lance-peste", count:1 },
+      { name:"Couteau de la Peste", count:4 }
     ],
     modelEquipment:[{
       modelName:"Champion de la Peste",
       items:[
-        { name:"Couteaux de la Peste", count:1 }
+        { name:"Fusil à plasma", count:1 },
+        { name:"Gantelet énergétique", count:1 }
       ]
     }]
   };
@@ -962,21 +1017,31 @@ test("ALN Plague Marine loadout keeps singular knife separate from the Champion'
       "Marines de la Peste":"Plague Marine"
     },
     equipmentAliases:{
-      "Couteau de la Peste":"Plague knife",
-      "Couteaux de la Peste":"Plague knives"
+      "Bolter de la Peste":"Boltgun",
+      "Lance-peste":"Blight launcher",
+      "Couteau de la Peste":"Plague knives",
+      "Fusil à plasma":"Plasma gun",
+      "Gantelet énergétique":"Power fist"
     }
   });
 
   assert.equal(loadout.ready,true);
   assert.deepEqual(loadout.models.map(item=>[item.model.name,item.number]),[
     ["Plague Champion",1],
-    ["Plague Marine",9]
+    ["Plague Marine",3],
+    ["Plague Marine",1]
   ]);
   assert.deepEqual(loadout.models[0].selectedOptionCounts,{
-    "unit::champion::knives":1
+    "champion::plasma-gun":1,
+    "champion::power-fist":1
   });
   assert.deepEqual(loadout.models[1].selectedOptionCounts,{
-    "unit::marine::knife":9
+    "marine::boltgun":3,
+    "marine::plague-knives":3
+  });
+  assert.deepEqual(loadout.models[2].selectedOptionCounts,{
+    "marine::blight-launcher":1,
+    "marine::plague-knives":1
   });
 });
 
@@ -1382,7 +1447,7 @@ test("Miasmic Malignifier 1+1 ALN terrain parts resolve as one catalogue model",
 });
 
 
-test("Death Guard ALN composition aliases split generic Plague Marines into exact specialist model groups", () => {
+test("model-composition aliases split a generic source row into configured catalogue variants", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
     {
