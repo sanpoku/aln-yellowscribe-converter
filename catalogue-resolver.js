@@ -888,13 +888,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       });
       continue;
     }
+    const compositionEquipmentNames = [
+      ...(existing?.equipmentNames || (existing?.equipmentName ? [existing.equipmentName] : [])),
+      item.name
+    ].filter((name,index,names) => names.findIndex(candidate =>
+      normalizeCatalogueName(candidate) === normalizeCatalogueName(name)
+    ) === index);
     specialComposition.set(key,{
       sourceModelName,
       modelName:targetModelName,
       count,
       additional,
       skipEquipment,
-      equipmentName:item.name
+      equipmentNames:compositionEquipmentNames
     });
     if (!skipEquipment && !getConfiguredAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
@@ -941,7 +947,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const skippedCompositionEquipment = new Set(
     [...specialComposition.values()]
       .filter(mapping => mapping.skipEquipment)
-      .map(mapping => normalizeCatalogueName(mapping.equipmentName))
+      .flatMap(mapping => mapping.equipmentNames || [mapping.equipmentName])
+      .map(normalizeCatalogueName)
   );
 
   const effectiveBreakdown = breakdown.filter(row => row.count > 0);
