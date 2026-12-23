@@ -194,7 +194,7 @@ Added inputs:
 - Two additional Death Guard ALN HTML snapshots, reusing the existing pinned Death Guard catalogue pack.
 - `tests/fixtures/ALN-SOURCES.md` records the original public ALN page URLs; each catalogue folder retains its source attribution note.
 
-The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 211 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
+The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 212 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
 
 The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement is expected to remain visible as a note without blocking valid model import. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
 
@@ -229,7 +229,7 @@ Commits for these corrections:
 - `00b60cbf`: parser fix for Warlord and leader prefix ordering.
 - `7a221b16`: regression test for both prefix orders.
 
-The current test directory contains 18 test files and 211 line-start `test(...)` declarations. This count is static source inventory only. None of the automated tests, live ALN conversions, YellowScribe imports, Tabletop Simulator imports, or deployment steps have been run as part of this phase.
+The current test directory contains 18 test files and 212 line-start `test(...)` declarations. This count is static source inventory only. None of the automated tests, live ALN conversions, YellowScribe imports, Tabletop Simulator imports, or deployment steps have been run as part of this phase.
 
 
 A final pass over the Necron fixture also showed that the structural parser did not yet recognize the `Appui :` heading prefix used by the Plasmancer card. The parser now recognizes `Appui` and `Support` independently from `Meneur` / `Leader`, exposes `isSupport` on parsed unit records, and retains the original role label. The focused converter regression test now covers the Plasmancer support role alongside both Warlord/leader prefix orders. This closes the parser-level assumption used by the Necron fixture; the full parser and catalogue test suites remain unexecuted.
@@ -274,3 +274,6 @@ The test `tests/custodes-legacy-layout.test.js` was changed to verify:
 - model-level equipment counts from the legacy page are retained in the parsed input.
 
 This is a deliberate safety boundary, not a catalogue alias failure. It does not claim that those five squads are exportable from the legacy page. Commit: `042684b4`.
+
+
+The legacy normalizer's marker recovery also received its own focused regression test in `tests/aln-list-merge.test.js`. It covers both Warlord/leader prefix orders, preservation of the verbatim source heading, the Warlord metadata flag, and the distinction between `Meneur` and `Appui`. This raises the static inventory to 212 line-start test declarations across 18 files; the test remains authored but unexecuted.
