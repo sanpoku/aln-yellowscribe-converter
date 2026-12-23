@@ -1395,6 +1395,17 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
   }
   const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
+  const equipmentProfilesByName = Object.create(null);
+  for (const weapon of weapons) {
+    const key = normalizeCatalogueName(weapon.name);
+    if (!key) continue;
+    if (equipmentProfilesByName[key] &&
+        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
+      equipmentProfilesByName[key] = null;
+    } else if (!(key in equipmentProfilesByName)) {
+      equipmentProfilesByName[key] = weapon;
+    }
+  }
   // Some ALN unit cards omit their Unit characteristic table entirely while
   // still listing complete weapon profiles. A translated unit can be resolved
   // from weapon profiles only when every ALN weapon row matches a catalogue
@@ -1408,9 +1419,26 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     if (!target) continue;
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
-    const rowMatches = rows.map(row =>
-      models.filter(model => modelRowMatchesCatalogueModel(row,model))
-    );
+    const rowMatches = rows.map(row => {
+      let matches = models.filter(model => modelRowMatchesCatalogueModel(row,model));
+      if (matches.length) return matches;
+
+      // If ALN gives a model-specific equipment block but no usable Unit
+      // statline or translated model label, use the equipment choices as
+      // independent evidence. Weapon profiles are supplied to the option
+      // matcher so French/English equipment names can still be reconciled.
+      const requestedItems = (alnUnit?.modelEquipment || [])
+        .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name))
+        .flatMap(line => Array.isArray(line.items) ? line.items : []);
+      if (!requestedItems.length) return matches;
+      matches = models.filter(model => {
+        const match = matchModelEquipmentOptions(model,requestedItems,{},equipmentProfilesByName);
+        return match.matches.length > 0 &&
+          match.unmatched.length === 0 &&
+          match.ambiguous.length === 0;
+      });
+      return matches;
+    });
     if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length === 0)) continue;
     const hasAmbiguousModelRows = rowMatches.some(matchesForRow => matchesForRow.length > 1);
 
