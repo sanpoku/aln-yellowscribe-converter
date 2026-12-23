@@ -5,7 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries } = require("../catalogue-resolver");
+const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries, resolveAlnModelLoadout } = require("../catalogue-resolver");
 
 function loadNecronList() {
   const html = fs.readFileSync(
@@ -82,7 +82,34 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
       }))
     };
   });
+  const imotekhUnit = parsed.units.find(unit => unit.name === "Imotekh le Seigneur des Tempêtes");
+  const imotekhEntry = resolveTopLevelEntry(
+    pack.rootCatalogue, context, "Imotekh the Stormlord", imotekhUnit, pack.topLevelCatalogues, index
+  );
+  const imotekhModels = resolveModelEntries(imotekhEntry.entryId, imotekhEntry.target, context, index);
+  const imotekhDirect = resolveAlnModelLoadout(imotekhModels, imotekhUnit, {
+    modelAliases:{"Imotekh le Seigneur des Tempêtes":"Imotekh the Stormlord"},
+    equipmentAliases:{"Gantelet de Feu":"Gauntlet of Fire","Bâton du Destroyer":"Staff of the Destroyer"},
+    equipmentProfileAliases:{"Bâton du Destroyer":["Bâton du Destroyer - tir","Bâton du Destroyer - mêlée"]}
+  });
+  const nekrosorEntry = resolveTopLevelEntry(
+    pack.rootCatalogue, context, "Nekrosor Ammentar",
+    parsed.units.find(unit => unit.name === "Nekrosor Ammentar"),
+    pack.topLevelCatalogues, index
+  );
+  const nekrosorModels = resolveModelEntries(nekrosorEntry.entryId, nekrosorEntry.target, context, index);
   console.log("NECRON_CATALOGUE_MODEL_DISCOVERY", JSON.stringify(discovery));
+  console.log("IMOTEKH_DIRECT_RESOLUTION", JSON.stringify({
+    modelBreakdown:imotekhUnit.modelBreakdown,
+    modelNames:imotekhModels.map(model => model.name),
+    direct:imotekhDirect,
+    nekrosorGroups:nekrosorModels.map(model => model.selectionGroups.map(group => ({
+      name:group.name,
+      min:group.minSelections,
+      max:group.maxSelections,
+      options:group.options.map(option => option.name)
+    })))
+  }));
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
