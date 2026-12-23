@@ -16,7 +16,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Venatari avec lances verutum": "Venatari with Verutum Lances",
       "Char antigrav Caladius Annihilator": "Caladius Annihilator Grav-Tank",
       "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
-      "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
+      "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought",
+      "Sodalité de Gardes Sentinelles": "Sentinel Guard Sodality",
+      "Veilleurs Custodiens": "Custodian Wardens",
+      "Praetors Vertus": "Vertus Praetors"
     },
     modelAliases: {
       "Custodiens Allarus": "Allarus Custodians",
@@ -38,12 +41,19 @@ const DEFAULT_FACTION_ALIASES = {
       "Lame guerrière": "Warblade",
       "Projecteur à Cascade de Neutronium Jumelé": "Twin Neutronium Cascade Projectors",
       "Lanceur de Bolts Spiculus": "Spiculus bolt launcher",
-      "Paire de Cestes": "Dual Caestus Fists"
+      "Paire de Cestes": "Dual Caestus Fists",
+      "Lame de sentinelle": "Sentinel blade",
+      "Bouclier Praesidium": "Praesidium Shield",
+      "Hache de Castellan": "Castellan axe",
+      "Multibolter Ouragan": "Hurricane bolter",
+      "Lance d'intercepteur": "Interceptor lance"
     },
     equipmentProfileAliases: {
       "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
       "Lance Verutum": ["Lance Verutum - Tir", "Lance Verutum - Mêlée"],
-      "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"]
+      "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"],
+      "Lame de sentinelle": ["Lame de sentinelle - tir", "Lame de sentinelle - mêlée"],
+      "Hache de Castellan": ["Hache de Castellan - Tir", "Hache de Castellan - Mêlée"]
     }
   }
 };
