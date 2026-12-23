@@ -67,6 +67,8 @@ test("legacy Necron ALN cards preserve Warlord, model counts and enhancement met
   assert.equal(shroudWarlord.isWarlord, true);
   assert.equal(shroudWarlord.warlordLabel, "Seigneur de Guerre");
   assert.deepEqual(shroudWarlord.enhancements, ["[Phalange d'obéissance] Conquérant éternel"]);
+  const regularTetrarch = parsed.units.find(unit => unit.name === "Tétrarque");
+  assert.deepEqual(regularTetrarch.enhancements, ["[Phalange d'obéissance] Volonté inflexible"]);
 });
 
 test("Necron ALN roster resolves against the pinned 11th-edition catalogue, including Plasmacytes", () => {
