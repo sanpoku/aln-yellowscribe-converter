@@ -82,7 +82,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Affrelance": ["Affrelance - Mêlée", "Affrelance - Tir"]
     }
   },
-  "necrons": {
+  "xenos necrons": {
     unitAliases: {
       "Imotekh le Seigneur des Tempêtes": "Imotekh the Stormlord",
       "Seigneur Skorpekh": "Skorpekh Lord",
