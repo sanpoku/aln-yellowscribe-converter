@@ -159,6 +159,8 @@ test("complete ALN-to-catalogue pipeline resolves a real-shaped squad and genera
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
   assert.match(xml, /catalogueId="test-root"/);
   assert.match(xml, /name="Test Trooper"[^>]*number="2"/);
+  assert.match(xml, /<profile[^>]*name="Test Trooper"[^>]*typeName="Unit"/);
+  assert.match(xml, /<characteristic name="M" typeId="move">6&quot;<\/characteristic>/);
   assert.match(xml, /name="Bolter"[^>]*number="2"[^>]*type="upgrade"/);
   assert.match(xml, /name="Test Ability"/);
   assert.match(xml, /name="pts" typeId="points-id" value="120"/);
@@ -1533,4 +1535,21 @@ test("unmatched ALN enhancements survive ROSZ export as visible note profiles", 
   const xml = await roster.async("string");
   assert.ok(xml.includes('name="Optimisation ALN : [Force d&apos;assaut Firestorm] Creuset des Combats"'));
   assert.ok(xml.includes("Conservée depuis ALN comme note"));
+});
+
+test("catalogue models without Unit profiles use ALN stats and never receive invented characteristics", async () => {
+  const pack = makePack();
+  const data = extractAlnListJson(makeAlnHtml());
+  const resolution = resolveAlnCatalogueUnits(data,pack);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.issues));
+
+  const missingStats = structuredClone(data);
+  missingStats.units[0].stats = {};
+  missingStats.units[0].modelBreakdown = [{name:"Test Trooper",count:2,stats:null}];
+  const unresolvedStats = resolveAlnCatalogueUnits(missingStats,pack);
+  assert.equal(unresolvedStats.ready,true,JSON.stringify(unresolvedStats.issues));
+  await assert.rejects(
+    buildResolvedRosterArchive({pack,title:"Missing model stats",units:unresolvedStats.resolvedUnits}),
+    /No Unit characteristic profile is available for Test Trooper/
+  );
 });
