@@ -49,7 +49,9 @@ async function auditFaction(faction) {
   for (const link of links) {
     const target = findCatalogueEntry(imported.pack.catalogues, link.targetId) ||
       (root.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
-      (root.selectionEntries || []).find(entry => entry.id === link.targetId);
+      (root.selectionEntries || []).find(entry => entry.id === link.targetId) ||
+      (root.sharedSelectionEntryGroups || []).find(entry => entry.id === link.targetId) ||
+      (root.selectionEntryGroups || []).find(entry => entry.id === link.targetId);
     if (!target) {
       report.unresolvedTargets.push({
         name: link.name,
