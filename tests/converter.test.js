@@ -916,6 +916,71 @@ test("ALN unit loadout resolver assigns explicit Champion gear and counted squad
   assert.doesNotMatch(marinesXml,/Plague pistol/);
 });
 
+
+test("ALN Plague Marine loadout keeps singular knife separate from the Champion's plural knives", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models = [
+    {
+      name:"Plague Champion",
+      entryId:"unit::champion",
+      directOptions:[{
+        name:"Plague knives",
+        entryId:"unit::champion::knives"
+      }],
+      selectionGroups:[]
+    },
+    {
+      name:"Plague Marine",
+      entryId:"unit::marine",
+      directOptions:[{
+        name:"Plague knife",
+        entryId:"unit::marine::knife"
+      }],
+      selectionGroups:[]
+    }
+  ];
+  const alnUnit = {
+    name:"Marines de la Peste",
+    models:10,
+    modelBreakdown:[
+      { name:"Plague Champion", count:1 },
+      { name:"Plague Marine", count:9 }
+    ],
+    equipmentItems:[
+      { name:"Couteau de la Peste", count:9 }
+    ],
+    modelEquipment:[{
+      modelName:"Champion de la Peste",
+      items:[
+        { name:"Couteaux de la Peste", count:1 }
+      ]
+    }]
+  };
+  const loadout = resolveAlnModelLoadout(models,alnUnit,{
+    modelAliases:{
+      "Champion de la Peste":"Plague Champion",
+      "Marines de la Peste":"Plague Marine"
+    },
+    equipmentAliases:{
+      "Couteau de la Peste":"Plague knife",
+      "Couteaux de la Peste":"Plague knives"
+    }
+  });
+
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models.map(item=>[item.model.name,item.number]),[
+    ["Plague Champion",1],
+    ["Plague Marine",9]
+  ]);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{
+    "unit::champion::knives":1
+  });
+  assert.deepEqual(loadout.models[1].selectedOptionCounts,{
+    "unit::marine::knife":9
+  });
+});
+
+
 test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
