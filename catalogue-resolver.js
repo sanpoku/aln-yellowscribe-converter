@@ -1302,21 +1302,31 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const conflict = conflicts[0];
     const variants = conflict.selectedGroups.map(group => {
       const optionIds = group.options.map(option => option.entryId);
-      // A composite parent can contain quantities greater than one for one
-      // linked item (e.g. two gauntlets) while representing a single model.
-      // The smallest child quantity identifies how many models use the parent.
+      // A composite parent can contain different item quantities (e.g. one
+      // Manreaper and two gauntlets) while still representing one model choice.
+      // Divide the squad total by each item's per-model quantity before
+      // deriving how many models use this parent option.
       const counts = group.options.map(option =>
         Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1)
+      );
+      const constraintCounts = group.options.map(option =>
+        Number(modelRecord.selectedOptionConstraintCounts[option.entryId] ?? 1)
+      );
+      const modelCopies = counts.map((count,index) =>
+        count / constraintCounts[index]
       );
       return {
         optionIds,
         counts,
-        count:counts.length ? Math.min(...counts) : 0
+        constraintCounts,
+        count:modelCopies.length ? Math.min(...modelCopies) : 0
       };
     });
     if (variants.some(variant =>
       !Number.isInteger(variant.count) || variant.count < 1 ||
-      variant.counts.some(count => !Number.isInteger(count) || count < 1)
+      variant.counts.some(count => !Number.isInteger(count) || count < 1) ||
+      variant.constraintCounts.some(count => !Number.isInteger(count) || count < 1) ||
+      variant.counts.some((count,index) => count / variant.constraintCounts[index] !== variant.count)
     ) || variants.reduce((sum,variant)=>sum+variant.count,0) !== modelRecord.number) {
       result.warnings.push(
         "Cannot safely split " + modelRecord.model.name + " in " +
@@ -1329,9 +1339,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
     const conflictingIds = new Set(variants.flatMap(variant=>variant.optionIds));
     const sharedOptionIds = modelRecord.selectedOptionIds.filter(id => !conflictingIds.has(id));
-    const invalidShared = sharedOptionIds.find(id =>
-      Number(modelRecord.selectedOptionCounts[id] ?? 1) !== modelRecord.number
-    );
+    const invalidShared = sharedOptionIds.find(id => {
+      const totalCount = Number(modelRecord.selectedOptionCounts[id] ?? 1);
+      const perModelCount = Number(modelRecord.selectedOptionConstraintCounts[id] ?? 1);
+      return !Number.isInteger(totalCount) || !Number.isInteger(perModelCount) ||
+        totalCount !== modelRecord.number * perModelCount;
+    });
     if (invalidShared) {
       result.warnings.push(
         "Cannot safely split " + modelRecord.model.name +
@@ -1340,12 +1353,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       return [modelRecord];
     }
 
-    return variants.map(({optionIds,counts,count}) => {
+    return variants.map(({optionIds,counts,constraintCounts,count}) => {
       const selectedOptionIds = [...optionIds,...sharedOptionIds];
       const selectedOptionCounts = {};
       const selectedOptionConstraintCounts = {};
-      optionIds.forEach((id,index)=>{ selectedOptionCounts[id]=counts[index]; });
-      for (const id of sharedOptionIds) selectedOptionCounts[id] = count;
+      optionIds.forEach((id,index)=>{
+        selectedOptionCounts[id]=counts[index];
+        selectedOptionConstraintCounts[id]=constraintCounts[index];
+      });
+      for (const id of sharedOptionIds) {
+        const perModelCount = Number(modelRecord.selectedOptionConstraintCounts[id] ?? 1);
+        selectedOptionCounts[id] = perModelCount * count;
+        selectedOptionConstraintCounts[id] = perModelCount;
+      }
       for (const id of selectedOptionIds) {
         selectedOptionConstraintCounts[id] =
           modelRecord.selectedOptionConstraintCounts[id] ?? 1;
