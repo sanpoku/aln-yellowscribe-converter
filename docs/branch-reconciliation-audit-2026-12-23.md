@@ -135,3 +135,22 @@ Added to `tests/catalogue-pipeline.test.js`:
 - An additional-model composition alias adds a Plasmacyte while preserving the full Ophydian Destroyer model count.
 
 The tests were authored and committed, but have not been executed. No runtime behavior or live roster outcome is claimed until the agreed regression-test phase.
+
+## Multi-faction routing and source registry: retain current implementation
+
+A further source-level comparison covered `catalogue-multi-faction.js`, `catalogue-source.js`, `catalogue-roster-xml.js`, and their tests.
+
+- The current branch has a dedicated multi-faction resolver and 24 multi-faction tests; the universal branch has neither `catalogue-multi-faction.js` nor its test suite. The current implementation includes per-unit routing, Unaligned list splitting, chapter context, safe handling of unknown/contradictory unit faction labels, incomplete cross-catalogue scan protection, stable catalogue-ID scoped resolver settings, and scoped alias precedence.
+- The current source registry has two additional routing helpers, `resolveFactionKeyword` and `resolveFactionForUnit`, and 23 source-registry tests versus 14 on the universal branch. Current tests explicitly cover combined faction keyword strings, current Chaos labels, the distinction between the Death Guard ally keyword `PLAGUE LEGIONS` and a standalone army root, chapter identity precedence, and the library-only Unaligned Forces catalogue.
+- The universal branch's test named `every registered faction name and ALN alias resolves to its own catalogue root` is superseded in the current branch by `every standalone catalogue faction name and registered alias routes to its own root`, together with a separate test that Unaligned Forces cannot own a force. No test gap was identified there.
+- The current `catalogue-roster-xml.js` is longer than the universal version and is exercised by current multi-force serialization tests. It was retained; no XML serializer replacement was justified.
+
+Decision: retain the current multi-faction router, faction source registry, and ROSZ serializer. Their additional safety behavior and regression coverage are material advancements, not candidates for wholesale porting from the universal branch.
+
+## Fixture inventory difference and follow-up boundary
+
+The universal branch contains additional Custodes, Aeldari, and Necrons catalogue snapshots, plus public ALN HTML files for Custodes, Aeldari, and Necrons. The current branch contains the pinned Death Guard catalogue pack used by `tests/catalogue-integration.test.js`, but does not contain those other catalogue snapshots or ALN HTML files.
+
+A reference scan of the universal branch's test files found that the additional root-level ALN HTML files and the Custodes/Aeldari/Necrons catalogue snapshot directories are not loaded by the current `converter.test.js` or `catalogue-integration.test.js` test cases. The README describes source-backed Custodes, Aeldari, and Necron roster slices, but those specific files are not wired into the executable test suite examined in this comparison. They should therefore be treated as candidate source material for a future fixture-integration task, not as evidence of reproducible automated coverage in the current branch.
+
+Decision: do not copy several hundred kilobytes of orphaned catalogue snapshots merely to increase the fixture count. A future port should add each faction's ALN source pages, attribution/source notes, pinned catalogue inputs, and executable integration assertions together, so the new fixtures prove a conversion outcome rather than simply residing in the repository. No test execution or deployment was performed during this source audit.
