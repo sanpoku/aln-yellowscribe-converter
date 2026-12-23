@@ -465,3 +465,9 @@ The resolver now derives the number of model instances covered by each selected 
 
 The existing quantity regression now covers one Dark lance plus one default Splinter rifle across two Kabalite Warriors, expecting two separate one-model selections. It also covers the same partial assignment in a required group without a default and expects the loadout to remain unready. These are authored assertions; no automated test was executed.
 
+## Drukhari candidate mappings started
+
+Added a source-backed Drukhari candidate mapping sheet at `docs/drukhari-aln-mapping-candidates.md`. It compares the pinned Drukhari root catalogue against two public ALN lists, records model-entry versus unit-entry routing, and documents the French equipment labels that have concrete catalogue targets. The first roster reports 1,995 points, 78 models and 20 unit selections; the second supplies additional evidence for Wyches, Wracks, Succubus, Haemonculus, Reavers and Hellions.
+
+Built-in top-level unit aliases and per-unit equipment aliases for the first roster have been added under the normalized `xenos drukhari` catalogue key in `faction-aliases.js`. The aliases intentionally keep context-dependent labels such as `Ailerons acérés` scoped to Raider, Venom or Ravager rather than forcing one faction-wide target. Model composition and the Solarite/Sybarite/Klaivex/Nightfiend special-role assignments remain open until an ALN source fixture is committed and parsed in regression coverage. Drukhari remains In progress. No tests have been executed.
+
