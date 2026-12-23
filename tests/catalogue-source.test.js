@@ -48,3 +48,14 @@ test("multiple chapter identities are rejected instead of selecting the first", 
 test("unsupported or generic faction labels fail closed when no specific keyword exists", () => {
   assert.throws(() => resolveFactionCatalogue("Imperium", []), /not recognized/);
 });
+
+
+test("roster-wide faction keywords override a single allied-unit faction label", () => {
+  const faction = resolveFactionCatalogue("Agents of the Imperium", [
+    { factionKeywords: ["Imperium", "Astra Militarum"] },
+    { factionKeywords: ["Imperium", "Astra Militarum"] },
+    { factionKeywords: ["Imperium", "Astra Militarum"] },
+    { factionKeywords: ["Imperium", "Agents of the Imperium"] }
+  ]);
+  assert.equal(faction.id, "astra-militarum");
+});
