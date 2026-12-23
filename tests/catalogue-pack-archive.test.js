@@ -8,9 +8,9 @@ const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
 function xmlPack(systemId = SYSTEM_ID) {
   return {
-    root: `<?xml version="1.0"?><catalogue id="root-cat" name="Example Faction" revision="4" gameSystemId="${systemId}" library="false"><entryLinks><entryLink id="unit-link" name="Example Unit" targetId="unit-entry" type="selectionEntry"/></entryLinks></catalogue>`,
-    library: `<?xml version="1.0"?><catalogue id="faction-lib" name="Example Library" revision="4" gameSystemId="${systemId}" library="true"><sharedSelectionEntries><selectionEntry id="unit-entry" name="Example Unit" type="unit"/></sharedSelectionEntries></catalogue>`,
-    gameSystem: `<?xml version="1.0"?><gameSystem id="${systemId}" name="Warhammer 40,000 11th Edition" revision="31"><costTypes><costType id="pts-id" name="pts"/></costTypes><forceEntries><forceEntry id="matched-play" name="Matched Play"/></forceEntries></gameSystem>`
+    root: `<?xml version="1.0"?><catalogue id="root-cat" name="Example Faction" revision="4" gameSystemId="${systemId}" library="false"><categoryEntries><categoryEntry id="faction-category" name="Faction Support" hidden="false"/></categoryEntries><entryLinks><entryLink id="unit-link" name="Example Unit" targetId="unit-entry" type="selectionEntry"/></entryLinks></catalogue>`,
+    library: `<?xml version="1.0"?><catalogue id="faction-lib" name="Example Library" revision="4" gameSystemId="${systemId}" library="true"><categoryEntries><categoryEntry id="library-category" name="Infantry" hidden="false"/></categoryEntries><sharedSelectionEntries><selectionEntry id="unit-entry" name="Example Unit" type="unit"><categoryLinks><categoryLink id="unit-category-link" name="Infantry" targetId="library-category"/></categoryLinks></selectionEntry></sharedSelectionEntries></catalogue>`,
+    gameSystem: `<?xml version="1.0"?><gameSystem id="${systemId}" name="Warhammer 40,000 11th Edition" revision="31"><categoryEntries><categoryEntry id="system-category" name="Character" hidden="false"/></categoryEntries><costTypes><costType id="pts-id" name="pts"/></costTypes><forceEntries><forceEntry id="matched-play" name="Matched Play"/></forceEntries></gameSystem>`
   };
 }
 
@@ -33,6 +33,12 @@ test("catalogue ZIP loader imports one root, its library and the matching 11th-e
   assert.equal(result.pack.rootCatalogue.id, "root-cat");
   assert.equal(result.pack.catalogues.length, 1);
   assert.equal(result.pack.gameSystem.id, SYSTEM_ID);
+  assert.deepEqual(result.pack.rootCatalogue.categoryEntries.map(item => item.id), ["faction-category"]);
+  assert.deepEqual(result.pack.libraryCatalogues[0].categoryEntries.map(item => item.id), ["library-category"]);
+  assert.deepEqual(
+    result.pack.categoryEntries.map(item => item.id).sort(),
+    ["faction-category", "library-category", "system-category"]
+  );
   assert.deepEqual(result.summary.unitNames, ["Example Unit"]);
   assert.deepEqual(result.summary.forceEntries, [{ id: "matched-play", name: "Matched Play" }]);
   assert.deepEqual(result.summary.costTypes, [{ id: "pts-id", name: "pts" }]);

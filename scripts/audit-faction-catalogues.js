@@ -75,7 +75,7 @@ async function auditFaction(faction) {
   // targets buried inside a model's wargear groups.
   const allCatalogues = [root, ...imported.pack.catalogues];
   const availableCategoryIds = new Set(
-    (imported.pack.gameSystem.categoryEntries || []).map(entry => entry.id).filter(Boolean)
+    (imported.pack.categoryEntries || []).map(entry => entry.id).filter(Boolean)
   );
   const visitedNodes = new Set();
   const entryCollectionKeys = [

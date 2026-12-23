@@ -102,6 +102,16 @@ function parseCategoryLink(node, $) {
   };
 }
 
+function parseCatalogueCategoryEntry(node, $) {
+  const $category = $(node);
+  return {
+    id: attr($category, "id"),
+    name: attr($category, "name"),
+    hidden: attr($category, "hidden") === "true",
+    constraints: parseConstraints($category, $)
+  };
+}
+
 function parseCollection($node, containerName, itemName, parser, $) {
   const $container = $node.children(containerName).first();
   if (!$container.length) return [];
@@ -157,6 +167,7 @@ function parseCatalogueXml(xml) {
     gameSystemId: attr($catalogue, "gameSystemId"),
     gameSystemRevision: attr($catalogue, "gameSystemRevision"),
     library: attr($catalogue, "library") === "true",
+    categoryEntries: parseCollection($catalogue, "categoryEntries", "categoryEntry", parseCatalogueCategoryEntry, $),
     catalogueLinks: parseCollection($catalogue, "catalogueLinks", "catalogueLink", parseCatalogueLink, $),
     entryLinks: parseCollection($catalogue, "entryLinks", "entryLink", parseEntryLink, $),
     selectionEntries: parseCollection($catalogue, "selectionEntries", "selectionEntry", parseEntry, $),
@@ -275,6 +286,22 @@ function parseCataloguePack({
   if (gameSystem && gameSystem.id !== rootCatalogue.gameSystemId) {
     throw new Error("Game-system file does not match the catalogue pack's game-system ID.");
   }
+
+  // BattleScribe category definitions may live in the game-system file or in
+  // a faction/library catalogue. Merge the full pack so links to catalogue-
+  // scoped categories are validated just like game-system categories.
+  const categoryEntryById = new Map();
+  const allCategoryEntries = [
+    ...(gameSystem?.categoryEntries || []),
+    ...[rootCatalogue, ...libraries, ...supplementalCatalogues]
+      .flatMap(catalogue => catalogue.categoryEntries || [])
+  ];
+  for (const category of allCategoryEntries) {
+    if (category?.id && !categoryEntryById.has(category.id)) {
+      categoryEntryById.set(category.id, category);
+    }
+  }
+
   return {
     rootCatalogue,
     catalogues: [...libraries, ...supplementalCatalogues],
@@ -283,7 +310,7 @@ function parseCataloguePack({
     gameSystem,
     forceEntries:gameSystem?.forceEntries || [],
     costTypes:gameSystem?.costTypes || [],
-    categoryEntries:gameSystem?.categoryEntries || [],
+    categoryEntries: [...categoryEntryById.values()],
     gameSystemId: rootCatalogue.gameSystemId,
     gameSystemRevision: rootCatalogue.gameSystemRevision
   };
