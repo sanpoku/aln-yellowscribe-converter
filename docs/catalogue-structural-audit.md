@@ -13,16 +13,20 @@ The automated structural audit in `scripts/audit-faction-catalogues.js` complete
 | Measure | Result |
 |---|---:|
 | Catalogue roots | 37 |
+| Catalogue files audited (root + dependencies) | 52 |
 | Root unit-name entries | 4,063 |
 | Root links traversed | 4,879 |
 | Root links resolved to targets | 4,879 |
+| Nested entry links traversed | 10,780 |
+| Category definitions indexed | 2,174 |
+| Category links traversed | 8,334 |
 | Model entries discovered | 3,483 |
-| Unresolved entry targets | 0 |
+| Unresolved root targets | 0 |
 | Unresolved catalogue dependencies | 0 |
+| Unresolved nested entry links | 0 |
+| Unresolved category links | 0 |
 | Unit/model root links without model entries | 0 |
 | Model entries without a direct `Unit` profile | 12 |
-
-This confirms that the pinned source archive can be imported and its catalogue-link graph traversed for every registered root. It does **not** prove that ALN can identify every unit, model composition, or equipment choice in every faction.
 
 ## Per-root coverage
 
