@@ -886,6 +886,14 @@ test("Death Guard built-in ALN aliases cover verified units and remain isolated 
     "Plague Marine"
   );
   assert.equal(
+    deathGuard.units["Marines de la Peste"].equipmentAliases["Couteau de la Peste"],
+    "Plague knife"
+  );
+  assert.equal(
+    deathGuard.units["Marines de la Peste"].equipmentAliases["Couteaux de la Peste"],
+    "Plague knives"
+  );
+  assert.equal(
     deathGuard.units["Terminators du Linceul"].equipmentAliases["Gantelet Gicle-peste supplémentaire"],
     "Plaguespurt gauntlet"
   );
