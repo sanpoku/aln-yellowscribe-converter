@@ -362,8 +362,13 @@ function extractAlnListJson(html) {
       } else {
         modelCompositionKnown = false;
       }
-    } else if (statsProfiles.length === 0 && totalModels === 1) {
-      modelBreakdown = [{name:parsedHeading.name,count:1,stats:null}];
+    } else if (statsProfiles.length === 0 &&
+        parsedHeading.modelCounts.length === 1 &&
+        modelEquipment.length === 0) {
+      // A single aggregate ALN model group with no per-model profiles or
+      // individual loadouts can be represented as one model type. The
+      // catalogue resolver must still find a unique model entry before export.
+      modelBreakdown = [{name:parsedHeading.name,count:totalModels,stats:null}];
     } else {
       modelCompositionKnown = false;
     }
@@ -385,6 +390,9 @@ function extractAlnListJson(html) {
     if (!statsProfiles.length) unitWarnings.push("Aucun profil de caractéristiques n'a été détecté.");
     if (!weapons.length) unitWarnings.push("Aucun profil d'arme n'a été détecté.");
     if (!equipment) unitWarnings.push("Aucun bloc d'équipement n'a été détecté.");
+    if (!modelCompositionKnown && parsedHeading.models > 1) {
+      unitWarnings.push("La composition exacte des figurines n'a pas pu être déterminée sans ambiguïté.");
+    }
 
     const unit = {
       name: parsedHeading.name,
