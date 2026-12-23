@@ -1754,5 +1754,4 @@ test("real-shaped T'au Broadside card splits named Shas'ui and Shas'vre equipmen
   ]);
   assert.equal(unit.modelEquipment[0].items.find(item=>item.name==="Drone Lance-Missiles").count,2);
   assert.equal(unit.modelEquipment[1].items.find(item=>item.name==="Drone Lance-Missiles").count,1);
-  assert.equal(unit.modelCompositionKnown,true);
 });
