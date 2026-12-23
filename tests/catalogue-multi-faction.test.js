@@ -96,11 +96,27 @@ test("generic Space Marine units in a mixed Unaligned list inherit its unique ch
   };
   const calls = [];
   const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => [
+      { id: "dark-angels", name: "Dark Angels", standaloneForce: true }
+    ],
     loadFactionCataloguePack: async name => {
       calls.push(name);
       return fakePack({ id: "dark-angels", name });
     },
-    resolveAlnCatalogueUnits: fakeResolver
+    resolveAlnCatalogueUnits: subset =>
+      subset.units.some(unit => unit.name === "Unknown fortification")
+        ? {
+            ready: false,
+            resolvedUnits: [],
+            reports: subset.units.map(unit => ({
+              unit: unit.name,
+              matched: false,
+              ready: false,
+              issues: []
+            })),
+            issues: []
+          }
+        : fakeResolver(subset)
   });
 
   assert.equal(result.ready,false);
@@ -121,11 +137,27 @@ test("unknown units in an Unaligned ALN list do not inherit an unrelated majorit
     ]
   };
   const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => [
+      { id: "chaos-daemons", name: "Chaos Daemons", standaloneForce: true }
+    ],
     loadFactionCataloguePack: async name => fakePack({
       id: "chaos-daemons",
       name
     }),
-    resolveAlnCatalogueUnits: fakeResolver
+    resolveAlnCatalogueUnits: subset =>
+      subset.units.some(unit => unit.name === "Unknown fortification")
+        ? {
+            ready: false,
+            resolvedUnits: [],
+            reports: subset.units.map(unit => ({
+              unit: unit.name,
+              matched: unit.name === "Daemon unit",
+              ready: unit.name === "Daemon unit",
+              issues: []
+            })),
+            issues: []
+          }
+        : fakeResolver(subset)
   });
 
   assert.equal(result.ready,false);
@@ -248,4 +280,94 @@ test("a faction resolver cannot mark a group ready after dropping ALN unit repor
   assert.equal(result.reports.length,2);
   assert.equal(result.reports.every(report => report.ready === false),true);
   assert.equal(result.issues.some(issue => issue.code === "faction_resolution_failed"),true);
+});
+
+
+test("an untagged ALN unit routes to a unique matching catalogue signature", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [{ name: "Unlabelled unit", factionKeywords: [] }]
+  };
+  const factions = [
+    { id: "death-guard", name: "Death Guard", standaloneForce: true },
+    { id: "space-marines", name: "Space Marines", standaloneForce: true }
+  ];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name => {
+      const faction = factions.find(item => item.name === name);
+      return fakePack(faction);
+    },
+    resolveAlnCatalogueUnits: (subset,pack) =>
+      pack.rootCatalogue.id === "root-death-guard"
+        ? fakeResolver(subset)
+        : {
+            ready: false,
+            resolvedUnits: [],
+            reports: subset.units.map(unit => ({
+              unit: unit.name,
+              matched: false,
+              ready: false,
+              issues: []
+            })),
+            issues: []
+          }
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(result.groups.length,1);
+  assert.equal(result.groups[0].faction.id,"death-guard");
+  assert.equal(result.reports[0].routingMethod,"catalogue_signature");
+});
+
+test("an untagged unit matching multiple catalogue roots remains ambiguous", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [{ name: "Shared unit", factionKeywords: [] }]
+  };
+  const factions = [
+    { id: "death-guard", name: "Death Guard", standaloneForce: true },
+    { id: "chaos-space-marines", name: "Chaos Space Marines", standaloneForce: true }
+  ];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name =>
+      fakePack(factions.find(item => item.name === name)),
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.groups.length,0);
+  assert.equal(result.issues[0].code,"ambiguous_unit_faction");
+  assert.deepEqual(result.issues[0].candidates.map(item => item.id).sort(),[
+    "chaos-space-marines",
+    "death-guard"
+  ]);
+});
+
+test("an incomplete cross-catalogue scan cannot claim a unique faction match", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [{ name: "Unlabelled unit", factionKeywords: [] }]
+  };
+  const factions = [
+    { id: "death-guard", name: "Death Guard", standaloneForce: true },
+    { id: "space-marines", name: "Space Marines", standaloneForce: true }
+  ];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name => {
+      if (name === "Space Marines") throw new Error("Catalogue unavailable.");
+      return fakePack(factions.find(item => item.name === name));
+    },
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.forces.length,0);
+  assert.equal(result.issues[0].code,"catalogue_discovery_incomplete");
+  assert.deepEqual(result.issues[0].failedCatalogues.map(item => item.name),["Space Marines"]);
 });
