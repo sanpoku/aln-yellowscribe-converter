@@ -563,7 +563,15 @@ function parseAlnHtml(html) {
     for (let back = 1; back <= 5 && i - back >= 0; back++) {
       const joined = lines.slice(i - back, i).join(" ").replace(/\s+/g, " ").trim();
       const parsed = parseUnitHeading(joined);
-      if (parsed) { heading = parsed; headingIndex = i - back; break; }
+      if (!parsed) continue;
+      // Legacy ALN pages can put [Seigneur de Guerre] on its own text line
+      // immediately before the unit name. Prefer that longer heading when
+      // the nearest match omitted the marker, so the Warlord flag survives.
+      if (!heading || (parsed.warlordLabel && !heading.warlordLabel)) {
+        heading = parsed;
+        headingIndex = i - back;
+      }
+      if (parsed.warlordLabel) break;
     }
     if (!heading) continue;
     const dataEnd = lineAfterTokens(i, 12);
