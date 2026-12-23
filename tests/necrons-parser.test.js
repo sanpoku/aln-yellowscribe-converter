@@ -15,14 +15,6 @@ function loadNecronList() {
   return extractAlnListJson(html);
 }
 
-function loadValidTetrarchList() {
-  const html = fs.readFileSync(
-    path.join(__dirname, "fixtures", "aln-necrons-valid-tetrarchs.html"),
-    "utf8"
-  );
-  return extractAlnListJson(html);
-}
-
 function loadNecronPack() {
   const directory = path.join(__dirname, "fixtures", "necrons-11e");
   return parseCataloguePack({
@@ -108,11 +100,13 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   // Overlord's blade merely to force a match.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
   assert.equal(tetrarch.ready, false);
-  assert.ok(JSON.stringify(tetrarch.issues).includes("Faux du Néant"));
+  assert.ok(JSON.stringify(tetrarch.issues).includes("Arbalète à tachyons"));
   assert.ok(tetrarch.issues.some(issue =>
     issue.code === "ambiguous_equipment" || issue.code === "unmatched_equipment"
   ));
   assert.ok(JSON.stringify(tetrarch.warnings).includes("Ankh de Destroyer"));
+  assert.ok(equipmentNames(tetrarch).includes("Voidscythe"));
+  assert.ok(equipmentNames(tetrarch).includes("Resurrection Orb"));
   assert.equal(equipmentNames(tetrarch).includes("Overlord's blade"), false);
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
