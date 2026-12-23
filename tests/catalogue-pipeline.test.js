@@ -1391,6 +1391,7 @@ test("Space Marine chapter packs can resolve generic units from the shared Space
   const unit = makeUnit({
     name: "Intercessor Squad",
     sourceName: "Intercessor Squad",
+    models: 5,
     modelBreakdown: [{ name: "Intercessor", count: 5, stats }]
   });
 
