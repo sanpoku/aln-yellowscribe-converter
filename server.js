@@ -138,7 +138,7 @@ app.get("/api/catalogue/factions", (_req, res) => {
 
 app.post("/api/catalogue/auto-preview", async (req, res) => {
   try {
-    const { data, imported, resolution } = await resolveAutomaticCatalogueList(req);
+    const { data, config, imported, resolution } = await resolveAutomaticCatalogueList(req);
     const rosterIssues = [];
     if (resolution.ready) {
       try {
@@ -146,9 +146,9 @@ app.post("/api/catalogue/auto-preview", async (req, res) => {
           pack: imported.pack,
           title: data.title,
           units: resolution.resolvedUnits,
-          forceEntryName: req.body?.config?.forceEntryName,
-          forceName: req.body?.config?.forceName,
-          costTypeName: req.body?.config?.costTypeName || "pts"
+          forceEntryName: config.forceEntryName,
+          forceName: config.forceName,
+          costTypeName: config.costTypeName || "pts"
         });
       } catch (error) {
         rosterIssues.push({
