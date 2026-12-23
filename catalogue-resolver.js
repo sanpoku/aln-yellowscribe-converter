@@ -492,6 +492,204 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
 
 
 /**
+ * Resolve a complete set of squad-level wargear counts against one exclusive
+ * composite catalogue group. This is needed when several model variants share
+ * one model entry but ALN reports their aggregate equipment counts, as with
+ * Blightlord Terminators. The solver accepts only a unique integer partition
+ * of the model count across composite parents; incomplete or ambiguous data
+ * is left to the regular matcher, which fails closed.
+ */
+function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}) {
+  if (!Number.isInteger(modelCount) || modelCount < 2) return null;
+
+  const requests = new Map();
+  for (const item of requestedItems || []) {
+    const sourceName = String(item?.name || "").trim();
+    if (!sourceName) continue;
+    const targetName = getConfiguredAlias(aliases,sourceName) ?? sourceName;
+    const target = normalizeCatalogueName(targetName);
+    const count = Number(item.count ?? 1);
+    if (!target || !Number.isInteger(count) || count < 1) continue;
+    const current = requests.get(target) || { target, count:0, items:[] };
+    current.count += count;
+    current.items.push({ item, sourceName });
+    requests.set(target,current);
+  }
+  if (requests.size < 2) return null;
+
+  const allOptions = [];
+  function collect(groups) {
+    for (const group of groups || []) {
+      allOptions.push(...(group.options || []));
+      collect(group.selectionGroups || []);
+    }
+  }
+  allOptions.push(...(model?.directOptions || []));
+  collect(model?.selectionGroups || []);
+
+  const result = {
+    selectedOptionIds:[],
+    selectedOptionCounts:{},
+    matches:[],
+    unmatched:[],
+    ambiguous:[],
+    handledTargets:new Set()
+  };
+
+  function exactOptionAmount(option) {
+    const constraints = (option.linkConstraints || []).filter(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      ["min","max"].includes(constraint.type) &&
+      Number.isFinite(constraint.value)
+    );
+    const minimum = constraints.find(constraint => constraint.type === "min");
+    const maximum = constraints.find(constraint => constraint.type === "max");
+    if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
+    const amount = Number(option.number ?? 1);
+    return Number.isInteger(amount) && amount > 0 ? amount : null;
+  }
+
+  const groups = [];
+  function collectGroups(items) {
+    for (const group of items || []) {
+      groups.push(group);
+      collectGroups(group.selectionGroups || []);
+    }
+  }
+  collectGroups(model?.selectionGroups || []);
+
+  for (const group of groups) {
+    const exclusive = (group.constraints || []).some(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      constraint.type === "max" &&
+      Number(constraint.value) === 1
+    );
+    if (!exclusive || !(group.options || []).length) continue;
+
+    const groupOptions = group.options || [];
+    const targetOptions = new Map();
+    for (const target of requests.keys()) {
+      const matches = groupOptions.filter(option =>
+        normalizeCatalogueName(option.name) === target
+      );
+      if (!matches.length) continue;
+      const elsewhere = allOptions.some(option =>
+        normalizeCatalogueName(option.name) === target &&
+        option.entryGroupId !== group.entryGroupId
+      );
+      if (elsewhere) continue;
+      targetOptions.set(target,matches);
+    }
+    if (targetOptions.size < 2) continue;
+    const hasSharedChoice = [...targetOptions.values()].some(options =>
+      new Set(options.map(option => option.parentOptionId || option.entryId)).size > 1
+    );
+    if (!hasSharedChoice) continue;
+
+    const targetNames = new Set(targetOptions.keys());
+    const parentMap = new Map();
+    for (const option of groupOptions) {
+      const parentId = option.parentOptionId || option.entryId;
+      const entries = parentMap.get(parentId) || [];
+      entries.push(option);
+      parentMap.set(parentId,entries);
+    }
+
+    const parents = [];
+    let invalidParentShape = false;
+    for (const [parentId,parentOptions] of parentMap) {
+      const coefficients = new Map();
+      for (const option of parentOptions) {
+        const target = normalizeCatalogueName(option.name);
+        if (!targetNames.has(target)) {
+          invalidParentShape = true;
+          break;
+        }
+        const amount = exactOptionAmount(option);
+        if (amount === null) {
+          invalidParentShape = true;
+          break;
+        }
+        coefficients.set(target,(coefficients.get(target) || 0) + amount);
+      }
+      if (invalidParentShape) break;
+      parents.push({ parentId, options:parentOptions, coefficients });
+    }
+    if (invalidParentShape || parents.length < 2) continue;
+
+    const targets = [...targetOptions.keys()];
+    const wanted = targets.map(target => requests.get(target).count);
+    const solutions = [];
+    const selected = new Array(parents.length).fill(0);
+
+    function search(index, remainingModels, remainingCounts) {
+      if (solutions.length > 1) return;
+      if (index === parents.length) {
+        if (remainingModels === 0 && remainingCounts.every(count => count === 0)) {
+          solutions.push([...selected]);
+        }
+        return;
+      }
+
+      const parent = parents[index];
+      let maximum = remainingModels;
+      for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
+        const coefficient = parent.coefficients.get(targets[targetIndex]) || 0;
+        if (coefficient > 0) {
+          maximum = Math.min(maximum,Math.floor(remainingCounts[targetIndex] / coefficient));
+        }
+      }
+
+      for (let count = 0; count <= maximum; count++) {
+        const nextCounts = remainingCounts.map((remaining,targetIndex) =>
+          remaining - count * (parent.coefficients.get(targets[targetIndex]) || 0)
+        );
+        if (nextCounts.some(value => value < 0)) continue;
+
+        const modelsLeft = remainingModels - count;
+        let feasible = true;
+        for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
+          const maximumRemaining = parents.slice(index + 1).reduce((max,candidate) =>
+            Math.max(max,candidate.coefficients.get(targets[targetIndex]) || 0),0
+          );
+          if (nextCounts[targetIndex] > modelsLeft * maximumRemaining) {
+            feasible = false;
+            break;
+          }
+        }
+        if (!feasible) continue;
+        selected[index] = count;
+        search(index + 1,modelsLeft,nextCounts);
+      }
+      selected[index] = 0;
+    }
+
+    search(0,modelCount,wanted);
+    if (solutions.length !== 1) continue;
+
+    const solution = solutions[0];
+    for (let index = 0; index < parents.length; index++) {
+      const modelCopies = solution[index];
+      if (!modelCopies) continue;
+      for (const option of parents[index].options) {
+        const amount = exactOptionAmount(option) * modelCopies;
+        if (!result.selectedOptionIds.includes(option.entryId)) {
+          result.selectedOptionIds.push(option.entryId);
+        }
+        result.selectedOptionCounts[option.entryId] =
+          (result.selectedOptionCounts[option.entryId] || 0) + amount;
+        result.matches.push({ option, count:amount });
+      }
+    }
+    for (const target of targets) result.handledTargets.add(target);
+  }
+
+  return result.handledTargets.size ? result : null;
+}
+
+/**
  * Resolve an extracted ALN unit loadout against already-resolved catalogue
  * model entries. This function deliberately fails closed: individual-model
  * equipment is matched to the named model; unit-level equipment is accepted
@@ -994,7 +1192,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // the "Bubotic blade, Combi-bolter" composite option.
     for (const [modelEntryId,requestedItems] of requestedByModel) {
       const target = perModel.get(modelEntryId);
-      const matched = matchOptions(target.model,requestedItems);
+      const composite = matchCountedCompositeModelGroup(
+        target.model,
+        requestedItems,
+        target.number,
+        equipmentAliases
+      );
+      if (composite) addMatches(target,composite);
+      const remainingItems = composite
+        ? requestedItems.filter(item => {
+            const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+            return !composite.handledTargets.has(normalizeCatalogueName(aliasName));
+          })
+        : requestedItems;
+      const matched = matchOptions(target.model,remainingItems);
       addMatches(target,matched);
       if (matched.unmatched.length) {
         result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
