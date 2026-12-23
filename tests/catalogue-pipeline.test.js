@@ -1246,3 +1246,68 @@ test("profile-based unit resolution refuses two catalogue units with identical s
   assert.equal(result.ready, false);
   assert.equal(result.issues[0].code, "unit_not_found");
 });
+
+
+test("model stat profiles plus model-specific weapon profiles disambiguate translated model names", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const stats = { M: "6", T: "4", SV: "3+", W: "2", LD: "6+", OC: "1" };
+  const unitProfile = {
+    typeName: "Unit",
+    characteristics: { M: "6", T: "4", Sv: "3+", W: "2", Ld: "6+", OC: "1" }
+  };
+  const swordProfile = {
+    typeName: "Melee Weapons",
+    characteristics: { Range: "Mêlée", A: "4", WS: "3+", S: "5", AP: "-2", D: "2" }
+  };
+  const models = [
+    {
+      name: "Standard Model",
+      entryId: "standard-model",
+      profiles: [unitProfile],
+      directOptions: [{
+        name: "Boltgun",
+        entryId: "standard-boltgun",
+        profiles: [{ typeName: "Ranged Weapons", characteristics: { Range: '24"', A: "2", BS: "3+", S: "4", AP: "0", D: "1" } }],
+        linkConstraints: []
+      }],
+      selectionGroups: []
+    },
+    {
+      name: "Champion Model",
+      entryId: "champion-model",
+      profiles: [unitProfile],
+      directOptions: [{
+        name: "Power Sword",
+        entryId: "champion-sword",
+        profiles: [swordProfile],
+        linkConstraints: []
+      }],
+      selectionGroups: []
+    }
+  ];
+  const unit = {
+    name: "Unité française",
+    models: 1,
+    modelBreakdown: [{ name: "Modèle français", count: 1, stats }],
+    modelEquipment: [{
+      modelName: "Modèle français",
+      items: [{ name: "Épée française", count: 1 }]
+    }],
+    equipmentItems: [],
+    weapons: [{
+      name: "Épée française",
+      Range: "Mêlée",
+      A: "4",
+      BSWS: "3+",
+      S: "5",
+      AP: "-2",
+      D: "2"
+    }]
+  };
+
+  const result = resolveAlnModelLoadout(models, unit);
+  assert.equal(result.ready, true);
+  assert.equal(result.models.length, 1);
+  assert.equal(result.models[0].model.name, "Champion Model");
+  assert.deepEqual(result.models[0].selectedOptionIds, ["champion-sword"]);
+});
