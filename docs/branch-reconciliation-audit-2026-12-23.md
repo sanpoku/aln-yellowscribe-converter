@@ -194,7 +194,7 @@ Added inputs:
 - Two additional Death Guard ALN HTML snapshots, reusing the existing pinned Death Guard catalogue pack.
 - `tests/fixtures/ALN-SOURCES.md` records the original public ALN page URLs; each catalogue folder retains its source attribution note.
 
-The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 210 `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
+The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 211 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
 
 The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture separately expects valid Tetrarch variants to resolve.
 
@@ -212,3 +212,21 @@ A source-level compatibility pass was completed after the fixture port. This pas
 - The negative assertions are consistent with the resolver's fail-closed design: unresolved or ambiguous equipment, unsupported enhancements, and catalogue constraint warnings make a report not ready rather than being silently discarded. This confirms the intent of the tests, not the exact runtime outcome of each fixture.
 
 No definite import, fixture-path, root-catalogue-key, or source-registry mismatch was found in this static pass. The detailed expected counts and exact per-model equipment selections still require the deferred automated test phase; source inspection alone cannot establish that they pass. No code changes were justified by this audit, and no test, deployment, YellowScribe, or Tabletop Simulator validation was performed.
+
+
+## Follow-up fixture compatibility corrections
+
+The detailed static pass identified nine assertions in six ported test files that expected the structural parser or merged parser to populate a roster-wide faction name. That expectation conflicts with the active branch's deliberate multi-faction contract: `extractAlnListJson` and `mergeAlnParserResults` retain `faction: "Non spécifiée"`, while unit-level `factionKeywords` carry the evidence used by the source registry.
+
+Those assertions were corrected in the Custodes parser/variant/3,000-point/Knight-Centura tests, the Death Guard/Aeldari source-roster tests, and the Necron structural/legacy parser tests. Each now checks the neutral roster field and separately verifies that `resolveFactionCatalogue(parsed.faction, parsed.units)` identifies the expected catalogue. This preserves and exercises the current branch's mixed-faction-safe design rather than reintroducing a roster-wide guess.
+
+A second fixture-specific issue was found in the Typhus card heading `Meneur : [Seigneur de Guerre] Typhus`. The current parser previously removed the leader prefix first and then failed to recognize the Warlord marker exposed behind it. `converter.js` now strips recognized leading role and Warlord markers iteratively, so both `Meneur : [Seigneur de Guerre] Typhus` and `[Seigneur de Guerre] Meneur : Lord of Contagion` are normalized correctly. A focused regression test was added to `tests/converter.test.js`.
+
+Commits for these corrections:
+- `ff7f2c08`, `e198464c`, `177bd9a8`, `bef01b09`: Custodes faction-routing expectations.
+- `b6f76a85`: Death Guard and Aeldari faction-routing expectations.
+- `f3ad0877`: Necron structural/legacy faction-routing expectations.
+- `00b60cbf`: parser fix for Warlord and leader prefix ordering.
+- `7a221b16`: regression test for both prefix orders.
+
+The current test directory contains 18 test files and 211 line-start `test(...)` declarations. This count is static source inventory only. None of the automated tests, live ALN conversions, YellowScribe imports, Tabletop Simulator imports, or deployment steps have been run as part of this phase.
