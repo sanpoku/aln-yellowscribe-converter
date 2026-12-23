@@ -4,8 +4,7 @@ const {
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
   buildCatalogueEntryIndex,
-  getConfiguredAlias,
-  normalizeCatalogueName
+  getConfiguredAlias
 } = require("./catalogue-resolver");
 const { getDefaultFactionAliases } = require("./faction-aliases");
 
