@@ -367,3 +367,18 @@ Additional commits:
 - `2c0c1dbe` and `88336e20`: required defaults with multi-slot group minimums and regression coverage.
 
 The separate `selectedOptionConstraintCounts` map is internal to resolution and is not serialized by `catalogue-roster-xml.js`; serialized item quantities continue to use `selectedOptionCounts`.
+
+
+## Equipment profile aliases now resolve complete ALN weapon-profile sets
+
+A static review of `equipmentProfileAliases` found that the resolver looked up the configured alias using each weapon-row name, although the configuration keys are equipment labels and their values identify one or more ALN weapon-profile row names. This left the array mappings used for Custodes multi-mode weapons and Aeldari missile launchers disconnected from the profile rows they were meant to reference.
+
+The resolver now builds the profile set for each configured equipment label from the named ALN weapon rows. It accepts both a single profile name and an array of profile names, and only installs the mapping when every configured row exists and is individually unambiguous. When name matching does not uniquely identify catalogue wargear, the candidate option must match every profile in the configured set, not just one of the modes. This prevents a catalogue option that only resembles the ranged mode of a two-mode weapon from being selected when its melee profile does not match.
+
+The existing Custodian Guard profile-alias regression now includes a decoy weapon with only the ranged profile. The `Lance de gardien` alias must still resolve to `Guardian spear`, whose catalogue option matches both ALN ranged and melee rows. The existing singular/plural Death Guard profile-alias fixture continues to exercise the one-profile mapping form.
+
+Commits:
+- `a209eabd`: resolve equipment profile aliases from item labels to complete ALN profile sets.
+- `9eacc318`: ensure all configured weapon modes identify the same catalogue option.
+
+These are source and regression-test changes only. The 213 authored test declarations remain unexecuted.
