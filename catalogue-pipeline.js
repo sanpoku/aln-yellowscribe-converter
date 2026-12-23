@@ -8,7 +8,7 @@ const {
 } = require("./catalogue-resolver");
 
 const DEFAULT_FACTION_ALIASES = {
-  "adeptus custodes": {
+  "imperium adeptus custodes": {
     unitAliases: {
       "Custodiens Allarus": "Allarus Custodians",
       "Escouade de Prosecutors": "Prosecutor Squad",
