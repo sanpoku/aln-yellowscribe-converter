@@ -207,6 +207,12 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Guerriers Kabalites": {
+        modelAliases: {
+          "Guerriers Kabalites": "Kabalite Warrior"
+        },
+        unitEquipmentAssignments: {
+          "Arme de corps à corps": "Kabalite Warrior"
+        },
         equipmentAliases: {
           "Fusil éclateur": "Splinter rifle",
           "Canon éclateur": "Splinter cannon",
@@ -232,6 +238,12 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Fléaux avec armes lourdes": {
+        modelAliases: {
+          "Fléaux avec armes lourdes": "Scourge"
+        },
+        unitEquipmentAssignments: {
+          "Arme de corps à corps": "Scourge"
+        },
         equipmentAliases: {
           "Lance de Ténèbres": "Dark lance",
           "Arme de corps à corps": "Close combat weapon",
