@@ -1206,13 +1206,25 @@ function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
       type: "selectionEntry"
     }));
 
-    for (const link of [...linkedEntries, ...directEntries]) {
+    for (const link of linkedEntries) {
       if (!link.id) continue;
       records.push({
         sourceCatalogue,
+        direct: false,
         link: {
           ...link,
           id: [...prefixParts, link.id].filter(Boolean).join("::")
+        }
+      });
+    }
+    for (const entry of directEntries) {
+      if (!entry.id) continue;
+      records.push({
+        sourceCatalogue,
+        direct: true,
+        link: {
+          ...entry,
+          id: [...prefixParts, entry.id].filter(Boolean).join("::")
         }
       });
     }
@@ -1252,7 +1264,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     return {
       name: target.name || link.name,
       type: target.type,
-      entryId: linkedEntryPath(link, target),
+      entryId: matches[0].direct ? link.id : linkedEntryPath(link, target),
       link,
       target
     };
@@ -1293,12 +1305,18 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    candidates.push({ link, target, weaponMatches, weaponCount: weapons.length });
+    candidates.push({
+      link,
+      target,
+      entryId: record.direct ? link.id : linkedEntryPath(link, target),
+      weaponMatches,
+      weaponCount: weapons.length
+    });
   }
 
   if (candidates.length === 1) {
-    const { link, target } = candidates[0];
-    return { name: target.name || link.name, type: target.type, entryId: linkedEntryPath(link, target), link, target };
+    const { link, target, entryId } = candidates[0];
+    return { name: target.name || link.name, type: target.type, entryId, link, target };
   }
   if (candidates.length > 1) {
     const ranked = candidates.slice().sort((a, b) => {
@@ -1314,7 +1332,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
       return {
         name: best.target.name || best.link.name,
         type: best.target.type,
-        entryId: linkedEntryPath(best.link, best.target),
+        entryId: best.entryId,
         link: best.link,
         target: best.target
       };
