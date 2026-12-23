@@ -6,6 +6,7 @@ const { assertSafeAlnHtml } = require("./aln-html-safety");
 const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converter");
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
+const { resolveAlnMultiFactionCatalogueUnits } = require("./catalogue-multi-faction");
 const { buildResolvedRosterXml, buildResolvedRosterArchive } = require("./catalogue-roster-xml");
 const {
   loadFactionCataloguePack,
@@ -133,12 +134,13 @@ async function resolveAutomaticCatalogueList(req) {
   if (!data.units.length) {
     throw new Error("Aucune unité exploitable n'a été détectée dans la structure ALN.");
   }
-  const explicitFaction = typeof config.faction === "string" ? config.faction.trim() : "";
-  const imported = await loadFactionCataloguePack(explicitFaction || data.faction, data.units, {
-    force: Boolean(explicitFaction)
-  });
-  const resolution = resolveAlnCatalogueUnits(data, imported.pack, config);
-  return { data, config, imported, resolution };
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(data,config);
+  return {
+    data,
+    config,
+    resolution,
+    imported: resolution.groups[0]?.imported || null
+  };
 }
 
 app.get("/api/catalogue/factions", (_req, res) => {
@@ -150,17 +152,13 @@ app.get("/api/catalogue/factions", (_req, res) => {
 
 app.post("/api/catalogue/auto-preview", async (req, res) => {
   try {
-    const { data, config, imported, resolution } = await resolveAutomaticCatalogueList(req);
+    const { data, resolution } = await resolveAutomaticCatalogueList(req);
     const rosterIssues = [];
     if (resolution.ready) {
       try {
         buildResolvedRosterXml({
-          pack: imported.pack,
           title: data.title,
-          units: resolution.resolvedUnits,
-          forceEntryName: config.forceEntryName,
-          forceName: config.forceName,
-          costTypeName: config.costTypeName || "pts"
+          forces: resolution.forces
         });
       } catch (error) {
         rosterIssues.push({
@@ -169,47 +167,50 @@ app.post("/api/catalogue/auto-preview", async (req, res) => {
         });
       }
     }
+    const firstGroup = resolution.groups[0];
+    const firstImported = firstGroup?.imported;
+    const multiFaction = resolution.selectedFactions.length > 1;
     res.json({
       ok: resolution.ready && rosterIssues.length === 0,
       title: data.title,
       faction: data.faction,
-      selectedFaction: imported.faction.name,
+      selectedFaction: multiFaction
+        ? "Multi-faction"
+        : (resolution.selectedFactions[0]?.name || null),
+      selectedFactions: resolution.selectedFactions,
       points: data.points,
-      catalogue: imported.summary.catalogue,
-      gameSystem: imported.summary.gameSystem,
-      libraryCount: imported.summary.libraryCount,
-      supplementalCatalogueCount: imported.summary.supplementalCatalogueCount,
-      unitCount: imported.summary.unitCount,
-      catalogueSource: imported.source,
+      catalogue: multiFaction ? null : (firstImported?.summary.catalogue || null),
+      catalogues: resolution.selectedFactions.map(item => item.catalogue),
+      gameSystem: firstImported?.summary.gameSystem || null,
+      libraryCount: resolution.groups.reduce((sum,group) =>
+        sum + Number(group.imported?.summary.libraryCount || 0), 0),
+      supplementalCatalogueCount: resolution.groups.reduce((sum,group) =>
+        sum + Number(group.imported?.summary.supplementalCatalogueCount || 0), 0),
+      unitCount: data.units.length,
+      catalogueSource: firstImported?.source || null,
       units: resolution.reports,
       issues: resolution.issues,
       rosterIssues
     });
   } catch (error) {
-    res.status(400).json({ error: error.message || "Impossible de charger automatiquement le catalogue de cette faction." });
+    res.status(400).json({ error: error.message || "Impossible de charger automatiquement les catalogues de cette liste." });
   }
 });
 
 app.post("/api/catalogue/auto-convert", async (req, res) => {
   try {
-    const { data, config, imported, resolution } = await resolveAutomaticCatalogueList(req);
+    const { data, resolution } = await resolveAutomaticCatalogueList(req);
     if (!resolution.ready) {
       return res.status(422).json({
         error: "La liste contient des unités ou équipements qui ne peuvent pas encore être associés sans ambiguïté.",
-        catalogue: imported.summary.catalogue,
-        selectedFaction: imported.faction.name,
-        catalogueSource: imported.source,
+        selectedFactions: resolution.selectedFactions,
         units: resolution.reports,
         issues: resolution.issues
       });
     }
     const archive = await buildResolvedRosterArchive({
-      pack: imported.pack,
       title: data.title,
-      units: resolution.resolvedUnits,
-      forceEntryName: config.forceEntryName,
-      forceName: config.forceName,
-      costTypeName: config.costTypeName || "pts"
+      forces: resolution.forces
     });
     res.set({
       "Content-Type": "application/zip",
