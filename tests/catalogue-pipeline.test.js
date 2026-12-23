@@ -4,20 +4,22 @@ const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { matchModelEquipmentOptions } = require("../catalogue-resolver");
 
 function makePack(options = {}) {
+  const rootName = options.rootName || "Example Faction";
+  const entryName = options.entryName || "Example Hero";
   return {
     rootCatalogue: {
       id: "root-cat",
-      name: "Example Faction",
+      name: rootName,
       entryLinks: [{
         id: "hero-link",
-        name: "Example Hero",
+        name: entryName,
         targetId: "hero-entry"
       }]
     },
     catalogues: [{
       sharedSelectionEntries: [{
         id: "hero-entry",
-        name: "Example Hero",
+        name: entryName,
         type: "model",
         profiles: [],
         selectionEntries: options.enhancementOptions || [],
@@ -63,6 +65,50 @@ test("generic ALN pipeline resolves a matching catalogue model without faction-s
     count: 1,
     equipment: []
   }]);
+});
+
+test("generic ALN pipeline applies built-in French aliases for a recognized faction root", () => {
+  const pack = makePack({
+    rootName: "Imperium - Adeptus Custodes",
+    entryName: "Allarus Custodians"
+  });
+  const result = resolveAlnCatalogueUnits(
+    {
+      units: [makeUnit({
+        name: "Custodiens Allarus",
+        sourceName: "Custodiens Allarus",
+        modelBreakdown: [{
+          name: "Allarus Custodians",
+          count: 1,
+          stats: { M: "5", T: "7", SV: "2+", W: "4", LD: "6+", OC: "2" }
+        }]
+      })]
+    },
+    pack
+  );
+
+  assert.equal(result.ready, true);
+  assert.equal(result.issues.length, 0);
+  assert.equal(result.reports[0].catalogueUnitName, "Allarus Custodians");
+});
+
+test("explicit unit aliases override a built-in faction alias", () => {
+  const pack = makePack({
+    rootName: "Imperium - Adeptus Custodes",
+    entryName: "Allarus Custodians"
+  });
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({
+      name: "Custodiens Allarus",
+      sourceName: "Custodiens Allarus"
+    })] },
+    pack,
+    { unitAliases: { "Custodiens Allarus": "Missing Explicit Target" } }
+  );
+
+  assert.equal(result.ready, false);
+  assert.equal(result.reports[0].catalogueUnitName, "Missing Explicit Target");
+  assert.equal(result.issues[0].code, "unit_not_found");
 });
 
 test("generic ALN pipeline supports explicit unit-name aliases", () => {
