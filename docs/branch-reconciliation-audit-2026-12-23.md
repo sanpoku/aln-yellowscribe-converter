@@ -1,0 +1,70 @@
+# Branch reconciliation audit — 2026-12-23
+
+## Decision
+
+Do not merge `feat/universal-catalogue-upload` wholesale into `feat/all-factions-resolution-v2` yet. The branches have materially diverged and contain overlapping changes to the resolver, pipeline, parser, fixtures, and tests.
+
+## Verified branch relationship
+
+Compared through GitHub's compare endpoint:
+
+- Base: `feat/all-factions-resolution-v2`
+- Head: `feat/universal-catalogue-upload`
+- Status: `diverged`
+- Head is 166 commits ahead of the merge base.
+- Base is 106 commits ahead of the merge base.
+- Merge base: `b42b36c72634eacba6e83c9f4ec8477d09b0a20f`
+- At audit time, the all-factions branch points to `5b933772c83d692fb10b3d88416804a9d390b2c0`.
+
+The compare summary lists 33 changed paths, including substantial edits to `catalogue-pipeline.js`, `catalogue-resolver.js`, `converter.js`, and `aln-list-merge.js`, plus new source-backed fixtures and integration tests.
+
+## High-value work found on universal-catalogue-upload
+
+1. Built-in French-to-English ALN aliases for Adeptus Custodes, Aeldari, Necrons, and Death Guard.
+2. Scoped model and equipment aliases, including profile aliases for weapons with separate ranged/melee profiles.
+3. Additional source-backed roster fixtures for Custodes, Aeldari, Death Guard, and Necrons.
+4. Dedicated parser coverage for current and legacy Necron ALN layouts.
+5. Tests for imported catalogue entries and nested catalogue links.
+6. Explicit fail-closed behavior for ambiguous or catalogue-illegal loadouts.
+
+These are valuable candidates for selective porting, not proof that the full branch is ready to merge.
+
+## Coverage inventory correction
+
+The faction matrix on `feat/universal-catalogue-upload` describes 37 root catalogues, not 36:
+
+- 34 faction and Space Marine chapter roots;
+- 2 Titanicus auxiliary roots;
+- 1 Unaligned Forces root.
+
+It also explicitly distinguishes catalogue availability from completed ALN conversion coverage. All rows remain In progress and final YellowScribe/TTS acceptance remains deferred.
+
+The current documented source-backed slices include:
+- Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
+- Adeptus Custodes: several roster fixtures cover 46 records across 20 unit types, but oversized units and an ambiguous Allarus loadout remain blocked in one fixture.
+- Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
+- Necrons: 17 of 18 entries resolve in the larger roster; the Tetrarch's conflicting wargear remains blocked, while a legacy 500-point fixture covers valid variants.
+
+These are documented fixture outcomes, not a claim that the entire faction is complete.
+
+## Technical differences requiring careful porting
+
+- The universal-catalogue branch adds built-in faction alias configuration directly to `catalogue-pipeline.js`; the all-factions branch currently has no equivalent built-in alias table in that file.
+- The universal-catalogue branch changes resolver behavior and data structures as well as adding aliases. Copying only the pipeline file could therefore create incompatible assumptions.
+- Both branches modify the converter and parser paths. Their changes must be compared by responsibility, not overwritten file-for-file.
+- The all-factions branch has a dependency security review, but its exact transitive dependency exposure remains unverified because no lockfile is committed. Do not force an incompatible `domutils` major-version override under Cheerio.
+
+## Safe integration sequence
+
+1. Preserve both branch heads and the shared merge base.
+2. Compare `catalogue-resolver.js` behavior and exported APIs first.
+3. Map each pipeline change to the resolver API it depends on.
+4. Port alias configuration and its tests as a coherent unit.
+5. Port parser and list-merge changes separately, retaining the current branch's behavior where it is newer or more restrictive.
+6. Bring over source-backed fixtures and integration tests without weakening expected fail-closed cases.
+7. Update the faction coverage matrix only when the documented evidence supports it.
+8. Defer automated regression execution and manual YellowScribe/TTS acceptance until the agreed validation phase.
+
+## Validation status
+
+This document records a source-level branch comparison only. No merge, cherry-pick, branch ref update, production-code edit, automated test run, or YellowScribe/TTS test was performed as part of this audit.
