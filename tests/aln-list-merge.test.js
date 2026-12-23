@@ -159,3 +159,55 @@ test("page-level faction labels are not copied onto every legacy unit", () => {
   assert.deepEqual(parsed.units.map(unit => unit.factionKeywords), [[], []]);
   assert.equal(parsed.faction, "Agents of the Imperium");
 });
+
+
+test("duplicate structural ALN cards are not enriched from one ambiguous legacy card", () => {
+  const structural = {
+    faction: "Death Guard",
+    points: 180,
+    units: [
+      {
+        name: "Plague Marines",
+        sourceName: "Plague Marines",
+        models: 5,
+        points: 90,
+        modelBreakdown: [{ name: "Plague Marine", count: 5, stats: { M: "5", T: "5" } }],
+        equipmentItems: [],
+        weapons: [],
+        factionKeywords: ["Death Guard"]
+      },
+      {
+        name: "Plague Marines",
+        sourceName: "Plague Marines",
+        models: 5,
+        points: 90,
+        modelBreakdown: [{ name: "Plague Marine", count: 5, stats: { M: "5", T: "5" } }],
+        equipmentItems: [],
+        weapons: [],
+        factionKeywords: ["Death Guard"]
+      }
+    ],
+    warnings: []
+  };
+  const legacy = normalizeLegacyAlnList({
+    faction: "Death Guard",
+    points: 180,
+    units: [{
+      name: "Plague Marines",
+      models: 5,
+      points: 90,
+      stats: { M: "5", T: "5", SV: "3+", W: "2", LD: "6+", OC: "1" },
+      weapons: [{ name: "Plague boltgun", Range: '24"', A: "2", BSWS: "3+", S: "4", AP: "0", D: "1" }],
+      equipment: ["Plague boltgun (5)"],
+      factionKeywords: ["Death Guard"]
+    }],
+    warnings: []
+  });
+
+  const merged = mergeAlnParserResults(structural, legacy);
+  assert.equal(merged.units.length, 2);
+  for (const unit of merged.units) {
+    assert.deepEqual(unit.weapons, []);
+    assert.deepEqual(unit.equipmentItems, []);
+  }
+});
