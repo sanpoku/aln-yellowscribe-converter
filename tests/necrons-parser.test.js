@@ -5,7 +5,6 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries, resolveAlnModelLoadout } = require("../catalogue-resolver");
 
 function loadNecronList() {
   const html = fs.readFileSync(
@@ -49,77 +48,28 @@ test("Necron ALN roster parses attached Meneur and Appui roles", () => {
 test("Necron ALN roster resolves against the pinned 11th-edition catalogue, including Plasmacytes", () => {
   const parsed = loadNecronList();
   const pack = loadNecronPack();
-  const context = [pack.rootCatalogue, ...(pack.catalogues || []).filter(cat => cat.id !== pack.rootCatalogue.id)];
-  const index = buildCatalogueEntryIndex(context);
-  const unitAliases = {
-    "Imotekh le Seigneur des Tempêtes":"Imotekh the Stormlord",
-    "Seigneur Skorpekh":"Skorpekh Lord",
-    "Dépeceurs":"Flayed Ones",
-    "Destroyers Ophydiens":"Ophydian Destroyers",
-    "Destroyers Skorpekhs":"Skorpekh Destroyers",
-    "Factionnaires":"Lychguard",
-    "Tétrarque":"Overlord with Translocation Shroud",
-    "Nuées de Scarabées Canoptek":"Canoptek Scarab Swarms",
-    "Destroyers Lokhusts":"Lokhust Destroyers",
-    "Seigneur Lokhust":"Lokhust Lord",
-    "Destroyers Lourds Lokhusts":"Lokhust Heavy Destroyers",
-    "Plasmancien":"Plasmancer",
-    "Réanimateur Canoptek":"Canoptek Reanimator"
-  };
-  const discovery = parsed.units.map(unit => {
-    const targetName = unitAliases[unit.name] || unit.name;
-    const entry = resolveTopLevelEntry(
-      pack.rootCatalogue, context, targetName, unit, pack.topLevelCatalogues, index
-    );
-    const models = entry ? resolveModelEntries(entry.entryId, entry.target, context, index) : [];
-    return {
-      source:unit.name,
-      target:targetName,
-      modelNames:models.map(model => model.name),
-      profiles:models.map(model => model.profiles.map(profile => profile.name)),
-      options:models.map(model => ({
-        model:model.name,
-        direct:model.directOptions.map(option => option.name),
-        groups:model.selectionGroups.map(group => ({
-          name:group.name,
-          options:group.options.map(option => option.name)
-        }))
-      }))
-    };
-  });
-  const imotekhUnit = parsed.units.find(unit => unit.name === "Imotekh le Seigneur des Tempêtes");
-  const imotekhEntry = resolveTopLevelEntry(
-    pack.rootCatalogue, context, "Imotekh the Stormlord", imotekhUnit, pack.topLevelCatalogues, index
-  );
-  const imotekhModels = resolveModelEntries(imotekhEntry.entryId, imotekhEntry.target, context, index);
-  const imotekhDirect = resolveAlnModelLoadout(imotekhModels, imotekhUnit, {
-    modelAliases:{"Imotekh le Seigneur des Tempêtes":"Imotekh the Stormlord"},
-    equipmentAliases:{"Gantelet de Feu":"Gauntlet of Fire","Bâton du Destroyer":"Staff of the Destroyer"},
-    equipmentProfileAliases:{"Bâton du Destroyer":["Bâton du Destroyer - tir","Bâton du Destroyer - mêlée"]}
-  });
-  const nekrosorEntry = resolveTopLevelEntry(
-    pack.rootCatalogue, context, "Nekrosor Ammentar",
-    parsed.units.find(unit => unit.name === "Nekrosor Ammentar"),
-    pack.topLevelCatalogues, index
-  );
-  const nekrosorModels = resolveModelEntries(nekrosorEntry.entryId, nekrosorEntry.target, context, index);
-  console.log("NECRON_CATALOGUE_MODEL_DISCOVERY", JSON.stringify(discovery));
-  console.log("IMOTEKH_DIRECT_RESOLUTION", JSON.stringify({
-    modelBreakdown:imotekhUnit.modelBreakdown,
-    modelNames:imotekhModels.map(model => model.name),
-    direct:imotekhDirect,
-    nekrosorGroups:nekrosorModels.map(model => model.selectionGroups.map(group => ({
-      name:group.name,
-      min:group.minSelections,
-      max:group.maxSelections,
-      options:group.options.map(option => option.name)
-    })))
-  }));
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 18);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
+  assert.equal(resolution.resolvedUnits.length, 17);
+
+  // The source ALN Tetrarch card includes a Tachyon arrow and an Ankh of the Destroyer
+  // enhancement that are not selectable on the pinned 11e Translocation Shroud entry.
+  // Keep this one unit blocked rather than silently dropping either selection.
+  const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord with Translocation Shroud");
+  assert.equal(tetrarch.ready, false);
+  assert.ok(tetrarch.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Arbalète à tachyons")
+  ));
+  assert.ok(tetrarch.issues.some(issue =>
+    issue.code === "unmatched_enhancement" &&
+    issue.enhancement.includes("Ankh de Destroyer")
+  ));
+  assert.ok(equipmentNames(tetrarch).includes("Overlord's blade"));
+  assert.ok(equipmentNames(tetrarch).includes("Resurrection Orb"));
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
   assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
