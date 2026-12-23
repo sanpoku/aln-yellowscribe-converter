@@ -382,3 +382,14 @@ Commits:
 - `9eacc318`: ensure all configured weapon modes identify the same catalogue option.
 
 These are source and regression-test changes only. The 213 authored test declarations remain unexecuted.
+
+## Coverage statique des profils d'armes configurés
+
+Une vérification croisée des valeurs de `equipmentProfileAliases` avec les instantanés HTML ALN référencés dans `tests/fixtures/ALN-SOURCES.md` confirme la présence textuelle de chaque nom de profil configuré dans au moins une fixture de sa faction :
+- Adeptus Custodes : 8 alias, 17 références de lignes de profil, réparties entre les cinq fixtures Custodes.
+- Aeldari : 3 alias, 6 références configurées ; les deux alias de lance-missiles partagent volontairement les mêmes deux lignes ALN.
+- Necrons : 2 alias, 4 références de profils.
+- Death Guard : 1 alias, 2 références de profils.
+
+Cela représente 14 alias et 29 références configurées couvrant 27 noms de profils distincts. Le contrôle a porté sur la présence des chaînes dans les fichiers sources, sans exécuter le parseur ni vérifier une conversion. Il ne prouve donc ni l'unicité de chaque profil dans un roster précis ni la réussite de la résolution ; le code continue de refuser l'installation d'un alias si une ligne est absente ou ambiguë au moment du traitement.
+
