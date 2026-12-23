@@ -1,0 +1,193 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  resolveAlnMultiFactionCatalogueUnits
+} = require("../catalogue-multi-faction");
+
+function fakePack(faction) {
+  return {
+    faction,
+    pack: {
+      rootCatalogue: {
+        id: "root-" + faction.id,
+        name: faction.name,
+        library: false,
+        revision: "1"
+      },
+      gameSystem: {
+        id: "system-11e",
+        name: "Warhammer 40,000",
+        revision: "10602",
+        forceEntries: [{ id: "matched-play", name: "Matched Play" }],
+        costTypes: [{ id: "points", name: "pts" }]
+      }
+    },
+    summary: {
+      catalogue: { id: "root-" + faction.id, name: faction.name },
+      gameSystem: { id: "system-11e" },
+      libraryCount: 1,
+      supplementalCatalogueCount: 1
+    },
+    source: { name: "fixture" }
+  };
+}
+
+function fakeResolver(data) {
+  return {
+    ready: true,
+    resolvedUnits: data.units.map(unit => ({
+      alnUnit: unit,
+      resolvedEntry: { entryId: "entry-" + unit.name, target: { name: unit.name } },
+      loadout: { ready: true, models: [] }
+    })),
+    reports: data.units.map(unit => ({
+      unit: unit.name,
+      matched: true,
+      ready: true,
+      issues: []
+    })),
+    issues: []
+  };
+}
+
+test("an Unaligned ALN list is split into distinct standalone faction forces", async () => {
+  const calls = [];
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [
+      { name: "Daemon unit", factionKeywords: ["Legiones Daemonica"] },
+      { name: "Heretic unit", factionKeywords: ["Hereticus Astartes"] }
+    ]
+  };
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => {
+      const faction = {
+        "Chaos Daemons": { id: "chaos-daemons", name: "Chaos Daemons" },
+        "Chaos Space Marines": { id: "chaos-space-marines", name: "Chaos Space Marines" }
+      }[name];
+      calls.push(faction.id);
+      return fakePack(faction);
+    },
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(result.forces.length,2);
+  assert.deepEqual(calls.sort(),["chaos-daemons","chaos-space-marines"]);
+  assert.deepEqual(result.selectedFactions.map(item => item.id).sort(),[
+    "chaos-daemons",
+    "chaos-space-marines"
+  ]);
+  assert.equal(result.reports[0].factionId,"chaos-daemons");
+  assert.equal(result.reports[1].factionId,"chaos-space-marines");
+});
+
+test("unknown units in an Unaligned ALN list do not inherit an unrelated majority faction", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [
+      { name: "Daemon unit", factionKeywords: ["Legiones Daemonica"] },
+      { name: "Unknown fortification", factionKeywords: [] }
+    ]
+  };
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => fakePack({
+      id: "chaos-daemons",
+      name
+    }),
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.forces.length,0);
+  assert.equal(result.reports[1].faction,null);
+  assert.equal(result.issues.some(issue => issue.code === "unresolved_unit_faction"),true);
+});
+
+test("generic Astartes models inherit a chapter inferred from the roster", async () => {
+  const data = {
+    title: "Dark Angels",
+    faction: "Adeptus Astartes",
+    units: [
+      { name: "Intercessors", factionKeywords: ["Adeptus Astartes"] },
+      { name: "Deathwing", factionKeywords: ["Adeptus Astartes", "Dark Angels"] }
+    ]
+  };
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => fakePack({
+      id: "dark-angels",
+      name
+    }),
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(result.groups.length,1);
+  assert.equal(result.groups[0].faction.id,"dark-angels");
+});
+
+test("a contradictory unit faction is blocked instead of being assigned to a guessed root", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [{
+      name: "Ambiguous unit",
+      factionKeywords: ["Agents of the Imperium","Astra Militarum"]
+    }]
+  };
+  let loads = 0;
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async () => {
+      loads++;
+      throw new Error("Should not load an ambiguous unit.");
+    },
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(loads,0);
+  assert.equal(result.issues[0].code,"ambiguous_unit_faction");
+  assert.deepEqual(result.issues[0].candidates.map(item => item.id).sort(),[
+    "agents-of-the-imperium",
+    "astra-militarum"
+  ]);
+});
+
+test("an explicit faction override keeps every unit in the chosen faction root", async () => {
+  const data = {
+    title: "Forced army",
+    faction: "Fortifications et Non Alignés",
+    units: [
+      { name: "Daemon unit", factionKeywords: ["Legiones Daemonica"] },
+      { name: "Heretic unit", factionKeywords: ["Hereticus Astartes"] }
+    ]
+  };
+  const calls = [];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {
+    faction: "Death Guard"
+  }, {
+    loadFactionCataloguePack: async name => {
+      calls.push(name);
+      return fakePack({ id: "death-guard", name });
+    },
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(result.groups.length,1);
+  assert.deepEqual(calls,["Death Guard"]);
+  assert.equal(result.reports.every(report => report.factionId === "death-guard"),true);
+});
+
+test("a library-only Unaligned Forces catalogue cannot be forced as a faction", async () => {
+  await assert.rejects(
+    () => resolveAlnMultiFactionCatalogueUnits({
+      title: "Invalid",
+      faction: "Unaligned Forces",
+      units: [{ name: "Unknown", factionKeywords: [] }]
+    }, { faction: "Unaligned Forces" }),
+    /not a standalone faction force/
+  );
+});

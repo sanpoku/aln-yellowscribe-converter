@@ -19,19 +19,20 @@ function determineDefaultFaction(data, config, dependencies) {
     return { faction, forced: true };
   }
 
+  const direct = dependencies.resolveFactionKeyword(data.faction);
+  if (direct?.id === "unaligned-forces") {
+    return { faction: direct, forced: false };
+  }
+
   try {
     return {
       faction: dependencies.resolveFactionCatalogue(data.faction, data.units),
       forced: false
     };
   } catch {
-    // The ALN Unaligned/Legends category deliberately contains units from
-    // different roots. Keep it as context only; resolve each unit by its own
-    // faction keyword below.
-    return {
-      faction: dependencies.resolveFactionKeyword(data.faction),
-      forced: false
-    };
+    // Preserve a recognized list label as the default only when roster-wide
+    // inference is ambiguous. Per-unit keywords still take precedence.
+    return { faction: direct, forced: false };
   }
 }
 
