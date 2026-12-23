@@ -1755,3 +1755,90 @@ test("real-shaped T'au Broadside card splits named Shas'ui and Shas'vre equipmen
   assert.equal(unit.modelEquipment[0].items.find(item=>item.name==="Drone Lance-Missiles").count,2);
   assert.equal(unit.modelEquipment[1].items.find(item=>item.name==="Drone Lance-Missiles").count,1);
 });
+
+test("ALN parser counts repeated same-name model instances in mixed Votann squads", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Maître-Fer Brôkhyr (5)</span></div>
+        <div class="cout">75</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>4</td><td>7+</td><td>1</td><td class="libelle">Maître-Fer Brôkhyr</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>2</td><td>7+</td><td>1</td><td class="libelle">Assistant Cognat de Fer</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>1</td><td>7+</td><td>1</td><td class="libelle">E-COG</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Tromblon à gravitons, Marteau à gravitons
+          <br/><i>Aptitudes</i> : Expert du Corroyage, Soutien de la Guilde Brôkhyr
+          <br/><i>Mots-clés de faction</i> : Ligues de Votann
+          <div class="figs">
+            <span class="libelle">Assistant Cognat de Fer</span>
+            <i>Equipement</i> : Découpeuse à faisceau laser, Arme de corps à corps
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Bras manipulateurs
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Chalumeau à plasma
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Pistolet bolter modèle Autoch, Arme de corps à corps
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Ligues de Votann");
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.models,5);
+  assert.equal(unit.modelCompositionKnown,true);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Assistant Cognat de Fer",1],
+    ["E-COG",3],
+    ["Maître-Fer Brôkhyr",1]
+  ]);
+  assert.deepEqual(unit.modelBreakdown.map(model=>model.stats.PV),["2","1","4"]);
+  assert.deepEqual(unit.modelEquipment.map(item=>item.modelName),[
+    "Assistant Cognat de Fer","E-COG","E-COG","E-COG"
+  ]);
+  assert.deepEqual(unit.modelEquipment.map(item=>item.items.map(equipment=>equipment.name)),[
+    ["Découpeuse à faisceau laser","Arme de corps à corps"],
+    ["Bras manipulateurs"],
+    ["Chalumeau à plasma"],
+    ["Pistolet bolter modèle Autoch","Arme de corps à corps"]
+  ]);
+});
+
+
+test("ALN parser marks mixed model composition unknown when multiple profile types lack count evidence", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Escouade mixte (5)</span></div>
+        <div class="cout">100</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>4</td><td>7+</td><td>1</td><td class="libelle">Modèle A</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>2</td><td>7+</td><td>1</td><td class="libelle">Modèle B</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>1</td><td>7+</td><td>1</td><td class="libelle">Modèle C</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Arme A, Arme B
+          <br/><i>Mots-clés de faction</i> : Faction test
+          <div class="figs">
+            <span class="libelle">Modèle B</span>
+            <i>Equipement</i> : Arme B
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  assert.equal(parsed.units[0].modelCompositionKnown,false);
+  assert.deepEqual(parsed.units[0].modelBreakdown,[]);
+});
