@@ -27,6 +27,10 @@ function equipmentNames(report) {
   return report.models.flatMap(model => model.equipment.map(item => item.name));
 }
 
+function equipmentCounts(report) {
+  return report.models.flatMap(model => model.equipment.map(item => [item.name, item.count]));
+}
+
 function modelCounts(report) {
   return report.models.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0]));
 }
@@ -118,22 +122,24 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(resolution.resolvedUnits.length, 18);
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
-  assert.deepEqual(modelCounts(ophydians), [
-    ["Ophydian Destroyer", 3],
-    ["Plasmacyte", 1]
-  ]);
+  assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
   assert.ok(equipmentNames(ophydians).includes("Ophydian hyperphase weapons"));
+  assert.ok(equipmentCounts(ophydians).some(([name,count]) => name === "Plasmacyte" && count === 1));
 
   const skorpekhReports = resolution.reports.filter(report => report.catalogueUnitName === "Skorpekh Destroyers");
   assert.equal(skorpekhReports.length, 2);
   assert.deepEqual(
     skorpekhReports.map(report => modelCounts(report)).sort((a,b) => a[0][1] - b[0][1]),
     [
-      [["Plasmacyte", 1], ["Skorpekh Destroyer", 3]],
-      [["Plasmacyte", 2], ["Skorpekh Destroyer", 6]]
+      [["Skorpekh Destroyer", 3]],
+      [["Skorpekh Destroyer", 6]]
     ]
   );
   assert.ok(skorpekhReports.every(report => equipmentNames(report).includes("Skorpekh hyperphase weapons")));
+  assert.deepEqual(
+    skorpekhReports.map(report => equipmentCounts(report).find(([name]) => name === "Plasmacyte")[1]).sort(),
+    [1,2]
+  );
 
   const imotekh = resolution.reports.find(report => report.catalogueUnitName === "Imotekh the Stormlord");
   assert.ok(equipmentNames(imotekh).includes("Gauntlet of Fire"));
@@ -159,5 +165,5 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
     (sum, report) => sum + report.models.reduce((unitSum, model) => unitSum + model.count, 0),
     0
   );
-  assert.equal(totalResolvedModels, 58);
+  assert.equal(totalResolvedModels, 54);
 });
