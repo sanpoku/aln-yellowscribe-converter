@@ -68,3 +68,20 @@ These are documented fixture outcomes, not a claim that the entire faction is co
 ## Validation status
 
 This document records a source-level branch comparison only. No merge, cherry-pick, branch ref update, production-code edit, automated test run, or YellowScribe/TTS test was performed as part of this audit.
+
+
+## Selective alias integration progress
+
+The verified built-in alias table from `feat/universal-catalogue-upload` has now been ported into the all-factions branch as `faction-aliases.js`. It contains explicit unit, model, equipment, profile, enhancement, and scoped unit-equipment mappings for Adeptus Custodes, Aeldari, Necrons, and Death Guard.
+
+`catalogue-pipeline.js` now selects the defaults using the normalized root catalogue name and merges caller-provided mappings over the defaults, so explicit configuration retains precedence. The resolver's existing `getConfiguredAlias` behavior remains in use, preserving its normalized-collision checks and fail-closed behavior.
+
+A focused test file, `tests/faction-aliases.test.js`, covers the four root catalogue names, a Necron wargear distinction (Voidscythe must not be treated as Overlord's blade), and unknown-faction behavior.
+
+The four catalogue root names were checked against the source XML headers on the universal-catalogue branch:
+- `Imperium - Adeptus Custodes`
+- `Xenos - Aeldari`
+- `Xenos - Necrons`
+- `Chaos - Death Guard`
+
+No automated tests have been executed, in accordance with the current development-phase instruction. The integration is source-reviewed only and remains pending regression validation.
