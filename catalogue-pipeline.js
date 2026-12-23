@@ -4,8 +4,10 @@ const {
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
   buildCatalogueEntryIndex,
-  getConfiguredAlias
+  getConfiguredAlias,
+  normalizeCatalogueName
 } = require("./catalogue-resolver");
+const { getDefaultFactionAliases } = require("./faction-aliases");
 
 function plainRecord(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -36,7 +38,20 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     throw new Error("A complete imported catalogue pack is required.");
   }
 
-  const settings = plainRecord(config);
+  const suppliedSettings = plainRecord(config);
+  const defaults = plainRecord(getDefaultFactionAliases(pack.rootCatalogue.name));
+  // Built-in faction aliases provide verified French ALN vocabulary while
+  // explicit caller configuration takes precedence over every default.
+  const settings = {
+    ...defaults,
+    ...suppliedSettings,
+    unitAliases: mergeRecords(defaults.unitAliases, suppliedSettings.unitAliases),
+    modelAliases: mergeRecords(defaults.modelAliases, suppliedSettings.modelAliases),
+    equipmentAliases: mergeRecords(defaults.equipmentAliases, suppliedSettings.equipmentAliases),
+    equipmentProfileAliases: mergeRecords(defaults.equipmentProfileAliases, suppliedSettings.equipmentProfileAliases),
+    enhancementAliases: mergeRecords(defaults.enhancementAliases, suppliedSettings.enhancementAliases),
+    units: mergeRecords(defaults.units, suppliedSettings.units)
+  };
   // Nested model/wargear links may target entries owned by the selected root
   // faction catalogue itself, so every resolver receives the complete pack.
   const catalogueContext = [
