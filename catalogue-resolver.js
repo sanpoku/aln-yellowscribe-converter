@@ -1103,7 +1103,7 @@ function findCatalogueEntry(catalogues, targetId) {
 }
 
 function normalizeStatValue(value, key) {
-  let normalized = String(value ?? "").replace(/\\s+/g, "").replace(/"/g, "").toLowerCase();
+  let normalized = String(value ?? "").replace(/\s+/g, "").replace(/"/g, "").toLowerCase();
   if (key === "SV" && normalized.includes("/")) normalized = normalized.split("/")[0];
   return normalized;
 }
@@ -1126,14 +1126,14 @@ function unitProfileMatches(stats, profiles = []) {
 
   const characteristics = new Map();
   for (const [name, value] of Object.entries(profile.characteristics)) {
-    const key = normalizeCatalogueName(name).replace(/\\s+/g, "");
+    const key = normalizeCatalogueName(name).replace(/\s+/g, "");
     const canonical = aliases[key];
     if (canonical) characteristics.set(canonical, value);
   }
 
   let compared = 0;
   for (const [name, value] of Object.entries(stats)) {
-    const key = aliases[normalizeCatalogueName(name).replace(/\\s+/g, "")];
+    const key = aliases[normalizeCatalogueName(name).replace(/\s+/g, "")];
     if (!key || value == null || value === "") continue;
     const actual = characteristics.get(key);
     if (actual == null || actual === "") continue;
