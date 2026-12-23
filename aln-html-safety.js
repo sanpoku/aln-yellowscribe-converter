@@ -28,10 +28,10 @@ function assertSafeAlnHtml(html, options = {}) {
     : DEFAULT_LIMITS.maxDepth;
 
   const scanSource = html
-    .replace(/<!--[\\s\\S]*?-->/g, "")
-    .replace(/<(script|style|textarea|title)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "");
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
 
-  const tagPattern = /<\\s*(\\/?)\\s*([a-z][a-z0-9:-]*)\\b[^>]*>/gi;
+  const tagPattern = /<\s*(\/?)\s*([a-z][a-z0-9:-]*)\b[^>]*>/gi;
   let elements = 0;
   let depth = 0;
   let maximumDepth = 0;
@@ -54,7 +54,7 @@ function assertSafeAlnHtml(html, options = {}) {
       );
     }
 
-    if (!/\\/\\s*>$/.test(match[0])) {
+    if (!/\/\s*>$/.test(match[0])) {
       depth++;
       maximumDepth = Math.max(maximumDepth,depth);
       if (depth > maxDepth) {
