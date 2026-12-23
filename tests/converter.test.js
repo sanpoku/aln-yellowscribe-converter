@@ -2447,6 +2447,84 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(defaultLoadout.ready,true,JSON.stringify(defaultLoadout.warnings,null,2));
   assert.equal(defaultLoadout.models[0].selectedOptionCounts["unit::wraithlord-default::none"],2);
 
+  const partialDefaultModel = [{
+    name:"Kabalite Warrior",
+    entryId:"unit::kabalite",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 1",
+      defaultSelectionEntryId:"splinter-rifle",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Dark lance",
+          entryId:"unit::kabalite::dark-lance",
+          parentOptionId:"dark-lance"
+        },
+        {
+          name:"Splinter rifle",
+          entryId:"unit::kabalite::splinter-rifle",
+          parentOptionId:"splinter-rifle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const partialDefault = resolveAlnModelLoadout(partialDefaultModel,{
+    name:"Kabalite Warriors",
+    models:2,
+    modelBreakdown:[{name:"Kabalite Warrior",count:2}],
+    equipmentItems:[{name:"Dark lance",count:1}],
+    modelEquipment:[]
+  });
+  assert.equal(partialDefault.ready,true,JSON.stringify(partialDefault.warnings,null,2));
+  assert.deepEqual(partialDefault.models.map(record=>[record.number,record.selectedOptionIds]),[
+    [1,["unit::kabalite::dark-lance"]],
+    [1,["unit::kabalite::splinter-rifle"]]
+  ]);
+  assert.deepEqual(partialDefault.models.map(record=>record.selectedOptionCounts),[
+    {"unit::kabalite::dark-lance":1},
+    {"unit::kabalite::splinter-rifle":1}
+  ]);
+
+  const partialWithoutDefaultModel = [{
+    name:"Kabalite Warrior",
+    entryId:"unit::kabalite-no-default",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 1",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[{
+        name:"Dark lance",
+        entryId:"unit::kabalite-no-default::dark-lance",
+        parentOptionId:"dark-lance"
+      }],
+      selectionGroups:[]
+    }]
+  }];
+  const partialWithoutDefault = resolveAlnModelLoadout(partialWithoutDefaultModel,{
+    name:"Kabalite Warriors",
+    models:2,
+    modelBreakdown:[{name:"Kabalite Warrior",count:2}],
+    equipmentItems:[{name:"Dark lance",count:1}],
+    modelEquipment:[]
+  });
+  assert.equal(partialWithoutDefault.ready,false);
+  assert.ok(partialWithoutDefault.warnings.some(warning =>
+    warning.includes("do not account for all 2 models") &&
+    warning.includes("no default option")
+  ));
+
   const variableLinkModel = [{
     name:"Flexible Gear Model",
     entryId:"unit::flexible-gear",
