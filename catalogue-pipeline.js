@@ -139,7 +139,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     modelAliases: mergeRecords(defaults.modelAliases, suppliedSettings.modelAliases),
     equipmentAliases: mergeRecords(defaults.equipmentAliases, suppliedSettings.equipmentAliases),
     equipmentProfileAliases: mergeRecords(defaults.equipmentProfileAliases, suppliedSettings.equipmentProfileAliases),
-    enhancementAliases: mergeRecords(defaults.enhancementAliases, suppliedSettings.enhancementAliases)
+    enhancementAliases: mergeRecords(defaults.enhancementAliases, suppliedSettings.enhancementAliases),
+    units: mergeRecords(defaults.units, suppliedSettings.units)
   };
   // Nested model/wargear links may target entries owned by the selected root
   // faction catalogue itself, so every resolver receives the complete pack.
