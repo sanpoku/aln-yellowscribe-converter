@@ -80,7 +80,13 @@ for (const faction of FACTION_CATALOGUES) {
 
 function resolveFactionCatalogue(factionName, units = [], options = {}) {
   const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
-  if (options.force && direct) return direct;
+  if (options.force) {
+    if (direct) return direct;
+    throw new Error(
+      'Explicit faction "' + (factionName || "unknown") + '" is not recognized. Supported catalogues: ' +
+      FACTION_CATALOGUES.map(item => item.name).join(", ") + "."
+    );
+  }
   const keywordMatches = new Map();
   const chapterMatches = new Map();
 
