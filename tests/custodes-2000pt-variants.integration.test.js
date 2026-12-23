@@ -29,7 +29,7 @@ function equipmentCounts(report) {
   return report.models.flatMap(model => model.equipment.map(item => [item.name, item.count]));
 }
 
-test("2000-point Custodes ALN roster resolves Shield-Captains, mixed Allarus, duplicated Prosecutors and FW Venatari", () => {
+test("2000-point Custodes ALN roster resolves new variants and blocks oversized Guard and Allarus squads", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Adeptus Custodes");
   assert.equal(parsed.units.length, 13);
@@ -37,15 +37,18 @@ test("2000-point Custodes ALN roster resolves Shield-Captains, mixed Allarus, du
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 13);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
 
   const footCaptain = resolution.reports.find(report => report.catalogueUnitName === "Shield-Captain");
+  assert.equal(footCaptain.ready, true);
   assert.deepEqual(equipmentNames(footCaptain), ["Guardian spear"]);
 
   const allarusCaptain = resolution.reports.find(report =>
     report.catalogueUnitName === "Shield-Captain in Allarus Terminator Armour"
   );
+  assert.equal(allarusCaptain.ready, true);
   assert.deepEqual(equipmentNames(allarusCaptain), [
     "Balistus grenade launcher",
     "Guardian spear"
@@ -54,23 +57,26 @@ test("2000-point Custodes ALN roster resolves Shield-Captains, mixed Allarus, du
   const jetbikeCaptain = resolution.reports.find(report =>
     report.catalogueUnitName === "Shield-Captain on Dawneagle Jetbike"
   );
+  assert.equal(jetbikeCaptain.ready, true);
   assert.deepEqual(equipmentNames(jetbikeCaptain), ["Interceptor lance", "Salvo launcher"]);
 
   const guards = resolution.reports.filter(report => report.catalogueUnitName === "Custodian Guard Sodality");
   assert.equal(guards.length, 2);
+  assert.ok(guards.every(report => !report.ready));
   assert.ok(guards.every(report => equipmentNames(report).includes("Guardian spear")));
+  assert.ok(guards.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings"
+  )));
 
   const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
-  assert.deepEqual(equipmentCounts(allarus).filter(([name]) =>
-    ["Guardian spear", "Castellan axe", "Balistus grenade launcher"].includes(name)
-  ).sort((a,b) => a[0].localeCompare(b[0])), [
-    ["Balistus grenade launcher", 6],
-    ["Castellan axe", 3],
-    ["Guardian spear", 3]
-  ]);
+  assert.equal(allarus.ready, false);
+  assert.equal(allarus.models[0].count, 6);
+  assert.ok(allarus.issues.some(issue => issue.code === "ambiguous_equipment"));
+  assert.ok(allarus.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"));
 
   const prosecutors = resolution.reports.filter(report => report.catalogueUnitName === "Prosecutor Squad");
   assert.equal(prosecutors.length, 2);
+  assert.ok(prosecutors.every(report => report.ready));
   assert.ok(prosecutors.every(report =>
     equipmentNames(report).includes("Boltgun") && equipmentNames(report).includes("Gun Stock")
   ));
@@ -79,11 +85,14 @@ test("2000-point Custodes ALN roster resolves Shield-Captains, mixed Allarus, du
     report.catalogueUnitName === "Venatari with Verutum Lances"
   );
   assert.equal(venatari.length, 2);
+  assert.ok(venatari.every(report => report.ready));
   assert.ok(venatari.every(report => equipmentNames(report).includes("Verutum Lance")));
 
   const vigilators = resolution.reports.find(report => report.catalogueUnitName === "Vigilator Squad");
+  assert.equal(vigilators.ready, true);
   assert.ok(equipmentNames(vigilators).includes("Executioner greatblade"));
 
   const praetors = resolution.reports.find(report => report.catalogueUnitName === "Vertus Praetors");
+  assert.equal(praetors.ready, true);
   assert.deepEqual(equipmentNames(praetors), ["Interceptor lance", "Salvo launcher"]);
 });
