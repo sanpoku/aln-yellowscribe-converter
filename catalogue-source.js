@@ -5,7 +5,8 @@ const SOURCE = Object.freeze({
   name: "40kdc-data",
   repository: "https://github.com/wn-mitch/40kdc-data",
   revision: "3020ada1eab676da822502293880cc0828835bc8",
-  archiveUrl: "https://github.com/wn-mitch/40kdc-data/releases/download/bsdata-latest/wh40k-11e-40kdc-battlescribe.zip",
+  releaseTag: "bsdata-v1.6.2",
+  archiveUrl: "https://github.com/wn-mitch/40kdc-data/releases/download/bsdata-v1.6.2/wh40k-11e-40kdc-1.6.2-battlescribe.zip",
   archiveSha256: "2660e3017264075c06aeb41cf7e1ba3e85b74dff8d96df0712df2502f2542e07",
   license: "CC BY 4.0",
   licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
@@ -273,6 +274,7 @@ function getCatalogueSourceInfo() {
 }
 
 module.exports = {
+  SOURCE,
   FACTION_CATALOGUES,
   normalizeFactionName,
   resolveFactionCatalogue,

@@ -138,3 +138,15 @@ test("French ALN faction labels map to their 11th-edition catalogue roots", () =
   assert.equal(resolveFactionCatalogue("[FW] Chaos Titan Legions", []).id, "chaos-titanicus");
   assert.equal(resolveFactionCatalogue("Heretic Astartes", []).id, "chaos-space-marines");
 });
+
+
+test("catalogue source pins the release archive to the exact reviewed data revision", () => {
+  const { getCatalogueSourceInfo } = require("../catalogue-source");
+  const source = require("../catalogue-source");
+  const info = getCatalogueSourceInfo();
+  assert.equal(info.revision,"3020ada1eab676da822502293880cc0828835bc8");
+  assert.equal(source.FACTION_CATALOGUES.length,37);
+  assert.match(source.SOURCE.archiveUrl,/releases\\/download\\/bsdata-v1\\.6\\.2\\/wh40k-11e-40kdc-1\\.6\\.2-battlescribe\\.zip$/);
+  assert.equal(source.SOURCE.releaseTag,"bsdata-v1.6.2");
+  assert.equal(source.SOURCE.archiveSha256,"2660e3017264075c06aeb41cf7e1ba3e85b74dff8d96df0712df2502f2542e07");
+});
