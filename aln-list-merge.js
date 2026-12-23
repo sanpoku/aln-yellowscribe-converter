@@ -9,11 +9,11 @@ function parseEquipmentItem(value) {
   }
   const text = String(value || "").trim();
   if (!text) return null;
-  let match = text.match(/^(.*?)\\s*\\((\\d+)\\)\\s*$/);
+  let match = text.match(/^(.*?)\s*\((\d+)\)\s*$/);
   if (match) return { name: match[1].trim(), count: Number(match[2]) };
-  match = text.match(/^(\\d+)\\s*[x×]\\s*(.+)$/i);
+  match = text.match(/^(\d+)\s*[x×]\s*(.+)$/i);
   if (match) return { name: match[2].trim(), count: Number(match[1]) };
-  match = text.match(/^(.+?)\\s*[x×]\\s*(\\d+)$/i);
+  match = text.match(/^(.+?)\s*[x×]\s*(\d+)$/i);
   if (match) return { name: match[1].trim(), count: Number(match[2]) };
   return { name: text, count: 1 };
 }
