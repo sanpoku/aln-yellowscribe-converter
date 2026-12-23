@@ -1,10 +1,10 @@
-# Validation manuelle par lots de cinq unités
+# Historique du pilote Death Guard et validation finale
 
 Le mode universel doit être vérifié dans YellowScribe et Tabletop Simulator par **lots de cinq entrées d'armée**. Chaque lot est une seule liste ALN et une seule conversion ROSZ. On ne demande pas à l'utilisateur de refaire une conversion après chaque unité.
 
 Le convertisseur reste libre de traiter des listes de toute taille : la règle des cinq concerne uniquement notre campagne de validation manuelle.
 
-## État des validations manuelles
+## Résultats historiques du pilote Death Guard
 
 | Unité | État | Remarque |
 |---|---|---|
