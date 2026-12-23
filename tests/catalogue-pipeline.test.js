@@ -85,6 +85,20 @@ test("generic ALN pipeline resolves unit aliases despite case, accents and punct
   assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
 });
 
+test("generic ALN pipeline resolves model aliases despite case, accents and punctuation differences", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ modelBreakdown: [{
+      name: "Héros d'exemple",
+      count: 1,
+      stats: { M: "6", T: "4", SV: "3+", W: "5", LD: "6+", OC: "1" }
+    }] })] },
+    makePack(),
+    { modelAliases: { "HÉROS D’EXEMPLE!": "Example Hero" } }
+  );
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.reports[0].models.map(model => model.name), ["Example Hero"]);
+});
+
 test("generic ALN pipeline blocks unknown units instead of inventing catalogue IDs", () => {
   const result = resolveAlnCatalogueUnits(
     { units: [makeUnit({
