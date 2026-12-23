@@ -1562,6 +1562,65 @@ test("legacy multi-model ALN data resolves when the catalogue exposes exactly on
   assert.equal(result.models[0].model.name, "Sentinel Guard");
 });
 
+test("additional-model aliases add Plasmacytes without reducing the Destroyer count", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models = [
+    { entryId:"ophydian", name:"Ophydian Destroyer", profiles:[], directOptions:[], selectionGroups:[], constraints:[] },
+    { entryId:"skorpekh", name:"Skorpekh Destroyer", profiles:[], directOptions:[], selectionGroups:[], constraints:[] },
+    { entryId:"plasmacyte", name:"Plasmacyte", profiles:[], directOptions:[], selectionGroups:[], constraints:[] }
+  ];
+
+  const ophydians = resolveAlnModelLoadout(models, {
+    name:"Destroyers Ophydiens",
+    models:3,
+    modelCompositionKnown:true,
+    modelBreakdown:[{name:"Destroyers Ophydiens",count:3,stats:null}],
+    equipmentItems:[{name:"Plasmacyte",count:1}],
+    modelEquipment:[],
+    weapons:[]
+  }, {
+    modelAliases:{"Destroyers Ophydiens":"Ophydian Destroyer"},
+    modelCompositionAliases:{
+      "Plasmacyte":{
+        sourceModelName:"Destroyers Ophydiens",
+        modelName:"Plasmacyte",
+        additional:true,
+        skipEquipment:true
+      }
+    }
+  });
+  assert.equal(ophydians.ready,true);
+  assert.deepEqual(ophydians.models.map(row=>[row.model.name,row.number]),[
+    ["Ophydian Destroyer",3],
+    ["Plasmacyte",1]
+  ]);
+
+  const skorpekhs = resolveAlnModelLoadout(models, {
+    name:"Destroyers Skorpekhs",
+    models:6,
+    modelCompositionKnown:true,
+    modelBreakdown:[{name:"Destroyers Skorpekhs",count:6,stats:null}],
+    equipmentItems:[{name:"Plasmacyte",count:2}],
+    modelEquipment:[],
+    weapons:[]
+  }, {
+    modelAliases:{"Destroyers Skorpekhs":"Skorpekh Destroyer"},
+    modelCompositionAliases:{
+      "Plasmacyte":{
+        sourceModelName:"Destroyers Skorpekhs",
+        modelName:"Plasmacyte",
+        additional:true,
+        skipEquipment:true
+      }
+    }
+  });
+  assert.equal(skorpekhs.ready,true);
+  assert.deepEqual(skorpekhs.models.map(row=>[row.model.name,row.number]),[
+    ["Skorpekh Destroyer",6],
+    ["Plasmacyte",2]
+  ]);
+});
+
 test("translated model names can resolve from a unique model-specific weapon profile without stats", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const model = {
