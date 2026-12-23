@@ -67,6 +67,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       continue;
     }
 
+    const matchedCatalogueUnitName = resolvedEntry.name || catalogueUnitName;
     const models = resolveModelEntries(
       resolvedEntry.entryId,
       resolvedEntry.target,
@@ -76,11 +77,11 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       const issue = {
         code: "models_not_found",
         unit: unitName,
-        catalogueUnitName,
+        matchedCatalogueUnitName,
         message: "The catalogue entry contains no resolvable model selections."
       };
       issues.push(issue);
-      reports.push({ unit: unitName, catalogueUnitName, matched: true, ready: false, issues: [issue] });
+      reports.push({ unit: unitName, matchedCatalogueUnitName, matched: true, ready: false, issues: [issue] });
       continue;
     }
 
@@ -208,7 +209,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const ready = unitIssues.length === 0 && loadout.ready;
     reports.push({
       unit: unitName,
-      catalogueUnitName,
+      matchedCatalogueUnitName,
       matched: true,
       ready,
       models: modelReport,
