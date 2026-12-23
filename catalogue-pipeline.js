@@ -241,7 +241,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Giclée de bile": "Bile spurt",
       "Gueule grinçante": "Gnashing maw",
       "Multi-fuseur": "Multi-melta",
-      "Lance-missiles": "Missile launcher"
+      "Lance-missiles": "Missile launcher",
+      "Gantelet Gicle-peste supplémentaire": "Plaguespurt gauntlet",
+      "Icône du Désespoir (Aura)": "Icon of Despair (Aura)",
+      "Combi-Bolter de la Peste additionnel": "Combi-bolter"
+    },
+    units: {
+      "Marines de la Peste": {
+        unitEquipmentAssignments: {
+          "Armes buboniques": "Plague Marine"
+        }
+      }
     }
   }
 };
