@@ -1197,6 +1197,9 @@ test("generic ALN pipeline resolves a translated unit name from a unique catalog
     sourceName: "Héros traduit",
     modelBreakdown: [{ name: "Modèle traduit", count: 1, stats }]
   });
+  const { unitProfileMatches, resolveTopLevelEntry } = require("../catalogue-resolver");
+  assert.equal(unitProfileMatches(stats, pack.catalogues[0].sharedSelectionEntries[0].profiles), true);
+  assert.ok(resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Héros traduit", unit));
 
   const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
   assert.equal(result.ready, true);
