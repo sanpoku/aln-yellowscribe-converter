@@ -36,6 +36,10 @@ Catalogue availability is not the same as completed faction support. Each ALN un
 
 All manual acceptance checks in YellowScribe and Tabletop Simulator are intentionally deferred until the full faction-coverage phase is complete. This is an independent community tool and is not an official ALN, Games Workshop, or YellowScribe product.
 
+The development branch also carries source-backed ALN regression inputs for Adeptus Custodes, Aeldari, Necrons and additional Death Guard rosters. Five Custodes lists cover 46 roster records across 20 unit types; the Aeldari list covers 17 records; the Necron fixtures cover an 18-record structural list and a 500-point legacy list; and two additional Death Guard lists cover 34 entries. These are paired with pinned 11th-edition catalogue snapshots where needed, plus source URLs and catalogue attribution notes in `tests/fixtures/ALN-SOURCES.md` and the faction fixture directories.
+
+The corresponding source-backed parser and catalogue integration tests have been ported into this branch. A static inventory finds 210 test declarations across the current test files, but these newly ported cases and the wider current-branch suite have not been executed in this development phase. Their expected unresolved selections remain intentional safeguards, not failures to be hidden. All faction rows remain In progress until the final automated and manual validation campaign.
+
 ## Death Guard prototype (not deployed)
 
 An isolated XML serializer now handles catalogue-resolved model selections and keeps each model's selected wargear nested beneath that model. The resolver also retains profiles attached to wargear options. Regression coverage currently exercises a Plague Champion's nested pistol choice and a separate Plague Marine specialist's blight-launcher selection.
