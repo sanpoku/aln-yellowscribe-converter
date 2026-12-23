@@ -187,6 +187,7 @@ async function loadCataloguePackArchive(buffer, options = {}) {
       sourceFiles: [
         rootFile.name,
         ...libraries.map(file => file.name),
+        ...supplementalCatalogues.map(file => file.name),
         matchingSystems[0].name
       ]
     }
