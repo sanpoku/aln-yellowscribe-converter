@@ -149,11 +149,17 @@ Decision: retain the current multi-faction router, faction source registry, and 
 
 ## Fixture inventory difference and follow-up boundary
 
-The universal branch contains additional Custodes, Aeldari, and Necrons catalogue snapshots, plus public ALN HTML files for Custodes, Aeldari, and Necrons. The current branch contains the pinned Death Guard catalogue pack used by `tests/catalogue-integration.test.js`, but does not contain those other catalogue snapshots or ALN HTML files.
+The universal branch contains dedicated executable fixture tests that were not included in the initial comparison of the two shared test files. The universal test directory includes:
+- Custodes parser and integration tests covering the source-backed 1,860-point list, 970-point legacy list, 1,000-point Knight-Centura list, 2,000-point variants list, and 3,000-point roster.
+- A combined Death Guard/Aeldari integration file covering two Death Guard source rosters and one Aeldari source roster.
+- Necron parser and catalogue integration tests covering the 1,995-point structural roster and 500-point legacy variants.
+- Separate fixture directories with pinned Custodes, Aeldari, and Necrons catalogue data and attribution notes.
 
-A reference scan of the universal branch's test files found that the additional root-level ALN HTML files and the Custodes/Aeldari/Necrons catalogue snapshot directories are not loaded by the current `converter.test.js` or `catalogue-integration.test.js` test cases. The README describes source-backed Custodes, Aeldari, and Necron roster slices, but those specific files are not wired into the executable test suite examined in this comparison. They should therefore be treated as candidate source material for a future fixture-integration task, not as evidence of reproducible automated coverage in the current branch.
+The current branch does not yet contain those dedicated test files or their Custodes/Aeldari/Necrons fixture packs. Its own `tests/catalogue-integration.test.js` contains the pinned Death Guard catalogue tests and additional synthetic/inline integration cases; it does not yet include the dedicated source-backed Custodes/Aeldari/Necrons cases listed above.
 
-Decision: do not copy several hundred kilobytes of orphaned catalogue snapshots merely to increase the fixture count. A future port should add each faction's ALN source pages, attribution/source notes, pinned catalogue inputs, and executable integration assertions together, so the new fixtures prove a conversion outcome rather than simply residing in the repository. No test execution or deployment was performed during this source audit.
+Correction to the earlier narrow scan: the extra ALN HTML and catalogue snapshots are in fact wired into dedicated executable test files on the universal branch (`aln-custodes-fixture.test.js`, the `custodes-*.integration.test.js` files, `death-guard-catalogue.integration.test.js`, and `necrons-parser.test.js`). They are not orphaned assets. The earlier scan had examined only `converter.test.js` and `catalogue-integration.test.js`, which was insufficient to establish that conclusion.
+
+Decision: these dedicated fixture tests are now a high-priority selective-port candidate. Port them together with their exact ALN HTML, catalogue snapshots, game-system file and attribution notes, then reconcile any assumptions against the newer current-branch resolver rather than assuming they will pass unchanged. No test execution or deployment was performed during this source audit.
 
 ## CI status check: distinguish the open PR from the active branch
 
