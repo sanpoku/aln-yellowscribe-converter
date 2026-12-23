@@ -81,6 +81,92 @@ const DEFAULT_FACTION_ALIASES = {
       "Epées du trésor": ["Epées du trésor - Victus", "Epées du trésor - Ouraganis", "Epées du trésor - Béhémor"],
       "Affrelance": ["Affrelance - Mêlée", "Affrelance - Tir"]
     }
+  },
+  "necrons": {
+    unitAliases: {
+      "Imotekh le Seigneur des Tempêtes": "Imotekh the Stormlord",
+      "Seigneur Skorpekh": "Skorpekh Lord",
+      "Dépeceurs": "Flayed Ones",
+      "Destroyers Ophydiens": "Ophydian Destroyers",
+      "Destroyers Skorpekhs": "Skorpekh Destroyers",
+      "Factionnaires": "Lychguard",
+      "Tétrarque": "Overlord with Translocation Shroud",
+      "Nuées de Scarabées Canoptek": "Canoptek Scarab Swarms",
+      "Destroyers Lokhusts": "Lokhust Destroyers",
+      "Seigneur Lokhust": "Lokhust Lord",
+      "Destroyers Lourds Lokhusts": "Lokhust Heavy Destroyers",
+      "Plasmancien": "Plasmancer",
+      "Réanimateur Canoptek": "Canoptek Reanimator"
+    },
+    modelAliases: {
+      "Imotekh le Seigneur des Tempêtes": "Imotekh the Stormlord",
+      "Nekrosor Ammentar": "Nekrosor Ammentar",
+      "Seigneur Skorpekh": "Skorpekh Lord",
+      "Dépeceurs": "Flayed One",
+      "Destroyers Ophydiens": "Ophydian Destroyer",
+      "Destroyers Skorpekhs": "Skorpekh Destroyer",
+      "Factionnaires": "Lychguard",
+      "Tétrarque": "Overlord with Translocation Shroud",
+      "Nuées de Scarabées Canoptek": "Canoptek Scarab Swarm",
+      "Destroyers Lokhusts": "Lokhust Destroyer",
+      "Seigneur Lokhust": "Lokhust Lord",
+      "Destroyers Lourds Lokhusts": "Lokhust Heavy Destroyer",
+      "Plasmancien": "Plasmancer",
+      "Réanimateur Canoptek": "Canoptek Reanimator"
+    },
+    equipmentAliases: {
+      "Gantelet de Feu": "Gauntlet of Fire",
+      "Bâton du Destroyer": "Staff of the Destroyer",
+      "Désintégrateurs d'hostiles": "Enmitic disintegrators",
+      "Gantelet du Destructeur": "Unmaker Gauntlet",
+      "Lame caudale et câbles constricteurs": "Blade tail and whip coils",
+      "Générateur de Champ à Négalithe (Aura)": "Nullstone Field Generator (Aura)",
+      "Annihilateur d'hostiles": "Enmitic annihilator",
+      "Griffe de dépeçage": "Flensing claw",
+      "Moissonneuse d'hyperphase": "Hyperphase harvester",
+      "Griffes de Dépeceur": "Flayer claws",
+      "Armes d'hyperphase ophydiennes": "Ophydian hyperphase weapons",
+      "Armes d'hyperphase skorpekhs": "Skorpekh hyperphase weapons",
+      "Epée d'hyperphase": "Hyperphase sword",
+      "Bouclier à dispersion": "Dispersion Shield",
+      "Arbalète à tachyons": "Tachyon arrow",
+      "Faux du Néant": "Voidscythe",
+      "Orbe de résurrection": "Resurrection Orb",
+      "Mandibules": "Feeder mandibles",
+      "Canon Gauss": "Gauss cannon",
+      "Arme de corps à corps": "Close combat weapon",
+      "Lame de Seigneur": "Lord's blade",
+      "Exterminateur d'hostiles": "Enmitic exterminator",
+      "Lance plasmique": "Plasmic lance",
+      "Faisceau atomiseur": "Atomiser beam",
+      "Griffes de Réanimateur": "Reanimator's claws"
+    },
+    equipmentProfileAliases: {
+      "Bâton du Destroyer": ["Bâton du Destroyer - tir", "Bâton du Destroyer - mêlée"],
+      "Lance plasmique": ["Lance plasmique - tir", "Lance plasmique - mêlée"]
+    },
+    units: {
+      "Destroyers Ophydiens": {
+        modelCompositionAliases: {
+          "Plasmacyte": {
+            sourceModelName: "Destroyers Ophydiens",
+            modelName: "Plasmacyte",
+            additional: true,
+            skipEquipment: true
+          }
+        }
+      },
+      "Destroyers Skorpekhs": {
+        modelCompositionAliases: {
+          "Plasmacyte": {
+            sourceModelName: "Destroyers Skorpekhs",
+            modelName: "Plasmacyte",
+            additional: true,
+            skipEquipment: true
+          }
+        }
+      }
+    }
   }
 };
 
