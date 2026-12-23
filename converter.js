@@ -278,6 +278,8 @@ function extractAlnListJson(html) {
     // Assistant and three E-COGs with different equipment.
     function modelKey(value) {
       return clean(value)
+        .replace(/[œŒ]/g, "oe")
+        .replace(/[æÆ]/g, "ae")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[’‘]/g, "'")
