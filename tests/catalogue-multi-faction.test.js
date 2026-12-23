@@ -910,6 +910,26 @@ test("Death Guard built-in ALN aliases cover verified units and remain isolated 
     "Entropy cannon"
   );
   assert.equal(
+    deathGuard.units["Profanateur"].equipmentAliases["Canon Excruciateur"],
+    "Excruciator cannon"
+  );
+  assert.equal(
+    deathGuard.units["Profanateur"].equipmentAliases["Conflagrateur lourd"],
+    "Heavy baleflamer"
+  );
+  assert.equal(
+    deathGuard.units["Profanateur"].equipmentAliases["Lance-missiles lourd"],
+    "Heavy missile launcher"
+  );
+  assert.equal(
+    deathGuard.units["Profanateur"].equipmentAliases["Obusier Hades"],
+    "Hades battle cannon"
+  );
+  assert.equal(
+    deathGuard.units["Profanateur"].equipmentAliases["Pinces cisailleuses"],
+    "Shearing claws"
+  );
+  assert.equal(
     deathGuard.units["Typhus"].equipmentAliases["Faucheuse d'homme de maître"],
     "Lakrimae"
   );
