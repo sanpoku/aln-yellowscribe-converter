@@ -105,7 +105,7 @@ This supports compositions such as a Plague Marine squad split into a Champion, 
 
 ### ALN equipment profile matching across languages
 
-The resolver can now use the ALN weapon profile (range, attacks, hit value, strength, AP and damage) to identify an English catalogue wargear option when the ALN equipment label differs. This is an exact characteristic match, not fuzzy text matching. When several catalogue options have identical profiles, the resolver reports ambiguity and refuses to choose. Explicit equipment-to-profile aliases are supported for cases where an ALN equipment line uses a singular/plural or descriptive label that differs from its weapon-table heading.
+The resolver can now use the ALN weapon profile (range, attacks, hit value, strength, AP and damage) to identify an English catalogue wargear option when the ALN equipment label differs. This is an exact characteristic match, not fuzzy text matching. When several catalogue options have identical profiles, the resolver reports ambiguity and refuses to choose. Explicit equipment-to-profile aliases are supported for cases where an ALN equipment line uses a singular/plural or descriptive label that differs from its weapon-table heading. Each alias can point to one weapon profile or an array of profiles, which is useful when one item (such as a guardian spear) has separate ranged and melee rows in ALN.
 
 ### Composite wargear options and mixed model equipment
 
