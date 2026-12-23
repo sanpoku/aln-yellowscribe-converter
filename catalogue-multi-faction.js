@@ -43,6 +43,32 @@ function mergeConfigMap(sharedValue, localValue) {
  * catalogue ID. This prevents identical ALN unit names in different factions
  * from sharing conflicting translations or model/equipment assignments.
  */
+function validateFactionConfigScopes(config, supportedFactions) {
+  const base = configRecord(config);
+  if (base.factions == null) return;
+  if (typeof base.factions !== "object" || Array.isArray(base.factions)) {
+    throw new Error('The "factions" resolver setting must be an object keyed by catalogue ID.');
+  }
+  const knownIds = new Set(
+    (Array.isArray(supportedFactions) ? supportedFactions : [])
+      .map(faction => faction && faction.id)
+      .filter(Boolean)
+  );
+  for (const [factionId, value] of Object.entries(base.factions)) {
+    if (!knownIds.has(factionId)) {
+      throw new Error(
+        'Unknown faction catalogue ID in resolver settings: "' + factionId +
+        '". Use one of the stable IDs returned by GET /api/catalogue/factions.'
+      );
+    }
+    if (value == null || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error(
+        'Faction resolver settings for "' + factionId + '" must be a JSON object.'
+      );
+    }
+  }
+}
+
 function getFactionCatalogueConfig(config, faction) {
   const base = configRecord(config);
   const factionConfigs = configRecord(base.factions);
@@ -208,6 +234,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     resolveAlnCatalogueUnits: injected.resolveAlnCatalogueUnits || resolveAlnCatalogueUnits
   };
 
+  validateFactionConfigScopes(config, dependencies.getSupportedFactions());
   const defaultResult = determineDefaultFaction(data, config, dependencies);
   const buckets = new Map();
   const reportsByIndex = new Array(data.units.length);

@@ -759,3 +759,57 @@ test("faction-scoped aliases override shared keys despite case and accent differ
   assert.equal(resolvedConfig.equipmentAliases["FUSIL A PLASMA"],"Death Guard plasma option");
   assert.equal(resolvedConfig.units["PLAGUE MARINE"].equipmentAliases["FUSIL A PLASMA"],"Death Guard plasma option");
 });
+
+
+test("unknown faction IDs in scoped resolver settings are rejected instead of silently ignored", async () => {
+  await assert.rejects(
+    () => resolveAlnMultiFactionCatalogueUnits({
+      title: "Unknown scoped config",
+      faction: "Death Guard",
+      units: [{ name: "Plague Marines", factionKeywords: ["Death Guard"] }]
+    }, {
+      factions: {
+        "death-gaurd": {
+          unitAliases: { "Plague Marines": "Plague Marines" }
+        }
+      }
+    }, {
+      getSupportedFactions: () => [
+        { id: "death-guard", name: "Death Guard", standaloneForce: true }
+      ]
+    }),
+    /Unknown faction catalogue ID.*death-gaurd/
+  );
+});
+
+test("faction-scoped resolver settings must be JSON objects", async () => {
+  await assert.rejects(
+    () => resolveAlnMultiFactionCatalogueUnits({
+      title: "Invalid scoped config",
+      faction: "Death Guard",
+      units: [{ name: "Plague Marines", factionKeywords: ["Death Guard"] }]
+    }, {
+      factions: ["death-guard"]
+    }, {
+      getSupportedFactions: () => [
+        { id: "death-guard", name: "Death Guard", standaloneForce: true }
+      ]
+    }),
+    /"factions" resolver setting must be an object/
+  );
+
+  await assert.rejects(
+    () => resolveAlnMultiFactionCatalogueUnits({
+      title: "Invalid scoped config",
+      faction: "Death Guard",
+      units: [{ name: "Plague Marines", factionKeywords: ["Death Guard"] }]
+    }, {
+      factions: { "death-guard": [] }
+    }, {
+      getSupportedFactions: () => [
+        { id: "death-guard", name: "Death Guard", standaloneForce: true }
+      ]
+    }),
+    /Faction resolver settings for "death-guard" must be a JSON object/
+  );
+});
