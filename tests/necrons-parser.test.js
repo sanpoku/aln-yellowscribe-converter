@@ -72,6 +72,7 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
       source:unit.name,
       target:targetName,
       modelNames:models.map(model => model.name),
+      profiles:models.map(model => model.profiles.map(profile => profile.name)),
       options:models.map(model => ({
         model:model.name,
         direct:model.directOptions.map(option => option.name),
