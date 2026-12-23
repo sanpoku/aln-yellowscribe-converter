@@ -26,6 +26,10 @@ function loadPack() {
   });
 }
 
+function equipmentNames(report) {
+  return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
+}
+
 test("source-backed Death Guard V11 ALN roster resolves valid units and blocks illegal Plague Champion wargear", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
