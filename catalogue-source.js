@@ -119,6 +119,7 @@ function resolveFactionCatalogue(factionName, units = []) {
 }
 
 let sourceArchivePromise = null;
+const factionPackPromises = new Map();
 
 async function getSourceArchive() {
   if (!sourceArchivePromise) {
@@ -157,11 +158,19 @@ async function getSourceArchive() {
 
 async function loadFactionCataloguePack(factionName, units = []) {
   const faction = resolveFactionCatalogue(factionName, units);
-  const archive = await getSourceArchive();
-  const imported = await loadCataloguePackArchive(archive, {
-    rootCatalogueFile: faction.rootFile,
-    allowSupplementalRoots: true
-  });
+  if (!factionPackPromises.has(faction.id)) {
+    const promise = getSourceArchive().then(archive =>
+      loadCataloguePackArchive(archive, {
+        rootCatalogueFile: faction.rootFile,
+        allowSupplementalRoots: true
+      })
+    ).catch(error => {
+      factionPackPromises.delete(faction.id);
+      throw error;
+    });
+    factionPackPromises.set(faction.id, promise);
+  }
+  const imported = await factionPackPromises.get(faction.id);
   return {
     ...imported,
     faction,
