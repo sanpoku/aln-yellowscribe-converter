@@ -177,7 +177,29 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
   }
   walkGroups(unitEntry?.selectionEntryGroups, rootPath);
 
-  return [...directModels, ...groupedModels];
+  const resolvedModels = [...directModels, ...groupedModels];
+
+  // Some single-model catalogue entries store the only Unit profile on the
+  // parent unit rather than on the child model. Reuse that profile strictly
+  // for one-model compositions; copying a squad-level profile onto several
+  // different model types would create false matches.
+  for (const model of resolvedModels) {
+    model.matchingProfiles = model.profiles || [];
+  }
+  if (resolvedModels.length === 1) {
+    const model = resolvedModels[0];
+    const hasUnitProfile = (model.profiles || []).some(profile =>
+      normalizeCatalogueName(profile.typeName) === "unit"
+    );
+    const parentUnitProfiles = (unitEntry?.profiles || []).filter(profile =>
+      normalizeCatalogueName(profile.typeName) === "unit"
+    );
+    if (!hasUnitProfile && parentUnitProfiles.length === 1) {
+      model.matchingProfiles = [...(model.profiles || []), ...parentUnitProfiles];
+    }
+  }
+
+  return resolvedModels;
 }
 
 
@@ -517,7 +539,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // statline can identify the model without relying on a translated name.
     if (stats) {
       const statCandidates = catalogueModels.filter(model =>
-        unitProfileMatches(stats, model.profiles)
+        unitProfileMatches(stats, model.matchingProfiles || model.profiles)
       );
       if (statCandidates.length === 1) return statCandidates[0];
       if (statCandidates.length > 1 && requestedItems.length) {
@@ -1356,21 +1378,31 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
     const rowMatches = rows.map(row =>
-      models.filter(model => unitProfileMatches(row.stats, model.profiles))
+      models.filter(model => unitProfileMatches(row.stats, model.matchingProfiles || model.profiles))
     );
-    if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
+    if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length === 0)) continue;
+    const hasAmbiguousModelRows = rowMatches.some(matchesForRow => matchesForRow.length > 1);
 
     const weaponProfiles = collectModelWeaponProfiles(models);
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    if (!rows.length && (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
+    const completeWeaponMatch = weapons.length > 0 && weaponMatches === weapons.length;
+
+    // A parent Unit profile may be the only statline available for a
+    // single-model entry, or several model types may share the same profile.
+    // In those cases, accept the candidate only when every ALN weapon profile
+    // independently agrees with the catalogue. This lets profile evidence
+    // disambiguate translated names without weakening the fail-closed rule.
+    if (!rows.length && !completeWeaponMatch) continue;
+    if (hasAmbiguousModelRows && !completeWeaponMatch) continue;
     candidates.push({
       link,
       target,
       entryId: record.direct ? link.id : linkedEntryPath(link, target),
       weaponMatches,
-      weaponCount: weapons.length
+      weaponCount: weapons.length,
+      hasAmbiguousModelRows
     });
   }
 
