@@ -34,20 +34,32 @@ function isReliableModelComposition(unit) {
 function normalizeLegacyAlnList(parsed) {
   const units = (parsed.units || []).map(unit => {
     const modelCount = Math.max(1, Number(unit.models) || 1);
+    const sourceName = String(unit.sourceName || unit.name || "").trim();
+    // Legacy ALN headings may include a trailing model-count annotation.
+    // Keep the exact original heading in sourceName for diagnostics and aliases.
+    const name = String(unit.name || sourceName)
+      .replace(/\\s*\\(\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s*\\)\\s*$/, "")
+      .trim();
     const modelBreakdown = modelCount === 1 && unit.stats && Object.keys(unit.stats).length
-      ? [{ name: unit.name, count: 1, stats: unit.stats }]
+      ? [{ name, count: 1, stats: unit.stats }]
       : [];
     return {
       ...unit,
-      sourceName: unit.name,
+      name,
+      sourceName,
       copies: 1,
       models: modelCount,
       modelCounts: [modelCount],
       modelBreakdown,
       modelCompositionKnown: isReliableModelComposition({ models: modelCount, modelBreakdown }),
       equipmentItems: (unit.equipment || []).flatMap(item => {
-        const parsedItem = parseEquipmentItem(item);
-        return parsedItem ? [parsedItem] : [];
+        if (item && typeof item === "object") {
+          const parsedItem = parseEquipmentItem(item);
+          return parsedItem ? [parsedItem] : [];
+        }
+        return String(item || "").split(/[,;]/)
+          .map(part => parseEquipmentItem(part))
+          .filter(Boolean);
       }),
       modelEquipment: [],
       enhancements: Array.isArray(unit.enhancements) ? unit.enhancements : [],
@@ -69,12 +81,23 @@ function mergeAlnParserResults(structural, legacy) {
     legacyByName.get(key).push(unit);
   }
 
+  const structuralCounts = new Map();
+  for (const unit of structuralUnits) {
+    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    structuralCounts.set(key, (structuralCounts.get(key) || 0) + 1);
+  }
+
   const usedByName = new Map();
   const mergedUnits = structuralUnits.map(unit => {
     const key = normalizeCatalogueName(unit.sourceName || unit.name);
     const index = usedByName.get(key) || 0;
     usedByName.set(key, index + 1);
-    const fallback = legacyByName.get(key)?.[index] || legacyByName.get(key)?.[0];
+    const legacyMatches = legacyByName.get(key) || [];
+    // Enrich by occurrence only when both parsers found the same number of
+    // same-name cards. Otherwise the legacy match is ambiguous.
+    const fallback = legacyMatches.length === structuralCounts.get(key)
+      ? legacyMatches[index]
+      : null;
     if (!fallback) {
       const models = Math.max(1, Number(unit.models) || 1);
       return {
