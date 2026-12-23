@@ -205,3 +205,61 @@ test("mixed ALN unit faction keywords are never promoted to a roster-wide factio
     []
   ]);
 });
+
+
+test("legacy equipment lines split comma-separated items and retain each count", () => {
+  const parsed = normalizeLegacyAlnList({
+    units: [{
+      name: "Sentinel Guard Sodality",
+      models: 3,
+      equipment: ["Sentinel blade (3), Praesidium Shield (3), Vexilla"]
+    }]
+  });
+  assert.deepEqual(parsed.units[0].equipmentItems, [
+    { name: "Sentinel blade", count: 3 },
+    { name: "Praesidium Shield", count: 3 },
+    { name: "Vexilla", count: 1 }
+  ]);
+});
+
+test("legacy unit names drop trailing model counts but retain the source heading", () => {
+  const parsed = normalizeLegacyAlnList({
+    units: [{
+      name: "Plague Marines (5 + 1)",
+      models: 6,
+      equipment: []
+    }]
+  });
+  assert.equal(parsed.units[0].name, "Plague Marines");
+  assert.equal(parsed.units[0].sourceName, "Plague Marines (5 + 1)");
+});
+
+test("duplicate structural ALN cards are not enriched from one ambiguous legacy card", () => {
+  const structural = {
+    faction: "Non spécifiée",
+    points: 200,
+    units: [
+      { name: "Plague Marines", sourceName: "Plague Marines", models: 5, points: 100, modelBreakdown: [], weapons: [], equipmentItems: [] },
+      { name: "Plague Marines", sourceName: "Plague Marines", models: 5, points: 100, modelBreakdown: [], weapons: [], equipmentItems: [] }
+    ],
+    warnings: []
+  };
+  const legacy = normalizeLegacyAlnList({
+    faction: "Death Guard",
+    points: 100,
+    units: [{
+      name: "Plague Marines",
+      models: 5,
+      points: 100,
+      weapons: [{ name: "Blight launcher" }],
+      equipment: ["Blight launcher (1)"]
+    }],
+    warnings: []
+  });
+
+  const merged = mergeAlnParserResults(structural, legacy);
+  assert.equal(merged.units.length, 2);
+  assert.deepEqual(merged.units.map(unit => unit.weapons), [[], []]);
+  assert.deepEqual(merged.units.map(unit => unit.equipmentItems), [[], []]);
+  assert.equal(merged.faction, "Non spécifiée");
+});
