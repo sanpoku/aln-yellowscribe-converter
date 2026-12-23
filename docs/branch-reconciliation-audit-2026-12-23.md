@@ -449,3 +449,11 @@ The resolver now uses one shared helper for both paths. A linked amount is consi
 
 The existing quantity regression now includes both a selected option with a 1-to-2 linked quantity and a required default with the same variable range; both are expected to remain unready. No automated test was executed.
 
+## Child-model category links are preserved in ROSZ selections
+
+A serializer audit counted catalogue category links on model entries in the pinned fixtures. The Custodes catalogue has 16 model entries with categories, the Necron catalogue 33, the Death Guard library 26, and the Aeldari Craftworlds catalogue 46. These include classifications and roles such as Character, Epic Hero, Leader, Vehicle, Walker and faction keywords.
+
+The resolver already retained `model.categoryLinks`, but `serializeResolvedModel` omitted them when emitting child model selections inside a unit. Parent unit categories were present, which could conceal the loss when only inspecting the force-level selection. The model serializer now accepts a category-rendering callback, and the unit serializer passes the existing GST-aware category renderer for each child model. The top-level model-entry path continues to write its categories once at the top-level selection.
+
+The existing generic ROSZ integration test now gives the Plague Marine child model an Infantry category and asserts that the category appears on the generated roster. No automated test was executed.
+
