@@ -51,7 +51,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Hache de Castellan": "Castellan axe",
       "Multibolter Ouragan": "Hurricane bolter",
       "Lance d'intercepteur": "Interceptor lance",
-      "Espadon d'éxécutrice": "Executioner greatsword",
+      "Espadon d'éxécutrice": "Executioner greatblade",
       "Désolateur Adrathique": "Adrathic Desolator",
       "Ceste": "Caestus Fist"
     },
