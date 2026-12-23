@@ -390,6 +390,43 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }
     }
 
+    const warlordWarnings = [];
+    if (alnUnit.isWarlord) {
+      const matchedWarlordModels = [];
+      const ambiguousWarlordModels = [];
+      for (const record of loadout.models) {
+        const match = matchModelEquipmentOptions(record.model, [{ name: "Warlord", count: 1 }], {});
+        if (match.matches.length === 1 && !match.unmatched.length && !match.ambiguous.length) {
+          matchedWarlordModels.push({ record, option: match.matches[0].option });
+        } else if (match.ambiguous.length) {
+          ambiguousWarlordModels.push(record.model.name);
+        }
+      }
+      if (matchedWarlordModels.length === 1 && ambiguousWarlordModels.length === 0) {
+        const { record, option } = matchedWarlordModels[0];
+        if (!record.selectedOptionIds.includes(option.entryId)) {
+          record.selectedOptionIds.push(option.entryId);
+          record.selectedOptionCounts[option.entryId] =
+            (record.selectedOptionCounts[option.entryId] || 0) + 1;
+        }
+      } else {
+        const issue = {
+          code: ambiguousWarlordModels.length || matchedWarlordModels.length > 1
+            ? "ambiguous_warlord"
+            : "unmatched_warlord",
+          unit: unitName,
+          candidateModels: [
+            ...matchedWarlordModels.map(item => item.record.model.name),
+            ...ambiguousWarlordModels
+          ],
+          message: "The ALN Warlord marker does not resolve to exactly one catalogue model with a Warlord selection."
+        };
+        warlordWarnings.push(issue);
+        displayIssues.push(issue);
+        unitIssues.push(issue);
+      }
+    }
+
     const optionNames = new Map();
     for (const model of models) {
       for (const [id, name] of collectOptionNames(model)) optionNames.set(id, name);
@@ -415,7 +452,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         importedAsCatalogueSelections: (alnUnit.enhancements || []).length - loadout.unresolvedEnhancements.length,
         preservedAsNotes: loadout.unresolvedEnhancements
       },
-      warnings: enhancementWarnings,
+      warnings: [...enhancementWarnings, ...warlordWarnings],
       issues: [...displayIssues, ...unitIssues]
     });
 
