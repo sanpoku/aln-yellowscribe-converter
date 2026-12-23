@@ -38,6 +38,8 @@ async function auditFaction(faction) {
     rootFile: faction.rootFile,
     unitNames: listCatalogueUnitNames(root).length,
     topLevelLinks: links.length,
+    importedRootCatalogueLinks: (root.catalogueLinks || []).filter(link => link.importRootEntries).length,
+    unresolvedCatalogueLinks: [],
     resolvedTargets: 0,
     unresolvedTargets: [],
     modelEntries: 0,
@@ -45,6 +47,15 @@ async function auditFaction(faction) {
     modelsWithoutUnitProfiles: 0,
     linksWithoutModelEntries: []
   };
+
+  for (const catalogueLink of root.catalogueLinks || []) {
+    if (!imported.pack.catalogues.some(catalogue => catalogue.id === catalogueLink.targetId)) {
+      report.unresolvedCatalogueLinks.push({
+        name: catalogueLink.name,
+        targetId: catalogueLink.targetId || null
+      });
+    }
+  }
 
   for (const link of links) {
     const target = findCatalogueEntry(imported.pack.catalogues, link.targetId) ||
@@ -92,11 +103,12 @@ async function main() {
     factionRoots: reports.length,
     totalTopLevelLinks: reports.reduce((sum, item) => sum + item.topLevelLinks, 0),
     unresolvedTargets: reports.reduce((sum, item) => sum + item.unresolvedTargets.length, 0),
+    unresolvedCatalogueLinks: reports.reduce((sum, item) => sum + item.unresolvedCatalogueLinks.length, 0),
     modelsWithoutUnitProfiles: reports.reduce((sum, item) => sum + item.modelsWithoutUnitProfiles, 0),
     reports
   };
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-  if (summary.unresolvedTargets > 0) process.exitCode = 1;
+  if (summary.unresolvedTargets > 0 || summary.unresolvedCatalogueLinks > 0) process.exitCode = 1;
 }
 
 main().catch(error => {
