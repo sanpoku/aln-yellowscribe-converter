@@ -2129,5 +2129,5 @@ test("Miasmic Malignifier component rule does not collapse unrelated 1+1 units",
   assert.equal(parsed.units[0].models, 2);
   assert.deepEqual(parsed.units[0].modelCounts, [1, 1]);
   assert.equal((parsed.units[0].modelComponents || []).length, 0);
-  assert.deepEqual(parsed.units[0].factionKeywords, ["Death Guard", "Pox Furnace"]);
+  assert.deepEqual(parsed.units[0].factionKeywords, ["Death Guard + Pox Furnace"]);
 });
