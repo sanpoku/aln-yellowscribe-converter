@@ -16,6 +16,7 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
   assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
   assert.equal(drukhari.unitAliases["Saccageur"], "Raider");
+  assert.equal(drukhari.unitAliases["Ravageur"], "Ravager");
   assert.equal(drukhari.unitAliases["Fléaux avec armes lourdes"], "Scourges with Heavy Weapons");
   assert.equal(drukhari.units["Saccageur"].equipmentAliases["Ailerons acérés"], "Bladevanes and chainsnares");
   assert.equal(drukhari.units["Venom"].equipmentAliases["Ailerons acérés"], "Bladevanes");
