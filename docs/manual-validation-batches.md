@@ -235,7 +235,7 @@ Déjà couvertes dans les lots ou essais précédents :
 - Blightlord Terminators
 - Myphitic Blight-haulers
 
-Les 23 unités restantes figurent dans les lots 03 à 07. Leur résolution avec les choix par défaut est couverte par des tests automatisés, mais aucune ne doit être déclarée manuellement validée avant association depuis ALN, import du ROSZ dans YellowScribe et vérification des figurines dans TTS. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
+Les lots 03 à 07 réunissent 23 entrées de catalogue, et non 23 entrées encore entièrement non validées : Rotigus est déjà marqué comme validé sur la base de la confirmation utilisateur ; les 22 autres entrées restent à examiner lors de la campagne finale. Des cas de régression de résolution avec les choix par défaut ont été écrits pour ces lots, mais ils n'ont pas été exécutés, conformément au report de la campagne automatisée globale. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
 
 ### Lot 03 — réservé à la campagne finale
 

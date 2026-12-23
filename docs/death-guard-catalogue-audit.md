@@ -1,0 +1,103 @@
+# Audit structurel ciblé du catalogue Death Guard
+
+## Source et méthode
+
+Cet audit porte sur les fichiers XML du commit source 40kdc-data `3020ada1eab676da822502293880cc0828835bc8`, correspondant à la version épinglée `bsdata-v1.6.2` utilisée par ArmyBridge.
+
+| Fichier | ID catalogue | Révision | Git blob |
+|---|---|---:|---|
+| `Chaos - Death Guard.cat` | `5108-f98-63c2-53cb` | 10602 | `4e82bbc361a9a7e89a1ca837e1009ba0b5827872` |
+| `Chaos - Death Guard Library.cat` | `fb4a-fea9-2e89-6fb0` | 10602 | `ba1e0c6720b61ca7f6ed4da3a5c66328c0b71fba` |
+
+Les liens `entryLink` du catalogue racine ont été confrontés aux entrées XML présentes dans les catalogues dépendants. Les compositions de modèles ont été comptées à partir des entrées `model` et de leurs groupes de sélection imbriqués. Les compteurs de ce document décrivent la structure XML : ils ne signifient pas que les libellés français ALN ont déjà été associés ni que les choix d'équipement sont tous couverts.
+
+## Résultat de résolution des liens racine
+
+Le catalogue Death Guard contient **61 liens racine**. Les 61 identifiants cibles ont été retrouvés dans les fichiers du pack source consultés.
+
+| Périmètre des cibles | Nombre | Catalogue source |
+|---|---:|---|
+| Entrées Death Guard et Nurgle | 36 | `Chaos - Death Guard Library.cat` |
+| Entrées Chaos Knights | 20 | `Chaos - Chaos Knights Library.cat` |
+| Entrées Titans du Chaos | 4 | `Library - Titans.cat` |
+| Entrée de détachement | 1 | `Chaos - Death Guard Library.cat` |
+| **Total** | **61** | |
+
+Les 24 entrées Chaos Knights/Titans sont des dépendances transversales visibles depuis la racine Death Guard, mais elles ne sont pas incluses dans le périmètre des 36 entrées Death Guard/Nurgle de ce tableau. L'entrée `Detachment` est une amélioration, pas une unité.
+
+## Inventaire des 36 entrées Death Guard/Nurgle
+
+Les colonnes décrivent les éléments rencontrés dans la hiérarchie XML de chaque modèle :
+- **Groupes** : nombre de `selectionEntryGroup`.
+- **Liens** : nombre de références `entryLink` qui pointent vers des choix partagés.
+- **Sélections inline** : nombre d'entrées `selectionEntry` présentes directement dans les arbres de modèles.
+- **Profils** : nombre de profils déclarés dans ces arbres.
+- **Contraintes** : nombre de contraintes XML dans ces arbres.
+
+| Entrée catalogue | Modèle(s) | Type | Groupes | Liens | Sélections inline | Profils | Contraintes |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Lord of Poxes | Lord of Poxes | Model | 1 | 4 | 2 | 4 | 8 |
+| Defiler | Defiler | Model | 4 | 27 | 18 | 5 | 80 |
+| Chaos Spawn | Chaos Spawn | Unit | 1 | 1 | 2 | 1 | 7 |
+| Tallyman | Tallyman | Model | 1 | 4 | 2 | 4 | 8 |
+| Poxwalkers | Poxwalker | Unit | 1 | 1 | 2 | 1 | 7 |
+| Lord of Contagion | Lord of Contagion | Model | 1 | 3 | 2 | 5 | 6 |
+| Chaos Predator Annihilator | Chaos Predator Annihilator | Model | 4 | 7 | 10 | 4 | 32 |
+| Chaos Predator Destructor | Chaos Predator Destructor | Model | 4 | 7 | 10 | 4 | 32 |
+| Foetid Bloat-Drone with Heavy Blight Launcher | Foetid Bloat-Drone with Heavy Blight Launcher | Model | 2 | 3 | 3 | 3 | 11 |
+| Plagueburst Crawler | Plagueburst Crawler | Model | 3 | 6 | 6 | 4 | 24 |
+| Biologus Putrifier | Biologus Putrifier | Model | 1 | 5 | 2 | 5 | 10 |
+| Plague Marines | Plague Champion; Plague Marine | Unit | 4 | 18 | 19 | 2 | 74 |
+| Plague Surgeon | Plague Surgeon | Model | 1 | 4 | 2 | 4 | 8 |
+| Daemon Prince of Nurgle | Daemon Prince of Nurgle | Model | 1 | 4 | 2 | 5 | 8 |
+| Deathshroud Terminators | Deathshroud Champion; Deathshroud Terminator | Unit | 3 | 7 | 7 | 2 | 29 |
+| Lord of Virulence | Lord of Virulence | Model | 1 | 4 | 2 | 5 | 8 |
+| Foetid Bloat-Drone | Foetid Bloat-Drone | Model | 2 | 4 | 4 | 3 | 14 |
+| Noxious Blightbringer | Noxious Blightbringer | Model | 1 | 4 | 2 | 4 | 8 |
+| Daemon Prince of Nurgle with Wings | Daemon Prince of Nurgle with Wings | Model | 1 | 4 | 2 | 5 | 8 |
+| Miasmic Malignifier | Miasmic Malignifier | Model | 1 | 1 | 2 | 5 | 6 |
+| Helbrute | Helbrute | Model | 2 | 112 | 49 | 4 | 275 |
+| Myphitic Blight-haulers | Myphitic Blight-hauler | Unit | 1 | 4 | 2 | 1 | 13 |
+| Mortarion | Mortarion | Model | 1 | 4 | 2 | 8 | 10 |
+| Malignant Plaguecaster | Malignant Plaguecaster | Model | 1 | 5 | 2 | 4 | 10 |
+| Chaos Rhino | Chaos Rhino | Model | 2 | 15 | 10 | 4 | 44 |
+| Chaos Land Raider | Chaos Land Raider | Model | 3 | 6 | 7 | 4 | 25 |
+| Foul Blightspawn | Foul Blightspawn | Model | 1 | 4 | 2 | 4 | 8 |
+| Icon Bearer | Icon Bearer | Model | 1 | 4 | 2 | 4 | 8 |
+| Typhus | Typhus | Model | 1 | 2 | 2 | 5 | 6 |
+| Blightlord Terminators | Blightlord Champion; Blightlord Terminator | Unit | 3 | 16 | 12 | 2 | 60 |
+| Beasts of Nurgle | Beast of Nurgle | Unit | 1 | 1 | 2 | 1 | 7 |
+| Great Unclean One | Great Unclean One | Model | 3 | 6 | 6 | 7 | 22 |
+| Nurglings | Nurgling Swarm | Unit | 1 | 1 | 2 | 1 | 7 |
+| Plague Drones | Plaguebringer; Plague Drone | Unit | 3 | 8 | 7 | 2 | 35 |
+| Plaguebearers | Plagueridden; Plaguebearer | Unit | 3 | 4 | 7 | 2 | 27 |
+| Rotigus | Rotigus | Model | 1 | 2 | 2 | 7 | 8 |
+
+## Synthèse structurelle
+
+| Indicateur | Valeur |
+|---|---:|
+| Entrées Death Guard/Nurgle | 36 |
+| Types de modèles distincts | 41 |
+| Groupes de sélection dans les arbres de modèles | 66 |
+| Liens vers des choix partagés | 312 |
+| Sélections inline | 217 |
+| Profils XML dans les arbres de modèles | 135 |
+| Contraintes XML | 953 |
+| Modèles sans profil `Unit` propre dans ce périmètre | 0 |
+
+Cinq entrées utilisent deux types de modèles distincts : **Plague Marines**, **Deathshroud Terminators**, **Blightlord Terminators**, **Plague Drones** et **Plaguebearers**. Ces compositions nécessitent de préserver les quantités par type de modèle et l'affectation de l'équipement au bon modèle.
+
+Le point structurel le plus dense de cet échantillon est le **Helbrute**, avec deux groupes, 112 liens, 49 sélections inline et 275 contraintes. Cela en fait une priorité naturelle pour l'examen de ses combinaisons d'armes et restrictions, sans présumer que le résolveur les traite déjà toutes correctement.
+
+## Limites et suites
+
+Cet audit confirme l'intégrité des cibles et décrit la structure du catalogue épinglé. Il **ne valide pas** :
+- les noms français ou variantes de libellés réellement rencontrés sur ALN ;
+- chaque combinaison modèle/quantité pour les escouades ;
+- les alias d'équipement et les profils d'armes traduits ;
+- les choix par défaut, limites, exclusions et options mutuellement exclusives ;
+- la sérialisation de toutes les compositions dans un ROSZ ;
+- l'import final YellowScribe et la génération des modèles dans Tabletop Simulator.
+
+La Death Guard reste donc **En cours** dans la matrice de couverture. Les données de cet audit servent à ordonner le travail de correspondance et à repérer les zones de forte complexité. Les tests automatisés et l'acceptation manuelle finale restent réservés à la phase de validation globale demandée pour ArmyBridge.
