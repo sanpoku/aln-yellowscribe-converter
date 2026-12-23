@@ -187,14 +187,24 @@ test("one equipment alias can use both ranged and melee ALN weapon profiles", ()
   const model = {
     name: "Custodian Guard",
     profiles: [],
-    directOptions: [{
-      name: "Guardian spear",
-      entryId: "guardian-spear",
-      profiles: [
-        { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
-        { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "7", AP: "-2", D: "2" } }
-      ]
-    }],
+    directOptions: [
+      {
+        name: "Guardian spear",
+        entryId: "guardian-spear",
+        profiles: [
+          { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
+          { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "7", AP: "-2", D: "2" } }
+        ]
+      },
+      {
+        name: "Castellan axe",
+        entryId: "castellan-axe",
+        profiles: [
+          { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
+          { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "3", WS: "2+", S: "10", AP: "-2", D: "4" } }
+        ]
+      }
+    ],
     selectionGroups: [],
     constraints: []
   };
