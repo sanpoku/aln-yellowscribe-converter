@@ -52,6 +52,10 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
 | Unaligned Forces | `Unaligned Forces.cat` | Indexed | In progress | Deferred |
 
+## Current technical mapping slices
+
+- **Adeptus Custodes:** an initial source-backed integration fixture covers nine distinct battlefield entries plus the attached Trajann Valoris leader. The pinned 11th-edition root catalogue and game-system file resolve all models and equipment in that roster through built-in French ALN aliases. The Allarus Guardian Spear mapping requires both ranged and melee profiles to match, preventing a false match to the Castellan axe. Two list enhancements not exposed as model-level catalogue options are retained as notes. The captured ALN HTML omits characteristic-profile tables from most cards, so the parser reports missing source characteristics rather than inventing stats. This is one roster slice only; the faction remains **In progress**.
+
 ## ALN faction-label normalization
 
 The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
