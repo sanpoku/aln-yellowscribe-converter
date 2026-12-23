@@ -163,9 +163,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Sabre spectral": "Ghostglaive",
       "Soeurs Filières": "Brood Twain",
       "Chélicères": "Spider's Fangs",
-      "Tranche-Fil": "Weaverender"
+      "Tranche-Fil": "Weaverender",
+      "Pion de Temple Aspect": "Aspect Shrine Token",
+      "Lance-missiles": "Missile launcher"
     },
     equipmentProfileAliases: {
+      "Lance-missiles": ["Lance-missiles Aeldari - Trait stellaire", "Lance-missiles Aeldari - Eruption solaire"],
       "Lance-missiles Aeldari": ["Lance-missiles Aeldari - Trait stellaire", "Lance-missiles Aeldari - Eruption solaire"],
       "Lance chantante": ["Lance chantante - Tir", "Lance chantante - Mêlée"]
     }
