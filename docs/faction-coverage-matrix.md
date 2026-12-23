@@ -102,4 +102,4 @@ A faction can be marked complete only when all of the following are true:
 
 Manual YellowScribe and Tabletop Simulator testing is intentionally postponed until all rows have reached technical completion. At that point, the final validation campaign will use ALN lists grouped in batches of five entries, then verify the imported models, model counts, weapons and equipment in the target applications.
 
-Automated tests run during development to prevent regressions; they do not count as final faction acceptance.
+Automated regression cases are authored during development, but the test suite is intentionally not executed until the final project-wide campaign. This keeps all faction validation in the single final testing phase requested for ArmyBridge.
