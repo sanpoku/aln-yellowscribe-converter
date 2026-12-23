@@ -1795,12 +1795,30 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
   assert.equal(ambiguous.ambiguousEquipment.length,1);
   assert.deepEqual(ambiguous.ambiguousEquipment[0].candidateModelNames,["Plague Champion","Plague Marine"]);
 
+  // Even an exact match to one model type's headcount is not proof of
+  // ownership when another model type exposes the same equipment option.
+  const exactGroupCountUnit = {
+    ...unit,
+    equipmentItems:[{name:"Plague knives",count:9}]
+  };
+  const exactGroupCount = resolveAlnModelLoadout(models,exactGroupCountUnit);
+  assert.equal(exactGroupCount.ready,false);
+  assert.equal(exactGroupCount.ambiguousEquipment.length,1);
+  assert.deepEqual(exactGroupCount.ambiguousEquipment[0].candidateModelNames,["Plague Champion","Plague Marine"]);
+
   const assigned = resolveAlnModelLoadout(models,unit,{
     unitEquipmentAssignments:{ "Plague knives":"Plague Marine" }
   });
   assert.equal(assigned.ready,true);
   assert.deepEqual(assigned.models[1].selectedOptionCounts,{"marine::knives":8});
   assert.deepEqual(assigned.models[0].selectedOptionCounts,{});
+
+  const exactAssigned = resolveAlnModelLoadout(models,exactGroupCountUnit,{
+    unitEquipmentAssignments:{ "Plague knives":"Plague Marine" }
+  });
+  assert.equal(exactAssigned.ready,true);
+  assert.deepEqual(exactAssigned.models[1].selectedOptionCounts,{"marine::knives":9});
+  assert.deepEqual(exactAssigned.models[0].selectedOptionCounts,{});
 });
 
 
