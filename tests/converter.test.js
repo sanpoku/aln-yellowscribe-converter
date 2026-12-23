@@ -1864,6 +1864,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     '<categoryLinks><categoryLink id="battleline-link" name="Battleline" targetId="battleline-category" primary="true"/><categoryLink id="dg-faction-link" name="Faction: Death Guard" targetId="death-guard-category"/></categoryLinks>',
     '<selectionEntryGroups><selectionEntryGroup id="models" name="Models"><constraints><constraint id="model-min" field="selections" scope="parent" type="min" value="5"/></constraints><selectionEntries>',
     '<selectionEntry id="plague-marine-model" name="Plague Marine" type="model">',
+    '<categoryLinks><categoryLink id="model-infantry-link" name="Infantry" targetId="infantry-category"/></categoryLinks>',
 
     '<entryLinks><entryLink id="knives-link" name="Plague knives" targetId="plague-knives" type="selectionEntry"/></entryLinks>',
     '</selectionEntry></selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
@@ -1885,7 +1886,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     '<profileType id="melee-type" name="Melee Weapons"><characteristicTypes><characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/><characteristicType id="ws" name="WS"/><characteristicType id="strength" name="S"/><characteristicType id="ap" name="AP"/><characteristicType id="damage" name="D"/></characteristicTypes></profileType>',
     '<profileType id="ability-type" name="Abilities"><characteristicTypes><characteristicType id="description-id" name="Description"/></characteristicTypes></profileType>',
     '</profileTypes>',
-    '<categoryEntries><categoryEntry id="warlord-category" name="Warlord" hidden="false"><constraints><constraint id="warlord-min" field="selections" scope="roster" type="min" value="1"/><constraint id="warlord-max" field="selections" scope="roster" type="max" value="1"/></constraints></categoryEntry></categoryEntries>',
+    '<categoryEntries><categoryEntry id="warlord-category" name="Warlord" hidden="false"><constraints><constraint id="warlord-min" field="selections" scope="roster" type="min" value="1"/><constraint id="warlord-max" field="selections" scope="roster" type="max" value="1"/></constraints></categoryEntry><categoryEntry id="infantry-category" name="Infantry" hidden="false"/></categoryEntries>',
     '<forceEntries><forceEntry id="army-roster" name="Army Roster"/></forceEntries>',
     '</gameSystem>'
   ].join("");
@@ -1936,6 +1937,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.match(rosterXml,/catalogueId="dg-root"/);
   assert.match(rosterXml,/entryId="army-roster"/);
   assert.match(rosterXml,/name="Plague Marine"[^>]*number="5"/);
+  assert.match(rosterXml,/name="Infantry" entryId="infantry-category"/);
   assert.match(rosterXml,/<profile[^>]*name="Plague Marine"[^>]*typeName="Unit"/);
   assert.match(rosterXml,/<characteristic name="M" typeId="move">5&quot;<\/characteristic>/);
   assert.match(rosterXml,/<characteristic name="InSv" typeId="invulnerable">4\+<\/characteristic>/);
