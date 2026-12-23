@@ -43,6 +43,8 @@ async function auditFaction(faction) {
     unresolvedCatalogueLinks: [],
     unresolvedEntryLinks: [],
     unresolvedCategoryLinks: [],
+    nestedEntryLinks: 0,
+    categoryLinks: 0,
     resolvedTargets: 0,
     unresolvedTargets: [],
     modelEntries: 0,
@@ -112,6 +114,7 @@ async function auditFaction(faction) {
     visitedNodes.add(node);
     const nodeName = node.name || node.id || "(unnamed)";
     for (const entryLink of node.entryLinks || []) {
+      report.nestedEntryLinks++;
       if (!entryLink.targetId || !availableEntryIds.has(entryLink.targetId)) {
         report.unresolvedEntryLinks.push({
           sourceCatalogue: sourceCatalogue.name,
@@ -122,6 +125,7 @@ async function auditFaction(faction) {
       }
     }
     for (const categoryLink of node.categoryLinks || []) {
+      report.categoryLinks++;
       if (!categoryLink.targetId || !availableCategoryIds.has(categoryLink.targetId)) {
         report.unresolvedCategoryLinks.push({
           sourceCatalogue: sourceCatalogue.name,
@@ -213,6 +217,10 @@ async function main() {
   const summary = {
     source: "40kdc-data",
     factionRoots: reports.length,
+    catalogueFilesAudited: reports[0]?.catalogueDependencies || 0,
+    catalogueCategoryEntries: reports[0]?.categoryEntries || 0,
+    totalNestedEntryLinks: reports[0]?.nestedEntryLinks || 0,
+    totalCategoryLinks: reports[0]?.categoryLinks || 0,
     totalTopLevelLinks: reports.reduce((sum, item) => sum + item.topLevelLinks, 0),
     totalResolvedTargets: reports.reduce((sum, item) => sum + item.resolvedTargets, 0),
     unresolvedTargets: unresolvedTargetRecords.length,
@@ -240,6 +248,8 @@ async function main() {
       topLevelLinks: item.topLevelLinks,
       catalogueDependencies: item.catalogueDependencies,
       categoryEntries: item.categoryEntries,
+      nestedEntryLinks: item.nestedEntryLinks,
+      categoryLinks: item.categoryLinks,
       resolvedTargets: item.resolvedTargets,
       unresolvedTargets: item.unresolvedTargets.length,
       unresolvedCatalogueLinks: item.unresolvedCatalogueLinks.length,
