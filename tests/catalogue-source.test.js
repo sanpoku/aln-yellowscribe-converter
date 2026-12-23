@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const {
   resolveFactionCatalogue,
   getSupportedFactions,
-  normalizeFactionName
+  normalizeFactionName,
+  createFactionPack
 } = require("../catalogue-source");
 
 test("the automatic source registry indexes every 11th-edition catalogue root", () => {
@@ -67,4 +68,61 @@ test("an explicit faction override wins when ALN roster keywords are ambiguous",
     { factionKeywords: ["Imperium", "Agents of the Imperium"] }
   ], { force: true });
   assert.equal(faction.id, "agents-of-the-imperium");
+});
+
+
+test("a faction pack reuses the shared Space Marines catalogue as a linked dependency", () => {
+  const sourcePack = {
+    pack: {
+      rootCatalogue: {
+        id: "space-marines",
+        name: "Space Marines",
+        library: false,
+        sourceFile: "bsdata/xml/Imperium - Space Marines.cat",
+        entryLinks: [{ name: "Intercessor Squad" }]
+      },
+      catalogues: [
+        {
+          id: "blood-angels",
+          name: "Blood Angels",
+          library: false,
+          sourceFile: "bsdata/xml/Imperium - Blood Angels.cat",
+          entryLinks: [{ name: "Death Company" }]
+        },
+        {
+          id: "shared-library",
+          name: "Shared Library",
+          library: true,
+          sourceFile: "bsdata/xml/Imperium - Space Marines Library.cat",
+          entryLinks: []
+        }
+      ],
+      gameSystem: { id: "sys-352e-adc2-7639-d610", sourceFile: "bsdata/xml/Warhammer 40,000.gst" }
+    },
+    summary: { gameSystem: { id: "sys-352e-adc2-7639-d610" }, sourceFiles: [] }
+  };
+  const faction = {
+    id: "blood-angels",
+    name: "Blood Angels",
+    rootFile: "Imperium - Blood Angels.cat"
+  };
+
+  const imported = createFactionPack(sourcePack, faction);
+  assert.equal(imported.pack.rootCatalogue.id, "blood-angels");
+  assert.deepEqual(imported.pack.catalogues.map(item => item.id).sort(), ["shared-library", "space-marines"]);
+  assert.equal(imported.summary.libraryCount, 1);
+  assert.equal(imported.summary.supplementalCatalogueCount, 1);
+  assert.deepEqual(imported.summary.unitNames, ["Death Company"]);
+  assert.ok(imported.summary.sourceFiles.includes("bsdata/xml/Imperium - Space Marines.cat"));
+});
+
+test("a faction pack fails closed when its pinned root file is absent", () => {
+  const sourcePack = {
+    pack: { rootCatalogue: { id: "space", sourceFile: "Imperium - Space Marines.cat" }, catalogues: [], gameSystem: {} },
+    summary: {}
+  };
+  assert.throws(() => createFactionPack(sourcePack, {
+    name: "Missing Faction",
+    rootFile: "Missing Faction.cat"
+  }), /does not contain/);
 });
