@@ -124,7 +124,7 @@ const BUILTIN_DEATH_GUARD_CONFIG = Object.freeze({
       },
       equipmentAliases: {
         "Bolter de la Peste": "Boltgun",
-        "Couteau de la Peste": "Plague knife",
+        "Couteau de la Peste": "Plague knives",
         "Couteaux de la Peste": "Plague knives",
         "Fusil à plasma": "Plasma gun",
         "Pistolet à plasma": "Plasma pistol",
