@@ -78,8 +78,9 @@ for (const faction of FACTION_CATALOGUES) {
   }
 }
 
-function resolveFactionCatalogue(factionName, units = []) {
+function resolveFactionCatalogue(factionName, units = [], options = {}) {
   const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
+  if (options.force && direct) return direct;
   const keywordMatches = new Map();
   const chapterMatches = new Map();
 
@@ -156,8 +157,8 @@ async function getSourceArchive() {
   return sourceArchivePromise;
 }
 
-async function loadFactionCataloguePack(factionName, units = []) {
-  const faction = resolveFactionCatalogue(factionName, units);
+async function loadFactionCataloguePack(factionName, units = [], options = {}) {
+  const faction = resolveFactionCatalogue(factionName, units, options);
   if (!factionPackPromises.has(faction.id)) {
     const promise = getSourceArchive().then(archive =>
       loadCataloguePackArchive(archive, {
