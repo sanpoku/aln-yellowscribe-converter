@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, resolveModelEntries, buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { extractAlnListJson } = require("../converter");
 
 function loadCustodesPack() {
@@ -34,6 +35,30 @@ const unitAliases = {
 test("Custodes ALN roster headings resolve to the pinned 11th-edition catalogue", () => {
   const data = loadCustodesAlnList();
   const pack = loadCustodesPack();
+  const catalogues = [pack.rootCatalogue, ...pack.catalogues];
+  const entryIndex = buildCatalogueEntryIndex(catalogues);
+  const discovered = data.units.map(unit => {
+    const catalogueName = unitAliases[unit.name] || unit.name;
+    const entry = resolveTopLevelEntry(pack.rootCatalogue, catalogues, catalogueName, unit, null, entryIndex);
+    const models = entry ? resolveModelEntries(entry.entryId, entry.target, catalogues, entryIndex) : [];
+    function collectOptions(model) {
+      const result = [...(model.directOptions || []).map(option => option.name)];
+      function visit(groups) {
+        for (const group of groups || []) {
+          result.push(...(group.options || []).map(option => option.name));
+          visit(group.selectionGroups || []);
+        }
+      }
+      visit(model.selectionGroups);
+      return result;
+    }
+    return { unit: unit.name, catalogueName, models: models.map(model => ({
+      name: model.name,
+      options: collectOptions(model)
+    })) };
+  });
+  console.log("CUSTODES_OPTION_DISCOVERY", JSON.stringify(discovered));
+
   const resolution = resolveAlnCatalogueUnits(data, pack, { unitAliases });
 
   assert.equal(resolution.reports.length, 10);
