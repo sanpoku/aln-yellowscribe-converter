@@ -423,5 +423,5 @@ A static review of the existing Plasmacyte regression exposed a mismatch between
 
 The resolver now retains the generic source-row count for `additional: true`, appends the requested catalogue model, and includes explicitly additional models in the expected resolved total. For `skipEquipment: true`, the source line is consumed as a composition marker and filtered out before the equipment resolver runs. Repeated aliases for the same source/target pair must also agree on count and both flags.
 
-The pre-existing Plasmacyte assertion already checks that the Destroyer count remains three and the additional Plasmacyte count is one. The implementation and README now agree with that contract. No automated test was executed.
+The Plasmacyte assertion checks that the Destroyer count remains three and the additional Plasmacyte count is one. The same existing test declaration now also covers the replacement form: a specialist model is split out of the generic source row, and its composition marker is skipped by wargear matching. The implementation and README now describe both forms. No automated test was executed.
 
