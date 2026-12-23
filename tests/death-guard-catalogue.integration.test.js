@@ -1,0 +1,158 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
+
+function loadList() {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-death-guard-2000pt-v11.html"),
+    "utf8"
+  );
+  return extractAlnListJson(html);
+}
+
+function loadPack() {
+  const directory = path.join(__dirname, "fixtures", "death-guard-11e");
+  return parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(directory, "Chaos - Death Guard.cat"), "utf8"),
+    libraryXmls: [
+      fs.readFileSync(path.join(directory, "Chaos - Death Guard Library.cat"), "utf8")
+    ],
+    gameSystemXml: fs.readFileSync(path.join(directory, "Warhammer 40,000.gst"), "utf8")
+  });
+}
+
+test("source-backed Death Guard V11 ALN roster resolves valid units and blocks illegal Plague Champion wargear", () => {
+  const parsed = loadList();
+  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.units.length, 18);
+  assert.equal(parsed.units.filter(unit => unit.name === "Rhino du Chaos").length, 2);
+  assert.ok(parsed.units.some(unit => unit.name.includes("Seigneur de la Virulence")));
+  assert.ok(parsed.units.some(unit => unit.name.includes("Marines de la Peste")));
+  assert.ok(parsed.units.some(unit => unit.name.includes("Rejeton du Chaos")));
+  assert.ok(parsed.units.some(unit => unit.name.includes("Chenillé Crachepeste")));
+
+  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.resolvedUnits.length, 16);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+
+  const blockedMarines = resolution.reports.filter(report =>
+    report.unit === "Marines de la Peste"
+  );
+  assert.equal(blockedMarines.length, 2);
+  assert.ok(blockedMarines.every(report => !report.ready));
+  assert.ok(blockedMarines.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("Wargear 2") && detail.includes("2 selections"))
+  )));
+
+  const rhinos = resolution.reports.filter(report => report.catalogueUnitName === "Chaos Rhino");
+  assert.equal(rhinos.length, 2);
+  assert.ok(rhinos.every(report => report.ready));
+  assert.ok(rhinos.every(report => report.models.some(model =>
+    model.equipment.some(item => item.name === "Combi-bolter" && item.count === 2)
+  )));
+
+  const deathshroud = resolution.reports.filter(report =>
+    report.catalogueUnitName === "Deathshroud Terminators"
+  );
+  assert.equal(deathshroud.length, 2);
+  assert.ok(deathshroud.every(report => report.ready));
+  assert.ok(deathshroud.every(report => report.models.some(model =>
+    model.name === "Deathshroud Champion" &&
+    model.equipment.some(item => item.name === "Plaguespurt gauntlet" && item.count === 2) &&
+    model.equipment.some(item => item.name === "Icon of Despair (Aura)")
+  )));
+
+  for (const name of ["Poxwalkers", "Chaos Spawn", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
+    const report = resolution.reports.find(item => item.catalogueUnitName === name);
+    assert.ok(report, name + " should be present in the report");
+    assert.equal(report.ready, true, name + " should resolve");
+  }
+});
+
+test("second source-backed Death Guard V11 roster expands repeated Poxwalkers and Myphitic Blight-haulers", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-death-guard-second-v11.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.units.length, 16);
+  const typhus = parsed.units.find(unit => unit.name === "Typhus");
+  assert.ok(typhus);
+  assert.equal(typhus.isLeader, true);
+  assert.equal(typhus.isWarlord, true);
+
+  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  assert.equal(resolution.reports.length, 16);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  const resolvedTyphus = resolution.reports.find(report => report.catalogueUnitName === "Typhus");
+  assert.equal(resolvedTyphus.ready, true);
+  assert.ok(resolvedTyphus.models.some(model => model.equipment.some(item => item.name === "Warlord")));
+
+  const poxwalkers = resolution.reports.filter(report => report.catalogueUnitName === "Poxwalkers");
+  assert.equal(poxwalkers.length, 4);
+  assert.deepEqual(poxwalkers.map(report => report.models[0].count).sort((a,b) => a-b), [10,10,10,20]);
+
+  const haulers = resolution.reports.filter(report => report.catalogueUnitName === "Myphitic Blight-haulers");
+  assert.equal(haulers.length, 2);
+  assert.ok(haulers.every(report => report.ready && report.models[0].count === 2));
+  assert.ok(haulers.every(report => report.models[0].equipment.every(item => item.count === 2)));
+
+  const predator = resolution.reports.find(report => report.catalogueUnitName === "Chaos Predator Destructor");
+  assert.ok(predator.models[0].equipment.some(item => item.name === "Heavy bolter" && item.count === 2));
+
+  const defiler = resolution.reports.find(report => report.catalogueUnitName === "Defiler");
+  assert.ok(defiler.models[0].equipment.some(item => item.name === "Excruciator cannon" && item.count === 2));
+});
+
+test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, leaders and vehicles", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-aeldari-2000pt-v11.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(resolveFactionCatalogue(parsed.faction).id, "aeldari");
+  assert.equal(parsed.units.length, 17);
+
+  const directory = path.join(__dirname, "fixtures", "aeldari-11e");
+  const pack = parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(directory, "Aeldari - Craftworlds.cat"), "utf8"),
+    libraryXmls: [
+      fs.readFileSync(path.join(directory, "Aeldari - Aeldari Library.cat"), "utf8")
+    ],
+    gameSystemXml: fs.readFileSync(path.join(directory, "Warhammer 40,000.gst"), "utf8")
+  });
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  assert.equal(resolution.reports.length, 17);
+  assert.equal(resolution.resolvedUnits.length, 14);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 14);
+
+  const stormGuardians = resolution.reports.find(report => report.catalogueUnitName === "Storm Guardians");
+  assert.equal(stormGuardians.ready, false);
+  assert.ok(stormGuardians.issues.some(issue => issue.code === "ambiguous_equipment"));
+
+  const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
+  assert.equal(warpSpiders.ready, false);
+  assert.ok(warpSpiders.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pion de Temple Aspect")
+  ));
+
+  const wraithlord = resolution.reports.find(report => report.catalogueUnitName === "Wraithlord");
+  assert.equal(wraithlord.ready, false);
+  assert.ok(wraithlord.models[0].equipment.some(item =>
+    item.name === "Missile launcher" && item.count === 2
+  ));
+  assert.ok(wraithlord.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("min 2"))
+  ));
+});
