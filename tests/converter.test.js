@@ -2051,6 +2051,68 @@ test("ALN loadout resolver enforces required and exclusive catalogue wargear gro
 });
 
 
+test("catalogue wargear group constraints count repeated copies of one selected option", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = [{
+    name:"Wraithlord",
+    entryId:"unit::wraithlord",
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 3",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:2},
+          {field:"selections",scope:"parent",type:"max",value:2}
+        ],
+        options:[{name:"Missile launcher",entryId:"unit::wraithlord::missile-launcher"}],
+        selectionGroups:[]
+      },
+      {
+        name:"Wargear 4",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:2},
+          {field:"selections",scope:"parent",type:"max",value:2}
+        ],
+        options:[{name:"Flamer",entryId:"unit::wraithlord::flamer"}],
+        selectionGroups:[]
+      }
+    ]
+  }];
+  const base = {
+    name:"Wraithlord",
+    models:1,
+    modelBreakdown:[{name:"Wraithlord",count:1}],
+    modelEquipment:[],
+    equipmentItems:[]
+  };
+
+  const valid = resolveAlnModelLoadout(model,{
+    ...base,
+    equipmentItems:[
+      {name:"Missile launcher",count:2},
+      {name:"Flamer",count:2}
+    ]
+  });
+  assert.equal(valid.ready,true,JSON.stringify(valid.warnings,null,2));
+  assert.deepEqual(valid.models[0].selectedOptionCounts,{
+    "unit::wraithlord::missile-launcher":2,
+    "unit::wraithlord::flamer":2
+  });
+
+  const overSelected = resolveAlnModelLoadout(model,{
+    ...base,
+    equipmentItems:[
+      {name:"Missile launcher",count:3},
+      {name:"Flamer",count:2}
+    ]
+  });
+  assert.equal(overSelected.ready,false);
+  assert.ok(overSelected.warnings.some(warning =>
+    warning.includes("max 2") && warning.includes("Wargear 3") && warning.includes("3 selections")
+  ));
+});
+
+
 test("ALN div.nom and nested escouade headings parse the real Death Guard markup", () => {
   const { extractAlnListJson } = require("../converter");
   const html = `
