@@ -32,7 +32,7 @@ The experimental automatic source registry indexes 37 Warhammer 40,000 11th-edit
 
 The source data is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution: Alpaca Software and 40kdc community contributors. The source revision and archive digest are pinned in `catalogue-source.js`; the catalogue data is fetched at runtime rather than bundled into the application.
 
-Catalogue availability is not the same as completed faction support. Each ALN unit, model composition, French/English name difference, weapon profile, equipment option, enhancement, and quantity constraint must resolve safely. Unknown or ambiguous selections continue to block export instead of receiving invented catalogue IDs. The complete 37-root inventory and faction completion criteria are tracked in [docs/faction-coverage-matrix.md](docs/faction-coverage-matrix.md). The pinned catalogue source, XML/JSON equivalence, licensing and BattleScribe/NewRecruit format constraints are documented in [docs/data-source.md](docs/data-source.md). A full source-link integrity audit is available as `npm run audit:factions` and through the manual GitHub Actions workflow `Faction catalogue audit`; it is reserved for the final catalogue audit phase.
+Catalogue availability is not the same as completed faction support. Each ALN unit, model composition, French/English name difference, weapon profile, equipment option, enhancement, and quantity constraint must resolve safely. Unknown or ambiguous selections continue to block export instead of receiving invented catalogue IDs. The complete 37-root inventory and faction completion criteria are tracked in [docs/faction-coverage-matrix.md](docs/faction-coverage-matrix.md). The pinned catalogue source, XML/JSON equivalence, licensing and BattleScribe/NewRecruit format constraints are documented in [docs/data-source.md](docs/data-source.md). A full source-link integrity audit is available as `npm run audit:factions` and runs automatically in GitHub Actions when catalogue, resolver, parser, audit-script, or test files change. This structural audit runs during development; it is separate from the final YellowScribe/Tabletop Simulator acceptance campaign.
 
 All manual acceptance checks in YellowScribe and Tabletop Simulator are intentionally deferred until the full faction-coverage phase is complete. This is an independent community tool and is not an official ALN, Games Workshop, or YellowScribe product.
 
@@ -95,7 +95,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest verified test run passes **103/103 tests**. `npm audit` still reports **5 high-severity advisories** in Cheerio's transitive HTML-parsing stack. A direct `domutils` 4.x override cleared the advisories but broke 28 existing tests, so it was reverted; a compatible dependency-tree upgrade remains open. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest verified test run on the development branch passes **108/108 tests**. `npm audit` still reports **5 high-severity advisories** in Cheerio's transitive HTML-parsing stack. A direct `domutils` 4.x override cleared the advisories but broke 28 existing tests, so it was reverted; a compatible dependency-tree upgrade remains open. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
@@ -172,6 +172,6 @@ The experimental branch is not deployed to the public Render service. To test it
 
 4. Open `http://localhost:3000` in a browser.
 5. Paste a public ALN 40K list URL, select the catalogue ZIP in the **Mode universel · bêta** panel, then click **Inspecter le catalogue** and **Associer à ma liste ALN**.
-6. Download the ROSZ only when the preview reports that the complete roster is ready. Import it into YellowScribe and then test the resulting models in Tabletop Simulator.
+6. During faction development, use the preview report and automated regression suite to review technical matches. Do not treat a successful preview or ROSZ generation as proof of final YellowScribe/Tabletop Simulator compatibility; manual acceptance is deferred until every faction has reached technical completion.
 
 The catalogue ZIP should contain exactly one root faction `.cat` file, any required library `.cat` files, and the matching 11th-edition `.gst` file. Do not merge the experimental branch or deploy it to the public service merely to perform this test.
