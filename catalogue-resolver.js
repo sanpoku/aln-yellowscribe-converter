@@ -307,6 +307,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
   const result = {
     selectedOptionIds: [],
     selectedOptionCounts: {},
+    selectedOptionConstraintCounts: {},
     matches: [],
     unmatched: [],
     ambiguous: []
@@ -468,12 +469,17 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       const option = request.candidates[0];
       for (const {item,sourceName} of request.items) {
         const count = item.count === undefined ? 1 : Number(item.count);
+        const constraintCount = item.constraintCount === undefined
+          ? count
+          : Number(item.constraintCount);
         result.matches.push({ sourceName, option, count });
         if (!result.selectedOptionIds.includes(option.entryId)) {
           result.selectedOptionIds.push(option.entryId);
         }
         result.selectedOptionCounts[option.entryId] =
           (result.selectedOptionCounts[option.entryId] || 0) + count;
+        result.selectedOptionConstraintCounts[option.entryId] =
+          (result.selectedOptionConstraintCounts[option.entryId] || 0) + constraintCount;
       }
     } else if (request.candidates.length > 1) {
       for (const {sourceName} of request.items) {
@@ -530,6 +536,7 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
   const result = {
     selectedOptionIds:[],
     selectedOptionCounts:{},
+    selectedOptionConstraintCounts:{},
     matches:[],
     unmatched:[],
     ambiguous:[],
@@ -682,6 +689,8 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
         }
         result.selectedOptionCounts[option.entryId] =
           (result.selectedOptionCounts[option.entryId] || 0) + amount;
+        result.selectedOptionConstraintCounts[option.entryId] =
+          (result.selectedOptionConstraintCounts[option.entryId] || 0) + exactOptionAmount(option);
         result.matches.push({ option, count:amount });
       }
     }
@@ -948,7 +957,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       number:count,
       stats:stats || null,
       selectedOptionIds:[],
-      selectedOptionCounts:{}
+      selectedOptionCounts:{},
+      selectedOptionConstraintCounts:{}
     });
   }
 
@@ -959,6 +969,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     for (const [entryId,count] of Object.entries(matchResult.selectedOptionCounts || {})) {
       targetRecord.selectedOptionCounts[entryId] =
         (targetRecord.selectedOptionCounts[entryId] || 0) + count;
+    }
+    for (const [entryId,count] of Object.entries(matchResult.selectedOptionConstraintCounts || {})) {
+      targetRecord.selectedOptionConstraintCounts[entryId] =
+        (targetRecord.selectedOptionConstraintCounts[entryId] || 0) + count;
     }
   }
 
@@ -1329,13 +1343,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return variants.map(({optionIds,counts,count}) => {
       const selectedOptionIds = [...optionIds,...sharedOptionIds];
       const selectedOptionCounts = {};
+      const selectedOptionConstraintCounts = {};
       optionIds.forEach((id,index)=>{ selectedOptionCounts[id]=counts[index]; });
       for (const id of sharedOptionIds) selectedOptionCounts[id] = count;
+      for (const id of selectedOptionIds) {
+        selectedOptionConstraintCounts[id] =
+          modelRecord.selectedOptionConstraintCounts[id] ?? 1;
+      }
       return {
         ...modelRecord,
         number:count,
         selectedOptionIds,
-        selectedOptionCounts
+        selectedOptionCounts,
+        selectedOptionConstraintCounts
       };
     });
   }
@@ -1358,8 +1378,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
             for (const option of defaults) {
               if (!selectedIds.has(option.entryId)) {
                 modelRecord.selectedOptionIds.push(option.entryId);
-                modelRecord.selectedOptionCounts[option.entryId] =
-                  Number(option.number || 1);
+                const groupMinimum = Math.max(0,...(group.constraints || [])
+                  .filter(constraint => constraint.field === "selections" &&
+                    constraint.scope === "parent" && constraint.type === "min" &&
+                    Number.isFinite(constraint.value))
+                  .map(constraint => Number(constraint.value)));
+                const defaultCount = Math.max(Number(option.number || 1),groupMinimum || 1);
+                modelRecord.selectedOptionCounts[option.entryId] = defaultCount;
+                modelRecord.selectedOptionConstraintCounts[option.entryId] = defaultCount;
                 selectedIds.add(option.entryId);
               }
             }
@@ -1386,7 +1412,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       for (const option of group.options || []) {
         if (!selectedIds.has(option.entryId)) continue;
         const parentId = option.parentOptionId || option.entryId;
-        const rawCount = modelRecord.selectedOptionCounts[option.entryId] ?? option.number ?? 1;
+        const rawCount = modelRecord.selectedOptionConstraintCounts[option.entryId] ?? option.number ?? 1;
         const parsedCount = Number(rawCount);
         const count = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 1;
         directCountsByParent.set(
