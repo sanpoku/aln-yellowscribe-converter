@@ -760,8 +760,15 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  const compositionOnlyEquipmentNames = new Set(
+    [...specialComposition.values()]
+      .filter(mapping => mapping.skipEquipment)
+      .map(mapping => normalizeCatalogueName(mapping.equipmentName))
+  );
   const unitEquipmentItems = Array.isArray(alnUnit?.equipmentItems)
-    ? alnUnit.equipmentItems
+    ? alnUnit.equipmentItems.filter(item =>
+        !compositionOnlyEquipmentNames.has(normalizeCatalogueName(item.name))
+      )
     : [];
 
   function perModelConstraintCount(totalCount,modelCount) {
