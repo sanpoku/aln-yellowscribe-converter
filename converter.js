@@ -155,7 +155,7 @@ function extractAlnListJson(html) {
     const equipment = labelledValue(optionsText, ["Equipement", "Équipement", "Equipment"], ["Aptitudes", "Abilities", "Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
     const abilitiesText = labelledValue(optionsText, ["Aptitudes", "Abilities"], ["Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
     const keywordsText = labelledValue(optionsText, ["Mots-clés", "Mots clés", "Keywords"], ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
-    const factionText = labelledValue(optionsText, ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"], ["Optimisations", "Enhancements"]);
+    const factionText = labelledValue(optionsText, ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"], ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities", "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
     const enhancementsText = labelledValue(optionsText, ["Optimisations", "Enhancements"], []);
     if (!faction && factionText) faction = factionText.split(/[,;]/).map(clean).filter(Boolean).pop() || "";
 
