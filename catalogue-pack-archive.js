@@ -164,6 +164,12 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     supplementalCatalogueXmls: supplementalCatalogues.map(file => file.xml),
     gameSystemXml: matchingSystems[0].xml
   });
+  const sourceFileById = new Map(parsedCatalogues.map(file => [file.parsed.id, file.name]));
+  pack.rootCatalogue.sourceFile = rootFile.name;
+  for (const catalogue of pack.catalogues) {
+    catalogue.sourceFile = sourceFileById.get(catalogue.id) || null;
+  }
+  pack.gameSystem.sourceFile = matchingSystems[0].name;
 
   return {
     pack,
