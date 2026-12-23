@@ -75,6 +75,16 @@ test("generic ALN pipeline supports explicit unit-name aliases", () => {
   assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
 });
 
+test("generic ALN pipeline resolves unit aliases despite case, accents and punctuation differences", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ name: "Héros d'exemple", sourceName: "Héros d'exemple" })] },
+    makePack(),
+    { unitAliases: { "HÉROS D’EXEMPLE!": "Example Hero" } }
+  );
+  assert.equal(result.ready, true);
+  assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
+});
+
 test("generic ALN pipeline blocks unknown units instead of inventing catalogue IDs", () => {
   const result = resolveAlnCatalogueUnits(
     { units: [makeUnit({
@@ -149,6 +159,34 @@ test("generic ALN pipeline preserves ambiguous enhancements as notes without blo
   assert.equal(result.reports[0].warnings.some(issue => issue.code === "ambiguous_enhancement"), true);
 });
 
+
+test("equipment aliases ignore case, accents and punctuation differences", () => {
+  const model = {
+    directOptions: [{ name: "Guardian spear", entryId: "guardian-spear" }],
+    selectionGroups: []
+  };
+  const result = matchModelEquipmentOptions(
+    model,
+    [{ name: "LANCE DE GARDIEN", count: 1 }],
+    { "Lance de Gardien": "Guardian spear" }
+  );
+  assert.equal(result.matches.length, 1);
+  assert.equal(result.matches[0].option.entryId, "guardian-spear");
+  assert.deepEqual(result.unmatched, []);
+  assert.deepEqual(result.ambiguous, []);
+});
+
+test("normalized alias collisions are rejected instead of selecting an arbitrary catalogue entry", () => {
+  const model = {
+    directOptions: [{ name: "Guardian spear", entryId: "guardian-spear" }],
+    selectionGroups: []
+  };
+  assert.throws(() => matchModelEquipmentOptions(
+    model,
+    [{ name: "Lance de gardien", count: 1 }],
+    { "Lance de gardien": "Guardian spear", "LANCE DE GARDIEN!": "Castellan axe" }
+  ), /Ambiguous alias configuration/);
+});
 
 test("equipment resolver prefers a unique standalone option over the same linked item inside a composite option", () => {
   const model = {
