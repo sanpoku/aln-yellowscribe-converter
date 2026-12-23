@@ -57,9 +57,13 @@ function parseUnitHeading(line) {
 function extractAlnListJson(html) {
   const cheerio = require("cheerio");
   const $ = cheerio.load(html);
-  const title = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
+  const pageHeading = $("h1").first().text().trim() || $("title").text().trim();
+  const title = pageHeading || "Liste ALN";
+  const titleFaction = pageHeading.match(/^([^:]+)\\s*:/);
   const units = [];
-  let faction = "";
+  // Prefer the army's declared page faction over the first unit's faction
+  // keywords: Custodes lists can legitimately contain Anathema Psykana allies.
+  let faction = titleFaction ? titleFaction[1].trim() : "";
 
   function clean(value) {
     return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
