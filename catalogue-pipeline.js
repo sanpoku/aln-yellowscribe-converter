@@ -98,7 +98,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     // enhancement against the actual model options and accept it only when one
     // and only one model in the ALN unit can own that selection.
     const enhancementAliases = mergeRecords(settings.enhancementAliases, scoped.enhancementAliases);
-    const enhancementIssues = [];
+    const enhancementWarnings = [];
+    const unresolvedEnhancements = [];
     for (const rawEnhancement of alnUnit.enhancements || []) {
       const enhancementName = String(rawEnhancement || "").trim();
       if (!enhancementName) continue;
@@ -125,7 +126,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           record.selectedOptionCounts[option.entryId] =
             (record.selectedOptionCounts[option.entryId] || 0) + 1;
         } else {
-          enhancementIssues.push({
+          enhancementWarnings.push({
             code: "duplicate_enhancement",
             unit: unitName,
             enhancement: enhancementName,
@@ -134,7 +135,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           });
         }
       } else if (matchedModels.length > 1 || ambiguousModels.length > 0) {
-        enhancementIssues.push({
+        unresolvedEnhancements.push(enhancementName);
+        enhancementWarnings.push({
           code: "ambiguous_enhancement",
           unit: unitName,
           enhancement: enhancementName,
@@ -145,7 +147,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           message: "The enhancement matches more than one possible model or catalogue option."
         });
       } else {
-        enhancementIssues.push({
+        unresolvedEnhancements.push(enhancementName);
+        enhancementWarnings.push({
           code: "unmatched_enhancement",
           unit: unitName,
           enhancement: enhancementName,
@@ -154,7 +157,9 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }
     }
 
-    const unitIssues = [...enhancementIssues];
+    loadout.unresolvedEnhancements = [...new Set(unresolvedEnhancements)];
+    loadout.enhancementWarnings = enhancementWarnings;
+    const unitIssues = [];
     if (!loadout.ready) {
       if (loadout.unresolvedModels.length) {
         unitIssues.push({
@@ -214,6 +219,11 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       matched: true,
       ready,
       models: modelReport,
+      enhancements: {
+        importedAsCatalogueSelections: (alnUnit.enhancements || []).length - loadout.unresolvedEnhancements.length,
+        preservedAsNotes: loadout.unresolvedEnhancements
+      },
+      warnings: enhancementWarnings,
       issues: unitIssues
     });
 
