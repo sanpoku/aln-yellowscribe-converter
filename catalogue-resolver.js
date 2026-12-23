@@ -302,9 +302,10 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       const profileKeys = request.items.map(({sourceName}) =>
         normalizeCatalogueName(sourceName)
       );
-      const alnWeapons = profileKeys
-        .map(key => equipmentProfilesByName[key] || equipmentProfilesByName[key.trim()])
-        .filter(Boolean);
+      const alnWeapons = profileKeys.flatMap(key => {
+        const mapped = equipmentProfilesByName[key] || equipmentProfilesByName[key.trim()];
+        return Array.isArray(mapped) ? mapped : (mapped ? [mapped] : []);
+      });
       if (alnWeapons.length) {
         const profileCandidates = available.filter(option =>
           (option.profiles || []).some(profile =>
@@ -475,17 +476,26 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   for (const weapon of alnUnit?.weapons || []) {
     const key = normalizeCatalogueName(weapon.name);
     if (!key) continue;
-    if (equipmentProfilesByName[key] &&
-        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
-      equipmentProfilesByName[key] = null;
-    } else if (!(key in equipmentProfilesByName)) {
-      equipmentProfilesByName[key] = weapon;
-    }
+    if (!Array.isArray(equipmentProfilesByName[key])) equipmentProfilesByName[key] = [];
+    if (!equipmentProfilesByName[key].some(existing =>
+      JSON.stringify(existing) === JSON.stringify(weapon)
+    )) equipmentProfilesByName[key].push(weapon);
   }
-  for (const [equipmentName,weaponName] of Object.entries(equipmentProfileAliases)) {
-    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(weaponName)];
-    if (weaponProfile) {
-      equipmentProfilesByName[normalizeCatalogueName(equipmentName)] = weaponProfile;
+  for (const [equipmentName,configuredWeaponNames] of Object.entries(equipmentProfileAliases)) {
+    const weaponNames = Array.isArray(configuredWeaponNames)
+      ? configuredWeaponNames
+      : [configuredWeaponNames];
+    const weaponProfiles = weaponNames.flatMap(weaponName =>
+      equipmentProfilesByName[normalizeCatalogueName(weaponName)] || []
+    );
+    if (weaponProfiles.length) {
+      const key = normalizeCatalogueName(equipmentName);
+      if (!Array.isArray(equipmentProfilesByName[key])) equipmentProfilesByName[key] = [];
+      for (const profile of weaponProfiles) {
+        if (!equipmentProfilesByName[key].some(existing =>
+          JSON.stringify(existing) === JSON.stringify(profile)
+        )) equipmentProfilesByName[key].push(profile);
+      }
     }
   }
   function matchOptions(model,itemList) {
