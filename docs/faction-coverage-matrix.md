@@ -54,7 +54,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 
 ## Current technical mapping slices
 
-- **Adeptus Custodes:** an initial source-backed integration fixture covers nine distinct battlefield entries plus the attached Trajann Valoris leader. The pinned 11th-edition root catalogue and game-system file resolve all models and equipment in that roster through built-in French ALN aliases. The Allarus Guardian Spear mapping requires both ranged and melee profiles to match, preventing a false match to the Castellan axe. Two list enhancements not exposed as model-level catalogue options are retained as notes. The captured ALN HTML omits characteristic-profile tables from most cards, so the parser reports missing source characteristics rather than inventing stats. This is one roster slice only; the faction remains **In progress**.
+- **Adeptus Custodes:** two source-backed ALN fixtures cover 15 roster records across 11 distinct unit types, using both the newer structural card layout and the older table-based layout. The pinned 11th-edition root catalogue and game-system file resolve all models and equipment in these rosters through built-in French ALN aliases. Coverage includes Sentinel Guard Sodality, Allarus with Guardian Spear and Castellan Axe loadouts, Prosecutors, Witchseekers, Custodian Wardens, Venatari, Vertus Praetors, Caladius, Contemptor-Galatus, Telemon and Trajann. Multi-profile matching requires every ranged/melee profile for an ALN item to match the same catalogue option. Legacy equipment lines are split into counted items; trailing model counts are removed from legacy unit names while original source headings remain available. When legacy data has no explicit model breakdown, the resolver may use the sole model type in the selected catalogue unit, but continues to block when multiple catalogue model types are possible. Two enhancements absent from model-level catalogue options are preserved as notes. The newer ALN fixture omits characteristic-profile tables from most cards, so the parser reports missing source characteristics rather than inventing stats. This is still a first coverage slice; the faction remains **In progress**.
 
 ## ALN faction-label normalization
 
@@ -77,7 +77,7 @@ A faction can be marked complete only when all of the following are true:
 5. Enhancements, upgrades, restrictions, minimum/maximum selections and mutually exclusive options are preserved.
 6. ROSZ serialization preserves the catalogue hierarchy and the ownership of model-specific equipment.
 7. Automated regression coverage is added for the faction's distinctive structures and edge cases.
-8. The ALN parser must expose a reliable per-model composition for multi-model units; incomplete aggregate data must block export rather than be flattened into a guessed model type.
+8. The ALN parser must expose a reliable per-model composition for multi-model units; incomplete aggregate data must block export unless the selected catalogue unit exposes exactly one model type, in which case that unique catalogue structure is sufficient to resolve the homogeneous group safely.
 9. ALN enhancements missing from the BattleScribe catalogue are preserved as labelled unit-note profiles; they must never fabricate selection IDs or block otherwise valid model import.
 
 ## Final acceptance phase
