@@ -19,13 +19,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought",
       "Sodalité de Gardes Sentinelles": "Sentinel Guard Sodality",
       "Veilleurs Custodiens": "Custodian Wardens",
-      "Praetors Vertus": "Vertus Praetors"
+      "Praetors Vertus": "Vertus Praetors",
+      "Chevalière-Centura": "Knight-Centura",
+      "Escouade de Vigilators": "Vigilator Squad"
     },
     modelAliases: {
       "Custodiens Allarus": "Allarus Custodians",
       "Escouade de Prosecutors": "Prosecutors",
       "Escouade de Répurgatrices": "Witchseekers",
       "Venatari avec lances verutum": "Venatari",
+      "Chevalière-Centura": "Knight-Centura",
+      "Escouade de Vigilators": "Vigilators",
       "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
       "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
     },
@@ -46,7 +50,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Bouclier Praesidium": "Praesidium Shield",
       "Hache de Castellan": "Castellan axe",
       "Multibolter Ouragan": "Hurricane bolter",
-      "Lance d'intercepteur": "Interceptor lance"
+      "Lance d'intercepteur": "Interceptor lance",
+      "Espadon d'éxécutrice": "Executioner greatsword",
+      "Désolateur Adrathique": "Adrathic Desolator",
+      "Ceste": "Caestus Fist"
     },
     equipmentProfileAliases: {
       "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
