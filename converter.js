@@ -207,19 +207,8 @@ function extractAlnListJson(html) {
       }
     });
 
-    let modelBreakdown = statsProfiles.length === parsedHeading.modelCounts.length
-      ? statsProfiles.map((model, index) => ({
-          name: model.modelName,
-          count: parsedHeading.modelCounts[index],
-          stats: model.stats
-        }))
-      : (statsProfiles.length === 1
-        ? [{ name:statsProfiles[0].modelName, count:parsedHeading.models, stats:statsProfiles[0].stats }]
-        : parsedHeading.modelCounts.map((count, index) => ({
-            name: statsProfiles[index]?.modelName || parsedHeading.name,
-            count,
-            stats: statsProfiles[index]?.stats || null
-          })));
+    let modelBreakdown = [];
+    let modelCompositionKnown = true;
 
 
     const modelEquipment = [];
@@ -282,16 +271,113 @@ function extractAlnListJson(html) {
       }
     });
 
-    // A named model in an ALN .figs block is a distinct loadout owner. If
-    // ALN exposes only one shared stat row, preserve the named model separately
-    // and leave the remaining model count on the ordinary squad entry.
-    if (statsProfiles.length <= 1 && modelEquipment.length > 0 && parsedHeading.models > 1) {
-      const namedModels = [...new Set(modelEquipment.map(item => item.modelName).filter(Boolean))];
-      if (namedModels.length > 0 && namedModels.length < parsedHeading.models) {
-        modelBreakdown = [
-          ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0]?.stats || null })),
-          { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0]?.stats || null }
-        ];
+    // Resolve the ALN model composition conservatively. A model profile row
+    // represents a distinct catalogue model type; repeated named .figs blocks
+    // are individual model instances and must be counted, not deduplicated.
+    // This matters for mixed squads such as a Brokhyr Iron-master, one Ironkin
+    // Assistant and three E-COGs with different equipment.
+    function modelKey(value) {
+      return clean(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’‘]/g, "'")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+    const totalModels = parsedHeading.models;
+    const profileByName = new Map();
+    for (const profile of statsProfiles) {
+      const key = modelKey(profile.modelName);
+      if (!key || profileByName.has(key)) {
+        modelCompositionKnown = false;
+        continue;
+      }
+      profileByName.set(key, profile);
+    }
+
+    if (statsProfiles.length === parsedHeading.modelCounts.length) {
+      modelBreakdown = statsProfiles.map((model, index) => ({
+        name:model.modelName,
+        count:parsedHeading.modelCounts[index],
+        stats:model.stats
+      }));
+    } else if (statsProfiles.length === 1) {
+      const base = statsProfiles[0];
+      const baseKey = modelKey(base.modelName);
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
+      const specialTotal = specialEntries.reduce((sum,[,count])=>sum+count,0);
+      if (modelCompositionKnown && specialTotal <= totalModels) {
+        modelBreakdown = specialEntries.map(([key,count]) => {
+          const item = modelEquipment.find(line=>modelKey(line.modelName)===key);
+          return {name:item.modelName,count,stats:base.stats};
+        });
+        const baseCount = totalModels - specialTotal;
+        if (baseCount > 0) modelBreakdown.push({
+          name:base.modelName || parsedHeading.name,
+          count:baseCount,
+          stats:base.stats
+        });
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length > 1 && modelEquipment.length > 0) {
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key || !profileByName.has(key)) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
+      const unassignedProfiles = [...profileByName.keys()].filter(key=>!explicitCounts.has(key));
+      const remaining = totalModels - explicitTotal;
+      if (modelCompositionKnown && remaining >= 0 &&
+          ((unassignedProfiles.length === 0 && remaining === 0) ||
+           (unassignedProfiles.length === 1 && remaining > 0))) {
+        modelBreakdown = [...explicitCounts.entries()].map(([key,count])=>({
+          name:profileByName.get(key).modelName,
+          count,
+          stats:profileByName.get(key).stats
+        }));
+        if (unassignedProfiles.length === 1) {
+          const key = unassignedProfiles[0];
+          modelBreakdown.push({
+            name:profileByName.get(key).modelName,
+            count:remaining,
+            stats:profileByName.get(key).stats
+          });
+        }
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length === 0 && totalModels === 1) {
+      modelBreakdown = [{name:parsedHeading.name,count:1,stats:null}];
+    } else {
+      modelCompositionKnown = false;
+    }
+
+    if (!modelCompositionKnown || modelBreakdown.reduce((sum,row)=>sum+row.count,0)!==totalModels) {
+      modelCompositionKnown = false;
+      if (statsProfiles.length === 1) {
+        modelBreakdown = [{
+          name:statsProfiles[0].modelName || parsedHeading.name,
+          count:totalModels,
+          stats:statsProfiles[0].stats
+        }];
+      } else {
+        modelBreakdown = [];
       }
     }
 
@@ -310,6 +396,7 @@ function extractAlnListJson(html) {
       models: parsedHeading.models,
       modelCounts: parsedHeading.modelCounts,
       modelBreakdown,
+      modelCompositionKnown,
       copies: parsedHeading.copies,
       points: unitPoints,
       stats: statsProfiles[0]?.stats || {},
