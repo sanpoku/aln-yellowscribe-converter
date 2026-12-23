@@ -1437,7 +1437,8 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
             if (match.matches.length > 0 &&
                 match.unmatched.length === 0 &&
                 match.ambiguous.length === 0) return true;
-            if (match.unmatched.length > 0 && match.ambiguous.length === 0) return false;
+            // An unmatched translated label is not a contradiction here:
+            // faction/unit aliases are applied later by the loadout resolver.
             return null;
           });
           results = results.map((result,index) => {
