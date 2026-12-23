@@ -1099,17 +1099,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
     function check(group) {
-      const directQuantities = new Map();
-      for (const option of group.options || []) {
-        if (!selectedIds.has(option.entryId)) continue;
-        const parentId = option.parentOptionId || option.entryId;
-        const quantity = Number(modelRecord.selectedOptionCounts?.[option.entryId] ?? 1);
-        directQuantities.set(parentId, Math.max(directQuantities.get(parentId) || 0, quantity));
-      }
-      // A quantity of two represents two selections for a catalogue slot
-      // whose minimum is two. Composite parents may expose several child
-      // options, so count the maximum quantity once per parent, not once per child.
-      const directSelected = [...directQuantities.values()].reduce((sum, quantity) => sum + quantity, 0);
+      const directSelected = new Set(
+        (group.options || [])
+          .filter(option => selectedIds.has(option.entryId))
+          .map(option => option.parentOptionId || option.entryId)
+      ).size;
       const childResults = (group.selectionGroups || []).map(check);
       const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
       for (const constraint of group.constraints || []) {
