@@ -72,6 +72,18 @@ Ces correspondances sont fondées sur les libellés ALN et les profils d'armes c
 5. **Le Profanateur a plusieurs groupes distincts.** Le choix « 2x Excruciator cannon » appartient à un groupe différent de Heavy baleflamer / Heavy missile launcher et de Shearing claws. Une association par noms isolés ne doit pas casser cette hiérarchie.
 6. **Les marqueurs ALN doivent rester explicites.** Le préfixe « Meneur : » identifie une entrée de meneur et « [2X] » doit être développé en deux entrées distinctes.
 
+## Vérification des équipements par modèle dans les cartes ALN
+
+L'inspection du HTML des cartes ALN confirme que les blocs `.figs` donnent l'équipement du Champion séparément des quantités affichées au niveau de l'escouade. Trois exemples concrets sont particulièrement utiles :
+
+- Dans [Death Guard : 1000 dg](https://40k.armylistnetwork.com/liste-2118956-1000_dg.html), les dix Marines de la Peste ont neuf Bolters et neuf Couteaux au niveau de l'escouade ; le bloc `.figs` du Champion lui attribue un Bolter et des Couteaux de la Peste.
+- Dans [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html), l'escouade de cinq Marines indique trois Bolters, un Lance-peste et quatre Couteaux ; le bloc du Champion indique séparément un Fusil à plasma et un Gantelet énergétique. Les quatre figurines restantes sont donc décrites par les quantités d'escouade.
+- Dans [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html), le Champion reçoit un Fusil à plasma, des Couteaux de la Peste et un Gantelet énergétique, alors que les neuf autres Marines sont représentés par les lignes d'équipement agrégées.
+
+Ces cartes justifient le traitement séparé des équipements individuels et des équipements d'escouade. Elles montrent également pourquoi les libellés singulier et pluriel ne doivent pas être fusionnés : le Champion peut être décrit par `Couteaux de la Peste`, tandis que les Marines standards sont comptés sous `Couteau de la Peste (9)`. Une nouvelle régression de chargeur couvre maintenant cette séparation à l'aide des cibles catalogue distinctes `Plague knives` et `Plague knife`.
+
+Le test est écrit mais reste volontairement non exécuté dans cette phase de couverture.
+
 ## Limite de validation
 
 La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les essais automatisés et l'acceptation manuelle finale restent reportés jusqu'à la fin de la couverture de toutes les factions.
