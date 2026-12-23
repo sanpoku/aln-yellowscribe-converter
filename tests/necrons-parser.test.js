@@ -84,7 +84,7 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
   assert.equal(tetrarch.ready, true);
   assert.ok(equipmentNames(tetrarch).includes("Tachyon arrow"));
-  assert.ok(equipmentNames(tetrarch).includes("Overlord's blade"));
+  assert.ok(equipmentNames(tetrarch).includes("Voidscythe"));
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
