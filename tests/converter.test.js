@@ -2156,6 +2156,22 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(individuallyEquippedSquad.models[0].selectedOptionCounts["unit::guardian::catapult"],3);
   assert.equal(individuallyEquippedSquad.models[0].selectedOptionConstraintCounts["unit::guardian::catapult"],1);
 
+  const inconsistentIndividualGear = resolveAlnModelLoadout(squadModel,{
+    name:"Guardian Defenders",
+    models:3,
+    modelBreakdown:[{name:"Guardian Defender",count:3}],
+    equipmentItems:[],
+    modelEquipment:[
+      {modelName:"Guardian Defender",items:[{name:"Shuriken catapult",count:1}]},
+      {modelName:"Guardian Defender",items:[{name:"Shuriken catapult",count:2}]},
+      {modelName:"Guardian Defender",items:[{name:"Shuriken catapult",count:1}]}
+    ]
+  });
+  assert.equal(inconsistentIndividualGear.ready,false);
+  assert.ok(inconsistentIndividualGear.warnings.some(warning =>
+    warning.includes("Inconsistent per-model equipment constraint quantities")
+  ));
+
   const compositeModel = [{
     name:"Blightlord Terminator",
     entryId:"unit::blightlord",
