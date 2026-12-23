@@ -113,8 +113,8 @@ test("a faction pack reuses the shared Space Marines catalogue as a linked depen
   assert.deepEqual(imported.pack.catalogues.map(item => item.id).sort(), ["shared-library", "space-marines"]);
   assert.equal(imported.summary.libraryCount, 1);
   assert.equal(imported.summary.supplementalCatalogueCount, 1);
-  assert.equal(imported.summary.topLevelCatalogueCount, 2);
-  assert.deepEqual(imported.pack.topLevelCatalogues.map(item => item.id), ["blood-angels", "space-marines"]);
+  assert.equal(imported.summary.topLevelCatalogueCount, 1);
+  assert.deepEqual(imported.pack.topLevelCatalogues.map(item => item.id), ["blood-angels"]);
   assert.deepEqual(imported.summary.unitNames, ["Death Company"]);
   assert.ok(imported.summary.sourceFiles.includes("bsdata/xml/Imperium - Space Marines.cat"));
 });
