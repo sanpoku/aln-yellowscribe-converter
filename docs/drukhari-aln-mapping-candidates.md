@@ -4,7 +4,7 @@
 
 This document records source-backed candidate mappings for the pinned Drukhari catalogue. It is an investigation record, not a declaration of completed faction support. The ALN HTML has not yet been added as a repository fixture, the resolver assertions have not been executed, and the YellowScribe/Tabletop Simulator acceptance campaign remains deferred.
 
-The first sample is a 1,995-point Drukhari roster with 78 models and 20 unit selections. It provides useful coverage of character models, Kabalite squads, Scourges, Incubi, Mandrakes, Cronos, and several vehicle selections. A second public roster supplies additional evidence for Wyches, Wracks, Haemonculus, Succubus, Reavers and Hellions.
+The first sample is a 1,995-point Drukhari roster with 78 models and 20 unit selections. It provides useful coverage of character models, Kabalite squads, Scourges, Incubi, Mandrakes, Cronos, and several vehicle selections. A second public roster supplies additional evidence for Wyches, Wracks, Haemonculus, Succubus, Reavers and Hellions. A structured integration regression now constructs seven representative unit records from the first source page against the pinned Drukhari catalogue: Lady Malys, Archon, Raider, Venom, two Cronos, and both Ravager loadout variants. This does not yet test the raw ALN HTML parser.
 
 ## Pinned catalogue evidence
 
@@ -104,4 +104,4 @@ The initial source uses top-level model entries for Lady Malys, Archon, Raider, 
 
 ## Validation boundary
 
-No Drukhari ALN HTML fixture has been added yet. The new defaults are source-backed mapping candidates and have not been exercised by the automated suite. Drukhari remains **In progress** in `docs/faction-coverage-matrix.md` until the model breakdowns, equipment allocations, ROSZ output and final YellowScribe/TTS import have been checked.
+No raw Drukhari ALN HTML fixture has been added yet. The new defaults and `tests/drukhari-catalogue.integration.test.js` are authored source-backed regression coverage, but have not been executed. The structured case checks the two-model Cronos split (one Spirit vortex and one catalogue default), model-scoped bladevanes on Raider/Venom/Ravager, and both Ravager heavy-weapon configurations. The parser's extraction of Kabalite Sybarite, Scourge Solarite, Klaivex and Nightfiend model blocks, plus the full ROSZ/Yellowscribe/TTS path, remain open. Drukhari remains **In progress** in `docs/faction-coverage-matrix.md` until those compositions, remaining equipment allocations and final application imports have been checked.
