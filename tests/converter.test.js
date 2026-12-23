@@ -1799,7 +1799,7 @@ test("ALN parser counts repeated same-name model instances in mixed Votann squad
     ["E-COG",3],
     ["Maître-Fer Brôkhyr",1]
   ]);
-  assert.deepEqual(unit.modelBreakdown.map(model=>model.stats.PV),["2","1","4"]);
+  assert.deepEqual(unit.modelBreakdown.map(model=>model.stats.W),["2","1","4"]);
   assert.deepEqual(unit.modelEquipment.map(item=>item.modelName),[
     "Assistant Cognat de Fer","E-COG","E-COG","E-COG"
   ]);

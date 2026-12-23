@@ -296,7 +296,7 @@ function extractAlnListJson(html) {
       profileByName.set(key, profile);
     }
 
-    if (statsProfiles.length === parsedHeading.modelCounts.length) {
+    if (statsProfiles.length === parsedHeading.modelCounts.length && modelEquipment.length === 0) {
       modelBreakdown = statsProfiles.map((model, index) => ({
         name:model.modelName,
         count:parsedHeading.modelCounts[index],
@@ -359,6 +359,37 @@ function extractAlnListJson(html) {
             stats:profileByName.get(key).stats
           });
         }
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length === 0 && modelEquipment.length > 0) {
+      // Named .figs records provide direct evidence for individual model
+      // instances even when ALN omits the characteristic table. Count every
+      // record (including repeated names) and leave only the arithmetic
+      // remainder under the unit heading; never accept an unnamed record.
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const baseKey = modelKey(parsedHeading.name);
+      const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
+      const specialTotal = specialEntries.reduce((sum,[,count])=>sum+count,0);
+      if (modelCompositionKnown && specialTotal <= totalModels) {
+        modelBreakdown = specialEntries.map(([key,count]) => {
+          const item = modelEquipment.find(line=>modelKey(line.modelName)===key);
+          return {name:item.modelName,count,stats:null};
+        });
+        const baseCount = totalModels - specialTotal;
+        if (baseCount > 0) modelBreakdown.push({
+          name:parsedHeading.name,
+          count:baseCount,
+          stats:null
+        });
       } else {
         modelCompositionKnown = false;
       }
