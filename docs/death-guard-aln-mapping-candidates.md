@@ -100,6 +100,14 @@ La carte ALN [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-8
 
 Le découpeur actuel sait représenter ce cas, car un seul groupe exclusif, `Wargear 3`, varie entre les modèles standards ; `Wargear 4` reste identique pour tous. Un test dédié reproduit cette structure catalogue. Il est écrit mais non exécuté dans cette phase de couverture.
 
+### Véhicules : groupes composites du Plagueburst Crawler et du Defiler
+
+Les cartes [Death Guard : Mortar et Ions](https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html) et [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html) présentent le Plagueburst Crawler avec deux canons Entropy, un Plagueburst mortar, un Heavy slugger et des chenilles blindées. Le catalogue répartit ces choix dans trois groupes indépendants : `Armoured tracks, Plagueburst mortar`, `2x Entropy cannon` ou `2x Plaguespitter`, puis `Heavy slugger` ou `Rothail volley gun`. La quantité deux du canon Entropy est donc une contrainte du deuxième groupe, pas deux sélections de groupe distinctes.
+
+La carte [Death Guard : Vectorium](https://40k.armylistnetwork.com/liste-2091130-liste_complete_death_guard.html) présente le Defiler avec deux Excruciator cannons, un Heavy baleflamer, un Heavy missile launcher, un Hades battle cannon et des Shearing claws. Le catalogue sépare ces choix en quatre groupes : le canon principal, le couple d'armes latérales, les deux Excruciator cannons et les pinces. Le couple Heavy baleflamer / Heavy missile launcher doit choisir le parent composite commun du deuxième groupe ; les deux Excruciator cannons doivent satisfaire la limite exacte du troisième.
+
+Une régression de chargeur regroupe maintenant ces deux configurations. Elle vérifie les quatre groupes du Defiler et les trois groupes du Crawler sans mélanger les options portant des noms proches ou des quantités différentes. Les tests sont écrits, non exécutés.
+
 ### Deathshroud et Blightlords : répartition des options composites
 
 Le catalogue Death Guard épinglé confirme que les Deathshroud ont deux modèles distincts : `Deathshroud Champion` et `Deathshroud Terminator`. Le Champion possède le choix composite `Manreaper, 2x Plaguespurt gauntlet`, alors que chaque Terminator standard possède `Manreaper, Plaguespurt gauntlet`. La carte ALN [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html) présente bien trois modèles, deux gantelets et deux Faucheuses dans les totaux d'escouade, puis détaille séparément le double gantelet du Champion dans `.figs`. La carte [Death Guard : Mortar et Ions](https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html) montre également une variante où le Champion possède l'Icône du Désespoir. Une régression de chargeur couvre désormais le double choix du Champion, les deux Terminators standards et l'icône.
