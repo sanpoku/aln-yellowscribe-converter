@@ -307,11 +307,17 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
         return Array.isArray(mapped) ? mapped : (mapped ? [mapped] : []);
       });
       if (alnWeapons.length) {
-        const profileCandidates = available.filter(option =>
-          (option.profiles || []).some(profile =>
-            alnWeapons.some(weapon => weaponProfileMatches(weapon,profile))
-          )
-        );
+        // One ALN equipment item may expose several profiles (for example
+        // a guardian spear has separate ranged and melee rows). A catalogue
+        // option is a valid match only when it accounts for every supplied
+        // profile; matching just the ranged row could incorrectly accept a
+        // Castellan axe as a guardian spear.
+        const profileCandidates = available.filter(option => {
+          const optionProfiles = option.profiles || [];
+          return alnWeapons.length > 0 && alnWeapons.every(weapon =>
+            optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
+          );
+        });
         if (profileCandidates.length) candidates = profileCandidates;
       }
     }
