@@ -74,7 +74,8 @@ These are shared resolver capabilities, not a declaration that any faction is co
 The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
 
 - `Asuryani`, `Arlequins`, `Harlequins` and `Ynnari` select the Aeldari catalogue.
-- `Fortifications et Non Alignés` selects Unaligned Forces.
+- `Fortifications et Non Alignés` identifies an ALN mixed/unaligned list category, not a standalone army root. Unit faction keywords are routed to their concrete faction catalogues; unresolved or contradictory unit keywords block export rather than being assigned to the empty Unaligned Forces library.
+- Chaos unit faction labels include `Legiones Daemonica` for Chaos Daemons and `Hereticus Astartes` for Chaos Space Marines.
 - `[FW] Titan Legions` selects Adeptus Titanicus.
 - `[FW] Chaos Titan Legions` selects Chaos Titanicus Traitoris.
 - The generic Space Marines root is selected when no chapter-specific faction keyword is present; chapter-specific lists select their own root and import common entries from the shared Space Marines root.

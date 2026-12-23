@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   resolveFactionCatalogue,
+  resolveFactionForUnit,
   getSupportedFactions,
   normalizeFactionName,
   createFactionPack
@@ -160,4 +161,53 @@ test("combined ALN faction keyword strings resolve from their leading faction al
   assert.equal(resolveFactionCatalogue("Adeptus Astartes Dark Angels", []).id,"dark-angels");
   assert.equal(resolveFactionCatalogue("Eldars Noirs", []).id,"drukhari");
   assert.equal(resolveFactionCatalogue("Garde de la Mort", []).id,"death-guard");
+});
+
+
+test("unit-level faction routing recognizes current Chaos faction labels", () => {
+  assert.equal(
+    resolveFactionForUnit({ factionKeywords: ["Legiones Daemonica"] }).faction.id,
+    "chaos-daemons"
+  );
+  assert.equal(
+    resolveFactionForUnit({ factionKeywords: ["Hereticus Astartes"] }).faction.id,
+    "chaos-space-marines"
+  );
+});
+
+test("unit-level routing prioritizes chapter identity over generic Astartes keywords", () => {
+  const routed = resolveFactionForUnit({
+    factionKeywords: ["Imperium", "Adeptus Astartes", "Dark Angels"]
+  }, "Space Marines");
+  assert.equal(routed.faction.id, "dark-angels");
+  assert.equal(routed.method, "chapter_keyword");
+});
+
+test("generic Astartes units inherit an identified chapter roster default", () => {
+  const routed = resolveFactionForUnit({
+    factionKeywords: ["Imperium", "Adeptus Astartes"]
+  }, "Dark Angels");
+  assert.equal(routed.faction.id, "dark-angels");
+  assert.equal(routed.method, "chapter_roster_default");
+});
+
+test("unit routing leaves mixed faction keywords unresolved rather than guessing", () => {
+  const routed = resolveFactionForUnit({
+    factionKeywords: ["Agents of the Imperium", "Astra Militarum"]
+  }, "Unaligned Forces");
+  assert.equal(routed.faction, null);
+  assert.equal(routed.method, "ambiguous_faction_keywords");
+  assert.deepEqual(routed.candidates.map(item => item.id).sort(), [
+    "agents-of-the-imperium",
+    "astra-militarum"
+  ]);
+});
+
+test("Unaligned Forces is exposed as a catalogue library and never a standalone force", () => {
+  const faction = getSupportedFactions().find(item => item.id === "unaligned-forces");
+  assert.equal(faction.standaloneForce, false);
+  assert.equal(
+    resolveFactionForUnit({ factionKeywords: [] }, "Unaligned Forces").faction,
+    null
+  );
 });

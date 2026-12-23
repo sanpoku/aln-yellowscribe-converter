@@ -18,9 +18,9 @@ const SOURCE = Object.freeze({
 const FACTION_CATALOGUES = Object.freeze([
   { id: "aeldari", name: "Aeldari", rootFile: "Aeldari - Craftworlds.cat", aliases: ["Aeldari", "Asuryani", "Craftworlds", "Eldar", "Harlequins", "Arlequins", "Ynnari"] },
   { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar", "Eldars Noirs"] },
-  { id: "chaos-daemons", name: "Chaos Daemons", rootFile: "Chaos - Chaos Daemons.cat", aliases: ["Chaos Daemons", "Daemons", "Démons du Chaos"] },
+  { id: "chaos-daemons", name: "Chaos Daemons", rootFile: "Chaos - Chaos Daemons.cat", aliases: ["Chaos Daemons", "Daemons", "Legiones Daemonica", "Démons du Chaos"] },
   { id: "chaos-knights", name: "Chaos Knights", rootFile: "Chaos - Chaos Knights.cat", aliases: ["Chaos Knights", "Chevaliers du Chaos"] },
-  { id: "chaos-space-marines", name: "Chaos Space Marines", rootFile: "Chaos - Chaos Space Marines.cat", aliases: ["Chaos Space Marines", "Marines du Chaos", "Space Marines du Chaos", "Heretic Astartes", "[Horus Heresy Legends] Heretic Astartes"] },
+  { id: "chaos-space-marines", name: "Chaos Space Marines", rootFile: "Chaos - Chaos Space Marines.cat", aliases: ["Chaos Space Marines", "Marines du Chaos", "Space Marines du Chaos", "Heretic Astartes", "Hereticus Astartes", "[Horus Heresy Legends] Heretic Astartes"] },
   { id: "death-guard", name: "Death Guard", rootFile: "Chaos - Death Guard.cat", aliases: ["Death Guard", "Garde de la Mort"] },
   { id: "emperors-children", name: "Emperor's Children", rootFile: "Chaos - Emperor's Children.cat", aliases: ["Emperor's Children", "Emperors Children", "Enfants de l'Empereur"] },
   { id: "thousand-sons", name: "Thousand Sons", rootFile: "Chaos - Thousand Sons.cat", aliases: ["Thousand Sons", "Mille Fils"] },
@@ -109,6 +109,73 @@ function resolveFactionKeyword(value) {
     .filter(([alias]) => alias.length === longest)
     .map(([,faction]) => [faction.id,faction]));
   return matches.size === 1 ? [...matches.values()][0] : null;
+}
+
+/**
+ * Resolve the catalogue that owns one ALN unit. Unlike roster-level faction
+ * detection, this function intentionally considers one unit at a time so
+ * mixed ALN lists can be split into separate BattleScribe forces.
+ */
+function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
+  const fallback = typeof defaultFaction === "string"
+    ? resolveFactionKeyword(defaultFaction)
+    : defaultFaction;
+  if (options.force) {
+    if (!fallback || fallback.id === "unaligned-forces") {
+      return {
+        faction: null,
+        method: "invalid_forced_faction",
+        candidates: fallback ? [fallback] : []
+      };
+    }
+    return { faction: fallback, method: "explicit_override", candidates: [fallback] };
+  }
+
+  const keywordMatches = new Map();
+  const chapterMatches = new Map();
+  for (const rawKeyword of Array.isArray(unit?.factionKeywords) ? unit.factionKeywords : []) {
+    const match = resolveFactionKeyword(rawKeyword);
+    // Unaligned Forces is an ALN category/library, not a standalone root
+    // capable of owning selections. Real unit keywords must identify a
+    // concrete faction catalogue instead.
+    if (!match || match.id === "unaligned-forces") continue;
+    keywordMatches.set(match.id, match);
+    if (match.chapter) chapterMatches.set(match.id, match);
+  }
+
+  if (chapterMatches.size === 1) {
+    const faction = [...chapterMatches.values()][0];
+    return { faction, method: "chapter_keyword", candidates: [faction] };
+  }
+  if (chapterMatches.size > 1) {
+    return {
+      faction: null,
+      method: "ambiguous_chapter_keywords",
+      candidates: [...chapterMatches.values()]
+    };
+  }
+
+  if (keywordMatches.size === 1) {
+    const faction = [...keywordMatches.values()][0];
+    // Generic Astartes unit cards often omit the chapter keyword. A known
+    // chapter-level roster context is more precise than the shared root.
+    if (faction.id === "space-marines" && fallback?.chapter) {
+      return { faction: fallback, method: "chapter_roster_default", candidates: [fallback] };
+    }
+    return { faction, method: "unit_keyword", candidates: [faction] };
+  }
+  if (keywordMatches.size > 1) {
+    return {
+      faction: null,
+      method: "ambiguous_faction_keywords",
+      candidates: [...keywordMatches.values()]
+    };
+  }
+
+  if (fallback && fallback.id !== "unaligned-forces") {
+    return { faction: fallback, method: "roster_default", candidates: [fallback] };
+  }
+  return { faction: null, method: "unresolved", candidates: [] };
 }
 
 function resolveFactionCatalogue(factionName, units = [], options = {}) {
@@ -290,7 +357,12 @@ async function loadFactionCataloguePack(factionName, units = [], options = {}) {
 
 function getSupportedFactions() {
   return FACTION_CATALOGUES.map(({ id, name, rootFile, chapter, family }) => ({
-    id, name, rootFile, chapter: Boolean(chapter), family: family || null
+    id,
+    name,
+    rootFile,
+    chapter: Boolean(chapter),
+    family: family || null,
+    standaloneForce: id !== "unaligned-forces"
   }));
 }
 
@@ -309,7 +381,9 @@ module.exports = {
   SOURCE,
   FACTION_CATALOGUES,
   normalizeFactionName,
+  resolveFactionKeyword,
   resolveFactionCatalogue,
+  resolveFactionForUnit,
   loadFactionCataloguePack,
   createFactionPack,
   getSupportedFactions,
