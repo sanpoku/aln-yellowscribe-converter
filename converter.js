@@ -237,7 +237,7 @@ function extractAlnListJson(html) {
       if (namedModels.length > 0 && namedModels.length < parsedHeading.models) {
         modelBreakdown = [
           ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0]?.stats || null })),
-          { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0].stats }
+          { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0]?.stats || null }
         ];
       }
     }
