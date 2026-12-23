@@ -2227,6 +2227,24 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
   });
   assert.equal(rejected.ready, false);
   assert.deepEqual(rejected.unmatchedEquipment.map(item => item.name), ["Lance de gardien"]);
+
+  const incompleteProfiles = resolveAlnModelLoadout([model], {
+    name: "Custodian Guard",
+    models: 1,
+    modelBreakdown: [{ name: "Custodian Guard", count: 1 }],
+    equipmentItems: [{ name: "Lance de gardien", count: 1 }],
+    weapons: [ranged],
+    modelEquipment: []
+  }, {
+    equipmentAliases: {
+      "Lance de gardien": "Guardian spear"
+    },
+    equipmentProfileAliases: {
+      "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"]
+    }
+  });
+  assert.equal(incompleteProfiles.ready, false);
+  assert.deepEqual(incompleteProfiles.unmatchedEquipment.map(item => item.name), ["Lance de gardien"]);
 });
 
 test("additional-model aliases add Plasmacytes without reducing the Destroyer count", () => {
