@@ -1351,7 +1351,7 @@ test("profile-based unit matching also supports catalogues with direct root sele
 });
 
 
-test("Space Marine chapter packs can resolve generic units from the shared Space Marines root", () => {
+test("Space Marine chapter packs resolve shared units through importRootEntries catalogue links", () => {
   const stats = { M: "6", T: "4", SV: "3+", W: "2", LD: "6+", OC: "2" };
   const sharedRoot = {
     id: "space-marines-root",
@@ -1366,13 +1366,23 @@ test("Space Marine chapter packs can resolve generic units from the shared Space
     rootCatalogue: {
       id: "blood-angels-root",
       name: "Blood Angels",
-      entryLinks: []
+      entryLinks: [],
+      catalogueLinks: [{
+        id: "space-catalogue-link",
+        name: "Space Marines",
+        targetId: "space-marines-root",
+        importRootEntries: true
+      }]
     },
     topLevelCatalogues: [
-      { id: "blood-angels-root", name: "Blood Angels", entryLinks: [] },
-      sharedRoot
+      { id: "blood-angels-root", name: "Blood Angels", entryLinks: [], catalogueLinks: [{
+        id: "space-catalogue-link",
+        name: "Space Marines",
+        targetId: "space-marines-root",
+        importRootEntries: true
+      }] }
     ],
-    catalogues: [{
+    catalogues: [sharedRoot, {
       sharedSelectionEntries: [{
         id: "intercessor-entry",
         name: "Intercessor Squad",
