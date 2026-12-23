@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
+const { resolveFactionCatalogue } = require("../catalogue-source");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
@@ -31,7 +32,8 @@ function equipmentCounts(report) {
 
 test("2000-point Custodes ALN roster resolves new variants and blocks oversized Guard and Allarus squads", () => {
   const parsed = loadList();
-  assert.equal(parsed.faction, "Adeptus Custodes");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "adeptus-custodes");
   assert.equal(parsed.units.length, 13);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 43);
 
