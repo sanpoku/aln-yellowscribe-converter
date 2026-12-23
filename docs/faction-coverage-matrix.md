@@ -59,6 +59,7 @@ The shared resolver is being strengthened before faction-specific coverage is ma
 - Catalogue names normalize French diacritics, ligatures (œ/æ), apostrophe variants, punctuation and spacing.
 - A single-model catalogue entry may use its parent unit's Unit profile for matching when the child model has no Unit profile of its own. This fallback is deliberately disabled for multi-model compositions to avoid copying a squad profile onto unlike models.
 - When several model types share a Unit statline, ALN weapon profiles must independently confirm the candidate before the resolver accepts an ambiguous model composition.
+- When a model row has neither a usable Unit profile nor an exact translated label, its own ALN `.figs` equipment block can identify the catalogue model, with weapon-profile matching used to reconcile translated equipment names.
 - Exact ALN model labels take precedence when they agree with the statline; translated labels continue through profile-based matching.
 - Matching-only fallback profile data is kept separate from the model profiles serialized into ROSZ, so it cannot silently duplicate or rewrite catalogue datasheets.
 
