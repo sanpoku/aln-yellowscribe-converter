@@ -243,6 +243,14 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
     ["Sybarite", 1],
     ["Guerriers Kabalites", 9]
   ]);
+  assert.deepEqual(unit.equipmentItems, [
+    { name:"Fusil éclateur", count:4 },
+    { name:"Canon éclateur", count:1 },
+    { name:"Disloqueur", count:1 },
+    { name:"Lacérateur", count:1 },
+    { name:"Lance de Ténèbres", count:1 },
+    { name:"Arme de corps à corps", count:9 }
+  ]);
   assert.equal(unit.modelEquipment.length, 1);
   assert.equal(unit.modelEquipment[0].modelName, "Sybarite");
   assert.deepEqual(unit.modelEquipment[0].items.map(item => item.name), [
@@ -274,5 +282,64 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
     ["Splinter cannon", 1],
     ["Splinter rifle", 5]
   ]);
+
+  const scourgeHtml = `
+    <html><body>
+      <div class="card">
+        <div class="nom"><span class="escouade">Fléaux avec armes lourdes (5)</span></div>
+        <div class="cout">130</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>14</td><td>3</td><td>4+/5++</td><td>1</td><td>7+</td><td>1</td><td class="libelle">Fléaux avec armes lourdes</td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Lance de Ténèbres</td><td>36</td><td>1</td><td>4+</td><td>12</td><td>-3</td><td>D6+2</td><td>Lourd</td></tr>
+            <tr class="line"><td class="libelle">Arme de corps à corps</td><td>Mêlée</td><td>2</td><td>3+</td><td>3</td><td>0</td><td>1</td><td></td></tr>
+            <tr class="line"><td class="libelle">Pistolet disloqueur</td><td>6</td><td>1</td><td>3+</td><td>8</td><td>-3</td><td>D3</td><td>Pistolet</td></tr>
+            <tr class="line"><td class="libelle">Arme énergétique</td><td>Mêlée</td><td>3</td><td>3+</td><td>3</td><td>-2</td><td>1</td><td>Anti-Infanterie 3+</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Lance de Ténèbres (4), Arme de corps à corps (4)<br/>
+          <i>Aptitudes</i> : Evasion Aérienne, Frappe Ailée<br/>
+          <i>Mots-clés</i> : Aeldari, Explosifs, Fléaux, Infanterie, Réacteur Dorsal, Vol<br/>
+          <i>Mots-clés de faction</i> : Drukhari
+          <div class="figs"><span class="libelle">Solarite</span><i>Equipement</i> : Pistolet disloqueur, Arme énergétique</div>
+        </div>
+      </div>
+    </body></html>`;
+  const parsedScourges = extractAlnListJson(scourgeHtml);
+  assert.equal(parsedScourges.units.length, 1);
+  const scourges = parsedScourges.units[0];
+  assert.equal(scourges.modelCompositionKnown, true);
+  assert.deepEqual(scourges.modelBreakdown.map(model => [model.name, model.count]), [
+    ["Solarite", 1],
+    ["Fléaux avec armes lourdes", 4]
+  ]);
+  assert.deepEqual(scourges.equipmentItems, [
+    { name:"Lance de Ténèbres", count:4 },
+    { name:"Arme de corps à corps", count:4 }
+  ]);
+  assert.equal(scourges.modelEquipment[0].modelName, "Solarite");
+
+  const scourgeResult = resolveAlnCatalogueUnits(
+    { units: parsedScourges.units },
+    makeDrukhariPack()
+  );
+  assert.equal(scourgeResult.ready, true, JSON.stringify(scourgeResult.issues, null, 2));
+  const scourgeReport = findReport(scourgeResult, "Fléaux avec armes lourdes");
+  assert.equal(scourgeReport.models.reduce((sum, model) => sum + model.count, 0), 5);
+  const scourgeTotals = new Map();
+  for (const model of scourgeReport.models) {
+    for (const item of model.equipment) {
+      scourgeTotals.set(item.name, (scourgeTotals.get(item.name) || 0) + item.count);
+    }
+  }
+  assert.equal(scourgeTotals.get("Dark lance"), 4);
+  assert.equal(scourgeTotals.get("Close combat weapon"), 4);
+  assert.equal(scourgeTotals.get("Blast pistol"), 1);
+  assert.equal(scourgeTotals.get("Power weapon"), 1);
 });
 
