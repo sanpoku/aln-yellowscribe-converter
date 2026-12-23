@@ -9,6 +9,7 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   const deathGuard = getDefaultFactionAliases("Chaos - Death Guard");
 
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
+  assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
   assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
   assert.equal(necrons.unitAliases["Tétrarque avec linceul de translocalisation"], "Overlord with Translocation Shroud");
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
