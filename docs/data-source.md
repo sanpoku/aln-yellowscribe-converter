@@ -2,9 +2,9 @@
 
 ## Pinned source
 
-ArmyBridge's experimental universal catalogue loader uses the 11th-edition BattleScribe XML export from [wn-mitch/40kdc-data](https://github.com/wn-mitch/40kdc-data), pinned to a specific release revision and SHA-256 digest in `catalogue-source.js`.
+ArmyBridge's experimental universal catalogue loader uses the 11th-edition BattleScribe XML export from [wn-mitch/40kdc-data](https://github.com/wn-mitch/40kdc-data), pinned to release [`bsdata-v1.6.2`](https://github.com/wn-mitch/40kdc-data/releases/tag/bsdata-v1.6.2), source commit `3020ada1eab676da822502293880cc0828835bc8`, and archive SHA-256 `2660e3017264075c06aeb41cf7e1ba3e85b74dff8d96df0712df2502f2542e07`.
 
-The pinned archive contains the 37 registered faction/chapter roots, their linked library catalogues, and the Warhammer 40,000 game-system file. The registry was checked against the source repository tree: every registered root filename exists, with no missing or unregistered root files.
+The pinned archive contains the 37 registered faction/chapter roots, their linked library catalogues, and the Warhammer 40,000 game-system file. The release tag resolves to the same source commit recorded in `catalogue-source.js`, and GitHub's release metadata reports the same SHA-256 digest that ArmyBridge checks at download time. The registry was checked against the source repository tree: every registered root filename exists, with no missing or unregistered root files.
 
 ## Why ArmyBridge uses XML
 
