@@ -26,11 +26,15 @@ The exporter now builds model and equipment selections from faction catalogue de
 
 The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
 
-## Current limitations
+## Faction catalogue coverage
 
-This is the first data-driven step toward broader faction coverage, not yet a universal catalogue for every Warhammer 40,000 faction. A faction can only be exported when its unit, model and wargear catalogue IDs have been mapped. If a list contains an unmapped unit, ArmyBridge stops with an explicit error instead of inventing IDs.
+The experimental automatic source registry indexes 37 Warhammer 40,000 11th-edition catalogue roots from the community-maintained [40kdc-data](https://github.com/wn-mitch/40kdc-data) project. ArmyBridge downloads the pinned BattleScribe archive on demand, verifies its SHA-256 digest, selects the root catalogue from the ALN faction keywords, and keeps the remaining faction catalogues available as linked dependencies. This is necessary for chapter catalogues that refer to entries in the shared Space Marines catalogue.
 
-ALN pages may omit complete datasheet profiles or ability descriptions. Some ability descriptions are therefore placeholders, and the generated archive must be validated in YellowScribe and then in Tabletop Simulator with 40K Auto Models before tabletop use. This is not an official ALN or YellowScribe product.
+The source data is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution: Alpaca Software and 40kdc community contributors. The source revision and archive digest are pinned in `catalogue-source.js`; the catalogue data is fetched at runtime rather than bundled into the application.
+
+Catalogue availability is not the same as completed faction support. Each ALN unit, model composition, French/English name difference, weapon profile, equipment option, enhancement, and quantity constraint must resolve safely. Unknown or ambiguous selections continue to block export instead of receiving invented catalogue IDs.
+
+All manual acceptance checks in YellowScribe and Tabletop Simulator are intentionally deferred until the full faction-coverage phase is complete. This is an independent community tool and is not an official ALN, Games Workshop, or YellowScribe product.
 
 ## Death Guard prototype (not deployed)
 
@@ -79,7 +83,7 @@ A catalogue-independent pipeline is now available as isolated modules:
 
 The generic test fixture covers a two-model-type Death Guard roster, a counted melee weapon selection, a named character marked as Warlord, game-system force/cost identifiers and a zipped ROSZ archive. The prototype excludes source ability descriptions from imported catalogues. ALN ability names are represented with an explicit “description not supplied” placeholder rather than copied or invented rules text.
 
-This pipeline is still isolated from the public web request path. It requires an authorized catalogue pack and a complete set of explicit ALN-to-catalogue aliases where names differ. Equipment that could belong to more than one model type is not guessed: the export is blocked until an explicit assignment is provided. No Death Guard catalogue data is bundled with ArmyBridge.
+The automatic catalogue loader now feeds this generic pipeline from the pinned 11th-edition 40kdc-data archive. A user-supplied ZIP can still override the automatic source. French/English aliases and model-composition assignments remain explicit where catalogue names differ; equipment that could belong to more than one model type is never guessed.
 
 ### Real ALN layout regression and model composition
 
@@ -111,22 +115,19 @@ Required catalogue groups with a declared `defaultSelectionEntryId` now receive 
 Regression fixtures separately cover the Deathshroud Champion's two-gauntlet loadout, the regular Deathshroud Terminator's standard linked weapons, and the French ALN card structure with a named Champion plus two ordinary Terminators. A further end-to-end vehicle fixture uses the public ALN Death Guard card for a Foetid Bloat-Drone with Heavy Blight Launcher, resolves its French equipment labels to the catalogue's Heavy blight launcher and Plague probe, and writes both weapon profiles plus the Vehicle category into a ROSZ archive. Another end-to-end fixture covers a Plagueburst Crawler using the three separate wargear groups, the Armoured tracks + Plagueburst mortar composite choice, the quantity-constrained 2x Entropy cannon option, and the Heavy slugger; it checks all four weapon profiles, vehicle characteristics, category and points in the generated ROSZ. A ten-model Poxwalker fixture also checks the unit/model group boundary, the ten-count Improvised weapon allocation, infantry category and one weapon per model in the generated roster. These are automated fixture tests; they do not replace the required YellowScribe and Tabletop Simulator checks on the live catalogue data.
 
 
-## Manual validation in batches of five
+## Final manual validation (deferred)
 
-Manual YellowScribe / Tabletop Simulator checks are organized in batches of five ALN roster entries, so one user test validates five units in a single conversion. The converter itself is not restricted to five units.
-
-- Completed manually: Plague Marines, Deathshroud Terminators, Foetid Bloat-Drone with Heavy Blight Launcher.
-- Next manual batch: Poxwalkers, Chaos Spawn, Plagueburst Crawler, one Chaos Rhino, and a Biologus Putrifier with Rejuvenating Swarm.
-- The next batch is described with exact French-to-catalogue aliases and expected equipment in [docs/manual-validation-batches.md](docs/manual-validation-batches.md).
-
-A batch is considered complete only after the five entries resolve in ArmyBridge, YellowScribe accepts the ROSZ, and the expected miniatures and weapons are present in Tabletop Simulator. Automated tests alone do not mark a manual batch as complete.
+Manual YellowScribe and Tabletop Simulator acceptance testing is postponed until every faction has been integrated. At that final stage, ALN entries will be grouped in batches of five so each conversion can validate several units together. The early Death Guard pilot results and the planned batch format are retained in [docs/manual-validation-batches.md](docs/manual-validation-batches.md), but no new faction acceptance campaign is required during catalogue development.
 
 ## Experimental universal catalogue API (not deployed)
 
-A separate API path now accepts a user-supplied ZIP containing one 11th-edition faction `.cat` file, its optional library `.cat` files, and the matching `.gst` game-system file. The archive is inspected in memory and is never extracted to the server filesystem. The loader rejects multiple root catalogues, mismatched game systems, and non-11th-edition system IDs.
+The experimental API supports both automatic faction catalogue loading and a user-supplied ZIP containing one 11th-edition faction `.cat` file, its optional library `.cat` files, and the matching `.gst` game-system file. Archives are inspected in memory and are never extracted to the server filesystem. Manual uploads reject multiple root catalogues; the pinned automatic source can select one root while retaining other faction catalogues as linked dependencies.
 
 The experimental endpoints are:
 
+- `GET /api/catalogue/factions`: lists the faction catalogue roots available from the pinned community source.
+- `POST /api/catalogue/auto-preview`: accepts JSON `{ "url": "<public-ALN-list-URL>", "config": {} }`, detects the faction, downloads its catalogue source once per server process, and returns a per-unit resolution report.
+- `POST /api/catalogue/auto-convert`: accepts the same JSON body and creates a ROSZ only when every unit, model and equipment assignment resolves safely.
 - `POST /api/catalogue/inspect`: upload the ZIP as the raw request body with `Content-Type: application/zip`. Returns the catalogue name/revision, game-system metadata, available unit names, force entries and cost types.
 - `POST /api/catalogue/preview?url=<public-ALN-list-URL>`: upload the same ZIP and receive a per-unit resolution report. This uses the structural ALN parser, not the legacy production parser.
 - `POST /api/catalogue/convert?url=<public-ALN-list-URL>`: upload the ZIP to generate a ROSZ only when every unit, model and equipment assignment resolves safely.
