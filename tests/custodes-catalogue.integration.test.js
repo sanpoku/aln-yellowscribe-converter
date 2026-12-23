@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { resolveTopLevelEntry, resolveModelEntries, buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { extractAlnListJson } = require("../converter");
 
 function loadCustodesPack() {
@@ -22,58 +21,14 @@ function loadCustodesAlnList() {
   ));
 }
 
-const unitAliases = {
-  "Custodiens Allarus": "Allarus Custodians",
-  "Escouade de Prosecutors": "Prosecutor Squad",
-  "Escouade de Répurgatrices": "Witchseeker Squad",
-  "Venatari avec lances verutum": "Venatari with Verutum Lances",
-  "Char antigrav Caladius Annihilator": "Caladius Annihilator Grav-Tank",
-  "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
-  "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
-};
+function equipmentNames(report) {
+  return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
+}
 
-const modelAliases = {
-  "Custodiens Allarus": "Allarus Custodians",
-  "Escouade de Prosecutors": "Prosecutors",
-  "Escouade de Répurgatrices": "Witchseekers",
-  "Venatari avec lances verutum": "Venatari",
-  "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
-  "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
-};
-
-const equipmentAliases = {
-  "Lance-grenades Balistus": "Balistus grenade launcher",
-  "Lance de gardien": "Guardian spear",
-  "Cri d'Aigle": "Eagle's Scream",
-  "Hache du Guetteur": "Watcher's Axe",
-  "Bolter": "Boltgun",
-  "Crosse": "Gun Stock",
-  "Lance-flammes": "Flamer",
-  "Lance Verutum": "Verutum Lance",
-  "Lame guerrière": "Warblade",
-  "Projecteur à Cascade de Neutronium Jumelé": "Twin Neutronium Cascade Projectors",
-  "Lanceur de Bolts Spiculus": "Spiculus bolt launcher",
-  "Paire de Cestes": "Dual Caestus Fists"
-};
-
-const equipmentProfileAliases = {
-  "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
-  "Lance Verutum": ["Lance Verutum - Tir", "Lance Verutum - Mêlée"],
-  "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"]
-};
-
-test("Custodes ALN roster resolves its nine battlefield units against the pinned 11th-edition catalogue", () => {
+test("Custodes ALN roster resolves automatically against the pinned 11th-edition catalogue", () => {
   const data = loadCustodesAlnList();
   const pack = loadCustodesPack();
-  const resolution = resolveAlnCatalogueUnits(data, pack, {
-    unitAliases,
-    modelAliases,
-    equipmentAliases,
-    equipmentProfileAliases
-  });
-  const allarusEntry = resolveTopLevelEntry(pack.rootCatalogue, [pack.rootCatalogue], unitAliases["Custodiens Allarus"], data.units[0]);
-  const allarusModel = resolveModelEntries(allarusEntry.entryId, allarusEntry.target, [pack.rootCatalogue])[0];
-  console.log("ALLARUS_GROUPS", JSON.stringify(allarusModel.selectionGroups));
+  const resolution = resolveAlnCatalogueUnits(data, pack);
 
   assert.equal(resolution.reports.length, 10);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
@@ -92,13 +47,52 @@ test("Custodes ALN roster resolves its nine battlefield units against the pinned
     ].sort()
   );
 
+  const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
+  assert.equal(allarus.models[0].count, 3);
+  assert.deepEqual(equipmentNames(allarus), [
+    "Balistus grenade launcher",
+    "Guardian spear",
+    "Vexilla"
+  ]);
+
+  const trajann = resolution.reports.find(report => report.catalogueUnitName === "Trajann Valoris");
+  assert.deepEqual(equipmentNames(trajann), ["Eagle's Scream", "Watcher's Axe"]);
+
+  const prosecutors = resolution.reports.find(report => report.catalogueUnitName === "Prosecutor Squad");
+  assert.deepEqual(equipmentNames(prosecutors), ["Boltgun", "Gun Stock"]);
+
+  const witchseekers = resolution.reports.find(report => report.catalogueUnitName === "Witchseeker Squad");
+  assert.deepEqual(equipmentNames(witchseekers), ["Flamer", "Gun Stock"]);
+
+  const venatari = resolution.reports.find(report => report.catalogueUnitName === "Venatari with Verutum Lances");
+  assert.deepEqual(equipmentNames(venatari), ["Verutum Lance"]);
+
+  const caladius = resolution.reports.find(report => report.catalogueUnitName === "Caladius Annihilator Grav-Tank");
+  assert.deepEqual(equipmentNames(caladius), [
+    "Armoured hull",
+    "Arachnus Blaze Carronade",
+    "Twin lastrum bolt cannon"
+  ]);
+
   const galatusReports = resolution.reports.filter(report =>
     report.catalogueUnitName === "Contemptor-Galatus Dreadnought"
   );
   assert.equal(galatusReports.length, 2);
+  assert.ok(galatusReports.every(report => equipmentNames(report).includes("Warblade")));
   assert.ok(galatusReports[0].enhancements.preservedAsNotes.includes(
     "[Puissance des Moritoi] Memento Moritoi (Amélioration)"
   ));
+
+  const telemon = resolution.reports.find(report => report.catalogueUnitName === "Telemon Heavy Dreadnought");
+  assert.deepEqual(equipmentNames(telemon), [
+    "Dual Caestus Fists",
+    "Spiculus bolt launcher",
+    "Twin Neutronium Cascade Projectors"
+  ]);
+  assert.ok(telemon.enhancements.preservedAsNotes.includes(
+    "[Puissance des Moritoi] Augure en liaison montante (Amélioration)"
+  ));
+
   assert.ok(resolution.reports.every(report =>
     report.models.reduce((sum, model) => sum + model.count, 0) > 0
   ));
