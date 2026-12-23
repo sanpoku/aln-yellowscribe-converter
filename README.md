@@ -23,15 +23,17 @@ The exporter now builds model and equipment selections from faction catalogue de
 
 - Dark Angels (selected units in the current test roster)
 - Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
-- Adeptus Custodes (initial public-list slice covering Allarus, Trajann, Prosecutors, Witchseekers, Venatari, Caladius, Galatus and Telemon)
+- Adeptus Custodes (initial public-list slices covering Sentinel Guard, Allarus, Trajann, Prosecutors, Witchseekers, Wardens, Venatari, Vertus Praetors, Caladius, Galatus and Telemon)
 
 The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
 
-### Adeptus Custodes: initial technical slice
+### Adeptus Custodes: initial technical slices
 
-A source-backed regression fixture uses a public ALN list and the pinned 40kdc-data 11th-edition Custodes catalogue. It covers nine battlefield entries plus Trajann Valoris as an attached leader, for ten parsed records. Built-in French ALN aliases resolve all model and equipment selections, including the Allarus Guardian Spear's separate ranged/melee profiles and the Galatus/Telemon wargear. Two enhancements absent from the model-level catalogue options are preserved as explicit notes rather than fabricated selections.
+Two source-backed ALN fixtures now cover 15 roster records across 11 distinct Custodes unit types. The first uses the newer structural ALN card layout and includes nine battlefield entries plus Trajann Valoris attached as a leader; the second exercises the older table-based layout with five units. Both resolve automatically against the pinned 11th-edition Custodes catalogue using built-in French ALN aliases.
 
-The captured ALN HTML omits characteristic-profile tables from most cards; the parser preserves the list and reports missing source characteristics instead of inventing statistics. This is a first integration slice, not completed Adeptus Custodes coverage or YellowScribe/TTS acceptance.
+Coverage includes Sentinel Guard Sodality, Allarus with both Guardian Spear and Castellan Axe loadouts, Prosecutors, Witchseekers, Custodian Wardens, Venatari, Vertus Praetors, Caladius, Contemptor-Galatus, Telemon and Trajann. The resolver requires every ranged/melee profile belonging to one ALN weapon to match the same catalogue option, preventing partial-profile false positives. Legacy equipment lines are split into individual counted selections, and trailing model counts are removed from legacy unit names while original headings are retained. When a legacy multi-model card has no explicit composition, the resolver uses a single catalogue model type only if that unit entry exposes exactly one model type; ambiguous multi-model entries remain blocked.
+
+The newer ALN fixture omits characteristic-profile tables from most cards. The parser reports those missing source characteristics instead of inventing statistics. Two enhancements not exposed as model-level catalogue options are preserved as notes. These are initial roster slices, not complete Adeptus Custodes coverage or YellowScribe/TTS acceptance.
 
 ## Faction catalogue coverage
 
