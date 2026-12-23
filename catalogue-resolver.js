@@ -797,9 +797,47 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
-  const unitEquipmentItems = Array.isArray(alnUnit?.equipmentItems)
+  const unitEquipmentItems = (Array.isArray(alnUnit?.equipmentItems)
     ? alnUnit.equipmentItems
-    : [];
+    : []).map(item => ({ ...item, count:Number(item.count || 1) }));
+
+  // Some ALN equipment labels describe an item as an addition to mandatory
+  // baseline wargear. A unit-scoped minimum prevents an "additional" line
+  // from being mistaken for the only copy when ALN omits the baseline line.
+  // Aggregate by catalogue target first so an explicitly listed baseline
+  // plus its additional copy is not counted twice.
+  const equipmentCountMinimums = options.equipmentCountMinimums || {};
+  if (Object.keys(equipmentCountMinimums).length && unitEquipmentItems.length) {
+    const equipmentTotals = new Map();
+    for (let index = 0; index < unitEquipmentItems.length; index++) {
+      const item = unitEquipmentItems[index];
+      const sourceName = String(item?.name || "").trim();
+      const aliasName = getConfiguredAlias(equipmentAliases,sourceName) ?? sourceName;
+      const target = normalizeCatalogueName(aliasName);
+      if (!target) continue;
+      const bucket = equipmentTotals.get(target) || {
+        total:0,
+        minimum:0,
+        ruleIndexes:[]
+      };
+      bucket.total += Number(item.count || 1);
+      const rule = Object.entries(equipmentCountMinimums).find(([name]) =>
+        normalizeCatalogueName(name) === normalizeCatalogueName(sourceName)
+      );
+      const minimum = Number(rule?.[1]);
+      if (Number.isInteger(minimum) && minimum > 0) {
+        bucket.minimum = Math.max(bucket.minimum,minimum);
+        bucket.ruleIndexes.push(index);
+      }
+      equipmentTotals.set(target,bucket);
+    }
+    for (const bucket of equipmentTotals.values()) {
+      const deficit = bucket.minimum - bucket.total;
+      if (deficit <= 0 || !bucket.ruleIndexes.length) continue;
+      const index = bucket.ruleIndexes[0];
+      unitEquipmentItems[index].count += deficit;
+    }
+  }
 
   function perModelConstraintCount(totalCount,modelCount) {
     if (!Number.isInteger(totalCount) || totalCount < 1 ||
