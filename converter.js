@@ -296,7 +296,7 @@ function extractAlnListJson(html) {
       profileByName.set(key, profile);
     }
 
-    if (statsProfiles.length === parsedHeading.modelCounts.length && modelEquipment.length === 0) {
+    if (statsProfiles.length === parsedHeading.modelCounts.length && (statsProfiles.length > 1 || modelEquipment.length === 0)) {
       modelBreakdown = statsProfiles.map((model, index) => ({
         name:model.modelName,
         count:parsedHeading.modelCounts[index],
