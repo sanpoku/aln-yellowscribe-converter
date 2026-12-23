@@ -30,3 +30,10 @@ The source project documents three differences between BattleScribe and NewRecru
 3. BattleScribe applies ordinal repeated-unit pricing differently from NewRecruit. ArmyBridge preserves the ALN roster's point values and configured cost type rather than recalculating repeated-unit costs from catalogue defaults.
 
 These differences are conversion constraints, not reasons to substitute a different catalogue identity system.
+
+## Detachment enhancements
+
+The BattleScribe catalogue exports do not expose every 11th-edition detachment enhancement as a selectable catalogue entry. The 40kdc repository maintains additional structured enhancement data under `data/core/*/enhancements.json`, separate from the BattleScribe catalogue XML.
+
+ArmyBridge first attempts a real catalogue-option match. If the enhancement has no selectable entry in the pinned BattleScribe catalogue, it preserves the original ALN text as a clearly labelled `Abilities` profile on the unit in the ROSZ roster. This keeps the model import usable without inventing a catalogue ID. The note is informational: it does not apply the enhancement's game effect or validate its detachment restrictions.
+
