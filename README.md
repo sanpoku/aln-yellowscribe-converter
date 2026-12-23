@@ -95,7 +95,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest verified test run on the development branch passes **111/111 tests**. `npm audit` still reports **5 high-severity advisories** in Cheerio's transitive HTML-parsing stack. A direct `domutils` 4.x override cleared the advisories but broke 28 existing tests, so it was reverted; a compatible dependency-tree upgrade remains open. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest verified test run on the development branch passes **116/116 tests**. `npm audit` still reports **5 high-severity advisories** in Cheerio's transitive HTML-parsing stack (`domutils`, `cheerio-select`, `css-select`, and `htmlparser2`). The patched `domutils` 4.1.x line is not currently compatible with the project's pinned Cheerio selector tree without regressions, so the attempted override was reverted. As an interim mitigation, `aln-html-safety.js` rejects ALN responses containing more than 10,000 elements or more than 128 levels of nesting before Cheerio traverses the document. This reduces exposure to pathological wide/deep markup but does **not** close the dependency advisories; a compatible dependency-tree upgrade remains open. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
