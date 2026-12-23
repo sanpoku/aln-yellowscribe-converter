@@ -346,19 +346,19 @@ function extractAlnListJson(html) {
       if (modelCompositionKnown && remaining >= 0 &&
           ((unassignedProfiles.length === 0 && remaining === 0) ||
            (unassignedProfiles.length === 1 && remaining > 0))) {
-        modelBreakdown = [...explicitCounts.entries()].map(([key,count])=>({
-          name:profileByName.get(key).modelName,
-          count,
-          stats:profileByName.get(key).stats
-        }));
-        if (unassignedProfiles.length === 1) {
-          const key = unassignedProfiles[0];
-          modelBreakdown.push({
-            name:profileByName.get(key).modelName,
-            count:remaining,
-            stats:profileByName.get(key).stats
-          });
-        }
+        // Preserve the model row order used by ALN's characteristic table.
+        // Explicit .figs counts override the arithmetic remainder for that
+        // model type; the sole unassigned profile receives the remainder.
+        modelBreakdown = statsProfiles.flatMap(profile => {
+          const key = modelKey(profile.modelName);
+          const count = explicitCounts.get(key) ||
+            (unassignedProfiles.length === 1 && unassignedProfiles[0] === key ? remaining : 0);
+          return count > 0 ? [{
+            name:profile.modelName,
+            count,
+            stats:profile.stats
+          }] : [];
+        });
       } else {
         modelCompositionKnown = false;
       }
