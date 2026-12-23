@@ -22,11 +22,37 @@
         <label for="aln-url">Lien de ta liste ALN 40K</label>
         <div class="url-row">
           <input id="aln-url" type="url" placeholder="https://40k.armylistnetwork.com/liste-..." required>
-          <button id="preview-btn" type="submit">Analyser la liste <span>↗</span></button>
+          <button id="preview-btn" type="submit">Analyser et associer <span>↗</span></button>
         </div>
         <p class="hint">Le lien doit être public et accessible sans connexion.</p>
+        <p class="hint">Le mode catalogue ci-dessous prend désormais en charge le chargement automatique des factions. Le parcours classique reste disponible pour les anciennes conversions.</p>
       </form>
       <div id="error" class="error" role="alert" hidden></div>
+      <section class="catalogue-panel" aria-labelledby="catalogue-title">
+        <div class="catalogue-heading">
+          <div>
+            <div class="eyebrow">MODE UNIVERSEL · BÊTA</div>
+            <h2 id="catalogue-title">Catalogue de faction automatique</h2>
+          </div>
+          <span class="beta-tag">EXPÉRIMENTAL</span>
+        </div>
+        <p class="catalogue-intro">Sans fichier ZIP, ArmyBridge détecte la faction de ta liste ALN et charge automatiquement son catalogue BattleScribe 11e édition depuis la source communautaire 40kdc-data. Tu peux aussi fournir ton propre pack ZIP pour remplacer cette source.</p>
+        <p class="hint"><strong>Plan de développement :</strong> la couverture de toutes les factions sera terminée avant les essais finaux dans YellowScribe et Tabletop Simulator.</p>
+        <label for="catalogue-file">Pack de catalogue personnalisé (.zip, facultatif)</label>
+        <input id="catalogue-file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+        <label for="catalogue-config">Correspondances manuelles (facultatif, JSON)</label>
+        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"faction":"Death Guard","unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
+        <p class="hint">Utilise « faction » uniquement si la détection ALN est ambiguë ; les autres correspondances servent aux noms français ou aux compositions particulières. Les équipements ambigus ou non reconnus bloquent l’export.</p>
+        <div class="catalogue-actions">
+          <button id="catalogue-inspect-btn" type="button" class="button-secondary">Inspecter le pack ZIP</button>
+          <button id="catalogue-preview-btn" type="button" class="button-secondary">Relancer l’analyse avec ces réglages</button>
+          <button id="catalogue-download-btn" type="button" disabled>Télécharger le .rosz</button>
+        </div>
+        <div id="catalogue-error" class="error" role="alert" hidden></div>
+        <div id="catalogue-summary" class="catalogue-summary" hidden></div>
+        <div id="catalogue-report" class="catalogue-report" hidden></div>
+        <p class="disclaimer">Les catalogues communautaires 40kdc-data sont publiés sous licence CC BY 4.0 et sont attribués à Alpaca Software et aux contributeurs 40kdc, puis adaptés par ArmyBridge. ArmyBridge est un outil indépendant et non officiel. Les essais finaux dans YellowScribe et Tabletop Simulator auront lieu après la couverture de toutes les factions.</p>
+      </section>
     </section>
     <section id="results" class="results" hidden>
       <div class="results-head">

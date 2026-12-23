@@ -30,7 +30,7 @@ function renderProfile(profile, gameSystem) {
     '" from="entry"><characteristics>' + characteristics + '</characteristics></profile>';
 }
 
-function renderAbilityName(name, gameSystem) {
+function renderAbilityName(name, gameSystem, description = "Description complète non fournie par la page ALN.") {
   const definition = gameSystem?.profileTypes?.Abilities;
   const typeId = definition?.id;
   const descriptionId = definition?.characteristics?.Description;
@@ -39,7 +39,7 @@ function renderAbilityName(name, gameSystem) {
   }
   return '<profile id="' + uid() + '" name="' + esc(name) + '" hidden="false" typeId="' +
     esc(typeId) + '" typeName="Abilities" from="entry"><characteristics><characteristic name="Description" typeId="' +
-    esc(descriptionId) + '">Description complète non fournie par la page ALN.</characteristic></characteristics></profile>';
+    esc(descriptionId) + '">' + esc(description) + '</characteristic></characteristics></profile>';
 }
 
 
@@ -141,6 +141,13 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   const points = alnUnit.points;
   const categories = renderCategories(entry.categoryLinks || [], alnUnit.isWarlord, gameSystem);
   const abilityProfiles = (alnUnit.abilities || []).map(name => renderAbilityName(name,gameSystem)).join("");
+  const enhancementProfiles = (loadout.unresolvedEnhancements || []).map(name =>
+    renderAbilityName(
+      "Optimisation ALN : " + name,
+      gameSystem,
+      "Conservée depuis ALN comme note : cette optimisation n'est pas disponible comme sélection dans le catalogue BattleScribe utilisé par ArmyBridge."
+    )
+  ).join("");
   const profileXml = (entry.profiles || []).map(profile => renderProfile(profile,gameSystem)).join("");
   const costs = renderCost(costType,points);
 
@@ -163,12 +170,20 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
     });
     const withAbilities = modelXml.replace(
       "</profiles>",
-      abilityProfiles + "</profiles>"
+      abilityProfiles + enhancementProfiles + "</profiles>"
     );
-    return withAbilities.replace(
-      "</selection>",
-      (categories ? "<categories>" + categories + "</categories>" : "") + costs + "</selection>"
-    );
+    // The model selection can contain nested equipment selections. A plain
+    // replace("</selection>", ...) would insert unit categories and costs into
+    // the first nested weapon selection. YellowScribe expects them on the
+    // top-level model/unit selection, so insert before its final closing tag.
+    const closingTagIndex = withAbilities.lastIndexOf("</selection>");
+    if (closingTagIndex < 0) {
+      throw new Error("Serialized top-level model selection is missing its closing tag.");
+    }
+    const modelCategoriesAndCosts =
+      (categories ? "<categories>" + categories + "</categories>" : "") + costs;
+    return withAbilities.slice(0,closingTagIndex) +
+      modelCategoriesAndCosts + withAbilities.slice(closingTagIndex);
   }
   if (entry.type !== "unit") {
     throw new Error("Unsupported catalogue entry type for " + entry.name + ": " + entry.type);
@@ -192,7 +207,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   }).join("");
   return '<selection id="' + uid() + '" name="' + esc(entry.name) + '" entryId="' +
     esc(resolvedEntry.entryId) + '" number="1" type="unit" from="entry"><profiles>' +
-    profileXml + abilityProfiles + '</profiles>' +
+    profileXml + abilityProfiles + enhancementProfiles + '</profiles>' +
     (categories ? '<categories>' + categories + '</categories>' : "") +
     '<selections>' + modelSelections + '</selections>' + costs + '</selection>';
 }

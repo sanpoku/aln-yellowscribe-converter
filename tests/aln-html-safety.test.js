@@ -1,0 +1,46 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { assertSafeAlnHtml } = require("../aln-html-safety");
+
+test("ALN HTML safety accepts ordinary markup and void elements", () => {
+  const result = assertSafeAlnHtml(
+    '<html><body><h1>List</h1><img src="x"><br><div><span>Unit</span></div></body></html>'
+  );
+  assert.equal(result.maximumDepth,4);
+  assert.ok(result.elements > 0);
+});
+
+test("ALN HTML safety ignores comments and raw-text tag-like strings", () => {
+  const result = assertSafeAlnHtml(
+    '<html><!-- <div><div> --><script>const text = "<b>".repeat(5000);</script>' +
+    '<style>.x::after { content: "<i>"; }</style><body><p>safe</p></body></html>'
+  );
+  assert.equal(result.maximumDepth,3);
+});
+
+test("ALN HTML safety rejects excessive nesting before Cheerio traversal", () => {
+  const html = "<div>".repeat(129) + "x" + "</div>".repeat(129);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop profondément imbriquée/
+  );
+});
+
+test("ALN HTML safety rejects excessively wide documents before Cheerio traversal", () => {
+  const html = "<span></span>".repeat(10_001);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop d'éléments HTML/
+  );
+});
+
+test("ALN HTML safety allows callers to supply stricter bounds", () => {
+  assert.throws(
+    () => assertSafeAlnHtml("<div><span></span></div>",{maxDepth:1}),
+    /trop profondément imbriquée/
+  );
+  assert.throws(
+    () => assertSafeAlnHtml("<div></div><div></div>",{maxElements:1}),
+    /trop d'éléments HTML/
+  );
+});

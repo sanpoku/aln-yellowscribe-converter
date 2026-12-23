@@ -1,0 +1,33 @@
+name: Faction catalogue audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/audit-factions.yml"
+      - "catalogue-source.js"
+      - "catalogue-pack-archive.js"
+      - "catalogue-xml.js"
+      - "catalogue-resolver.js"
+      - "catalogue-pipeline.js"
+      - "scripts/audit-faction-catalogues.js"
+      - "package.json"
+      - "tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Audit all faction catalogues
+        run: npm run audit:factions

@@ -476,7 +476,7 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
   }).join("");
   const parsed = extractAlnListJson('<html><head><title>Aeldari : Aldari aln par Amalia</title></head><body>' + cardsHtml + '</body></html>');
 
-  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.faction, "Aeldari");
   assert.equal(parsed.units.length, 7);
   assert.equal(parsed.points, 805);
   assert.equal(parsed.units.reduce((sum, item) => sum + item.models, 0), 31);
@@ -1505,4 +1505,438 @@ test("ALN equipment profile aliases bridge different singular/plural French labe
   });
   assert.equal(loadout.ready,true);
   assert.deepEqual(loadout.models[0].selectedOptionCounts,{"unit::marine::knives":9});
+});
+
+
+test("Deathshroud ALN card separates the Champion and preserves the double-gauntlet loadout", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Terminators du Linceul (3)</span></div>
+        <div class="cout">160</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>7</td><td>2+/4++</td><td>4</td><td>6+</td><td>1</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Gantelet Gicle-peste</td><td>12</td><td>D6</td><td>N/A</td><td>3</td><td>0</td><td>1</td><td>Anti-Infanterie 4+, Torrent</td></tr>
+            <tr class="line"><td class="libelle">Faucheuse d'Hommes - Frappe</td><td>Mêlée</td><td>4</td><td>2+</td><td>8</td><td>-2</td><td>2</td><td>Touches Fatales</td></tr>
+            <tr class="line"><td class="libelle">Faucheuse d'Hommes - Balayage</td><td>Mêlée</td><td>8</td><td>3+</td><td>4</td><td>-1</td><td>1</td><td>Touches Fatales</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Gantelet Gicle-peste (2), Faucheuse d'Hommes (2)<br/>
+          <i>Aptitudes</i> : Garde Silencieuse, La Mort Approche, Bienfait de Nurgle (Aura), Frappe en Profondeur<br/>
+          <i>Mots-clés</i> : Chaos, Infanterie, Nurgle, Terminator, Terminators du Linceul<br/>
+          <i>Mots-clés de faction</i> : Death Guard
+          <div class="figs">
+            <span class="libelle">Champion du Linceul</span>
+            <i>Equipement</i> : Gantelet Gicle-peste, Gantelet Gicle-peste supplémentaire, Faucheuse d'Hommes, Icône du Désespoir (Aura)
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name,"Terminators du Linceul");
+  assert.equal(unit.models,3);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Champion du Linceul",1],
+    ["Terminators du Linceul",2]
+  ]);
+  assert.deepEqual(unit.equipmentItems,[
+    {name:"Gantelet Gicle-peste",count:2},
+    {name:"Faucheuse d'Hommes",count:2}
+  ]);
+  assert.deepEqual(unit.modelEquipment[0],{
+    modelName:"Champion du Linceul",
+    equipment:"Gantelet Gicle-peste, Gantelet Gicle-peste supplémentaire, Faucheuse d'Hommes, Icône du Désespoir (Aura)",
+    items:[
+      {name:"Gantelet Gicle-peste",count:1},
+      {name:"Gantelet Gicle-peste supplémentaire",count:1},
+      {name:"Faucheuse d'Hommes",count:1},
+      {name:"Icône du Désespoir (Aura)",count:1}
+    ]
+  });
+});
+
+test("ALN parser splits multiple named model equipment blocks inside one figs container", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Exo-armures Broadside (3)</span></div>
+        <div class="cout">255</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>2+</td><td>4</td><td>7+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Fusil-rail lourd</td><td>60</td><td>2</td><td>4+</td><td>12</td><td>-4</td><td>D6+1</td><td>Lourd</td></tr>
+            <tr class="line"><td class="libelle">Fusil à plasma froid jumelé</td><td>18</td><td>1</td><td>4+</td><td>8</td><td>-3</td><td>3</td><td>Jumelé</td></tr>
+            <tr class="line"><td class="libelle">Missile Seeker</td><td>48</td><td>1</td><td>4+</td><td>14</td><td>-3</td><td>D6+1</td><td>Usage unique</td></tr>
+            <tr class="line"><td class="libelle">Masse écrasante</td><td>Mêlée</td><td>3</td><td>5+</td><td>6</td><td>0</td><td>1</td><td></td></tr>
+            <tr class="line"><td class="libelle">Drone Lance-Missiles</td><td>30</td><td>2</td><td>5+</td><td>7</td><td>-1</td><td>2</td><td></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Fusil-rail lourd (3), Fusil à plasma froid jumelé (3), Missile Seeker (3), Masse écrasante (3), Drone Lance-Missiles (3)
+          <br/><i>Aptitudes</i> : Blindage Avancé
+          <br/><i>Mots-clés de faction</i> : T'au Empire
+          <div class="figs">
+            <span class="libelle">1ère Shas'ui Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker, Masse écrasante, Drone Lance-Missiles (2)
+            <span class="libelle">Shas'vre Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker, Masse écrasante, Drone Lance-Missiles
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length, 1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name, "Exo-armures Broadside");
+  assert.equal(unit.models, 3);
+  assert.deepEqual(unit.modelEquipment.map(item => item.modelName), [
+    "1ère Shas'ui Broadside",
+    "Shas'vre Broadside"
+  ]);
+  assert.deepEqual(unit.modelEquipment.map(item => item.items), [
+    [
+      {name:"Fusil-rail lourd",count:1},
+      {name:"Fusil à plasma froid jumelé",count:1},
+      {name:"Missile Seeker",count:1},
+      {name:"Masse écrasante",count:1},
+      {name:"Drone Lance-Missiles",count:2}
+    ],
+    [
+      {name:"Fusil-rail lourd",count:1},
+      {name:"Fusil à plasma froid jumelé",count:1},
+      {name:"Missile Seeker",count:1},
+      {name:"Masse écrasante",count:1},
+      {name:"Drone Lance-Missiles",count:1}
+    ]
+  ]);
+  assert.deepEqual(unit.modelBreakdown.map(model => [model.name,model.count]), [
+    ["1ère Shas'ui Broadside",1],
+    ["Shas'vre Broadside",1],
+    ["Exo-armures Broadside",1]
+  ]);
+});
+
+
+test("ALN parser refuses to merge multiple unlabelled model equipment blocks", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Escouade test (2)</span></div>
+        <div class="cout">100</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr><td>6</td><td>4</td><td>3+</td><td>2</td><td>7+</td><td>1</td><td></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Arme A, Arme B
+          <div class="figs">Modèle A Equipement : Arme A Modèle B Equipement : Arme B</div>
+          <i>Mots-clés de faction</i> : T'au Empire
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  assert.equal(parsed.units[0].modelEquipment.length,1);
+  assert.equal(parsed.units[0].modelEquipment[0].modelName,"");
+  assert.deepEqual(parsed.units[0].modelEquipment[0].items,[]);
+});
+
+test("real-shaped Aeldari platform card preserves the 10+1 model split and platform-owned equipment", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Gardiens de Choc (10 + 1)</span></div>
+        <div class="cout">100</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>7</td><td>3</td><td>4+</td><td>1</td><td>7+</td><td>2</td><td class="libelle">Gardiens de Choc</td></tr>
+            <tr class="line"><td>7</td><td>3</td><td>4+</td><td>2</td><td>7+</td><td>0</td><td class="libelle">Plateforme écailles de serpent</td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Pistolet shuriken</td><td>12</td><td>1</td><td>3+</td><td>4</td><td>-1</td><td>1</td><td>Assaut, Pistolet</td></tr>
+            <tr class="line"><td class="libelle">Bouclier Serpent</td><td>12</td><td>1</td><td>3+</td><td>8</td><td>-2</td><td>2</td><td></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Pistolet shuriken (6), Fusil à fusion de Gardien (2), Lance-flammes (2), Arme de mélée de Gardien (8), Épée énergétique (2)
+          <br/><i>Aptitudes</i> : Lames de Choc, Plateforme Asservie, Transe Guerrière
+          <br/><i>Mots-clés</i> : Aeldari, Explosifs, Gardiens, Gardiens de Choc, Infanterie, Ligne
+          <br/><i>Mots-clés de faction</i> : Asuryani
+          <div class="figs">
+            <span class="libelle">+ Plateforme écailles de serpent</span>
+            <i>Equipement</i> : Bouclier Serpent
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Asuryani");
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name,"Gardiens de Choc");
+  assert.deepEqual(unit.modelCounts,[10,1]);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Gardiens de Choc",10],
+    ["Plateforme écailles de serpent",1]
+  ]);
+  assert.deepEqual(unit.modelEquipment,[{
+    modelName:"Plateforme écailles de serpent",
+    equipment:"Bouclier Serpent",
+    items:[{name:"Bouclier Serpent",count:1}]
+  }]);
+});
+
+
+test("real-shaped T'au Broadside card splits named Shas'ui and Shas'vre equipment from the remaining model", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Exo-armures Broadside (3)</span></div>
+        <div class="cout">255</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Fusil-rail lourd</td><td>60</td><td>2</td><td>4+</td><td>12</td><td>-4</td><td>D6+1</td><td>Lourd</td></tr>
+            <tr class="line"><td class="libelle">Fusil à plasma froid jumelé</td><td>18</td><td>1</td><td>4+</td><td>8</td><td>-3</td><td>3</td><td>Jumelé</td></tr>
+            <tr class="line"><td class="libelle">Missile Seeker</td><td>48</td><td>1</td><td>4+</td><td>14</td><td>-3</td><td>D6+1</td><td>Usage unique</td></tr>
+            <tr class="line"><td class="libelle">Masse écrasante</td><td>Mêlée</td><td>3</td><td>5+</td><td>6</td><td>0</td><td>1</td><td></td></tr>
+            <tr class="line"><td class="libelle">Drone Lance-Missiles</td><td>30</td><td>2</td><td>5+</td><td>7</td><td>-1</td><td>2</td><td></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Aptitudes</i> : Blindage Avancé, Pour le Bien Suprême
+          <br/><i>Mots-clés</i> : Broadside, Exo-Armure, Marcheur, Véhicule
+          <br/><i>Mots-clés de faction</i> : T'au Empire
+          <div class="figs">
+            <span class="libelle">1ère Shas'ui Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker, Masse écrasante, Drone Lance-Missiles (2)
+            <span class="libelle">Shas'vre Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker, Masse écrasante, Drone Lance-Missiles
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"T'au Empire");
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name,"Exo-armures Broadside");
+  assert.equal(unit.models,3);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["1ère Shas'ui Broadside",1],
+    ["Shas'vre Broadside",1],
+    ["Exo-armures Broadside",1]
+  ]);
+  assert.deepEqual(unit.modelEquipment.map(item=>item.modelName),[
+    "1ère Shas'ui Broadside",
+    "Shas'vre Broadside"
+  ]);
+  assert.equal(unit.modelEquipment[0].items.find(item=>item.name==="Drone Lance-Missiles").count,2);
+  assert.equal(unit.modelEquipment[1].items.find(item=>item.name==="Drone Lance-Missiles").count,1);
+});
+
+test("ALN parser counts repeated same-name model instances in mixed Votann squads", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Maître-Fer Brôkhyr (5)</span></div>
+        <div class="cout">75</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>4</td><td>7+</td><td>1</td><td class="libelle">Maître-Fer Brôkhyr</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>2</td><td>7+</td><td>1</td><td class="libelle">Assistant Cognat de Fer</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>1</td><td>7+</td><td>1</td><td class="libelle">E-COG</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Tromblon à gravitons, Marteau à gravitons
+          <br/><i>Aptitudes</i> : Expert du Corroyage, Soutien de la Guilde Brôkhyr
+          <br/><i>Mots-clés de faction</i> : Ligues de Votann
+          <div class="figs">
+            <span class="libelle">Assistant Cognat de Fer</span>
+            <i>Equipement</i> : Découpeuse à faisceau laser, Arme de corps à corps
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Bras manipulateurs
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Chalumeau à plasma
+            <span class="libelle">E-COG</span>
+            <i>Equipement</i> : Pistolet bolter modèle Autoch, Arme de corps à corps
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Ligues de Votann");
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.models,5);
+  assert.equal(unit.modelCompositionKnown,true);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Maître-Fer Brôkhyr",1],
+    ["Assistant Cognat de Fer",1],
+    ["E-COG",3]
+  ]);
+  assert.deepEqual(unit.modelBreakdown.map(model=>model.stats.W),["4","2","1"]);
+  assert.deepEqual(unit.modelEquipment.map(item=>item.modelName),[
+    "Assistant Cognat de Fer","E-COG","E-COG","E-COG"
+  ]);
+  assert.deepEqual(unit.modelEquipment.map(item=>item.items.map(equipment=>equipment.name)),[
+    ["Découpeuse à faisceau laser","Arme de corps à corps"],
+    ["Bras manipulateurs"],
+    ["Chalumeau à plasma"],
+    ["Pistolet bolter modèle Autoch","Arme de corps à corps"]
+  ]);
+});
+
+
+test("ALN parser marks mixed model composition unknown when multiple profile types lack count evidence", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Escouade mixte (5)</span></div>
+        <div class="cout">100</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>4</td><td>7+</td><td>1</td><td class="libelle">Modèle A</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>2</td><td>7+</td><td>1</td><td class="libelle">Modèle B</td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>4+</td><td>1</td><td>7+</td><td>1</td><td class="libelle">Modèle C</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Arme A, Arme B
+          <br/><i>Mots-clés de faction</i> : Faction test
+          <div class="figs">
+            <span class="libelle">Modèle B</span>
+            <i>Equipement</i> : Arme B
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  assert.equal(parsed.units[0].modelCompositionKnown,false);
+  assert.deepEqual(parsed.units[0].modelBreakdown,[]);
+});
+
+
+test("current-shaped Aeldari cards preserve the named Corsair Felarch and attached Yriel leader", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <div class="card">
+        <p class="nom">Corsaires Néantari (10)</p><p class="cout">110</p>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>7</td><td>3</td><td>4+</td><td>1</td><td>7+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Disloqueur</td><td>18</td><td>1</td><td>3+</td><td>8</td><td>-4</td><td>D6+1</td><td>Assaut</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Pistolet shuriken (7), Disloqueur, Lacérateur
+          <br/><i>Aptitudes</i> : Écumeurs de l'Espace, Transe Guerrière
+          <br/><i>Mots-clés</i> : Aeldari, Anhrathe, Corsaires Néantari, Infanterie
+          <br/><i>Mots-clés de faction</i> : Asuryani
+          <div class="figs">
+            <span class="libelle">Felarque Néantari</span>
+            <i>Equipement</i> : Neuro-disrupteur, Arme de corps à corps, Épée énergétique, Bouclier de brume
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="nom">Meneur : Prince Yriel</p><p class="cout">105</p>
+        <div class="options">
+          <i>Equipement</i> : Œil de la Colère, Pistolet shuriken, Lance du Crépuscule
+          <br/><i>Aptitudes</i> : Commandant Stratégique, Héros Pirate, Meneur
+          <br/><i>Mots-clés</i> : Aeldari, Anhrathe, Héros Épique, Infanterie, Personnage
+          <br/><i>Mots-clés de faction</i> : Asuryani
+        </div>
+      </div>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Asuryani");
+  assert.equal(parsed.units.length,2);
+  assert.equal(parsed.points,215);
+  assert.equal(parsed.units[0].modelCompositionKnown,true);
+  assert.deepEqual(parsed.units[0].modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Felarque Néantari",1],
+    ["Corsaires Néantari",9]
+  ]);
+  assert.deepEqual(parsed.units[0].modelEquipment[0].items.map(item=>item.name),[
+    "Neuro-disrupteur","Arme de corps à corps","Épée énergétique","Bouclier de brume"
+  ]);
+  assert.equal(parsed.units[1].name,"Prince Yriel");
+  assert.equal(parsed.units[1].sourceName,"Meneur : Prince Yriel");
+  assert.equal(parsed.units[1].isLeader,true);
+  assert.equal(parsed.units[1].roleLabel,"Meneur");
+});
+
+test("current-shaped T'au Broadside cards normalize typographic apostrophes in named model equipment", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <div class="card">
+        <div class="nom"><span class="escouade">Exo-armures Broadside (3)</span></div>
+        <div class="cout">255</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>5</td><td>2+</td><td>8</td><td>7+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Aptitudes</i> : Blindage Avancé, Pour le Bien Suprême
+          <br/><i>Mots-clés</i> : Broadside, Exo-Armure, Marcheur, Véhicule
+          <br/><i>Mots-clés de faction</i> : T'au Empire
+          <div class="figs">
+            <span class="libelle"> 1ère Shas’ui Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker
+            <span class="libelle"> Shas’vre Broadside</span>
+            <i>Equipement</i> : Fusil-rail lourd, Fusil à plasma froid jumelé, Missile Seeker, Masse écrasante
+          </div>
+        </div>
+      </div>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"T'au Empire");
+  assert.equal(parsed.units.length,1);
+  assert.equal(parsed.units[0].modelCompositionKnown,true);
+  assert.deepEqual(parsed.units[0].modelBreakdown.map(model=>[model.name,model.count]),[
+    ["1ère Shas’ui Broadside",1],
+    ["Shas’vre Broadside",1],
+    ["Exo-armures Broadside",1]
+  ]);
+  assert.equal(parsed.units[0].modelEquipment[0].modelName,"1ère Shas’ui Broadside");
+  assert.equal(parsed.units[0].modelEquipment[1].modelName,"Shas’vre Broadside");
+  assert.deepEqual(parsed.units[0].modelEquipment[1].items.map(item=>item.name),[
+    "Fusil-rail lourd","Fusil à plasma froid jumelé","Missile Seeker","Masse écrasante"
+  ]);
 });

@@ -75,9 +75,22 @@ function parseEntryLink(node, $) {
   };
   const amount = numberAttr($link, "defaultAmount");
   if (amount !== undefined) link.defaultAmount = amount;
+  link.constraints = parseConstraints($link, $);
   return link;
 }
 
+
+function parseCatalogueLink(node, $) {
+  const $link = $(node);
+  return {
+    id: attr($link, "id"),
+    name: attr($link, "name"),
+    targetId: attr($link, "targetId"),
+    type: attr($link, "type") || "catalogue",
+    importRootEntries: attr($link, "importRootEntries") === "true",
+    importChildEntries: attr($link, "importChildEntries") === "true"
+  };
+}
 
 function parseCategoryLink(node, $) {
   const $link = $(node);
@@ -86,6 +99,16 @@ function parseCategoryLink(node, $) {
     name:attr($link,"name"),
     targetId:attr($link,"targetId"),
     primary:attr($link,"primary") === "true"
+  };
+}
+
+function parseCatalogueCategoryEntry(node, $) {
+  const $category = $(node);
+  return {
+    id: attr($category, "id"),
+    name: attr($category, "name"),
+    hidden: attr($category, "hidden") === "true",
+    constraints: parseConstraints($category, $)
   };
 }
 
@@ -144,6 +167,8 @@ function parseCatalogueXml(xml) {
     gameSystemId: attr($catalogue, "gameSystemId"),
     gameSystemRevision: attr($catalogue, "gameSystemRevision"),
     library: attr($catalogue, "library") === "true",
+    categoryEntries: parseCollection($catalogue, "categoryEntries", "categoryEntry", parseCatalogueCategoryEntry, $),
+    catalogueLinks: parseCollection($catalogue, "catalogueLinks", "catalogueLink", parseCatalogueLink, $),
     entryLinks: parseCollection($catalogue, "entryLinks", "entryLink", parseEntryLink, $),
     selectionEntries: parseCollection($catalogue, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($catalogue, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
@@ -224,30 +249,68 @@ function parseGameSystemXml(xml) {
   return result;
 }
 
-function parseCataloguePack({ rootXml, libraryXmls = [], gameSystemXml = null } = {}) {
+function parseCataloguePack({
+  rootXml,
+  libraryXmls = [],
+  supplementalCatalogueXmls = [],
+  gameSystemXml = null
+} = {}) {
   const rootCatalogue = parseCatalogueXml(rootXml);
   if (rootCatalogue.library) throw new Error("The root catalogue file must not be marked as a library.");
   if (!Array.isArray(libraryXmls)) throw new Error("Catalogue libraries must be supplied as an array of XML strings.");
-  const catalogues = libraryXmls.map(parseCatalogueXml);
-  for (const catalogue of catalogues) {
+  if (!Array.isArray(supplementalCatalogueXmls)) {
+    throw new Error("Supplemental catalogues must be supplied as an array of XML strings.");
+  }
+
+  const libraries = libraryXmls.map(parseCatalogueXml);
+  for (const catalogue of libraries) {
     if (!catalogue.library) {
-      throw new Error("Every additional catalogue in a pack must be marked as a library.");
+      throw new Error("Every catalogue in the library collection must be marked as a library.");
     }
     if (catalogue.gameSystemId !== rootCatalogue.gameSystemId) {
       throw new Error("Catalogue pack contains files from different game systems.");
     }
   }
+
+  // Some faction catalogues (notably Space Marine chapters) link into another
+  // non-library faction catalogue. Keep those linked catalogues as read-only
+  // dependencies instead of forcing them to masquerade as libraries.
+  const supplementalCatalogues = supplementalCatalogueXmls.map(parseCatalogueXml);
+  for (const catalogue of supplementalCatalogues) {
+    if (catalogue.gameSystemId !== rootCatalogue.gameSystemId) {
+      throw new Error("Supplemental catalogue belongs to a different game system.");
+    }
+  }
+
   const gameSystem = gameSystemXml ? parseGameSystemXml(gameSystemXml) : null;
   if (gameSystem && gameSystem.id !== rootCatalogue.gameSystemId) {
     throw new Error("Game-system file does not match the catalogue pack's game-system ID.");
   }
+
+  // BattleScribe category definitions may live in the game-system file or in
+  // a faction/library catalogue. Merge the full pack so links to catalogue-
+  // scoped categories are validated just like game-system categories.
+  const categoryEntryById = new Map();
+  const allCategoryEntries = [
+    ...(gameSystem?.categoryEntries || []),
+    ...[rootCatalogue, ...libraries, ...supplementalCatalogues]
+      .flatMap(catalogue => catalogue.categoryEntries || [])
+  ];
+  for (const category of allCategoryEntries) {
+    if (category?.id && !categoryEntryById.has(category.id)) {
+      categoryEntryById.set(category.id, category);
+    }
+  }
+
   return {
     rootCatalogue,
-    catalogues,
+    catalogues: [...libraries, ...supplementalCatalogues],
+    libraryCatalogues: libraries,
+    supplementalCatalogues,
     gameSystem,
     forceEntries:gameSystem?.forceEntries || [],
     costTypes:gameSystem?.costTypes || [],
-    categoryEntries:gameSystem?.categoryEntries || [],
+    categoryEntries: [...categoryEntryById.values()],
     gameSystemId: rootCatalogue.gameSystemId,
     gameSystemRevision: rootCatalogue.gameSystemRevision
   };

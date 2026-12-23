@@ -34,24 +34,30 @@ function linkedGroupPath(parent, group) {
   return `${prefix}::${group.id}`;
 }
 
-function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = []) {
+function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = [], entryIndex = null) {
   const groupPath = linkedGroupPath(parent,group);
   const groupNamePath = [...parentGroupNames,group.name || ""].filter(Boolean).join("::");
   const options = [];
   for (const option of group.selectionEntries || []) {
     const links = option.entryLinks || [];
     if (links.length) {
-      options.push(...links.map(link => ({
+      options.push(...links.map(link => {
+        const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+        return {
         name:link.name || option.name,
         entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
         entryGroupId:groupPath,
         from:"group",
         group:groupNamePath,
+        parentOptionName:option.name,
+        parentOptionId:option.id,
+        linkConstraints:link.constraints || [],
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
-        type:findCatalogueEntry(catalogues,link.targetId)?.type || option.type || "upgrade",
-        profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
-        constraints:[...(option.constraints || []), ...(findCatalogueEntry(catalogues,link.targetId)?.constraints || [])]
-      })));
+        type:target?.type || option.type || "upgrade",
+        profiles:target?.profiles || link.profiles || option.profiles || [],
+        constraints:[...(option.constraints || []), ...(target?.constraints || [])]
+      };
+      }));
     } else {
       options.push({
         name:option.name,
@@ -59,6 +65,8 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         entryGroupId:groupPath,
         from:"group",
         group:groupNamePath,
+        parentOptionName:option.name,
+        parentOptionId:option.id,
         number:option.defaultAmount ?? 1,
         type:option.type || "upgrade",
         profiles:option.profiles || [],
@@ -68,35 +76,39 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
   }
   for (const link of group.entryLinks || []) {
     if (link.type === "selectionEntryGroup") continue;
+    const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
     options.push({
       name:link.name,
       entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
       entryGroupId:groupPath,
       from:"group",
       group:groupNamePath,
+      parentOptionName:link.name,
+      parentOptionId:link.id,
+      linkConstraints:link.constraints || [],
       number:link.defaultAmount ?? 1,
-      type:findCatalogueEntry(catalogues,link.targetId)?.type || "upgrade",
-      profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || [],
-      constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
+      type:target?.type || "upgrade",
+      profiles:target?.profiles || link.profiles || [],
+      constraints:target?.constraints || []
     });
   }
   return options;
 }
 
-function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = []) {
+function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = [], entryIndex = null) {
   return (groups || []).map(group => {
     const groupPath = linkedGroupPath(parent, group);
     const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
     return {
       ...group,
       entryGroupId: groupPath,
-      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames),
-      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames)
+      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames, entryIndex),
+      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames, entryIndex)
     };
   });
 }
 
-function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
+function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = null) {
   const rootPath = parentPath(rootLink);
   const resolveModel = (entry, path, groupInfo = null) => ({
     name: entry.name,
@@ -105,7 +117,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
     constraints:entry.constraints || [],
-    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues),
+    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues, [], entryIndex),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
         name: option.name,
@@ -116,15 +128,18 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
         profiles: option.profiles || [],
         constraints:option.constraints || []
       })),
-      ...(entry.entryLinks || []).map(link => ({
+      ...(entry.entryLinks || []).map(link => {
+        const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+        return {
         name: link.name,
         entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
         from: "entry",
         number: link.defaultAmount ?? 1,
-        type: findCatalogueEntry(catalogues, link.targetId)?.type || "upgrade",
-        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || [],
-        constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
-      }))
+        type: target?.type || "upgrade",
+        profiles: target?.profiles || link.profiles || [],
+        constraints:target?.constraints || []
+      };
+      })
     ]
   });
 
@@ -174,6 +189,19 @@ function normalizeCatalogueName(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+function lookupAlias(aliases, sourceName) {
+  const record = aliases && typeof aliases === "object" && !Array.isArray(aliases) ? aliases : {};
+  if (Object.prototype.hasOwnProperty.call(record, sourceName)) return record[sourceName];
+  const key = normalizeCatalogueName(sourceName);
+  if (!key) return undefined;
+  const matches = Object.entries(record).filter(([alias]) => normalizeCatalogueName(alias) === key);
+  const targets = new Set(matches.map(([, value]) => normalizeCatalogueName(value)));
+  if (targets.size > 1) {
+    throw new Error('Ambiguous alias configuration for "' + sourceName + '". Multiple normalized aliases point to different catalogue entries.');
+  }
+  return matches.length ? matches[0][1] : undefined;
 }
 
 /**
@@ -233,45 +261,189 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     unmatched: [],
     ambiguous: []
   };
+
+  // Several ALN labels can describe the same catalogue item (for example a
+  // gauntlet plus an "additional gauntlet"). Aggregate their quantities before
+  // resolving a catalogue choice, but retain each source line for the report.
+  const requestedByTarget = new Map();
   for (const item of requestedItems || []) {
     const sourceName = String(item?.name || "").trim();
     if (!sourceName) continue;
-    const alias = aliases[sourceName] || sourceName;
+    const alias = lookupAlias(aliases, sourceName) || sourceName;
     const target = normalizeCatalogueName(alias);
-    let candidates = available.filter(option =>
-      normalizeCatalogueName(option.name) === target
-    );
-    const profileKey = normalizeCatalogueName(sourceName);
-    const alnWeapon = equipmentProfilesByName[profileKey] ||
-      equipmentProfilesByName[sourceName] ||
-      null;
-    if (alnWeapon && candidates.length !== 1) {
-      const profileCandidates = available.filter(option =>
-        (option.profiles || []).some(profile => weaponProfileMatches(alnWeapon,profile))
-      );
-      if (profileCandidates.length) candidates = profileCandidates;
-    }
-    if (candidates.length === 1) {
-      const count = item.count === undefined ? 1 : Number(item.count);
-      if (!Number.isInteger(count) || count < 1) {
-        result.unmatched.push(sourceName);
-        continue;
-      }
-      const entryId = candidates[0].entryId;
-      result.matches.push({ sourceName, option:candidates[0], count });
-      if (!result.selectedOptionIds.includes(entryId)) {
-        result.selectedOptionIds.push(entryId);
-      }
-      result.selectedOptionCounts[entryId] = (result.selectedOptionCounts[entryId] || 0) + count;
-    } else if (candidates.length > 1) {
-      result.ambiguous.push({
-        sourceName,
-        candidateEntryIds: candidates.map(option => option.entryId)
-      });
-    } else {
+    const count = item.count === undefined ? 1 : Number(item.count);
+    const constraintCount = item.constraintCount === undefined
+      ? count
+      : Number(item.constraintCount);
+    if (!Number.isInteger(count) || count < 1 ||
+        !Number.isInteger(constraintCount) || constraintCount < 1) {
       result.unmatched.push(sourceName);
+      continue;
+    }
+    const current = requestedByTarget.get(target) || {
+      target,
+      count: 0,
+      constraintCount: 0,
+      items: [],
+      candidates: []
+    };
+    current.count += count;
+    current.constraintCount += constraintCount;
+    current.items.push({ item, sourceName });
+    requestedByTarget.set(target,current);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    let candidates = available.filter(option =>
+      normalizeCatalogueName(option.name) === request.target
+    );
+
+    if (candidates.length !== 1) {
+      const profileKeys = request.items.map(({sourceName}) =>
+        normalizeCatalogueName(sourceName)
+      );
+      const alnWeapons = profileKeys.flatMap(key => {
+        const mapped = equipmentProfilesByName[key] || equipmentProfilesByName[key.trim()];
+        return Array.isArray(mapped) ? mapped : (mapped ? [mapped] : []);
+      });
+      if (alnWeapons.length) {
+        // One ALN equipment item may expose several profiles (for example
+        // a guardian spear has separate ranged and melee rows). A catalogue
+        // option is a valid match only when it accounts for every supplied
+        // profile; matching just the ranged row could incorrectly accept a
+        // Castellan axe as a guardian spear.
+        const profileCandidates = available.filter(option => {
+          const optionProfiles = option.profiles || [];
+          return alnWeapons.length > 0 && alnWeapons.every(weapon =>
+            optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
+          );
+        });
+        if (profileCandidates.length) candidates = profileCandidates;
+      }
+    }
+    request.candidates = candidates;
+  }
+
+  function optionAcceptsQuantity(option,count) {
+    const constraints = (option.linkConstraints || []).filter(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      ["min","max"].includes(constraint.type) &&
+      Number.isFinite(constraint.value)
+    );
+    return constraints.length === 0 || constraints.every(constraint =>
+      constraint.type === "min"
+        ? count >= constraint.value
+        : count <= constraint.value
+    );
+  }
+
+  // A composite parent is the only safe choice when several separately named
+  // ALN items jointly describe one catalogue option. Intersect the parent
+  // choices that satisfy each requested item's linked min/max quantity. This
+  // resolves bundles such as two Combi-bolters plus one Havoc launcher without
+  // mistaking them for two mutually exclusive Wargear 2 choices.
+  const bundleParentLocks = new Map();
+  const groupIds = [...new Set(available.map(option=>option.entryGroupId).filter(Boolean))];
+  for (const groupId of groupIds) {
+    const groupRequests = [...requestedByTarget.values()].map(request => {
+      const options = request.candidates.filter(option =>
+        option.entryGroupId === groupId &&
+        option.parentOptionId &&
+        optionAcceptsQuantity(option,request.constraintCount)
+      );
+      return { request, options };
+    }).filter(item => item.options.length > 0);
+    if (groupRequests.length < 2) continue;
+
+    const parentSets = groupRequests.map(item => new Set(
+      item.options.map(option=>option.parentOptionId)
+    ));
+    const commonParents = [...parentSets[0]].filter(parentId =>
+      parentSets.every(set=>set.has(parentId))
+    );
+    if (commonParents.length === 1) bundleParentLocks.set(groupId,commonParents[0]);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    for (const [groupId,parentId] of bundleParentLocks) {
+      const hasGroupCandidate = request.candidates.some(option=>option.entryGroupId===groupId);
+      if (hasGroupCandidate) {
+        request.candidates = request.candidates.filter(option =>
+          option.entryGroupId !== groupId || option.parentOptionId === parentId
+        );
+      }
+    }
+
+    // Prefer a standalone option only after the combined requested quantities
+    // have had the opportunity to identify a matching composite parent.
+    if (request.candidates.length > 1) {
+      const exactParentCandidates = request.candidates.filter(option =>
+        normalizeCatalogueName(option.parentOptionName) === request.target
+      );
+      if (exactParentCandidates.length === 1) request.candidates = exactParentCandidates;
+    }
+
+    // When the item alone distinguishes one linked choice (e.g. one vs. two
+    // gauntlets), use its min/max constraints. Otherwise retain ambiguity.
+    let quantityDisambiguated = false;
+    if (request.candidates.length > 1) {
+      const quantityMatches = request.candidates.filter(option =>
+        optionAcceptsQuantity(option,request.constraintCount)
+      );
+      if (quantityMatches.length === 1) {
+        request.candidates = quantityMatches;
+        quantityDisambiguated = true;
+      }
+    }
+    request.quantityDisambiguated = quantityDisambiguated;
+  }
+
+  // Once a quantity uniquely identifies a composite parent option in a group,
+  // use the same parent for its companion linked selections (e.g. Manreaper
+  // alongside the double Plaguespurt gauntlet).
+  const parentLocks = new Map();
+  for (const request of requestedByTarget.values()) {
+    if (!request.quantityDisambiguated || request.candidates.length !== 1) continue;
+    const option = request.candidates[0];
+    if (!option.entryGroupId || !option.parentOptionId) continue;
+    const existing = parentLocks.get(option.entryGroupId);
+    if (!existing) parentLocks.set(option.entryGroupId,option.parentOptionId);
+  }
+
+  for (const request of requestedByTarget.values()) {
+    if (request.candidates.length > 1) {
+      request.candidates = request.candidates.filter(option => {
+        const lockedParent = parentLocks.get(option.entryGroupId);
+        return !lockedParent || option.parentOptionId === lockedParent;
+      });
     }
   }
+
+  for (const request of requestedByTarget.values()) {
+    if (request.candidates.length === 1) {
+      const option = request.candidates[0];
+      for (const {item,sourceName} of request.items) {
+        const count = item.count === undefined ? 1 : Number(item.count);
+        result.matches.push({ sourceName, option, count });
+        if (!result.selectedOptionIds.includes(option.entryId)) {
+          result.selectedOptionIds.push(option.entryId);
+        }
+        result.selectedOptionCounts[option.entryId] =
+          (result.selectedOptionCounts[option.entryId] || 0) + count;
+      }
+    } else if (request.candidates.length > 1) {
+      for (const {sourceName} of request.items) {
+        result.ambiguous.push({
+          sourceName,
+          candidateEntryIds: request.candidates.map(option => option.entryId)
+        });
+      }
+    } else {
+      for (const {sourceName} of request.items) result.unmatched.push(sourceName);
+    }
+  }
+
   return result;
 }
 
@@ -298,34 +470,106 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     warnings: []
   };
 
+  if (alnUnit?.modelCompositionKnown === false &&
+      Number(alnUnit.models || 1) > 1 &&
+      catalogueModels.length !== 1) {
+    result.warnings.push(
+      "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed unless the catalogue contains exactly one model type."
+    );
+    result.ready = false;
+    return result;
+  }
+
   const equipmentProfilesByName = {};
   for (const weapon of alnUnit?.weapons || []) {
     const key = normalizeCatalogueName(weapon.name);
     if (!key) continue;
-    if (equipmentProfilesByName[key] &&
-        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
-      equipmentProfilesByName[key] = null;
-    } else if (!(key in equipmentProfilesByName)) {
-      equipmentProfilesByName[key] = weapon;
-    }
+    if (!Array.isArray(equipmentProfilesByName[key])) equipmentProfilesByName[key] = [];
+    if (!equipmentProfilesByName[key].some(existing =>
+      JSON.stringify(existing) === JSON.stringify(weapon)
+    )) equipmentProfilesByName[key].push(weapon);
   }
-  for (const [equipmentName,weaponName] of Object.entries(equipmentProfileAliases)) {
-    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(weaponName)];
-    if (weaponProfile) {
-      equipmentProfilesByName[normalizeCatalogueName(equipmentName)] = weaponProfile;
+  for (const [equipmentName,configuredWeaponNames] of Object.entries(equipmentProfileAliases)) {
+    const weaponNames = Array.isArray(configuredWeaponNames)
+      ? configuredWeaponNames
+      : [configuredWeaponNames];
+    const weaponProfiles = weaponNames.flatMap(weaponName =>
+      equipmentProfilesByName[normalizeCatalogueName(weaponName)] || []
+    );
+    if (weaponProfiles.length) {
+      const key = normalizeCatalogueName(equipmentName);
+      if (!Array.isArray(equipmentProfilesByName[key])) equipmentProfilesByName[key] = [];
+      for (const profile of weaponProfiles) {
+        if (!equipmentProfilesByName[key].some(existing =>
+          JSON.stringify(existing) === JSON.stringify(profile)
+        )) equipmentProfilesByName[key].push(profile);
+      }
     }
   }
   function matchOptions(model,itemList) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
 
-  function resolveModelName(sourceName) {
-    const targetName = modelAliases[sourceName] || sourceName;
+  function resolveModelName(sourceName, stats = null, requestedItems = []) {
+    const targetName = lookupAlias(modelAliases, sourceName) || sourceName;
     const target = normalizeCatalogueName(targetName);
-    const candidates = catalogueModels.filter(model =>
+    const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
     );
-    return candidates.length === 1 ? candidates[0] : null;
+    if (exactCandidates.length === 1) return exactCandidates[0];
+    if (!target) return null;
+    if (exactCandidates.length > 1 && !stats) return null;
+
+    // ALN sometimes labels a single-model vehicle entry with the unit's
+    // plural name (e.g. "Myphitic Blight-Haulers"), while the catalogue's
+    // Models group contains the singular model name ("Myphitic Blight-hauler").
+    // Only try this conservative final-word singular form after exact matching
+    // fails, and only accept it when exactly one catalogue model matches.
+    const words = target.split(" ");
+    const finalWord = words[words.length - 1] || "";
+    let singularFinalWord = finalWord;
+    if (finalWord.length > 3 && finalWord.endsWith("ies")) {
+      singularFinalWord = finalWord.slice(0,-3) + "y";
+    } else if (finalWord.length > 2 && finalWord.endsWith("s") && !finalWord.endsWith("ss")) {
+      singularFinalWord = finalWord.slice(0,-1);
+    }
+    if (singularFinalWord !== finalWord) {
+      const singularTarget = [...words.slice(0,-1),singularFinalWord].join(" ");
+      const singularCandidates = catalogueModels.filter(model =>
+        normalizeCatalogueName(model.name) === singularTarget
+      );
+      if (singularCandidates.length === 1 &&
+          (!stats || unitProfileMatches(stats, singularCandidates[0].profiles))) {
+        return singularCandidates[0];
+      }
+    }
+
+    // When ALN and BSData use different language labels, an exact Unit-profile
+    // statline can identify the model without relying on a translated name.
+    if (stats) {
+      const statCandidates = catalogueModels.filter(model =>
+        unitProfileMatches(stats, model.profiles)
+      );
+      if (statCandidates.length === 1) return statCandidates[0];
+      if (statCandidates.length > 1 && requestedItems.length) {
+        const equipmentCandidates = statCandidates.filter(model => {
+          const match = matchOptions(model, requestedItems);
+          return match.matches.length > 0 &&
+            match.unmatched.length === 0 &&
+            match.ambiguous.length === 0;
+        });
+        if (equipmentCandidates.length === 1) return equipmentCandidates[0];
+      }
+    } else if (requestedItems.length) {
+      const equipmentCandidates = catalogueModels.filter(model => {
+        const match = matchOptions(model, requestedItems);
+        return match.matches.length > 0 &&
+          match.unmatched.length === 0 &&
+          match.ambiguous.length === 0;
+      });
+      if (equipmentCandidates.length === 1) return equipmentCandidates[0];
+    }
+    return null;
   }
 
   const modelCounts = new Map();
@@ -334,17 +578,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const specialComposition = new Map();
 
   // An ALN equipment count can identify a model type when an explicit
-  // composition alias states which generic row it replaces. This is not
+  // composition alias states which generic row it replaces, or identifies
+  // an additional model that the ALN heading counts separately. This is not
   // inferred from a weapon name: the caller must provide both catalogue
   // model and ALN source-row names.
   for (const item of alnUnit?.equipmentItems || []) {
-    const mapping = modelCompositionAliases[item.name];
+    const mapping = lookupAlias(modelCompositionAliases, item.name);
     if (!mapping) continue;
     const sourceModelName = typeof mapping === "object" ? mapping.sourceModelName : null;
     const targetModelName = typeof mapping === "object"
       ? (mapping.modelName || mapping.targetModelName)
       : null;
     const count = Number(item.count);
+    const additional = typeof mapping === "object" && mapping.additional === true;
+    const skipEquipment = typeof mapping === "object" && mapping.skipEquipment === true;
     if (!sourceModelName || !targetModelName || !Number.isInteger(count) || count < 1) {
       result.unresolvedModels.push({
         sourceName:item.name,
@@ -367,9 +614,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       sourceModelName,
       modelName:targetModelName,
       count,
-      equipmentName:item.name
+      equipmentName:item.name,
+      additional,
+      skipEquipment
     });
-    if (!unitEquipmentAssignments[item.name]) {
+    if (!skipEquipment && !lookupAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
     }
   }
@@ -390,27 +639,33 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       continue;
     }
     const sourceRow = sourceRows[0];
-    if (!Number.isInteger(sourceRow.count) || mapping.count > sourceRow.count) {
+    if (!Number.isInteger(sourceRow.count) || (!mapping.additional && mapping.count > sourceRow.count)) {
       result.unresolvedModels.push({
         sourceName:mapping.sourceModelName,
         count:mapping.count,
-        reason:"specialized model count exceeds the remaining ALN source-row count"
+        reason:mapping.additional
+          ? "additional model count is invalid"
+          : "specialized model count exceeds the remaining ALN source-row count"
       });
       continue;
     }
-    sourceRow.count -= mapping.count;
+    if (!mapping.additional) sourceRow.count -= mapping.count;
     breakdown.push({
       name:mapping.modelName,
       count:mapping.count,
       stats:sourceRow.stats || null,
-      compositionSource:mapping.sourceModelName
+      compositionSource:mapping.sourceModelName,
+      additional: mapping.additional === true
     });
   }
 
   const effectiveBreakdown = breakdown.filter(row => row.count > 0);
   if (effectiveBreakdown.length) {
     for (const row of effectiveBreakdown) {
-      const model = resolveModelName(row.name);
+      const modelEquipmentItems = (alnUnit?.modelEquipment || [])
+        .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name))
+        .flatMap(line => Array.isArray(line.items) ? line.items : []);
+      const model = resolveModelName(row.name, row.stats, modelEquipmentItems);
       if (!model || !Number.isInteger(row.count) || row.count < 1) {
         result.unresolvedModels.push({
           sourceName:row.name || "",
@@ -444,8 +699,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const totalResolved = [...modelCounts.values()].reduce((sum, item) => sum + item.count, 0);
-  if (Number.isInteger(alnUnit?.models) && totalResolved !== alnUnit.models) {
-    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total.");
+  const additionalModelCount = [...specialComposition.values()]
+    .filter(mapping => mapping.additional)
+    .reduce((sum, mapping) => sum + mapping.count, 0);
+  const expectedModelTotal = Number(alnUnit?.models || 0) + additionalModelCount;
+  if (Number.isInteger(alnUnit?.models) && totalResolved !== expectedModelTotal) {
+    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total plus explicitly configured additional models.");
   }
 
   const perModel = new Map();
@@ -470,7 +729,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   for (const line of alnUnit?.modelEquipment || []) {
-    const model = resolveModelName(line.modelName);
+    const modelRow = effectiveBreakdown.find(row =>
+      normalizeCatalogueName(row.name) === normalizeCatalogueName(line.modelName)
+    );
+    const model = resolveModelName(
+      line.modelName,
+      modelRow?.stats || null,
+      Array.isArray(line.items) ? line.items : []
+    );
     if (!model || !perModel.has(model.entryId)) {
       result.unmatchedEquipment.push({
         modelName:line.modelName || "",
@@ -497,86 +763,347 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
-  for (const item of alnUnit?.equipmentItems || []) {
-    const forcedModelName = unitEquipmentAssignments[item.name];
-    let candidates = [];
-    if (forcedModelName) {
-      const forced = resolveModelName(forcedModelName);
-      if (forced && perModel.has(forced.entryId)) candidates = [forced];
-      else {
-        result.unmatchedEquipment.push({
-          name:item.name,
-          count:item.count,
-          reason:"configured model assignment does not match a resolved catalogue model"
-        });
-        continue;
-      }
-    } else {
-      candidates = catalogueModels.filter(model =>
-        perModel.has(model.entryId) &&
-        matchOptions(model,[item]).matches.length === 1
-      );
-    }
-    // Do not reassign an option that ALN already placed explicitly on a named
-    // model. For remaining unit-level gear, quantities can identify a single
-    // model group (for example nine knives for the nine ordinary Marines).
-    candidates = candidates.filter(model => {
-      const target = perModel.get(model.entryId);
-      const match = matchOptions(model,[item]);
-      return !match.selectedOptionIds.some(entryId => target.selectedOptionIds.includes(entryId));
-    });
+  const compositionOnlyEquipmentNames = new Set(
+    [...specialComposition.values()]
+      .filter(mapping => mapping.skipEquipment)
+      .map(mapping => normalizeCatalogueName(mapping.equipmentName))
+  );
+  const unitEquipmentItems = Array.isArray(alnUnit?.equipmentItems)
+    ? alnUnit.equipmentItems.filter(item =>
+        !compositionOnlyEquipmentNames.has(normalizeCatalogueName(item.name))
+      )
+    : [];
 
-    let allocations = [];
-    if (candidates.length === 1) {
-      allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
-    } else if (candidates.length > 1) {
-      const exactCount = candidates.filter(model =>
-        perModel.get(model.entryId).number === Number(item.count)
-      );
-      if (exactCount.length === 1) {
-        allocations = [{ model:exactCount[0], count:Number(item.count) }];
-      } else {
-        const candidateTotal = candidates.reduce((sum,model) =>
-          sum + perModel.get(model.entryId).number,0
-        );
-        if (candidateTotal === Number(item.count)) {
-          allocations = candidates.map(model => ({
-            model,
-            count:perModel.get(model.entryId).number
-          }));
-        }
-      }
-      if (!allocations.length) {
+  function perModelConstraintCount(totalCount,modelCount) {
+    if (!Number.isInteger(totalCount) || totalCount < 1 ||
+        !Number.isInteger(modelCount) || modelCount < 1) return null;
+    // A total below the size of the model group describes a subset with one
+    // item per selected model (the later exclusive-wargear splitter assigns
+    // those models their own loadout row). A total at/above the group size is
+    // distributed evenly when possible, preserving true per-model multiples
+    // such as two gauntlets per Deathshroud or two bolters per Rhino.
+    if (totalCount < modelCount) return 1;
+    return totalCount % modelCount === 0 ? totalCount / modelCount : null;
+  }
+
+  if (perModel.size === 1) {
+    // All unit-level equipment lines belong to the same catalogue model type.
+    // The ALN count is the total across the model group, whereas linked
+    // min/max constraints apply to one copy of that model. Keep both quantities:
+    // total count for ROSZ serialization, per-model count for bundle matching.
+    const [record] = perModel.values();
+    const requestedItems = [];
+    for (const item of unitEquipmentItems) {
+      const probe = matchOptions(record.model,[item]);
+      if (probe.selectedOptionIds.some(id => record.selectedOptionIds.includes(id))) continue;
+      const totalCount = Number(item.count || 1);
+      const perModelCount = perModelConstraintCount(totalCount,record.number);
+      if (perModelCount === null) {
         result.ambiguousEquipment.push({
           name:item.name,
           count:item.count,
-          candidateModelNames:candidates.map(model=>model.name)
+          modelName:record.model.name,
+          modelCount:record.number,
+          reason:"equipment quantity cannot be distributed evenly across the resolved model group"
         });
         continue;
       }
-    } else {
-      result.unmatchedEquipment.push({
-        name:item.name,
-        count:item.count,
-        reason:"no matching catalogue model equipment option"
+      requestedItems.push({
+        ...item,
+        count:totalCount,
+        constraintCount:perModelCount
       });
-      continue;
+    }
+    if (requestedItems.length) {
+      const matched = matchOptions(record.model,requestedItems);
+      addMatches(record,matched);
+      if (matched.unmatched.length) {
+        result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
+          modelName:record.model.name,
+          name,
+          reason:"no matching catalogue equipment option"
+        })));
+      }
+      if (matched.ambiguous.length) {
+        result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
+          modelName:record.model.name,
+          ...item
+        })));
+      }
+    }
+  } else {
+    // First allocate each squad-level equipment row to its model type. A
+    // candidate remains eligible when a single item is ambiguous across
+    // several composite parents: the other ALN equipment rows may identify
+    // the unique bundle when they are matched together below.
+    const requestedByModel = new Map();
+    for (const item of unitEquipmentItems) {
+      const forcedModelName = unitEquipmentAssignments[item.name];
+      let candidates = [];
+      if (forcedModelName) {
+        const forced = resolveModelName(forcedModelName);
+        if (forced && perModel.has(forced.entryId)) candidates = [forced];
+        else {
+          result.unmatchedEquipment.push({
+            name:item.name,
+            count:item.count,
+            reason:"configured model assignment does not match a resolved catalogue model"
+          });
+          continue;
+        }
+      } else {
+        candidates = catalogueModels.filter(model => {
+          if (!perModel.has(model.entryId)) return false;
+          const target = perModel.get(model.entryId);
+          const probe = matchOptions(model,[item]);
+          const hasCandidate = probe.matches.length > 0 || probe.ambiguous.length > 0;
+          const alreadySelected = probe.selectedOptionIds.length > 0 &&
+            probe.selectedOptionIds.every(id => target.selectedOptionIds.includes(id));
+          return hasCandidate && !alreadySelected;
+        });
+      }
+
+      let allocations = [];
+      if (candidates.length === 1) {
+        allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
+      } else if (candidates.length > 1) {
+        const exactCount = candidates.filter(model =>
+          perModel.get(model.entryId).number === Number(item.count)
+        );
+        if (exactCount.length === 1) {
+          allocations = [{ model:exactCount[0], count:Number(item.count) }];
+        } else {
+          const candidateTotal = candidates.reduce((sum,model) =>
+            sum + perModel.get(model.entryId).number,0
+          );
+          if (candidateTotal === Number(item.count)) {
+            allocations = candidates.map(model => ({
+              model,
+              count:perModel.get(model.entryId).number
+            }));
+          }
+        }
+        if (!allocations.length) {
+          result.ambiguousEquipment.push({
+            name:item.name,
+            count:item.count,
+            candidateModelNames:candidates.map(model=>model.name)
+          });
+          continue;
+        }
+      } else {
+        result.unmatchedEquipment.push({
+          name:item.name,
+          count:item.count,
+          reason:"no matching catalogue model equipment option"
+        });
+        continue;
+      }
+
+      for (const allocation of allocations) {
+        const target = perModel.get(allocation.model.entryId);
+        const perModelCount = perModelConstraintCount(allocation.count,target.number);
+        if (perModelCount === null) {
+          result.ambiguousEquipment.push({
+            name:item.name,
+            count:allocation.count,
+            modelName:allocation.model.name,
+            modelCount:target.number,
+            reason:"equipment quantity cannot be distributed evenly across the resolved model group"
+          });
+          continue;
+        }
+        const items = requestedByModel.get(allocation.model.entryId) || [];
+        items.push({
+          ...item,
+          count:allocation.count,
+          constraintCount:perModelCount
+        });
+        requestedByModel.set(allocation.model.entryId,items);
+      }
     }
 
-    for (const allocation of allocations) {
-      const target=perModel.get(allocation.model.entryId);
-      addMatches(target,matchOptions(
-        allocation.model,
-        [{name:item.name,count:allocation.count}]
-      ));
+    // Resolve every model type's allocated equipment as one bundle. This is
+    // essential for a two-model Blightlord group: Bubotic blade alone matches
+    // several parent choices, but together with Combi-bolter uniquely selects
+    // the "Bubotic blade, Combi-bolter" composite option.
+    for (const [modelEntryId,requestedItems] of requestedByModel) {
+      const target = perModel.get(modelEntryId);
+      const matched = matchOptions(target.model,requestedItems);
+      addMatches(target,matched);
+      if (matched.unmatched.length) {
+        result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
+          modelName:target.model.name,
+          name,
+          reason:"no matching catalogue equipment option"
+        })));
+      }
+      if (matched.ambiguous.length) {
+        result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
+          modelName:target.model.name,
+          ...item
+        })));
+      }
     }
   }
+
+  // ALN reports squad-level equipment as quantities, while catalogue models
+  // often express that same choice as one mutually exclusive option per model.
+  // If those quantities fully partition a model group (for example 3 Boltgun
+  // + 1 Blight launcher across four Plague Marines), serialize separate model
+  // selections so each selection satisfies its own max-1 wargear group.
+  function selectedOptionsInGroup(group, selectedIds) {
+    const direct = (group.options || []).filter(option => selectedIds.has(option.entryId));
+    return direct.concat((group.selectionGroups || []).flatMap(child =>
+      selectedOptionsInGroup(child,selectedIds)
+    ));
+  }
+
+  function findExclusiveConflicts(modelRecord) {
+    const selectedIds = new Set(modelRecord.selectedOptionIds);
+    const conflicts = [];
+    function visit(group) {
+      const maxOne = (group.constraints || []).some(constraint =>
+        constraint.field === "selections" &&
+        constraint.scope === "parent" &&
+        constraint.type === "max" &&
+        Number(constraint.value) === 1
+      );
+      if (maxOne) {
+        const selected = selectedOptionsInGroup(group,selectedIds);
+        const byParent = new Map();
+        for (const option of selected) {
+          const key = option.parentOptionId || option.entryId;
+          const values = byParent.get(key) || [];
+          values.push(option);
+          byParent.set(key,values);
+        }
+        // A composite catalogue option can contain multiple linked equipment
+        // entries but still occupies just one mutually-exclusive wargear slot.
+        if (byParent.size > 1) {
+          conflicts.push({
+            group,
+            selectedGroups:[...byParent.entries()].map(([parentOptionId,options])=>({
+              parentOptionId,
+              options
+            }))
+          });
+        }
+      }
+      for (const child of group.selectionGroups || []) visit(child);
+    }
+    for (const group of modelRecord.model.selectionGroups || []) visit(group);
+    return conflicts;
+  }
+
+  function expandExclusiveModelRecord(modelRecord) {
+    const conflicts = findExclusiveConflicts(modelRecord);
+    if (!conflicts.length) return [modelRecord];
+    if (conflicts.length !== 1) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name +
+        ": multiple mutually exclusive equipment groups contain mixed choices."
+      );
+      return [modelRecord];
+    }
+
+    const conflict = conflicts[0];
+    const variants = conflict.selectedGroups.map(group => {
+      const optionIds = group.options.map(option => option.entryId);
+      // A composite parent can contain quantities greater than one for one
+      // linked item (e.g. two gauntlets) while representing a single model.
+      // The smallest child quantity identifies how many models use the parent.
+      const counts = group.options.map(option =>
+        Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1)
+      );
+      return {
+        optionIds,
+        counts,
+        count:counts.length ? Math.min(...counts) : 0
+      };
+    });
+    if (variants.some(variant =>
+      !Number.isInteger(variant.count) || variant.count < 1 ||
+      variant.counts.some(count => !Number.isInteger(count) || count < 1)
+    ) || variants.reduce((sum,variant)=>sum+variant.count,0) !== modelRecord.number) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name + " in " +
+        (conflict.group.name || "an equipment group") +
+        ": selected option quantities do not exactly account for all " +
+        modelRecord.number + " models."
+      );
+      return [modelRecord];
+    }
+
+    const conflictingIds = new Set(variants.flatMap(variant=>variant.optionIds));
+    const sharedOptionIds = modelRecord.selectedOptionIds.filter(id => !conflictingIds.has(id));
+    const invalidShared = sharedOptionIds.find(id =>
+      Number(modelRecord.selectedOptionCounts[id] ?? 1) !== modelRecord.number
+    );
+    if (invalidShared) {
+      result.warnings.push(
+        "Cannot safely split " + modelRecord.model.name +
+        ": another selected equipment option is not assigned to every model."
+      );
+      return [modelRecord];
+    }
+
+    return variants.map(({optionIds,counts,count}) => {
+      const selectedOptionIds = [...optionIds,...sharedOptionIds];
+      const selectedOptionCounts = {};
+      optionIds.forEach((id,index)=>{ selectedOptionCounts[id]=counts[index]; });
+      for (const id of sharedOptionIds) selectedOptionCounts[id] = count;
+      return {
+        ...modelRecord,
+        number:count,
+        selectedOptionIds,
+        selectedOptionCounts
+      };
+    });
+  }
+
+  // BattleScribe catalogues can define a required default option (often
+  // "None") for a wargear slot. When ALN does not explicitly choose anything
+  // in that slot, preserve the catalogue's declared default rather than
+  // leaving a required min-1 group empty.
+  function applyDefaultSelections(modelRecord) {
+    const selectedIds = new Set(modelRecord.selectedOptionIds);
+    function visit(groups) {
+      for (const group of groups || []) {
+        const defaultId = group.defaultSelectionEntryId;
+        if (defaultId) {
+          const alreadySelected = selectedOptionsInGroup(group,selectedIds).length > 0;
+          if (!alreadySelected) {
+            const defaults = (group.options || []).filter(option =>
+              option.parentOptionId === defaultId
+            );
+            for (const option of defaults) {
+              if (!selectedIds.has(option.entryId)) {
+                modelRecord.selectedOptionIds.push(option.entryId);
+                modelRecord.selectedOptionCounts[option.entryId] =
+                  Number(option.number || 1);
+                selectedIds.add(option.entryId);
+              }
+            }
+          }
+        }
+        visit(group.selectionGroups || []);
+      }
+    }
+    visit(modelRecord.model.selectionGroups || []);
+  }
+
+  for (const record of perModel.values()) applyDefaultSelections(record);
 
   function validateEquipmentGroups(modelRecord) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
     function check(group) {
-      const directSelected = (group.options || []).filter(option => selectedIds.has(option.entryId)).length;
+      const directSelected = new Set(
+        (group.options || [])
+          .filter(option => selectedIds.has(option.entryId))
+          .map(option => option.parentOptionId || option.entryId)
+      ).size;
       const childResults = (group.selectionGroups || []).map(check);
       const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
       for (const constraint of group.constraints || []) {
@@ -599,12 +1126,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return messages;
   }
 
-  for (const record of perModel.values()) {
+  const resolvedModelRecords = [...perModel.values()].flatMap(expandExclusiveModelRecord);
+  for (const record of resolvedModelRecords) {
     result.warnings.push(...validateEquipmentGroups(record));
   }
 
   const groupCounts = new Map();
-  for (const record of perModel.values()) {
+  for (const record of resolvedModelRecords) {
     if (!record.model.entryGroupId) continue;
     const current = groupCounts.get(record.model.entryGroupId) || {
       count:0,
@@ -632,7 +1160,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
-  result.models = [...perModel.values()];
+  result.models = resolvedModelRecords;
   result.ready = result.unresolvedModels.length === 0 &&
     result.unmatchedEquipment.length === 0 &&
     result.ambiguousEquipment.length === 0 &&
@@ -641,15 +1169,44 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   return result;
 }
 
-function findCatalogueEntry(catalogues, targetId) {
-  if (!Array.isArray(catalogues) || !targetId) return null;
-  const collectionKeys = [
-    "sharedSelectionEntries",
-    "selectionEntries",
-    "entries",
-    "sharedSelectionEntryGroups",
-    "selectionEntryGroups"
-  ];
+const CATALOGUE_ENTRY_COLLECTION_KEYS = [
+  "sharedSelectionEntries",
+  "selectionEntries",
+  "entries",
+  "sharedSelectionEntryGroups",
+  "selectionEntryGroups"
+];
+
+function buildCatalogueEntryIndex(catalogues) {
+  const index = new Map();
+  const pending = [...(catalogues || [])];
+  const visited = new Set();
+
+  // Match findCatalogueEntry's existing stack traversal, so duplicate IDs
+  // retain exactly the same precedence as before the index was introduced.
+  while (pending.length) {
+    const current = pending.pop();
+    if (!current || typeof current !== "object" || visited.has(current)) continue;
+    visited.add(current);
+
+    if (Array.isArray(current)) {
+      pending.push(...current);
+      continue;
+    }
+
+    if (current.id && !index.has(current.id)) index.set(current.id,current);
+    for (const key of CATALOGUE_ENTRY_COLLECTION_KEYS) {
+      if (Array.isArray(current[key])) pending.push(...current[key]);
+    }
+  }
+  return index;
+}
+
+function findCatalogueEntry(catalogues, targetId, entryIndex = null) {
+  if (!targetId) return null;
+  if (entryIndex instanceof Map) return entryIndex.get(targetId) || null;
+  if (!Array.isArray(catalogues)) return null;
+  const collectionKeys = CATALOGUE_ENTRY_COLLECTION_KEYS;
   const pending = [...catalogues];
   const visited = new Set();
   while (pending.length) {
@@ -669,22 +1226,269 @@ function findCatalogueEntry(catalogues, targetId) {
   return null;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name) {
-  const link = (rootCatalogue?.entryLinks || []).find(entry =>
-    String(entry.name || "").trim().toLowerCase() === String(name || "").trim().toLowerCase()
-  );
-  if (!link) return null;
-  const target = findCatalogueEntry(catalogues, link.targetId) ||
-    (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
-    (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId);
-  if (!target) return null;
-  return {
-    name: target.name || link.name,
-    type: target.type,
-    entryId: linkedEntryPath(link, target),
-    link,
-    target
+function normalizeStatValue(value, key) {
+  let normalized = String(value ?? "").replace(/\s+/g, "").replace(/"/g, "").toLowerCase();
+  if (key === "SV" && normalized.includes("/")) normalized = normalized.split("/")[0];
+  if (key === "InvSv") normalized = normalized.replace(/\+{2}$/, "+");
+  return normalized;
+}
+
+function unitProfileMatches(stats, profiles = []) {
+  if (!stats || typeof stats !== "object") return false;
+  const aliases = {
+    m: "M", movement: "M",
+    t: "T", toughness: "T",
+    sv: "SV", save: "SV", armoursave: "SV",
+    w: "W", wounds: "W",
+    ld: "LD", leadership: "LD",
+    oc: "OC", objectivecontrol: "OC",
+    invsv: "InvSv", invulnerablesave: "InvSv"
   };
+  const profile = (profiles || []).find(item =>
+    normalizeCatalogueName(item.typeName) === "unit"
+  );
+  if (!profile?.characteristics) return false;
+
+  const characteristics = new Map();
+  for (const [name, value] of Object.entries(profile.characteristics)) {
+    const key = normalizeCatalogueName(name).replace(/\s+/g, "");
+    const canonical = aliases[key];
+    if (canonical) characteristics.set(canonical, value);
+  }
+
+  let compared = 0;
+  for (const [name, value] of Object.entries(stats)) {
+    const key = aliases[normalizeCatalogueName(name).replace(/\s+/g, "")];
+    if (!key || value == null || value === "") continue;
+    const actual = characteristics.get(key);
+    if (actual == null || actual === "") continue;
+    compared++;
+    if (normalizeStatValue(value, key) !== normalizeStatValue(actual, key)) return false;
+  }
+  return compared >= 4;
+}
+
+
+function modelRowMatchesCatalogueModel(row, model) {
+  if (!row || !model) return null;
+  const rowName = normalizeCatalogueName(row.name);
+  const modelName = normalizeCatalogueName(model.name);
+  const exactNameMatch = Boolean(rowName && modelName && rowName === modelName);
+  const hasCatalogueUnitProfile = (model.profiles || []).some(profile =>
+    normalizeCatalogueName(profile.typeName) === "unit"
+  );
+  const hasAlnStats = row.stats && Object.keys(row.stats).length > 0;
+
+  // If both sides have Unit characteristics, those characteristics remain
+  // authoritative. An exact label must never override contradictory stats.
+  if (hasCatalogueUnitProfile && hasAlnStats) {
+    return unitProfileMatches(row.stats,model.profiles);
+  }
+
+  // Exact normalized model names can identify catalogue entries with no
+  // direct Unit profile. Non-matching names are not a negative result: the
+  // candidate may still be identified by every ALN weapon profile below.
+  if (exactNameMatch) return true;
+  return null;
+}
+function targetForCatalogueLink(rootCatalogue, catalogues, link, entryIndex = null) {
+  return findCatalogueEntry(catalogues, link.targetId, entryIndex) ||
+    (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.sharedSelectionEntryGroups || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.selectionEntryGroups || []).find(entry => entry.id === link.targetId);
+}
+
+function collectModelWeaponProfiles(models) {
+  const profiles = [];
+  function visitGroups(groups) {
+    for (const group of groups || []) {
+      for (const option of group.options || []) profiles.push(...(option.profiles || []));
+      visitGroups(group.selectionGroups || []);
+    }
+  }
+  for (const model of models || []) {
+    for (const option of model.directOptions || []) profiles.push(...(option.profiles || []));
+    visitGroups(model.selectionGroups || []);
+  }
+  return profiles;
+}
+
+function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
+  const records = [];
+  function visit(sourceCatalogue, prefixParts = [], ancestors = new Set()) {
+    if (!sourceCatalogue) return;
+    const catalogueKey = sourceCatalogue.id || sourceCatalogue.name || sourceCatalogue;
+    if (ancestors.has(catalogueKey)) return;
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(catalogueKey);
+
+    const linkedEntries = sourceCatalogue.entryLinks || [];
+    const directEntries = [
+      ...(sourceCatalogue.selectionEntries || []),
+      ...(sourceCatalogue.sharedSelectionEntries || [])
+    ].map(entry => ({
+      id: entry.id,
+      name: entry.name,
+      targetId: entry.id,
+      type: "selectionEntry"
+    }));
+
+    for (const link of linkedEntries) {
+      if (!link.id) continue;
+      records.push({
+        sourceCatalogue,
+        direct: false,
+        link: {
+          ...link,
+          id: [...prefixParts, link.id].filter(Boolean).join("::")
+        }
+      });
+    }
+    for (const entry of directEntries) {
+      if (!entry.id) continue;
+      records.push({
+        sourceCatalogue,
+        direct: true,
+        link: {
+          ...entry,
+          id: [...prefixParts, entry.id].filter(Boolean).join("::")
+        }
+      });
+    }
+
+    for (const catalogueLink of sourceCatalogue.catalogueLinks || []) {
+      if (!catalogueLink.importRootEntries || !catalogueLink.targetId || !catalogueLink.id) continue;
+      const linkedCatalogue = catalogues.find(item => item.id === catalogueLink.targetId);
+      if (!linkedCatalogue) continue;
+      visit(linkedCatalogue, [...prefixParts, catalogueLink.id], nextAncestors);
+    }
+  }
+
+  visit(rootCatalogue);
+  return records;
+}
+
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null, entryIndex = null) {
+  const normalizedName = normalizeCatalogueName(name);
+  if (!normalizedName) return null;
+  const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
+    ? topLevelCatalogues
+    : [rootCatalogue];
+  const allLinks = roots.flatMap(root =>
+    collectCatalogueRootLinks(root, catalogues)
+  );
+
+  const matches = allLinks.filter(record =>
+    normalizeCatalogueName(record.link.name) === normalizedName
+  );
+  const matchingTargetIds = new Set(matches.map(record =>
+    record.link.targetId || record.link.id
+  ));
+  if (matches.length === 1 || (matches.length > 1 && matchingTargetIds.size === 1)) {
+    const { sourceCatalogue, link } = matches[0];
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link, entryIndex);
+    if (!target) return null;
+    return {
+      name: target.name || link.name,
+      type: target.type,
+      entryId: matches[0].direct ? link.id : linkedEntryPath(link, target),
+      link,
+      target
+    };
+  }
+
+  const seenTargets = new Set();
+  const links = allLinks.filter(record => {
+    const key = record.link.targetId || record.link.id;
+    if (!key || seenTargets.has(key)) return false;
+    seenTargets.add(key);
+    return true;
+  });
+
+  // French ALN unit names often differ from the English BSData catalogue.
+  // Use exact model stat profiles as a conservative fallback, then use weapon
+  // profiles to distinguish otherwise identical unit compositions.
+  const rows = (Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [])
+    .filter(row =>
+      row &&
+      (normalizeCatalogueName(row.name) ||
+       (row.stats && Object.keys(row.stats).length))
+    );
+  if (!rows.length && alnUnit?.stats && Object.keys(alnUnit.stats).length) {
+    rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
+  }
+  const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
+  // Some ALN unit cards omit their Unit characteristic table entirely while
+  // still listing complete weapon profiles. A translated unit can be resolved
+  // from weapon profiles only when every ALN weapon row matches a catalogue
+  // profile and exactly one catalogue candidate survives.
+  if (!rows.length && !weapons.length) return null;
+
+  const candidates = [];
+  for (const record of links) {
+    const { sourceCatalogue, link } = record;
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link, entryIndex);
+    if (!target) continue;
+    const models = resolveModelEntries(link, target, catalogues, entryIndex);
+    if (!models.length) continue;
+    const rowResults = rows.map(row =>
+      models.map(model => modelRowMatchesCatalogueModel(row,model))
+    );
+    // A row contradicted by every available Unit profile rejects this unit.
+    // More than one exact/profile match is ambiguous. If no model can be
+    // identified from a row (all results are null), defer that row to the
+    // ALN weapon profiles rather than rejecting a legitimate translated name.
+    if (rowResults.some(results =>
+      results.length > 0 && results.every(result => result === false)
+    )) continue;
+    if (rowResults.some(results =>
+      results.filter(result => result === true).length > 1
+    )) continue;
+    const rowsRequireWeaponEvidence = rowResults.some(results =>
+      !results.includes(true)
+    );
+
+    const weaponProfiles = collectModelWeaponProfiles(models);
+    const weaponMatches = weapons.filter(weapon =>
+      weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
+    ).length;
+    if ((rowsRequireWeaponEvidence || !rows.length) &&
+        (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
+    candidates.push({
+      link,
+      target,
+      entryId: record.direct ? link.id : linkedEntryPath(link, target),
+      weaponMatches,
+      weaponCount: weapons.length
+    });
+  }
+
+  if (candidates.length === 1) {
+    const { link, target, entryId } = candidates[0];
+    return { name: target.name || link.name, type: target.type, entryId, link, target };
+  }
+  if (candidates.length > 1) {
+    const ranked = candidates.slice().sort((a, b) => {
+      const left = a.weaponCount ? a.weaponMatches / a.weaponCount : 0;
+      const right = b.weaponCount ? b.weaponMatches / b.weaponCount : 0;
+      return right - left;
+    });
+    const best = ranked[0];
+    const next = ranked[1];
+    const bestCoverage = best.weaponCount ? best.weaponMatches / best.weaponCount : 0;
+    const nextCoverage = next.weaponCount ? next.weaponMatches / next.weaponCount : 0;
+    if (bestCoverage > 0 && bestCoverage > nextCoverage) {
+      return {
+        name: best.target.name || best.link.name,
+        type: best.target.type,
+        entryId: best.entryId,
+        link: best.link,
+        target: best.target
+      };
+    }
+  }
+  return null;
 }
 
 module.exports = {
@@ -693,10 +1497,13 @@ module.exports = {
   linkedGroupPath,
   parentPath,
   findCatalogueEntry,
+  buildCatalogueEntryIndex,
   resolveTopLevelEntry,
   resolveGroupOptions,
   resolveModelEntries,
   normalizeCatalogueName,
+  unitProfileMatches,
+  modelRowMatchesCatalogueModel,
   matchModelEquipmentOptions,
   resolveAlnModelLoadout
 };

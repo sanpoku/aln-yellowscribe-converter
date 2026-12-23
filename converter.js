@@ -45,21 +45,58 @@ function parseUnitCount(name) {
 }
 function parseUnitHeading(line) {
   const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
-  if (!m || !m[1].trim()) return null;
-  const copiesMatch = m[1].match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
+  if (!m) return null;
+  const sourceName = m[1].trim();
+  let name = sourceName;
+  const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
-  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
-  const points = Number(m[2].replace(/[\s,]/g, ""));
-  if (!name || !Number.isFinite(points) || points > 10000 || copies < 1 || copies > 20) return null;
-  return { name, points, copies };
-  return { name, points };
+  if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+
+  let warlordLabel = "";
+  const leadingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+  if (leadingWarlord) {
+    warlordLabel = leadingWarlord[1];
+    name = name.slice(leadingWarlord[0].length).trim();
+  }
+
+  const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+  const roleLabel = roleMatch ? roleMatch[1] : "";
+  const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
+  const isSupport = /^(Appui|Support)$/i.test(roleLabel);
+  if (roleMatch) name = name.slice(roleMatch[0].length).trim();
+
+  const trailingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+  if (!warlordLabel && trailingWarlord) warlordLabel = trailingWarlord[1];
+  if (trailingWarlord) name = name.slice(trailingWarlord[0].length).trim();
+
+  const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
+  const modelCounts = countsMatch ? countsMatch[1].split("+").map(value => Number(value.trim())) : [1];
+  if (countsMatch) name = name.slice(0, countsMatch.index).trim();
+
+  return {
+    name,
+    sourceName,
+    roleLabel,
+    isLeader,
+    isSupport,
+    warlordLabel,
+    isWarlord: Boolean(warlordLabel),
+    models: modelCounts.reduce((sum, count) => sum + count, 0),
+    modelCounts,
+    points: Number(m[2].replace(/[\s,]/g, "")),
+    copies
+  };
 }
 function extractAlnListJson(html) {
   const cheerio = require("cheerio");
   const $ = cheerio.load(html);
-  const title = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
+  const pageHeading = $("h1").first().text().trim() || $("title").text().trim();
+  const title = pageHeading || "Liste ALN";
+  const titleFaction = pageHeading.match(/^([^:]+)\s*:/);
   const units = [];
-  let faction = "";
+  // Prefer the army's declared page faction over the first unit's faction
+  // keywords: Custodes lists can legitimately contain Anathema Psykana allies.
+  let faction = titleFaction ? titleFaction[1].trim() : "";
 
   function clean(value) {
     return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -77,12 +114,20 @@ function extractAlnListJson(html) {
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
     const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
     if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
-    const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
-    const warlordLabel = warlordMatch ? warlordMatch[1] : "";
-    if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
-    const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
-    const roleLabel = leaderMatch ? leaderMatch[1] : "";
-    if (leaderMatch) name = name.slice(leaderMatch[0].length).trim();
+    let warlordLabel = "";
+    const leadingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+    if (leadingWarlord) {
+      warlordLabel = leadingWarlord[1];
+      name = name.slice(leadingWarlord[0].length).trim();
+    }
+    const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+    const roleLabel = roleMatch ? roleMatch[1] : "";
+    const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
+    const isSupport = /^(Appui|Support)$/i.test(roleLabel);
+    if (roleMatch) name = name.slice(roleMatch[0].length).trim();
+    const trailingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+    if (!warlordLabel && trailingWarlord) warlordLabel = trailingWarlord[1];
+    if (trailingWarlord) name = name.slice(trailingWarlord[0].length).trim();
     const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
@@ -90,9 +135,10 @@ function extractAlnListJson(html) {
       name,
       sourceName,
       roleLabel,
-      isLeader: Boolean(leaderMatch),
+      isLeader,
+      isSupport,
       warlordLabel,
-      isWarlord: Boolean(warlordMatch),
+      isWarlord: Boolean(warlordLabel),
       models: modelCounts.reduce((sum, n) => sum + n, 0),
       modelCounts,
       copies
@@ -131,6 +177,22 @@ function extractAlnListJson(html) {
     const withModelEquipment = valid.find($candidate => $candidate.find(".figs").length > 0);
     if (withModelEquipment) return withModelEquipment;
     if (valid.length) return valid[0];
+
+    // Some ALN pages (or extracted HTML fragments) expose their card rows
+    // without the enclosing table. HTML parsers then foster-parent the row
+    // contents and the heading's parent can contain every card in the list.
+    // Rebuild a bounded scope from this heading's following siblings up to
+    // the next unit heading so one card can never inherit another card's cost
+    // or profiles.
+    const $siblings = $heading.nextUntil(".nom");
+    if ($siblings.length) {
+      const $fragment = $("<div></div>");
+      $siblings.each((__, node) => $fragment.append($(node).clone()));
+      if ($fragment.find(".cout").length === 1 && $fragment.find(".options").length > 0) {
+        return $fragment;
+      }
+    }
+
     const $row = $heading.closest("tr");
     if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
       return $row;
@@ -207,38 +269,213 @@ function extractAlnListJson(html) {
       }
     });
 
-    let modelBreakdown = statsProfiles.length === parsedHeading.modelCounts.length
-      ? statsProfiles.map((model, index) => ({
-          name: model.modelName,
-          count: parsedHeading.modelCounts[index],
-          stats: model.stats
-        }))
-      : (statsProfiles.length === 1
-        ? [{ name:statsProfiles[0].modelName, count:parsedHeading.models, stats:statsProfiles[0].stats }]
-        : parsedHeading.modelCounts.map((count, index) => ({
-            name: statsProfiles[index]?.modelName || parsedHeading.name,
-            count,
-            stats: statsProfiles[index]?.stats || null
-          })));
+    let modelBreakdown = [];
+    let modelCompositionKnown = true;
 
 
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
-      const extra = clean($(figsNode).text());
+      const $figs = $(figsNode);
+      const childNodes = $figs.contents().toArray();
+      const modelLabels = childNodes
+        .map((node, index) => ({ node, index }))
+        .filter(({node}) => node.type === "tag" && $(node).hasClass("libelle"));
+
+      if (modelLabels.length) {
+        // Some ALN cards put several named model loadouts in one .figs block.
+        // Each .libelle element starts one model section; its following sibling
+        // nodes contain that model's equipment until the next .libelle element.
+        for (let index = 0; index < modelLabels.length; index++) {
+          const label = modelLabels[index];
+          const nextLabel = modelLabels[index + 1];
+          const segment = childNodes
+            .slice(label.index + 1, nextLabel ? nextLabel.index : childNodes.length)
+            .map(textWithSeparators)
+            .join(" ");
+          const equipmentMatch = segment.match(/^\s*(?:Equipement|Équipement)\s*:\s*([\s\S]*)$/i);
+          if (!equipmentMatch) continue;
+          const modelName = clean($(label.node).text()).replace(/^\+\s*/, "");
+          const equipmentText = clean(equipmentMatch[1]);
+          if (!modelName || !equipmentText) continue;
+          modelEquipment.push({
+            modelName,
+            equipment:equipmentText,
+            items:parseEquipmentItems(equipmentText)
+          });
+        }
+        return;
+      }
+
+      const extra = clean($figs.text());
+      const equipmentLabels = [...extra.matchAll(/(?:Equipement|Équipement)\s*:/gi)];
+      if (equipmentLabels.length > 1) {
+        // Without structured .libelle model labels, multiple equipment blocks
+        // cannot be assigned safely to their owners. Preserve an explicit
+        // unresolved record so the resolver rejects the roster rather than
+        // merging every model's equipment into one invented loadout.
+        modelEquipment.push({
+          modelName:"",
+          equipment:extra,
+          items:[]
+        });
+        return;
+      }
+
       const match = extra.match(/^\+?\s*(.*?)\s*(?:Equipement|Équipement)\s*:\s*(.*)$/i);
-      if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]), items:parseEquipmentItems(match[2]) });
+      if (match) {
+        const modelName = clean(match[1]).replace(/^\+\s*/, "");
+        const equipmentText = clean(match[2]);
+        modelEquipment.push({
+          modelName,
+          equipment:equipmentText,
+          items:parseEquipmentItems(equipmentText)
+        });
+      }
     });
 
-    // A named model in an ALN .figs block is a distinct loadout owner. If
-    // ALN exposes only one shared stat row, preserve the named model separately
-    // and leave the remaining model count on the ordinary squad entry.
-    if (statsProfiles.length === 1 && modelEquipment.length > 0 && parsedHeading.models > 1) {
-      const namedModels = [...new Set(modelEquipment.map(item => item.modelName).filter(Boolean))];
-      if (namedModels.length > 0 && namedModels.length < parsedHeading.models) {
-        modelBreakdown = [
-          ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0].stats })),
-          { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0].stats }
-        ];
+    // Resolve the ALN model composition conservatively. A model profile row
+    // represents a distinct catalogue model type; repeated named .figs blocks
+    // are individual model instances and must be counted, not deduplicated.
+    // This matters for mixed squads such as a Brokhyr Iron-master, one Ironkin
+    // Assistant and three E-COGs with different equipment.
+    function modelKey(value) {
+      return clean(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’‘]/g, "'")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+    const totalModels = parsedHeading.models;
+    const profileByName = new Map();
+    for (const profile of statsProfiles) {
+      const key = modelKey(profile.modelName);
+      if (!key || profileByName.has(key)) {
+        modelCompositionKnown = false;
+        continue;
+      }
+      profileByName.set(key, profile);
+    }
+
+    if (statsProfiles.length === parsedHeading.modelCounts.length && (statsProfiles.length > 1 || modelEquipment.length === 0)) {
+      modelBreakdown = statsProfiles.map((model, index) => ({
+        name:model.modelName,
+        count:parsedHeading.modelCounts[index],
+        stats:model.stats
+      }));
+    } else if (statsProfiles.length === 1) {
+      const base = statsProfiles[0];
+      const baseKey = modelKey(base.modelName);
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
+      const specialTotal = specialEntries.reduce((sum,[,count])=>sum+count,0);
+      if (modelCompositionKnown && specialTotal <= totalModels) {
+        modelBreakdown = specialEntries.map(([key,count]) => {
+          const item = modelEquipment.find(line=>modelKey(line.modelName)===key);
+          return {name:item.modelName,count,stats:base.stats};
+        });
+        const baseCount = totalModels - specialTotal;
+        if (baseCount > 0) modelBreakdown.push({
+          name:base.modelName || parsedHeading.name,
+          count:baseCount,
+          stats:base.stats
+        });
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length > 1 && modelEquipment.length > 0) {
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key || !profileByName.has(key)) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
+      const unassignedProfiles = [...profileByName.keys()].filter(key=>!explicitCounts.has(key));
+      const remaining = totalModels - explicitTotal;
+      if (modelCompositionKnown && remaining >= 0 &&
+          ((unassignedProfiles.length === 0 && remaining === 0) ||
+           (unassignedProfiles.length === 1 && remaining > 0))) {
+        // Preserve the model row order used by ALN's characteristic table.
+        // Explicit .figs counts override the arithmetic remainder for that
+        // model type; the sole unassigned profile receives the remainder.
+        modelBreakdown = statsProfiles.flatMap(profile => {
+          const key = modelKey(profile.modelName);
+          const count = explicitCounts.get(key) ||
+            (unassignedProfiles.length === 1 && unassignedProfiles[0] === key ? remaining : 0);
+          return count > 0 ? [{
+            name:profile.modelName,
+            count,
+            stats:profile.stats
+          }] : [];
+        });
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length === 0 && modelEquipment.length > 0) {
+      // Named .figs records provide direct evidence for individual model
+      // instances even when ALN omits the characteristic table. Count every
+      // record (including repeated names) and leave only the arithmetic
+      // remainder under the unit heading; never accept an unnamed record.
+      const explicitCounts = new Map();
+      for (const item of modelEquipment) {
+        const key = modelKey(item.modelName);
+        if (!key) {
+          modelCompositionKnown = false;
+          continue;
+        }
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+      }
+      const baseKey = modelKey(parsedHeading.name);
+      const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
+      const specialTotal = specialEntries.reduce((sum,[,count])=>sum+count,0);
+      if (modelCompositionKnown && specialTotal <= totalModels) {
+        modelBreakdown = specialEntries.map(([key,count]) => {
+          const item = modelEquipment.find(line=>modelKey(line.modelName)===key);
+          return {name:item.modelName,count,stats:null};
+        });
+        const baseCount = totalModels - specialTotal;
+        if (baseCount > 0) modelBreakdown.push({
+          name:parsedHeading.name,
+          count:baseCount,
+          stats:null
+        });
+      } else {
+        modelCompositionKnown = false;
+      }
+    } else if (statsProfiles.length === 0 &&
+        parsedHeading.modelCounts.length === 1 &&
+        modelEquipment.length === 0) {
+      // A single aggregate ALN model group with no per-model profiles or
+      // individual loadouts can be represented as one model type. The
+      // catalogue resolver must still find a unique model entry before export.
+      modelBreakdown = [{name:parsedHeading.name,count:totalModels,stats:null}];
+    } else {
+      modelCompositionKnown = false;
+    }
+
+    if (!modelCompositionKnown || modelBreakdown.reduce((sum,row)=>sum+row.count,0)!==totalModels) {
+      modelCompositionKnown = false;
+      if (statsProfiles.length === 1) {
+        modelBreakdown = [{
+          name:statsProfiles[0].modelName || parsedHeading.name,
+          count:totalModels,
+          stats:statsProfiles[0].stats
+        }];
+      } else {
+        modelBreakdown = [];
       }
     }
 
@@ -246,17 +483,22 @@ function extractAlnListJson(html) {
     if (!statsProfiles.length) unitWarnings.push("Aucun profil de caractéristiques n'a été détecté.");
     if (!weapons.length) unitWarnings.push("Aucun profil d'arme n'a été détecté.");
     if (!equipment) unitWarnings.push("Aucun bloc d'équipement n'a été détecté.");
+    if (!modelCompositionKnown && parsedHeading.models > 1) {
+      unitWarnings.push("La composition exacte des figurines n'a pas pu être déterminée sans ambiguïté.");
+    }
 
     const unit = {
       name: parsedHeading.name,
       sourceName: parsedHeading.sourceName,
       roleLabel: parsedHeading.roleLabel,
       isLeader: parsedHeading.isLeader,
+      isSupport: parsedHeading.isSupport,
       warlordLabel: parsedHeading.warlordLabel,
       isWarlord: parsedHeading.isWarlord,
       models: parsedHeading.models,
       modelCounts: parsedHeading.modelCounts,
       modelBreakdown,
+      modelCompositionKnown,
       copies: parsedHeading.copies,
       points: unitPoints,
       stats: statsProfiles[0]?.stats || {},
@@ -331,10 +573,18 @@ function parseAlnHtml(html) {
 
     let heading = null;
     let headingIndex = i - 1;
-    for (let back = 1; back <= 5 && i - back >= 0; back++) {
+    for (let back = 1; back <= 8 && i - back >= 0; back++) {
       const joined = lines.slice(i - back, i).join(" ").replace(/\s+/g, " ").trim();
       const parsed = parseUnitHeading(joined);
-      if (parsed) { heading = parsed; headingIndex = i - back; break; }
+      if (!parsed) continue;
+      // Legacy ALN pages can put [Seigneur de Guerre] on its own text line
+      // immediately before the unit name. Prefer that longer heading when
+      // the nearest match omitted the marker, so the Warlord flag survives.
+      if (!heading || (parsed.warlordLabel && !heading.warlordLabel)) {
+        heading = parsed;
+        headingIndex = i - back;
+      }
+      if (parsed.warlordLabel) break;
     }
     if (!heading) continue;
     const dataEnd = lineAfterTokens(i, 12);
@@ -345,13 +595,14 @@ function parseAlnHtml(html) {
   for (let n = 0; n < starts.length; n++) {
     const s = starts[n], end = starts[n + 1]?.index ?? lines.length;
     const block = lines.slice(s.dataEnd, end);
-    const weapons = [], abilities = [], equipment = [], keywords = [], unitWarnings = [];
+    const weapons = [], abilities = [], equipment = [], keywords = [], factionKeywords = [], enhancements = [], unitWarnings = [];
     let inWeapons = true;
     for (const line of block) {
       if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
       if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x => x.trim()).filter(Boolean)); continue; }
-      if (/^Mots-clés de faction\s*:/i.test(line)) { continue; }
+      if (/^(Optimisations|Enhancements)\s*:/i.test(line)) { inWeapons = false; enhancements.push(line.split(":").slice(1).join(":").trim()); continue; }
+      if (/^Mots-clés de faction\s*:/i.test(line)) { factionKeywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (inWeapons) {
         const weapon = parseWeapon(line);
@@ -360,17 +611,34 @@ function parseAlnHtml(html) {
     }
     if (!weapons.length) unitWarnings.push("Aucune arme détectée dans le profil ALN.");
     if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
-    const unitName = s.heading.name.replace(/\s+\\[.*\\]$/, "");
     const parsedUnit = {
-      name: unitName, points: s.heading.points, models: parseUnitCount(unitName), category: s.category,
-      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], warnings: unitWarnings
+      name: s.heading.name,
+      sourceName: s.heading.sourceName,
+      roleLabel: s.heading.roleLabel,
+      isLeader: s.heading.isLeader,
+      isSupport: s.heading.isSupport,
+      warlordLabel: s.heading.warlordLabel,
+      isWarlord: s.heading.isWarlord,
+      points: s.heading.points,
+      models: s.heading.models,
+      modelCounts: s.heading.modelCounts,
+      copies: s.heading.copies,
+      category: s.category,
+      stats: s.stats,
+      weapons,
+      abilities: [...new Set(abilities)],
+      equipment,
+      enhancements: enhancements.filter(Boolean),
+      keywords: [...new Set(keywords)],
+      factionKeywords: [...new Set(factionKeywords)],
+      warnings: unitWarnings
     };
     for (let copy = 0; copy < s.heading.copies; copy++) units.push({ ...parsedUnit, warnings: [...unitWarnings] });
   }
 
   if (!faction) {
     const factionLine = lines.find(x => /^Mots-clés de faction\s*:/i.test(x));
-    if (factionLine) {
+    if (factionLine && !faction) {
       const values = factionLine.split(":").slice(1).join(":").trim().split(/[,;]/).map(x => x.trim()).filter(Boolean);
       faction = values[values.length - 1] || "";
     }
