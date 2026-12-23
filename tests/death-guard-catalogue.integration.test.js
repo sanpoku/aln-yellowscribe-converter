@@ -28,7 +28,8 @@ function loadPack() {
 
 test("source-backed Death Guard V11 ALN roster resolves valid units and blocks illegal Plague Champion wargear", () => {
   const parsed = loadList();
-  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "death-guard");
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.filter(unit => unit.name === "Rhino du Chaos").length, 2);
   assert.ok(parsed.units.some(unit => unit.name.includes("Seigneur de la Virulence")));
@@ -82,7 +83,8 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
     "utf8"
   );
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "death-guard");
   assert.equal(parsed.units.length, 16);
   const typhus = parsed.units.find(unit => unit.name === "Typhus");
   assert.ok(typhus);
@@ -118,8 +120,8 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
     "utf8"
   );
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction, "Asuryani");
-  assert.equal(resolveFactionCatalogue(parsed.faction).id, "aeldari");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "aeldari");
   assert.equal(parsed.units.length, 17);
 
   const directory = path.join(__dirname, "fixtures", "aeldari-11e");
