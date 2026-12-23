@@ -1311,3 +1311,41 @@ test("model stat profiles plus model-specific weapon profiles disambiguate trans
   assert.equal(result.models[0].model.name, "Champion Model");
   assert.deepEqual(result.models[0].selectedOptionIds, ["champion-sword"]);
 });
+
+
+test("profile-based unit matching also supports catalogues with direct root selection entries", () => {
+  const stats = { M: "5", T: "5", SV: "2+", W: "6", LD: "7+", OC: "5" };
+  const entry = {
+    id: "direct-unit",
+    name: "English Vehicle",
+    type: "model",
+    profiles: [{
+      typeName: "Unit",
+      characteristics: { M: "5", T: "5", Sv: "2+", W: "6", Ld: "7+", OC: "5" }
+    }],
+    selectionEntries: [],
+    selectionEntryGroups: [],
+    entryLinks: []
+  };
+  const pack = {
+    rootCatalogue: {
+      id: "root-cat",
+      name: "Example Faction",
+      entryLinks: [],
+      selectionEntries: [entry],
+      sharedSelectionEntries: []
+    },
+    catalogues: [],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+  const unit = makeUnit({
+    name: "Véhicule traduit",
+    sourceName: "Véhicule traduit",
+    models: 1,
+    modelBreakdown: [{ name: "Véhicule traduit", count: 1, stats }]
+  });
+
+  const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
+  assert.equal(result.ready, true);
+  assert.equal(result.reports[0].catalogueUnitName, "English Vehicle");
+});
