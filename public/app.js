@@ -180,7 +180,7 @@ function renderCatalogueReport(data){
     const article=document.createElement("article");
     article.className="catalogue-unit";
     const factionIssue=(unit.issues||[]).some(issue=>
-      ["ambiguous_unit_faction","unresolved_unit_faction","faction_catalogue_load_failed"].includes(issue.code)
+      ["ambiguous_unit_faction","unresolved_unit_faction","faction_catalogue_load_failed","faction_resolution_failed"].includes(issue.code)
     );
     const status=unit.ready?"Correspondance complète":unit.matched?"Correspondance partielle":
       (factionIssue?"Faction non résolue":"Introuvable dans le catalogue");
@@ -213,6 +213,11 @@ function renderCatalogueReport(data){
       const details=Array.isArray(issue.details)?issue.details:null;
       appendCatalogueText(article,"p",issueLabels[issue.code]||issue.message||issue.code||"Élément à vérifier","catalogue-issue");
       if(issue.enhancement)appendCatalogueText(article,"p",issue.enhancement,"catalogue-issue");
+      if(issue.candidates?.length){
+        appendCatalogueText(article,"p",
+          "Factions possibles : "+issue.candidates.map(item=>item.name||item.id).join(", "),
+          "catalogue-issue");
+      }
       if(details?.length){
         const messages=details.map(item=>{
           if(typeof item==="string")return item;

@@ -83,6 +83,34 @@ test("an Unaligned ALN list is split into distinct standalone faction forces", a
   assert.equal(result.reports[1].factionId,"chaos-space-marines");
 });
 
+
+test("generic Space Marine units in a mixed Unaligned list inherit its unique chapter context", async () => {
+  const data = {
+    title: "Mixed army",
+    faction: "Fortifications et Non Alignés",
+    units: [
+      { name: "Deathwing", factionKeywords: ["Adeptus Astartes", "Dark Angels"] },
+      { name: "Intercessors", factionKeywords: ["Adeptus Astartes"] },
+      { name: "Unknown fortification", factionKeywords: [] }
+    ]
+  };
+  const calls = [];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => {
+      calls.push(name);
+      return fakePack({ id: "dark-angels", name });
+    },
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,false);
+  assert.deepEqual(calls,["Dark Angels"]);
+  assert.equal(result.reports[0].factionId,"dark-angels");
+  assert.equal(result.reports[1].factionId,"dark-angels");
+  assert.equal(result.reports[2].faction,null);
+  assert.equal(result.issues.some(issue => issue.code === "unresolved_unit_faction"),true);
+});
+
 test("unknown units in an Unaligned ALN list do not inherit an unrelated majority faction", async () => {
   const data = {
     title: "Mixed army",

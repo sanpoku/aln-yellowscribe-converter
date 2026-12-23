@@ -21,7 +21,14 @@ function determineDefaultFaction(data, config, dependencies) {
 
   const direct = dependencies.resolveFactionKeyword(data.faction);
   if (direct?.id === "unaligned-forces") {
-    return { faction: direct, forced: false };
+    let chapterFallback = null;
+    try {
+      const inferred = dependencies.resolveFactionCatalogue("Adeptus Astartes",data.units);
+      if (inferred?.chapter) chapterFallback = inferred;
+    } catch {
+      // Multiple chapter identities are not a safe default for generic units.
+    }
+    return { faction: direct, chapterFallback, forced: false };
   }
 
   try {
@@ -62,7 +69,10 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
   data.units.forEach((unit, index) => {
     const routing = defaultResult.forced
       ? dependencies.resolveFactionForUnit(unit, defaultResult.faction, { force: true })
-      : dependencies.resolveFactionForUnit(unit, defaultResult.faction);
+      : dependencies.resolveFactionForUnit(unit, {
+          faction: defaultResult.faction,
+          chapterFallback: defaultResult.chapterFallback || null
+        });
     if (!routing.faction) {
       const issue = {
         code: routing.method === "ambiguous_chapter_keywords" ||

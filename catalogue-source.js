@@ -117,9 +117,17 @@ function resolveFactionKeyword(value) {
  * mixed ALN lists can be split into separate BattleScribe forces.
  */
 function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
-  const fallback = typeof defaultFaction === "string"
-    ? resolveFactionKeyword(defaultFaction)
-    : defaultFaction;
+  const context = defaultFaction && typeof defaultFaction === "object" &&
+    (Object.prototype.hasOwnProperty.call(defaultFaction,"faction") ||
+     Object.prototype.hasOwnProperty.call(defaultFaction,"chapterFallback"))
+    ? defaultFaction
+    : { faction: defaultFaction };
+  const fallback = typeof context.faction === "string"
+    ? resolveFactionKeyword(context.faction)
+    : context.faction;
+  const chapterFallback = context.chapterFallback?.chapter
+    ? context.chapterFallback
+    : (fallback?.chapter ? fallback : null);
   if (options.force) {
     if (!fallback || fallback.id === "unaligned-forces") {
       return {
@@ -159,8 +167,12 @@ function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
     const faction = [...keywordMatches.values()][0];
     // Generic Astartes unit cards often omit the chapter keyword. A known
     // chapter-level roster context is more precise than the shared root.
-    if (faction.id === "space-marines" && fallback?.chapter) {
-      return { faction: fallback, method: "chapter_roster_default", candidates: [fallback] };
+    if (faction.id === "space-marines" && chapterFallback) {
+      return {
+        faction: chapterFallback,
+        method: "chapter_roster_default",
+        candidates: [chapterFallback]
+      };
     }
     return { faction, method: "unit_keyword", candidates: [faction] };
   }

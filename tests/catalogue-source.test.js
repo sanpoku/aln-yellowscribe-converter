@@ -191,6 +191,23 @@ test("generic Astartes units inherit an identified chapter roster default", () =
   assert.equal(routed.method, "chapter_roster_default");
 });
 
+test("chapter fallback context can be carried by a mixed-list category without swallowing unrelated units", () => {
+  const context = {
+    faction: { id: "unaligned-forces", name: "Unaligned Forces" },
+    chapterFallback: { id: "dark-angels", name: "Dark Angels", chapter: true }
+  };
+  const genericAstartes = resolveFactionForUnit({
+    factionKeywords: ["Adeptus Astartes"]
+  }, context);
+  assert.equal(genericAstartes.faction.id, "dark-angels");
+
+  const unknownFortification = resolveFactionForUnit({
+    factionKeywords: []
+  }, context);
+  assert.equal(unknownFortification.faction, null);
+  assert.equal(unknownFortification.method, "unresolved");
+});
+
 test("unit routing leaves mixed faction keywords unresolved rather than guessing", () => {
   const routed = resolveFactionForUnit({
     factionKeywords: ["Agents of the Imperium", "Astra Militarum"]
