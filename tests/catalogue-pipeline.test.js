@@ -2259,4 +2259,31 @@ test("additional-model aliases add Plasmacytes without reducing the Destroyer co
     ["Ophydian Destroyer", 3],
     ["Plasmacyte", 1]
   ]);
+
+  const replacementModels = [
+    { entryId: "generic-warrior", name: "Generic Warrior", profiles: [], directOptions: [], selectionGroups: [], constraints: [] },
+    { entryId: "specialist-warrior", name: "Specialist Warrior", profiles: [], directOptions: [], selectionGroups: [], constraints: [] }
+  ];
+  const replacement = resolveAlnModelLoadout(replacementModels, {
+    name: "Warriors",
+    models: 3,
+    modelBreakdown: [{ name: "Warriors", count: 3, stats: null }],
+    equipmentItems: [{ name: "Specialist Warrior", count: 1 }],
+    modelEquipment: [],
+    weapons: []
+  }, {
+    modelAliases: { "Warriors": "Generic Warrior" },
+    modelCompositionAliases: {
+      "Specialist Warrior": {
+        sourceModelName: "Warriors",
+        modelName: "Specialist Warrior",
+        skipEquipment: true
+      }
+    }
+  });
+  assert.equal(replacement.ready, true);
+  assert.deepEqual(replacement.models.map(row => [row.model.name, row.number]), [
+    ["Generic Warrior", 2],
+    ["Specialist Warrior", 1]
+  ]);
 });
