@@ -131,6 +131,22 @@ function extractAlnListJson(html) {
     const withModelEquipment = valid.find($candidate => $candidate.find(".figs").length > 0);
     if (withModelEquipment) return withModelEquipment;
     if (valid.length) return valid[0];
+
+    // Some ALN pages (or extracted HTML fragments) expose their card rows
+    // without the enclosing table. HTML parsers then foster-parent the row
+    // contents and the heading's parent can contain every card in the list.
+    // Rebuild a bounded scope from this heading's following siblings up to
+    // the next unit heading so one card can never inherit another card's cost
+    // or profiles.
+    const $siblings = $heading.nextUntil(".nom");
+    if ($siblings.length) {
+      const $fragment = $("<div></div>");
+      $siblings.each((__, node) => $fragment.append($(node).clone()));
+      if ($fragment.find(".cout").length === 1 && $fragment.find(".options").length > 0) {
+        return $fragment;
+      }
+    }
+
     const $row = $heading.closest("tr");
     if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
       return $row;
