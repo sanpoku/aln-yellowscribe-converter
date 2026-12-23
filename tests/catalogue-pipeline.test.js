@@ -2089,3 +2089,59 @@ test("translated model rows can identify a faction unit through model-specific e
   ]);
   assert.equal(result.reports[0].models[0].equipment[0].name,"Boltgun");
 });
+
+
+test("unit aliases normalize case, accents and punctuation", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ name: "Héros d'exemple", sourceName: "Héros d'exemple" })] },
+    makePack(),
+    { unitAliases: { "HÉROS D’EXEMPLE!": "Example Hero" } }
+  );
+  assert.equal(result.ready, true);
+  assert.equal(result.reports[0].catalogueUnitName, "Example Hero");
+});
+
+test("model aliases normalize case, accents and punctuation", () => {
+  const result = resolveAlnCatalogueUnits(
+    { units: [makeUnit({ modelBreakdown: [{
+      name: "Héros d'exemple",
+      count: 1,
+      stats: { M: "6", T: "4", SV: "3+", W: "5", LD: "6+", OC: "1" }
+    }] })] },
+    makePack(),
+    { modelAliases: { "HÉROS D’EXEMPLE!": "Example Hero" } }
+  );
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.reports[0].models.map(model => model.name), ["Example Hero"]);
+});
+
+test("equipment aliases normalize case, accents and punctuation", () => {
+  const model = {
+    directOptions: [{ name: "Guardian spear", entryId: "guardian-spear" }],
+    selectionGroups: []
+  };
+  const result = matchModelEquipmentOptions(
+    model,
+    [{ name: "LANCE DE GARDIEN", count: 1 }],
+    { "Lance de Gardien": "Guardian spear" }
+  );
+  assert.equal(result.matches.length, 1);
+  assert.equal(result.matches[0].option.entryId, "guardian-spear");
+  assert.deepEqual(result.unmatched, []);
+  assert.deepEqual(result.ambiguous, []);
+});
+
+test("normalized equipment alias collisions fail closed", () => {
+  const model = {
+    directOptions: [{ name: "Guardian spear", entryId: "guardian-spear" }],
+    selectionGroups: []
+  };
+  assert.throws(() => matchModelEquipmentOptions(
+    model,
+    [{ name: "LANCE DE GARDIEN?", count: 1 }],
+    {
+      "Lance de gardien": "Guardian spear",
+      "LANCE DE GARDIEN!": "Castellan axe"
+    }
+  ), /Conflicting configured aliases normalize to/);
+});
