@@ -154,3 +154,15 @@ The universal branch contains additional Custodes, Aeldari, and Necrons catalogu
 A reference scan of the universal branch's test files found that the additional root-level ALN HTML files and the Custodes/Aeldari/Necrons catalogue snapshot directories are not loaded by the current `converter.test.js` or `catalogue-integration.test.js` test cases. The README describes source-backed Custodes, Aeldari, and Necron roster slices, but those specific files are not wired into the executable test suite examined in this comparison. They should therefore be treated as candidate source material for a future fixture-integration task, not as evidence of reproducible automated coverage in the current branch.
 
 Decision: do not copy several hundred kilobytes of orphaned catalogue snapshots merely to increase the fixture count. A future port should add each faction's ALN source pages, attribution/source notes, pinned catalogue inputs, and executable integration assertions together, so the new fixtures prove a conversion outcome rather than simply residing in the repository. No test execution or deployment was performed during this source audit.
+
+## CI status check: distinguish the open PR from the active branch
+
+The repository's current `.github/workflows/test.yml` runs on pull requests and pushes to `main`; it does not run on ordinary pushes to `feat/all-factions-resolution-v2`. The current active branch head at this audit point is `5a95548b3079cd75dda468ba42e87db8b3670ef3`, and GitHub reports no workflow runs for that commit's `push` event.
+
+The repository has one open pull request, PR #1, whose head is `feat/universal-catalogue-upload` at `010b6832e1c01cf1e98ee000162c1bbcd649336d`, not the active all-factions branch. GitHub reports successful completed Actions runs for that PR head:
+- Converter tests: the `npm test` step completed successfully.
+- Faction catalogue audit: the `npm run audit:factions` step completed successfully.
+
+These green runs belong to the universal branch's PR head. They do not validate the current `feat/all-factions-resolution-v2` commits or the new tests authored there. The PR description separately claims 147/147 tests passed, but this audit relies only on the observable successful workflow-step conclusions and does not transfer that test count to the current branch.
+
+Decision: keep the current branch's test suite and faction audit deferred as planned; do not treat PR #1's CI as validation of this branch. Before final acceptance, run the workflows against the reconciled branch (normally by opening/updating its pull request) and then perform the five-entry YellowScribe/TTS manual batches.
