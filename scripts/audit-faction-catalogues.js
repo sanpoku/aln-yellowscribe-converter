@@ -84,20 +84,21 @@ async function auditFaction(faction) {
     "selectionEntryGroups",
     "sharedSelectionEntryGroups"
   ];
-  // Build the target index once. Calling findCatalogueEntry for every nested
-  // wargear link repeatedly traverses the whole catalogue graph and turns this
-  // audit into an avoidable quadratic scan.
-  const availableEntryIds = new Set();
+  // Build a single ID-to-entry index for the full root + library pack. Reuse
+  // it for both top-level and nested links instead of recursively searching
+  // every catalogue for every one of the thousands of references.
+  const entryById = new Map();
   const indexedNodes = new Set();
   function indexEntryNode(node) {
     if (!node || typeof node !== "object" || indexedNodes.has(node)) return;
     indexedNodes.add(node);
-    if (node.id) availableEntryIds.add(node.id);
+    if (node.id && !entryById.has(node.id)) entryById.set(node.id,node);
     for (const key of entryCollectionKeys) {
       for (const child of node[key] || []) indexEntryNode(child);
     }
   }
   for (const sourceCatalogue of allCatalogues) indexEntryNode(sourceCatalogue);
+  const availableEntryIds = new Set(entryById.keys());
 
   function auditNestedNode(node, sourceCatalogue, pathParts = []) {
     if (!node || typeof node !== "object" || visitedNodes.has(node)) return;
@@ -134,7 +135,7 @@ async function auditFaction(faction) {
   }
 
   for (const link of links) {
-    const target = findCatalogueEntry(imported.pack.catalogues, link.targetId) ||
+    const target = entryById.get(link.targetId) ||
       (root.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
       (root.selectionEntries || []).find(entry => entry.id === link.targetId) ||
       (root.sharedSelectionEntryGroups || []).find(entry => entry.id === link.targetId) ||
