@@ -79,6 +79,27 @@ for (const faction of FACTION_CATALOGUES) {
   }
 }
 
+function resolveFactionKeyword(value) {
+  const key = normalizeFactionName(value);
+  if (!key) return null;
+  const exact = ALIAS_MAP.get(key);
+  if (exact) return exact;
+
+  // ALN sometimes appends subfaction/model keywords to the faction label
+  // without a comma (for example "Asuryani Felarque Neantari"). Resolve only
+  // a complete alias at the beginning of the value, preferring the longest
+  // alias so a chapter-specific name wins over a broader faction prefix.
+  const prefixes = [...ALIAS_MAP.entries()]
+    .filter(([alias]) => key.startsWith(alias + " "))
+    .sort((a,b) => b[0].length - a[0].length);
+  if (!prefixes.length) return null;
+  const longest = prefixes[0][0].length;
+  const matches = new Map(prefixes
+    .filter(([alias]) => alias.length === longest)
+    .map(([,faction]) => [faction.id,faction]));
+  return matches.size === 1 ? [...matches.values()][0] : null;
+}
+
 function resolveFactionCatalogue(factionName, units = [], options = {}) {
   const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
   if (options.force) {
@@ -93,7 +114,7 @@ function resolveFactionCatalogue(factionName, units = [], options = {}) {
 
   for (const unit of Array.isArray(units) ? units : []) {
     for (const keyword of Array.isArray(unit.factionKeywords) ? unit.factionKeywords : []) {
-      const match = ALIAS_MAP.get(normalizeFactionName(keyword));
+      const match = resolveFactionKeyword(keyword);
       if (!match) continue;
       keywordMatches.set(match.id, (keywordMatches.get(match.id) || 0) + 1);
       if (match.chapter) chapterMatches.set(match.id, match);
