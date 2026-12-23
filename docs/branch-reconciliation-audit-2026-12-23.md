@@ -393,3 +393,11 @@ Une vérification croisée des valeurs de `equipmentProfileAliases` avec les ins
 
 Cela représente 14 alias et 29 références configurées couvrant 27 noms de profils distincts. Le contrôle a porté sur la présence des chaînes dans les fichiers sources, sans exécuter le parseur ni vérifier une conversion. Il ne prouve donc ni l'unicité de chaque profil dans un roster précis ni la réussite de la résolution ; le code continue de refuser l'installation d'un alias si une ligne est absente ou ambiguë au moment du traitement.
 
+## Composite parent selections now reject inconsistent child quantities
+
+A further static edge-case review found that `validateEquipmentGroups` converted every selected child entry back into a parent-selection count, then used the maximum count for all children sharing one composite parent. That was correct for bundles whose linked quantities all imply the same number of parent selections, but it could hide a malformed bundle when two selected children implied different parent counts.
+
+The validator now compares the derived parent-selection count for every selected child under the same parent ID. If the counts disagree, it emits an `equipment constraint` warning and marks the loadout unready rather than allowing the maximum to conceal the mismatch. The existing top-level quantity regression now includes a composite parent with two copies of child A and one copy of child B; that case must remain blocked. The existing valid double-gauntlet plus one-Manreaper bundle remains covered separately.
+
+This is a source-level correction and an authored regression assertion. The automated test suite has not been run; the static test inventory remains 213 declarations across 18 files.
+
