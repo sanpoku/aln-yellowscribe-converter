@@ -282,3 +282,10 @@ The legacy normalizer's marker recovery also received its own focused regression
 ## Death Guard Typhus Warlord assertion aligned with roster serialization
 
 The second source-backed Death Guard roster test had asserted that Typhus received a model equipment selection named `Warlord`. In the active serializer, Warlord is represented as a roster category (as verified by the existing serializer regression), while the source metadata remains `alnUnit.isWarlord`. The test now checks the flag on the resolved Typhus unit instead of treating it as wargear. Commit: `cce735b0`.
+
+
+## Parser merge preserves role and Warlord metadata
+
+The structural/legacy merge previously spread structural fields over the legacy record without distinguishing meaningful values from empty defaults. That could erase a role or Warlord marker recovered by the legacy parser when the structural card parser had left those fields blank. The merge now prefers non-empty structural labels, falls back to legacy labels, and recomputes `isLeader` / `isSupport` from the selected role. Warlord state is retained from either parser.
+
+The existing merge regression case now checks both a Warlord leader recovered from the legacy record and an `Appui` support role recovered from a second legacy record, while confirming that structural model breakdowns and legacy equipment enrichment remain intact. Commits: `dcb98dd2` (merge correction) and `d0c7db1a` / `1246f05d` (regression coverage). No automated test was executed.
