@@ -69,8 +69,8 @@ test("Custodes ALN roster resolves automatically against the pinned 11th-edition
 
   const caladius = resolution.reports.find(report => report.catalogueUnitName === "Caladius Annihilator Grav-Tank");
   assert.deepEqual(equipmentNames(caladius), [
-    "Armoured hull",
     "Arachnus Blaze Carronade",
+    "Armoured hull",
     "Twin lastrum bolt cannon"
   ]);
 
