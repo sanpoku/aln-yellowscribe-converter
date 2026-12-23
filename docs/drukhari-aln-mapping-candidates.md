@@ -46,7 +46,7 @@ The root contains direct model selections as well as unit entries. This distinct
 | Ecumeurs | Reavers | unit | Confirmed as a unit link in the second ALN sample. |
 | Hellions | Hellions | unit | Exact unit link in the second ALN sample. |
 
-The initial source-backed aliases for these unit names have been added to the `xenos drukhari` defaults in `faction-aliases.js`. This provides candidate top-level routing only; it does not prove that the ALN parser's model breakdown or every equipment allocation is ready.
+The initial source-backed aliases for these unit names have been added to the `xenos drukhari` defaults in `faction-aliases.js`. The existing built-in-alias regression now checks the Drukhari root selection, three context-specific `Ailerons acérés` mappings, the two-row Demiklaives profile alias, and a Cronos equipment target. This verifies configuration retrieval only; it does not prove that the ALN parser's model breakdown or every equipment allocation is ready.
 
 ## Equipment candidates checked against catalogue options
 
