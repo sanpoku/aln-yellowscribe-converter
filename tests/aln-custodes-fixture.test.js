@@ -14,6 +14,7 @@ test("real ALN Custodes page preserves nine units, attached leader and list tota
   assert.equal(parsed.faction, "Adeptus Custodes");
   assert.equal(parsed.units.length, 10);
   assert.equal(parsed.units.filter(unit => !unit.isLeader).length, 9);
+  assert.deepEqual(parsed.units.map(unit => unit.points), [270, 135, 45, 55, 55, 270, 250, 250, 220, 310]);
   assert.equal(parsed.points, 1860);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 23);
   assert.deepEqual(parsed.units.map(unit => unit.name), [
