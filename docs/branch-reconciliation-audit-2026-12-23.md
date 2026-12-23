@@ -230,3 +230,6 @@ Commits for these corrections:
 - `7a221b16`: regression test for both prefix orders.
 
 The current test directory contains 18 test files and 211 line-start `test(...)` declarations. This count is static source inventory only. None of the automated tests, live ALN conversions, YellowScribe imports, Tabletop Simulator imports, or deployment steps have been run as part of this phase.
+
+
+A final pass over the Necron fixture also showed that the structural parser did not yet recognize the `Appui :` heading prefix used by the Plasmancer card. The parser now recognizes `Appui` and `Support` independently from `Meneur` / `Leader`, exposes `isSupport` on parsed unit records, and retains the original role label. The focused converter regression test now covers the Plasmancer support role alongside both Warlord/leader prefix orders. This closes the parser-level assumption used by the Necron fixture; the full parser and catalogue test suites remain unexecuted.
