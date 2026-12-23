@@ -2221,6 +2221,113 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(composite.ready,true,JSON.stringify(composite.warnings,null,2));
   assert.equal(composite.models[0].selectedOptionIds.length,2);
 
+  const modelGroupConstraints = [
+    {field:"selections",scope:"parent",type:"min",value:3},
+    {field:"selections",scope:"parent",type:"max",value:10}
+  ];
+  const champion = {
+    name:"Blightlord Champion",
+    entryId:"unit::blightlord-champion",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:modelGroupConstraints,
+    directOptions:[],
+    selectionGroups:[]
+  };
+  const mixedStandard = {
+    name:"Blightlord Terminator",
+    entryId:"unit::blightlord-standard",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:modelGroupConstraints,
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 3",
+      entryGroupId:"unit::blightlord-standard::wargear-3",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Plaguespurt gauntlet",
+          entryId:"unit::blightlord-standard::double-gauntlet",
+          entryGroupId:"unit::blightlord-standard::wargear-3",
+          parentOptionId:"double-gauntlet-manreaper",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:2},
+            {field:"selections",scope:"parent",type:"max",value:2}
+          ]
+        },
+        {
+          name:"Manreaper",
+          entryId:"unit::blightlord-standard::double-gauntlet-manreaper",
+          entryGroupId:"unit::blightlord-standard::wargear-3",
+          parentOptionId:"double-gauntlet-manreaper",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Combi-bolter",
+          entryId:"unit::blightlord-standard::combi",
+          entryGroupId:"unit::blightlord-standard::wargear-3",
+          parentOptionId:"combi-manreaper",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Manreaper",
+          entryId:"unit::blightlord-standard::combi-manreaper",
+          entryGroupId:"unit::blightlord-standard::wargear-3",
+          parentOptionId:"combi-manreaper",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }
+      ],
+      selectionGroups:[]
+    }]
+  };
+  const mixedComposite = resolveAlnModelLoadout([champion,mixedStandard],{
+    name:"Blightlord squad",
+    models:4,
+    modelBreakdown:[
+      {name:"Blightlord Champion",count:1},
+      {name:"Blightlord Terminator",count:3}
+    ],
+    equipmentItems:[
+      {name:"Plaguespurt gauntlet",count:2},
+      {name:"Manreaper",count:3},
+      {name:"Combi-bolter",count:2}
+    ],
+    modelEquipment:[]
+  },{
+    unitEquipmentAssignments:{
+      "Plaguespurt gauntlet":"Blightlord Terminator",
+      "Manreaper":"Blightlord Terminator",
+      "Combi-bolter":"Blightlord Terminator"
+    }
+  });
+  assert.equal(mixedComposite.ready,true,JSON.stringify(mixedComposite.warnings,null,2));
+  assert.deepEqual(mixedComposite.models.map(record=>[record.model.name,record.number]),[
+    ["Blightlord Champion",1],
+    ["Blightlord Terminator",1],
+    ["Blightlord Terminator",2]
+  ]);
+  assert.deepEqual(mixedComposite.models.slice(1).map(record=>record.selectedOptionCounts),[
+    {
+      "unit::blightlord-standard::double-gauntlet":2,
+      "unit::blightlord-standard::double-gauntlet-manreaper":1
+    },
+    {
+      "unit::blightlord-standard::combi":2,
+      "unit::blightlord-standard::combi-manreaper":2
+    }
+  ]);
+
   const defaultModel = [{
     name:"Wraithlord",
     entryId:"unit::wraithlord-default",
