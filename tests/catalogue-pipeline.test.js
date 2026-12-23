@@ -2160,14 +2160,23 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
   const model = {
     name: "Custodian Guard",
     profiles: [],
-    directOptions: [{
-      name: "Guardian spear",
-      entryId: "guardian-spear",
-      profiles: [
-        { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
-        { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "7", AP: "-2", D: "2" } }
-      ]
-    }],
+    directOptions: [
+      {
+        name: "Guardian spear",
+        entryId: "guardian-spear",
+        profiles: [
+          { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
+          { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "7", AP: "-2", D: "2" } }
+        ]
+      },
+      {
+        name: "Alternate spear",
+        entryId: "alternate-spear",
+        profiles: [
+          { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } }
+        ]
+      }
+    ],
     selectionGroups: [],
     constraints: []
   };
