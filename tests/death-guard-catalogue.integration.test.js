@@ -74,3 +74,17 @@ test("source-backed Death Guard V11 ALN roster resolves valid units and blocks i
     assert.equal(report.ready, true, name + " should resolve");
   }
 });
+
+test("second source-backed Death Guard V11 roster expands repeated Poxwalkers and Myphitic Blight-haulers", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-death-guard-second-v11.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.units.length, 16);
+
+  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  assert.equal(resolution.reports.length, 16);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+});
