@@ -13,6 +13,19 @@ function readFixture(folder, name) {
   return fs.readFileSync(path.join(folder, name), "utf8");
 }
 
+function makeDrukhariPack() {
+  return parseCataloguePack({
+    rootXml: readFixture(DRUKHARI, "Aeldari - Drukhari.cat"),
+    libraryXmls: [
+      readFixture(AELDARI, "Aeldari - Aeldari Library.cat")
+    ],
+    supplementalCatalogueXmls: [
+      readFixture(AELDARI, "Aeldari - Craftworlds.cat")
+    ],
+    gameSystemXml: readFixture(AELDARI, "Warhammer 40,000.gst")
+  });
+}
+
 function makeUnit(name, modelName, stats, equipmentItems, weapons, models = 1) {
   return {
     name,
@@ -46,16 +59,7 @@ function findReport(result, unitName) {
 }
 
 test("source-backed Drukhari entries resolve through the pinned catalogue and preserve partial Cronos wargear", () => {
-  const pack = parseCataloguePack({
-    rootXml: readFixture(DRUKHARI, "Aeldari - Drukhari.cat"),
-    libraryXmls: [
-      readFixture(AELDARI, "Aeldari - Aeldari Library.cat")
-    ],
-    supplementalCatalogueXmls: [
-      readFixture(AELDARI, "Aeldari - Craftworlds.cat")
-    ],
-    gameSystemXml: readFixture(AELDARI, "Warhammer 40,000.gst")
-  });
+  const pack = makeDrukhariPack();
 
   assert.equal(pack.rootCatalogue.name, "Xenos - Drukhari");
   assert.equal(pack.rootCatalogue.id, "38de-521f-1ce0-44a0");
@@ -196,3 +200,79 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     model.equipment.some(item => item.name === "Spirit-leech tentacles")
   ));
 });
+
+test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the remaining rifle default", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = `
+    <html><body>
+      <div class="card">
+        <div class="nom"><span class="escouade">Guerriers Kabalites (10)</span></div>
+        <div class="cout">110</div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>7</td><td>3</td><td>4+/6++</td><td>1</td><td>7+</td><td>2</td><td class="libelle">Guerriers Kabalites</td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Fusil éclateur</td><td>24</td><td>2</td><td>3+</td><td>2</td><td>0</td><td>1</td><td>Anti-Infanterie 3+, Assaut</td></tr>
+            <tr class="line"><td class="libelle">Canon éclateur</td><td>36</td><td>3</td><td>4+</td><td>3</td><td>-1</td><td>2</td><td>Anti-Infanterie 3+, Touches Soutenues 1, Lourd</td></tr>
+            <tr class="line"><td class="libelle">Disloqueur</td><td>18</td><td>1</td><td>3+</td><td>8</td><td>-4</td><td>D6+1</td><td>Assaut</td></tr>
+            <tr class="line"><td class="libelle">Lacérateur</td><td>18</td><td>D6</td><td>N/A</td><td>6</td><td>0</td><td>1</td><td>Assaut, Torrent</td></tr>
+            <tr class="line"><td class="libelle">Lance de Ténèbres</td><td>36</td><td>1</td><td>4+</td><td>12</td><td>-3</td><td>D6+2</td><td>Lourd</td></tr>
+            <tr class="line"><td class="libelle">Arme de corps à corps</td><td>Mêlée</td><td>2</td><td>3+</td><td>3</td><td>0</td><td>1</td><td></td></tr>
+            <tr class="line"><td class="libelle">Pistolet disloqueur</td><td>6</td><td>1</td><td>3+</td><td>8</td><td>-3</td><td>D3</td><td>Pistolet</td></tr>
+            <tr class="line"><td class="libelle">Arme énergétique</td><td>Mêlée</td><td>3</td><td>2+</td><td>3</td><td>-2</td><td>1</td><td>Anti-Infanterie 3+</td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Fusil éclateur (4), Canon éclateur, Disloqueur, Lacérateur, Lance de Ténèbres, Arme de corps à corps (9)<br/>
+          <i>Aptitudes</i> : Hommes de Main Cruels, Pillards Sadiques<br/>
+          <i>Mots-clés</i> : Aeldari, Guerriers Kabalites, Infanterie, Kabale, Ligne<br/>
+          <i>Mots-clés de faction</i> : Drukhari
+          <div class="figs"><span class="libelle">Sybarite</span><i>Equipement</i> : Pistolet disloqueur, Arme énergétique, Lance-grenades phantasme</div>
+        </div>
+      </div>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length, 1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name, "Guerriers Kabalites");
+  assert.equal(unit.modelCompositionKnown, true);
+  assert.deepEqual(unit.modelBreakdown.map(model => [model.name, model.count]), [
+    ["Sybarite", 1],
+    ["Guerriers Kabalites", 9]
+  ]);
+  assert.equal(unit.modelEquipment.length, 1);
+  assert.equal(unit.modelEquipment[0].modelName, "Sybarite");
+  assert.deepEqual(unit.modelEquipment[0].items.map(item => item.name), [
+    "Pistolet disloqueur",
+    "Arme énergétique",
+    "Lance-grenades phantasme"
+  ]);
+
+  const result = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
+  assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
+  const report = findReport(result, "Guerriers Kabalites");
+  assert.equal(report.ready, true);
+  assert.equal(report.models.reduce((sum, model) => sum + model.count, 0), 10);
+
+  const totals = new Map();
+  for (const model of report.models) {
+    for (const item of model.equipment) {
+      totals.set(item.name, (totals.get(item.name) || 0) + item.count);
+    }
+  }
+  assert.deepEqual([...totals.entries()].sort((a,b) => a[0].localeCompare(b[0])), [
+    ["Blast pistol", 1],
+    ["Blaster", 1],
+    ["Close combat weapon", 9],
+    ["Dark lance", 1],
+    ["Phantasm Grenade Launcher", 1],
+    ["Power weapon", 1],
+    ["Shredder", 1],
+    ["Splinter cannon", 1],
+    ["Splinter rifle", 5]
+  ]);
+});
+
