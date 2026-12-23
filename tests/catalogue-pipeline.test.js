@@ -1468,3 +1468,29 @@ test("translated model names can resolve from a unique model-specific weapon pro
   }));
   assert.equal(result.models[0].model.name, "English specialist");
 });
+
+test("unit profile matching normalizes ALN invulnerable saves from 5++ to catalogue 5+", () => {
+  const { unitProfileMatches } = require("../catalogue-resolver");
+  const alnStats = {
+    M:"10",
+    T:"9",
+    SV:"3+/5++",
+    W:"10",
+    LD:"6+",
+    OC:"3",
+    InvSv:"5++"
+  };
+  const catalogueProfiles = [{
+    typeName:"Unit",
+    characteristics:{
+      M:'10"',
+      T:"9",
+      Sv:"3+",
+      W:"10",
+      Ld:"6+",
+      OC:"3",
+      InSv:"5+"
+    }
+  }];
+  assert.equal(unitProfileMatches(alnStats,catalogueProfiles),true);
+});
