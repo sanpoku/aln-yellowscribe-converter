@@ -864,6 +864,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       ? (mapping.modelName || mapping.targetModelName)
       : null;
     const count = Number(item.count);
+    const additional = mapping.additional === true;
+    const skipEquipment = mapping.skipEquipment === true;
     if (!sourceModelName || !targetModelName || !Number.isInteger(count) || count < 1) {
       result.unresolvedModels.push({
         sourceName:item.name,
@@ -874,11 +876,15 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
     const key = normalizeCatalogueName(sourceModelName) + "::" + normalizeCatalogueName(targetModelName);
     const existing = specialComposition.get(key);
-    if (existing && existing.count !== count) {
+    if (existing && (
+      existing.count !== count ||
+      existing.additional !== additional ||
+      existing.skipEquipment !== skipEquipment
+    )) {
       result.unresolvedModels.push({
         sourceName:item.name,
         count,
-        reason:"conflicting counts were provided for the same catalogue model composition alias"
+        reason:"conflicting counts or flags were provided for the same catalogue model composition alias"
       });
       continue;
     }
@@ -886,9 +892,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       sourceModelName,
       modelName:targetModelName,
       count,
+      additional,
+      skipEquipment,
       equipmentName:item.name
     });
-    if (!getConfiguredAlias(unitEquipmentAssignments, item.name)) {
+    if (!skipEquipment && !getConfiguredAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
     }
   }
@@ -909,15 +917,16 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       continue;
     }
     const sourceRow = sourceRows[0];
-    if (!Number.isInteger(sourceRow.count) || mapping.count > sourceRow.count) {
+    if (!Number.isInteger(sourceRow.count) || sourceRow.count < 1 ||
+        (!mapping.additional && mapping.count > sourceRow.count)) {
       result.unresolvedModels.push({
         sourceName:mapping.sourceModelName,
         count:mapping.count,
-        reason:"specialized model count exceeds the remaining ALN source-row count"
+        reason:"specialized model count exceeds the remaining ALN source-row count or the source row is invalid"
       });
       continue;
     }
-    sourceRow.count -= mapping.count;
+    if (!mapping.additional) sourceRow.count -= mapping.count;
     breakdown.push({
       name:mapping.modelName,
       count:mapping.count,
@@ -925,6 +934,15 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       compositionSource:mapping.sourceModelName
     });
   }
+
+  const additionalCompositionCount = [...specialComposition.values()]
+    .filter(mapping => mapping.additional)
+    .reduce((sum,mapping) => sum + mapping.count,0);
+  const skippedCompositionEquipment = new Set(
+    [...specialComposition.values()]
+      .filter(mapping => mapping.skipEquipment)
+      .map(mapping => normalizeCatalogueName(mapping.equipmentName))
+  );
 
   const effectiveBreakdown = breakdown.filter(row => row.count > 0);
   if (effectiveBreakdown.length) {
@@ -966,8 +984,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const totalResolved = [...modelCounts.values()].reduce((sum, item) => sum + item.count, 0);
-  if (Number.isInteger(alnUnit?.models) && totalResolved !== alnUnit.models) {
-    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total.");
+  const expectedResolvedTotal = Number.isInteger(alnUnit?.models)
+    ? alnUnit.models + additionalCompositionCount
+    : null;
+  if (expectedResolvedTotal !== null && totalResolved !== expectedResolvedTotal) {
+    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total plus explicitly additional models.");
   }
 
   const perModel = new Map();
@@ -1046,7 +1067,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   const unitEquipmentItems = (Array.isArray(alnUnit?.equipmentItems)
     ? alnUnit.equipmentItems
-    : []).map(item => ({ ...item, count:Number(item.count || 1) }));
+    : [])
+    .filter(item => !skippedCompositionEquipment.has(
+      normalizeCatalogueName(item?.name)
+    ))
+    .map(item => ({ ...item, count:Number(item.count || 1) }));
 
   // Some ALN equipment labels describe an item as an addition to mandatory
   // baseline wargear. A unit-scoped minimum prevents an "additional" line
