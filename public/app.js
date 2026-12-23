@@ -167,9 +167,11 @@ function renderCatalogueSummary(data){
 }
 function renderCatalogueReport(data){
   catalogueSummary.replaceChildren();
-  appendCatalogueText(catalogueSummary,"strong",data.catalogue?.name||"Catalogue");
+  const factionNames=(data.selectedFactions||[]).map(item=>item.name).filter(Boolean);
+  appendCatalogueText(catalogueSummary,"strong",
+    factionNames.length>1?"Liste multi-factions":(data.catalogue?.name||factionNames[0]||"Catalogue"));
   appendCatalogueText(catalogueSummary,"p",
-    `${data.selectedFaction||data.faction||"Faction non identifiée"} · ${data.points??"?"} points · ${data.units?.length||0} unité(s) analysée(s)`);
+    `${factionNames.length>1?factionNames.join(" · "):(data.selectedFaction||data.faction||"Faction non identifiée")} · ${data.points??"?"} points · ${data.units?.length||0} unité(s) analysée(s)`);
   if(data.catalogueSource)appendCatalogueText(catalogueSummary,"p","Source : "+data.catalogueSource.name+" · "+data.catalogueSource.license+" · révision "+data.catalogueSource.revision);
   catalogueSummary.hidden=false;
 
@@ -177,9 +179,14 @@ function renderCatalogueReport(data){
   for(const unit of data.units||[]){
     const article=document.createElement("article");
     article.className="catalogue-unit";
-    const status=unit.ready?"Correspondance complète":unit.matched?"Correspondance partielle":"Introuvable dans le catalogue";
+    const factionIssue=(unit.issues||[]).some(issue=>
+      ["ambiguous_unit_faction","unresolved_unit_faction","faction_catalogue_load_failed"].includes(issue.code)
+    );
+    const status=unit.ready?"Correspondance complète":unit.matched?"Correspondance partielle":
+      (factionIssue?"Faction non résolue":"Introuvable dans le catalogue");
     appendCatalogueText(article,"strong",unit.unit||"Unité sans nom");
     appendCatalogueText(article,"span",status,unit.ready?"status-ready":"status-warning");
+    if(unit.faction)appendCatalogueText(article,"p","Catalogue : "+unit.faction,"catalogue-model");
     for(const model of unit.models||[]){
       const modelLine=`${model.count} × ${model.name}`;
       appendCatalogueText(article,"p",modelLine,"catalogue-model");
@@ -188,6 +195,10 @@ function renderCatalogueReport(data){
       }
     }
     const issueLabels={
+      ambiguous_unit_faction:"Plusieurs factions correspondent aux mots-clés de cette unité",
+      unresolved_unit_faction:"Aucune faction autonome n’a pu être identifiée pour cette unité",
+      faction_catalogue_load_failed:"Impossible de charger le catalogue de cette faction",
+      faction_resolution_failed:"La résolution de cette faction a échoué",
       unit_not_found:"Unité absente du catalogue fourni",
       models_not_found:"Aucune figurine correspondante dans le catalogue",
       unresolved_models:"Composition de figurines à corriger",
@@ -210,7 +221,10 @@ function renderCatalogueReport(data){
           const candidates=item.candidateModelNames?.length
             ? " (figurines possibles : "+item.candidateModelNames.join(", ")+")"
             : "";
-          return name+reason+candidates;
+          const factionCandidates=item.candidates?.length
+            ? " (factions possibles : "+item.candidates.map(candidate=>candidate.name||candidate.id).join(", ")+")"
+            : "";
+          return name+reason+candidates+factionCandidates;
         });
         appendCatalogueList(article,messages,"catalogue-issue-list");
       }

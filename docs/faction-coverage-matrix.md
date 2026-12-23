@@ -2,11 +2,12 @@
 
 ## Scope
 
-The pinned 40kdc-data 11th-edition BattleScribe archive exposes 37 root catalogues:
+The pinned 40kdc-data 11th-edition BattleScribe archive indexes 37 catalogue files:
 
-- 34 faction and Space Marine chapter roots.
-- 2 Titanicus auxiliary roots.
-- 1 Unaligned Forces root.
+- 36 standalone faction/force roots, including the two Titanicus auxiliary roots.
+- 1 Unaligned Forces library catalogue, which cannot own a standalone force.
+
+Automatic conversion routes each ALN unit to its own concrete faction root and serializes mixed lists as multiple forces inside one ROSZ roster.
 
 The root catalogue registry is implemented in `catalogue-source.js`. This matrix deliberately distinguishes catalogue availability from completed ALN conversion support. Space Marine chapters are treated as a related catalogue family: chapter lists keep their chapter root and resolve common units through the chapter catalogue's `importRootEntries` link to the shared Space Marines catalogue. Chapter-specific lists are selected from ALN faction keywords rather than borrowing another chapter's root paths. A row is not complete merely because its XML catalogue can be downloaded. The shared parser/resolver now supports exact-name matching, stat-profile fallback, exact normalized model-name fallback only for missing Unit profiles/statlines, weapon-profile disambiguation when model names are not decisive, model-specific equipment, imported root entries, and non-blocking ALN enhancement notes. Catalogue target lookup is indexed once per conversion and reused across nested resolution; regression tests verify that indexing preserves the existing duplicate-ID precedence. The all-root structural audit is recorded in [docs/catalogue-structural-audit.md](catalogue-structural-audit.md): all 37 roots and 52 catalogue files were audited: 4,879/4,879 root links, 10,780 nested entry links and 8,334 category links resolved, with no broken catalogue dependencies or references. Twelve model entries have no direct Unit profile and require ALN statline fallback. This does not certify ALN alias or equipment coverage. Per-faction mapping remains marked In progress until every unit, composition, and equipment option is mapped and regression-covered; final YellowScribe/TTS acceptance remains deferred to the end of the project.
 
@@ -50,7 +51,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Orks | `Orks.cat` | Indexed | In progress | Deferred |
 | T'au Empire | `T'au Empire.cat` | Indexed | In progress | Deferred |
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
-| Unaligned Forces | `Unaligned Forces.cat` | Indexed | In progress | Deferred |
+| Unaligned Forces (library only) | `Unaligned Forces.cat` | Per-unit routing; not a force root | In progress | Deferred |
 
 ## Shared cross-faction resolution improvements
 
@@ -60,6 +61,7 @@ The shared resolver is being strengthened before faction-specific coverage is ma
 - Explicit user-supplied aliases for units, models, equipment, enhancements and per-unit settings use the same normalized lookup, so case, accent and punctuation differences do not silently disable a mapping. If two configured keys collapse to the same normalized ALN label but point to different targets, resolution rejects the conflict instead of choosing one by insertion order.
 - ALN card extraction recognizes current French labels and common legacy/alternate labels for equipment, abilities, faction keywords and enhancements, including `Etiquettes` where older lists use it instead of `Mots-clés de faction`.
 - Faction-keyword extraction stops at the next card section label, preventing attached-model equipment text from being absorbed into the faction name. Faction resolution also recognizes a complete faction alias at the start of a combined keyword string (for example, `Asuryani` followed by subfaction/model keywords) and prioritizes a chapter-specific identity when it appears after a generic Space Marines label; the Drukhari registry recognizes the French `Eldars Noirs` label.
+- Automatic conversion resolves the owning faction per ALN unit, then groups resolved selections into separate forces inside one ROSZ roster. A recognized chapter keyword takes precedence over generic Adeptus Astartes; generic Astartes units inherit an identified chapter roster default. Ambiguous or unrecognized units stop export rather than being pushed into the Unaligned Forces library.
 - A single-model catalogue entry may use its parent unit's Unit profile for matching when the child model has no Unit profile of its own. This fallback is deliberately disabled for multi-model compositions to avoid copying a squad profile onto unlike models.
 - When several model types share a Unit statline, ALN weapon profiles must independently confirm the candidate before the resolver accepts an ambiguous model composition.
 - Statline evidence is tri-state: a contradiction rejects a candidate, a sufficiently complete match confirms it, and an incomplete profile remains unknown so exact names, model equipment or complete weapon profiles can supply the missing evidence.
