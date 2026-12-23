@@ -186,7 +186,7 @@ function createFactionPack(sourcePack, faction) {
   ];
   const expectedFile = faction.rootFile.toLowerCase();
   const rootCatalogue = allCatalogues.find(catalogue =>
-    String(catalogue.sourceFile || "").replace(/\\\\/g, "/").split("/").pop().toLowerCase() === expectedFile
+    String(catalogue.sourceFile || "").split("/").pop().toLowerCase() === expectedFile
   );
   if (!rootCatalogue) {
     throw new Error("The pinned 40kdc-data archive does not contain " + faction.rootFile + ".");
