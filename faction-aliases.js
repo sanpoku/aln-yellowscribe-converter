@@ -168,6 +168,105 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance chantante": ["Lance chantante - Tir", "Lance chantante - Mêlée"]
     },
   },
+  "xenos drukhari": {
+    unitAliases: {
+      "Dame Malys": "Lady Malys",
+      "Archonte": "Archon",
+      "Guerriers Kabalites": "Kabalite Warriors",
+      "Saccageur": "Raider",
+      "Fléaux avec armes lourdes": "Scourges with Heavy Weapons",
+      "Incubes": "Incubi",
+      "Mandragores": "Mandrakes",
+      "Cérastes": "Wyches",
+      "Succube": "Succubus",
+      "Lelith Hesperax": "Lelith Hesperax",
+      "Gorgones": "Wracks",
+      "Hémoncule": "Haemonculus",
+      "Ecumeurs": "Reavers",
+      "Hellions": "Hellions"
+    },
+    units: {
+      "Dame Malys": {
+        equipmentAliases: {
+          "Eventail Rasoir": "Razor fan",
+          "Lame de la Dame": "Lady's Blade"
+        }
+      },
+      "Archonte": {
+        equipmentAliases: {
+          "Pistolet éclateur": "Splinter pistol",
+          "Lame dessicante": "Huskblade",
+          "Générateur d'Ombre": "Shadowfield"
+        }
+      },
+      "Guerriers Kabalites": {
+        equipmentAliases: {
+          "Fusil éclateur": "Splinter rifle",
+          "Canon éclateur": "Splinter cannon",
+          "Disloqueur": "Blaster",
+          "Lacérateur": "Shredder",
+          "Lance de Ténèbres": "Dark lance",
+          "Arme de corps à corps": "Close combat weapon",
+          "Pistolet disloqueur": "Blast pistol",
+          "Arme énergétique": "Power weapon",
+          "Lance-grenades phantasme": "Phantasm Grenade Launcher"
+        }
+      },
+      "Saccageur": {
+        equipmentAliases: {
+          "Lance de Ténèbres": "Dark lance",
+          "Ailerons acérés": "Bladevanes and chainsnares"
+        }
+      },
+      "Venom": {
+        equipmentAliases: {
+          "Canon éclateur": "Splinter cannon",
+          "Ailerons acérés": "Bladevanes"
+        }
+      },
+      "Fléaux avec armes lourdes": {
+        equipmentAliases: {
+          "Lance de Ténèbres": "Dark lance",
+          "Arme de corps à corps": "Close combat weapon",
+          "Pistolet disloqueur": "Blast pistol",
+          "Arme énergétique": "Power weapon"
+        }
+      },
+      "Incubes": {
+        equipmentAliases: {
+          "Klaive": "Klaive",
+          "Demiklaives": "Demiklaives",
+          "Pion de Temple Incube": "Incubi Shrine Token"
+        },
+        equipmentProfileAliases: {
+          "Demiklaives": [
+            "Demiklaives - lame unique",
+            "Demiklaives - lames jumelles"
+          ]
+        }
+      },
+      "Mandragores": {
+        equipmentAliases: {
+          "Ombreflamme": "Baleblast",
+          "Lame d'acier-miroir": "Glimmersteel blade"
+        }
+      },
+      "Cronos": {
+        equipmentAliases: {
+          "Siphon mental": "Spirit syphon",
+          "Vortex mental": "Spirit vortex",
+          "Tentacules psychophages": "Spirit-leech tentacles"
+        }
+      },
+      "Ravageur": {
+        equipmentAliases: {
+          "Lance de Ténèbres": "Dark lance",
+          "Canon désintégrateur": "Disintegrator cannon",
+          "Ailerons acérés": "Bladevanes"
+        }
+      }
+    }
+  },
   "xenos necrons": {
     unitAliases: {
       "Imotekh le Seigneur des Tempêtes": "Imotekh the Stormlord",
