@@ -1799,3 +1799,132 @@ test("indexed catalogue resolver includes faction-root equipment targets", () =>
   assert.equal(result.ready,true,JSON.stringify(result.issues));
   assert.deepEqual(result.reports[0].models[0].equipment[0].name,"Catalogue Bolter");
 });
+
+
+test("translated ALN unit resolves a uniquely named catalogue model without a direct Unit profile", () => {
+  const pack = {
+    rootCatalogue: {
+      id:"krieg-root",
+      name:"Astra Militarum",
+      entryLinks:[{
+        id:"krieg-command-link",
+        name:"Krieg Command Squad",
+        targetId:"krieg-command-unit"
+      }]
+    },
+    catalogues:[{
+      id:"krieg-library",
+      sharedSelectionEntries:[{
+        id:"krieg-command-unit",
+        name:"Krieg Command Squad",
+        type:"unit",
+        selectionEntries:[{
+          id:"veteran-chainsword",
+          name:"Veteran Guardsman (Chainsword)",
+          type:"model",
+          profiles:[],
+          categoryLinks:[],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }]
+    }],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  };
+  const unit = makeUnit({
+    name:"Escouade de commandement Krieg",
+    sourceName:"Escouade de commandement Krieg",
+    models:1,
+    modelBreakdown:[{
+      name:"Veteran Guardsman (Chainsword)",
+      count:1,
+      stats:null
+    }],
+    weapons:[],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+
+  const result = resolveAlnCatalogueUnits({units:[unit]},pack);
+  assert.equal(result.ready,true,JSON.stringify(result.issues));
+  assert.equal(result.reports[0].catalogueUnitName,"Krieg Command Squad");
+  assert.deepEqual(result.reports[0].models.map(model=>[model.name,model.count]),[
+    ["Veteran Guardsman (Chainsword)",1]
+  ]);
+});
+
+test("model-name fallback rejects contradictory statlines and translated names without Unit profiles", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const root = {
+    id:"root",
+    entryLinks:[{
+      id:"unit-link",
+      name:"English Catalogue Unit",
+      targetId:"unit-entry"
+    }]
+  };
+  const makePackWithModel = model => ({
+    rootCatalogue:root,
+    catalogues:[{
+      sharedSelectionEntries:[{
+        id:"unit-entry",
+        name:"English Catalogue Unit",
+        type:"unit",
+        selectionEntries:[model],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }]
+    }]
+  });
+  const unitProfile={typeName:"Unit",characteristics:{
+    M:"6",T:"4",Sv:"3+",W:"5",Ld:"6+",OC:"1"
+  }};
+  const profiledPack=makePackWithModel({
+    id:"profiled-model",
+    name:"Exact Model Name",
+    type:"model",
+    profiles:[unitProfile],
+    selectionEntries:[],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  });
+  const conflicting = {
+    name:"Translated Unit",
+    models:1,
+    modelBreakdown:[{
+      name:"Exact Model Name",
+      count:1,
+      stats:{M:"6",T:"8",SV:"3+",W:"5",LD:"6+",OC:"1"}
+    }],
+    weapons:[]
+  };
+  assert.equal(
+    resolveTopLevelEntry(profiledPack.rootCatalogue,profiledPack.catalogues,"Translated Unit",conflicting),
+    null
+  );
+
+  const unprofiledPack=makePackWithModel({
+    id:"unprofiled-model",
+    name:"Exact Model Name",
+    type:"model",
+    profiles:[],
+    selectionEntries:[],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  });
+  const translatedModel = {
+    ...conflicting,
+    modelBreakdown:[{
+      name:"Nom de modèle traduit",
+      count:1,
+      stats:null
+    }]
+  };
+  assert.equal(
+    resolveTopLevelEntry(unprofiledPack.rootCatalogue,unprofiledPack.catalogues,"Translated Unit",translatedModel),
+    null
+  );
+});

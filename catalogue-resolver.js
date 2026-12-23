@@ -1218,6 +1218,30 @@ function unitProfileMatches(stats, profiles = []) {
   return compared >= 4;
 }
 
+
+function modelRowMatchesCatalogueModel(row, model) {
+  if (!row || !model) return false;
+  const rowName = normalizeCatalogueName(row.name);
+  const modelName = normalizeCatalogueName(model.name);
+  const exactNameMatch = Boolean(rowName && modelName && rowName === modelName);
+  const hasCatalogueUnitProfile = (model.profiles || []).some(profile =>
+    normalizeCatalogueName(profile.typeName) === "unit"
+  );
+  const hasAlnStats = row.stats && Object.keys(row.stats).length > 0;
+
+  // If both sides have Unit characteristics, those characteristics remain
+  // authoritative. An exact label must never override contradictory stats.
+  if (hasCatalogueUnitProfile && hasAlnStats) {
+    return unitProfileMatches(row.stats,model.profiles);
+  }
+
+  // Some valid model entries have no direct Unit profile in the source
+  // catalogue. In that case, accept only an exact normalized ALN model label.
+  // Similar or translated labels still require a unique stat/weapon match.
+  if (exactNameMatch) return true;
+
+  return Boolean(hasAlnStats && unitProfileMatches(row.stats,model.profiles));
+}
 function targetForCatalogueLink(rootCatalogue, catalogues, link, entryIndex = null) {
   return findCatalogueEntry(catalogues, link.targetId, entryIndex) ||
     (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
@@ -1337,7 +1361,11 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   // Use exact model stat profiles as a conservative fallback, then use weapon
   // profiles to distinguish otherwise identical unit compositions.
   const rows = (Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [])
-    .filter(row => row?.stats && Object.keys(row.stats).length);
+    .filter(row =>
+      row &&
+      (normalizeCatalogueName(row.name) ||
+       (row.stats && Object.keys(row.stats).length))
+    );
   if (!rows.length && alnUnit?.stats && Object.keys(alnUnit.stats).length) {
     rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
   }
@@ -1356,7 +1384,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
     const rowMatches = rows.map(row =>
-      models.filter(model => unitProfileMatches(row.stats, model.profiles))
+      models.filter(model => modelRowMatchesCatalogueModel(row,model))
     );
     if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
 
@@ -1413,6 +1441,7 @@ module.exports = {
   resolveModelEntries,
   normalizeCatalogueName,
   unitProfileMatches,
+  modelRowMatchesCatalogueModel,
   matchModelEquipmentOptions,
   resolveAlnModelLoadout
 };
