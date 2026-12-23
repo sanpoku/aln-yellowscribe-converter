@@ -560,7 +560,7 @@ function parseAlnHtml(html) {
 
     let heading = null;
     let headingIndex = i - 1;
-    for (let back = 1; back <= 5 && i - back >= 0; back++) {
+    for (let back = 1; back <= 8 && i - back >= 0; back++) {
       const joined = lines.slice(i - back, i).join(" ").replace(/\s+/g, " ").trim();
       const parsed = parseUnitHeading(joined);
       if (!parsed) continue;
