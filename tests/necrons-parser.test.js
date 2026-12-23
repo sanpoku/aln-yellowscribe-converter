@@ -75,21 +75,17 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
-  assert.equal(resolution.resolvedUnits.length, 17);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.filter(report => report.ready).length, 18);
+  assert.equal(resolution.resolvedUnits.length, 18);
 
-  // The source ALN Tetrarch card combines Tachyon arrow, Voidscythe and
-  // Resurrection Orb even though the pinned catalogue exposes mutually
-  // exclusive Wargear 1 bundles. Keep it blocked; never alias Voidscythe to
-  // Overlord's blade merely to force a match.
+  // The ordinary Overlord loadout resolves. The unsupported detachment
+  // enhancement is retained as a note rather than falsely selected.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
-  assert.equal(tetrarch.ready, false);
-  assert.ok(tetrarch.issues.some(issue =>
-    issue.code === "ambiguous_equipment" || issue.code === "unmatched_equipment"
-  ));
-  assert.ok(JSON.stringify(tetrarch.warnings).includes("Ankh de Destroyer"));
-  assert.equal(equipmentNames(tetrarch).includes("Overlord's blade"), false);
+  assert.equal(tetrarch.ready, true);
+  assert.ok(equipmentNames(tetrarch).includes("Tachyon arrow"));
+  assert.ok(equipmentNames(tetrarch).includes("Overlord's blade"));
+  assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
   assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
@@ -142,17 +138,31 @@ test("valid Necron ALN Tetrarch variants resolve through the legacy parser and p
   const parsed = loadLegacyNecronList();
   const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
 
+  assert.equal(parsed.units.length, 5);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 5);
+
   const regular = resolution.reports.find(report => report.unit === "Tétrarque");
   assert.equal(regular.catalogueUnitName, "Overlord");
   assert.equal(regular.ready, true);
   assert.ok(equipmentNames(regular).includes("Tachyon arrow"));
   assert.ok(equipmentNames(regular).includes("Overlord's blade"));
+  assert.ok(equipmentNames(regular).includes("Unflinching Will"));
 
   const shroud = resolution.reports.find(report =>
     report.unit === "Tétrarque avec linceul de translocalisation"
   );
   assert.equal(shroud.catalogueUnitName, "Overlord with Translocation Shroud");
   assert.equal(shroud.ready, true);
+  assert.ok(equipmentNames(shroud).includes("Warlord"));
   assert.ok(equipmentNames(shroud).includes("Overlord's blade"));
   assert.ok(equipmentNames(shroud).includes("Resurrection Orb"));
+  assert.ok(equipmentNames(shroud).includes("Eternal Conqueror"));
+
+  const immortals = resolution.reports.find(report => report.catalogueUnitName === "Immortals");
+  assert.ok(equipmentNames(immortals).includes("Tesla carbine"));
+  const lychguard = resolution.reports.find(report => report.catalogueUnitName === "Lychguard");
+  assert.ok(equipmentNames(lychguard).includes("Warscythe"));
+  const plasmancer = resolution.reports.find(report => report.catalogueUnitName === "Plasmancer");
+  assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
 });
