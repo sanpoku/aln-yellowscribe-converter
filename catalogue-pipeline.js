@@ -35,6 +35,12 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
   }
 
   const settings = plainRecord(config);
+  // Nested model/wargear links may target entries owned by the selected root
+  // faction catalogue itself, so every resolver receives the complete pack.
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
   const unitAliases = plainRecord(settings.unitAliases);
   const scopedUnits = plainRecord(settings.units);
   const resolvedUnits = [];
@@ -51,7 +57,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
 
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,
-      pack.catalogues,
+      catalogueContext,
       catalogueUnitName,
       alnUnit,
       pack.topLevelCatalogues
@@ -72,7 +78,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const models = resolveModelEntries(
       resolvedEntry.entryId,
       resolvedEntry.target,
-      pack.catalogues
+      catalogueContext
     );
     if (!models.length) {
       const issue = {

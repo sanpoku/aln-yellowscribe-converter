@@ -1656,3 +1656,68 @@ test("translated ALN unit without a Unit statline is not accepted from only a pa
   });
   assert.equal(resolveTopLevelEntry(root,[{sharedSelectionEntries:[entry]}],alnUnit.name,alnUnit),null);
 });
+
+
+test("catalogue-local linked wargear retains weapon profiles for ALN profile matching", () => {
+  const root = {
+    id:"root-cat",
+    name:"Example Faction",
+    entryLinks:[{
+      id:"hero-link",
+      name:"Example Hero",
+      targetId:"hero-entry"
+    }],
+    sharedSelectionEntries:[{
+      id:"root-bolter",
+      name:"Catalogue Bolter",
+      type:"upgrade",
+      profiles:[{
+        typeName:"Ranged Weapons",
+        characteristics:{
+          Range:'24"',A:"2",BS:"3+",S:"4",AP:"0",D:"1",Keywords:"Rapid Fire 1"
+        }
+      }]
+    }]
+  };
+  const library = {
+    id:"faction-library",
+    name:"Example Faction Library",
+    sharedSelectionEntries:[{
+      id:"hero-entry",
+      name:"Example Hero",
+      type:"model",
+      profiles:[{
+        typeName:"Unit",
+        characteristics:{M:"6",T:"4",Sv:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      entryLinks:[{
+        id:"bolter-link",
+        name:"Catalogue Bolter",
+        targetId:"root-bolter",
+        type:"selectionEntry"
+      }]
+    }]
+  };
+  const pack = {
+    rootCatalogue:root,
+    catalogues:[library],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  };
+  const unit = makeUnit({
+    weapons:[{
+      name:"Fusil de l'exemple",
+      Range:'24"',A:"2",BSWS:"3+",S:"4",AP:"0",D:"1"
+    }],
+    equipmentItems:[{name:"Fusil de l'exemple",count:1}]
+  });
+
+  const result = resolveAlnCatalogueUnits({units:[unit]},pack);
+  assert.equal(result.ready,true,JSON.stringify(result.issues));
+  const resolvedModel = result.resolvedUnits[0].loadout.models[0];
+  assert.deepEqual(resolvedModel.model.directOptions[0].profiles[0].characteristics,{
+    Range:'24"',A:"2",BS:"3+",S:"4",AP:"0",D:"1",Keywords:"Rapid Fire 1"
+  });
+  assert.deepEqual(resolvedModel.selectedOptionIds,[
+    "hero-link::hero-entry::bolter-link::root-bolter"
+  ]);
+});
