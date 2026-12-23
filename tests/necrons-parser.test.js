@@ -162,7 +162,7 @@ test("valid Necron ALN Tetrarch variants resolve through the legacy parser and p
   assert.ok(equipmentNames(shroud).includes("Warlord"));
   assert.ok(equipmentNames(shroud).includes("Overlord's blade"));
   assert.ok(equipmentNames(shroud).includes("Resurrection Orb"));
-  assert.ok(equipmentNames(shroud).includes("Eternal Conqueror"));
+  assert.ok(shroud.enhancements.preservedAsNotes.some(note => note.includes("Conquérant éternel")));
 
   const immortals = resolution.reports.find(report => report.catalogueUnitName === "Immortals");
   assert.ok(equipmentNames(immortals).includes("Tesla carbine"));
