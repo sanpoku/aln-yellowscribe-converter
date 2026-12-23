@@ -51,6 +51,9 @@ test("3000-point Custodes ALN roster resolves Shield-Captain, Blade Champion, Gu
   const guard = resolution.reports.find(report => report.catalogueUnitName === "Custodian Guard Sodality");
   assert.deepEqual(equipmentNames(guard), ["Guardian spear"]);
 
+  const vertus = resolution.reports.find(report => report.catalogueUnitName === "Vertus Praetors");
+  assert.deepEqual(equipmentNames(vertus), ["Interceptor lance", "Salvo launcher"]);
+
   const aquilon = resolution.reports.find(report =>
     report.catalogueUnitName === "Aquilon Terminators with Solarite Power Gauntlets"
   );
