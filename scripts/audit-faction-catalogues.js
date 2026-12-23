@@ -84,12 +84,27 @@ async function auditFaction(faction) {
     "selectionEntryGroups",
     "sharedSelectionEntryGroups"
   ];
+  // Build the target index once. Calling findCatalogueEntry for every nested
+  // wargear link repeatedly traverses the whole catalogue graph and turns this
+  // audit into an avoidable quadratic scan.
+  const availableEntryIds = new Set();
+  const indexedNodes = new Set();
+  function indexEntryNode(node) {
+    if (!node || typeof node !== "object" || indexedNodes.has(node)) return;
+    indexedNodes.add(node);
+    if (node.id) availableEntryIds.add(node.id);
+    for (const key of entryCollectionKeys) {
+      for (const child of node[key] || []) indexEntryNode(child);
+    }
+  }
+  for (const sourceCatalogue of allCatalogues) indexEntryNode(sourceCatalogue);
+
   function auditNestedNode(node, sourceCatalogue, pathParts = []) {
     if (!node || typeof node !== "object" || visitedNodes.has(node)) return;
     visitedNodes.add(node);
     const nodeName = node.name || node.id || "(unnamed)";
     for (const entryLink of node.entryLinks || []) {
-      if (!entryLink.targetId || !findCatalogueEntry(allCatalogues, entryLink.targetId)) {
+      if (!entryLink.targetId || !availableEntryIds.has(entryLink.targetId)) {
         report.unresolvedEntryLinks.push({
           sourceCatalogue: sourceCatalogue.name,
           parent: [...pathParts, nodeName].join(" / "),
