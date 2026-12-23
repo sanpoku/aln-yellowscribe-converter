@@ -1157,12 +1157,6 @@ function findCatalogueEntry(catalogues, targetId, entryIndex = null) {
   if (entryIndex instanceof Map) return entryIndex.get(targetId) || null;
   if (!Array.isArray(catalogues)) return null;
   const collectionKeys = CATALOGUE_ENTRY_COLLECTION_KEYS;
-    "sharedSelectionEntries",
-    "selectionEntries",
-    "entries",
-    "sharedSelectionEntryGroups",
-    "selectionEntryGroups"
-  ];
   const pending = [...catalogues];
   const visited = new Set();
   while (pending.length) {
