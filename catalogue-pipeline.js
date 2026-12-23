@@ -21,7 +21,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Veilleurs Custodiens": "Custodian Wardens",
       "Praetors Vertus": "Vertus Praetors",
       "Chevalière-Centura": "Knight-Centura",
-      "Escouade de Vigilators": "Vigilator Squad"
+      "Escouade de Vigilators": "Vigilator Squad",
+      "Capitaine-Rempart sur Motojet Dawneagle": "Shield-Captain on Dawneagle Jetbike",
+      "Champion des Lames": "Blade Champion",
+      "Sodalité de Gardes Custodiens": "Custodian Guard Sodality",
+      "Terminators Aquilon avec gantelets énergétiques solarites": "Aquilon Terminators with Solarite Power Gauntlets",
+      "Dreadnought Contemptor-Achillus": "Contemptor-Achillus Dreadnought"
     },
     modelAliases: {
       "Custodiens Allarus": "Allarus Custodians",
@@ -30,6 +35,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Venatari avec lances verutum": "Venatari",
       "Chevalière-Centura": "Knight-Centura",
       "Escouade de Vigilators": "Vigilators",
+      "Capitaine-Rempart sur Motojet Dawneagle": "Shield-Captain on Dawneagle Jetbike",
+      "Champion des Lames": "Blade Champion",
+      "Sodalité de Gardes Custodiens": "Custodian Guard",
+      "Terminators Aquilon avec gantelets énergétiques solarites": "Aquilon Custodians",
+      "Dreadnought Contemptor-Achillus": "Contemptor-Achillus Dreadnought",
       "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
       "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
     },
@@ -53,14 +63,22 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance d'intercepteur": "Interceptor lance",
       "Espadon d'éxécutrice": "Executioner greatblade",
       "Désolateur Adrathique": "Adrathic Desolator",
-      "Ceste": "Caestus Fist"
+      "Ceste": "Caestus Fist",
+      "Lanceur à salves": "Salvo launcher",
+      "Epées du trésor": "Vaultswords",
+      "Combi-destructeur adrathique": "Adrathic Combi-destructor",
+      "Gantelet énergétique Solarite": "Solarite Power Gauntlet",
+      "Incinérateur Infernus Jumelé": "Twin Infernus Incinerator",
+      "Affrelance": "Dreadspear"
     },
     equipmentProfileAliases: {
       "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
       "Lance Verutum": ["Lance Verutum - Tir", "Lance Verutum - Mêlée"],
       "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"],
       "Lame de sentinelle": ["Lame de sentinelle - tir", "Lame de sentinelle - mêlée"],
-      "Hache de Castellan": ["Hache de Castellan - Tir", "Hache de Castellan - Mêlée"]
+      "Hache de Castellan": ["Hache de Castellan - Tir", "Hache de Castellan - Mêlée"],
+      "Epées du trésor": ["Epées du trésor - Victus", "Epées du trésor - Ouraganis", "Epées du trésor - Béhémor"],
+      "Affrelance": ["Affrelance - Mêlée", "Affrelance - Tir"]
     }
   }
 };
