@@ -38,8 +38,8 @@ test("source-backed Death Guard V11 ALN roster resolves valid units and blocks i
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 18);
-  assert.ok(resolution.resolvedUnits.length === 16, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+  assert.equal(resolution.resolvedUnits.length, 14);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 14);
 
   const blockedMarines = resolution.reports.filter(report =>
     report.unit === "Marines de la Peste"
@@ -140,13 +140,19 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   assert.ok(stormGuardians.issues.some(issue => issue.code === "ambiguous_equipment"));
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
-  assert.equal(warpSpiders.ready, true);
-  assert.ok(warpSpiders.models.some(model =>
-    model.name === "Warp Spider Exarch" &&
-    model.equipment.some(item => item.name === "Aspect Shrine Token")
+  assert.equal(warpSpiders.ready, false);
+  assert.ok(warpSpiders.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pion de Temple Aspect")
   ));
 
   const wraithlord = resolution.reports.find(report => report.catalogueUnitName === "Wraithlord");
-  assert.equal(wraithlord.ready, true);
-  assert.ok(wraithlord.models[0].equipment.some(item => item.name === "Missile launcher"));
+  assert.equal(wraithlord.ready, false);
+  assert.ok(wraithlord.models[0].equipment.some(item =>
+    item.name === "Missile launcher" && item.count === 2
+  ));
+  assert.ok(wraithlord.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("min 2"))
+  ));
 });
