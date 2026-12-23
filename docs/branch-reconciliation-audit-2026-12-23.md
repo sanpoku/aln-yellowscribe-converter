@@ -40,7 +40,7 @@ The faction matrix on `feat/universal-catalogue-upload` describes 37 root catalo
 It also explicitly distinguishes catalogue availability from completed ALN conversion coverage. All rows remain In progress and final YellowScribe/TTS acceptance remains deferred.
 
 The current documented source-backed slices include:
-- Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
+- Aeldari: the updated source-fixture assertion expects 15 of 17 roster records to resolve; Storm Guardians ambiguity and the unmatched Warp Spider Aspect Temple Token remain blocked. Wraithlord is now expected to resolve after the equipment-group quantity fix.
 - Adeptus Custodes: source-backed fixtures cover 46 records across 20 unit types. Oversized selections remain blocked in the 2,000-point case, and the 970-point legacy page verifies parser/routing/equipment extraction while all five multi-model units remain blocked because per-model composition is unavailable.
 - Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
 - Necrons: all 18 entries are expected to resolve in the larger structural roster; the unsupported Tetrarch enhancement is retained as a visible note without blocking otherwise valid model import. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
@@ -196,7 +196,7 @@ Added inputs:
 
 The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 212 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
 
-The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement is expected to remain visible as a note without blocking valid model import. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
+The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, two unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement is expected to remain visible as a note without blocking valid model import. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
 
 The test files and their fixture inputs were copied from the universal branch at its current PR head. They have not been executed against the current branch. In particular, the newer current-branch parser/resolver may expose expectation differences; those must be reconciled in the final automated validation phase, not assumed away. No YellowScribe/TTS or production deployment validation was performed.
 
@@ -315,3 +315,24 @@ A further cross-check of the source fixture labels against the pinned faction ca
 - Aeldari and Necrons: no remaining source equipment labels in the scanned roster fixtures lacked either an alias or a catalogue/profile candidate.
 
 The Caladius hull gap was already closed with the explicit `Coque blindée` alias. The remaining labels were checked against catalogue contents; no speculative global aliases were added. Exact model/profile matching is retained where the same generic weapon name appears on models with different statistics. This is a text-level inventory only, not a resolution result or test pass.
+
+
+## Quantity-aware catalogue wargear validation
+
+The Aeldari Wraithlord fixture exposed a false negative in `validateEquipmentGroups`. The BattleScribe group for Wraithlord Wargear 3 and Wargear 4 each requires exactly two selections. ALN explicitly lists two Missile launchers and two Flamers, but the validator counted unique selected option IDs, so each repeated option was incorrectly counted once and failed the minimum of two.
+
+A direct switch to `selectedOptionCounts` would have introduced a different bug: those values are squad-wide quantities, so three Guardians each carrying one Shuriken catapult would appear to violate a per-model max-one rule. The resolver now carries a separate `selectedOptionConstraintCounts` map alongside the unchanged serialized `selectedOptionCounts`:
+- requested item totals remain available for ROSZ serialization;
+- per-model counts (the `constraintCount` used during matching) are used for model-level min/max validation;
+- composite parent choices count once per parent, even when multiple linked child entries are selected;
+- catalogue defaults inherit the quantity needed to satisfy the declared minimum for their group.
+
+The Aeldari source-roster test now expects 15/17 entries to be ready and verifies the Wraithlord's two Missile launchers and two Flamers. Storm Guardians and Warp Spiders remain deliberately unresolved. A focused converter regression covers repeated single-option quantities, a three-model squad carrying one option per model, over-selection beyond max two, and a composite parent with two linked pieces of equipment.
+
+Commits:
+- `ffbd8aab`: initial quantity-aware group validation.
+- `d6932255`: preserve per-model counts separately from squad-wide export quantities.
+- `f7ac002c`: Wraithlord and over-selection regression cases.
+- `929865fa` and `2b6ba1d7`: squad-total and composite-parent regression cases, plus updated Aeldari source-roster expectation.
+
+This is a source-level correction and updated test expectation only. Automated tests remain deferred to the agreed final validation phase.
