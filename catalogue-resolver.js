@@ -1191,9 +1191,11 @@ function collectModelWeaponProfiles(models) {
 function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
   const records = [];
   function visit(sourceCatalogue, prefixParts = [], ancestors = new Set()) {
-    if (!sourceCatalogue?.id || ancestors.has(sourceCatalogue.id)) return;
+    if (!sourceCatalogue) return;
+    const catalogueKey = sourceCatalogue.id || sourceCatalogue.name || sourceCatalogue;
+    if (ancestors.has(catalogueKey)) return;
     const nextAncestors = new Set(ancestors);
-    nextAncestors.add(sourceCatalogue.id);
+    nextAncestors.add(catalogueKey);
 
     const linkedEntries = sourceCatalogue.entryLinks || [];
     const directEntries = [
