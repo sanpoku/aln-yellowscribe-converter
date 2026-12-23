@@ -443,6 +443,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     warnings: []
   };
 
+  if (alnUnit?.modelCompositionKnown === false && Number(alnUnit.models || 1) > 1) {
+    result.warnings.push(
+      "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed."
+    );
+    result.ready = false;
+    return result;
+  }
+
   const equipmentProfilesByName = {};
   for (const weapon of alnUnit?.weapons || []) {
     const key = normalizeCatalogueName(weapon.name);
