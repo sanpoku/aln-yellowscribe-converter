@@ -59,7 +59,7 @@ function extractAlnListJson(html) {
   const $ = cheerio.load(html);
   const pageHeading = $("h1").first().text().trim() || $("title").text().trim();
   const title = pageHeading || "Liste ALN";
-  const titleFaction = pageHeading.match(/^([^:]+)\\s*:/);
+  const titleFaction = pageHeading.match(/^([^:]+)\s*:/);
   const units = [];
   // Prefer the army's declared page faction over the first unit's faction
   // keywords: Custodes lists can legitimately contain Anathema Psykana allies.
