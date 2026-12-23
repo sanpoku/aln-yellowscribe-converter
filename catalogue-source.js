@@ -273,7 +273,7 @@ async function loadFactionCataloguePack(factionName, units = [], options = {}) {
 }
 
 function getSupportedFactions() {
-  return FACTION_CATALOGUES.map(({ id, name, rootFile, chapter }) => ({
+  return FACTION_CATALOGUES.map(({ id, name, rootFile, chapter, family }) => ({
     id, name, rootFile, chapter: Boolean(chapter), family: family || null
   }));
 }
