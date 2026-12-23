@@ -126,13 +126,13 @@ The experimental API supports both automatic faction catalogue loading and a use
 The experimental endpoints are:
 
 - `GET /api/catalogue/factions`: lists the faction catalogue roots available from the pinned community source.
-- `POST /api/catalogue/auto-preview`: accepts JSON `{ "url": "<public-ALN-list-URL>", "config": {} }`, detects the faction, downloads its catalogue source once per server process, and returns a per-unit resolution report.
+- `POST /api/catalogue/auto-preview`: accepts JSON `{ "url": "<public-ALN-list-URL>", "config": {} }`, resolves each ALN unit to its own faction catalogue, downloads the pinned source once per server process, and returns a per-unit resolution report.
 - `POST /api/catalogue/auto-convert`: accepts the same JSON body and creates a ROSZ only when every unit, model and equipment assignment resolves safely.
 - `POST /api/catalogue/inspect`: upload the ZIP as the raw request body with `Content-Type: application/zip`. Returns the catalogue name/revision, game-system metadata, available unit names, force entries and cost types.
 - `POST /api/catalogue/preview?url=<public-ALN-list-URL>`: upload the same ZIP and receive a per-unit resolution report. This uses the structural ALN parser, not the legacy production parser.
 - `POST /api/catalogue/convert?url=<public-ALN-list-URL>`: upload the ZIP to generate a ROSZ only when every unit, model and equipment assignment resolves safely.
 
-Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header as URI-encoded JSON (prefix the value with `uri:` and apply `encodeURIComponent(JSON.stringify(config))`); plain ASCII JSON is also accepted. Supported fields are `faction` (an explicit override when ALN faction keywords are ambiguous), `unitAliases`, `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `enhancementAliases`, `forceEntryName`, `forceName`, `costTypeName`, and a `units` object keyed by the ALN unit name. Each per-unit object may contain `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `enhancementAliases`, `unitEquipmentAssignments`, and `modelCompositionAliases`. Enhancements are now matched against the actual catalogue options available to the models in that unit; the export remains blocked if no unique model/option match exists. For example:
+Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header as URI-encoded JSON (prefix the value with `uri:` and apply `encodeURIComponent(JSON.stringify(config))`); plain ASCII JSON is also accepted. Supported fields are `faction` (an explicit override that forces one catalogue for the entire list), `factions` (per-catalogue-ID resolver overrides for mixed lists), `unitAliases`, `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `enhancementAliases`, `forceEntryName`, `forceName`, `costTypeName`, and a `units` object keyed by the ALN unit name. Each per-unit object may contain `modelAliases`, `equipmentAliases`, `equipmentProfileAliases`, `enhancementAliases`, `unitEquipmentAssignments`, and `modelCompositionAliases`. Enhancements are now matched against the actual catalogue options available to the models in that unit; the export remains blocked if no unique model/option match exists. For example:
 
 ```json
 {
@@ -149,7 +149,7 @@ Optional mapping rules are supplied in the `X-ArmyBridge-Config` request header 
       }
     }
   },
-  "forceEntryName": "Matched Play",
+  "forceEntryName": "Army Roster",
   "costTypeName": "pts"
 }
 ```
@@ -161,7 +161,7 @@ The web interface now exposes a separate universal catalogue panel. It can inspe
 
 The experimental branch is not deployed to the public Render service. To test it without changing the live application:
 
-1. Download the [experimental branch ZIP](https://github.com/sanpoku/aln-yellowscribe-converter/archive/refs/heads/feat/universal-catalogue-upload.zip) and extract it.
+1. Download the [experimental branch ZIP](https://github.com/sanpoku/aln-yellowscribe-converter/archive/refs/heads/feat/all-factions-resolution-v2.zip) and extract it.
 2. Install Node.js `>=20.19.0` and `<25.0.0` if it is not already available.
 3. Open a terminal in the extracted project folder and run:
 
@@ -172,6 +172,6 @@ The experimental branch is not deployed to the public Render service. To test it
 
 4. Open `http://localhost:3000` in a browser.
 5. Paste a public ALN 40K list URL, select the catalogue ZIP in the **Mode universel · bêta** panel, then click **Inspecter le catalogue** and **Associer à ma liste ALN**.
-6. During faction development, use the preview report and automated regression suite to review technical matches. Do not treat a successful preview or ROSZ generation as proof of final YellowScribe/Tabletop Simulator compatibility; manual acceptance is deferred until every faction has reached technical completion.
+6. The code and regression cases are prepared during faction development, but the automated test suite and all YellowScribe/Tabletop Simulator acceptance checks remain intentionally unrun until the final campaign after every faction is complete. A successful preview or ROSZ generation does not by itself prove final application compatibility.
 
 The catalogue ZIP should contain exactly one root faction `.cat` file, any required library `.cat` files, and the matching 11th-edition `.gst` file. Do not merge the experimental branch or deploy it to the public service merely to perform this test.

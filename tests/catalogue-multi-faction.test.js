@@ -18,7 +18,7 @@ function fakePack(faction) {
         id: "system-11e",
         name: "Warhammer 40,000",
         revision: "10602",
-        forceEntries: [{ id: "matched-play", name: "Matched Play" }],
+        forceEntries: [{ id: "army-roster", name: "Army Roster" }],
         costTypes: [{ id: "points", name: "pts" }]
       }
     },

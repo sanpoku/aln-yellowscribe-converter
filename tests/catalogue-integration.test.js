@@ -87,7 +87,7 @@ function makePack() {
           </characteristicTypes>
         </profileType>
       </profileTypes>
-      <forceEntries><forceEntry id="matched-play" name="Matched Play"/></forceEntries>
+      <forceEntries><forceEntry id="army-roster" name="Army Roster"/></forceEntries>
     </gameSystem>`;
 
   return parseCataloguePack({ rootXml, libraryXmls: [libraryXml], gameSystemXml });
