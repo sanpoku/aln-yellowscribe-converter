@@ -1,0 +1,25 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { getDefaultFactionAliases } = require("../faction-aliases");
+
+test("built-in French ALN aliases are selected by normalized root catalogue name", () => {
+  const custodes = getDefaultFactionAliases("Imperium - Adeptus Custodes");
+  const aeldari = getDefaultFactionAliases("Xenos - Aeldari");
+  const necrons = getDefaultFactionAliases("Xenos - Necrons");
+  const deathGuard = getDefaultFactionAliases("Chaos - Death Guard");
+
+  assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
+  assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
+  assert.equal(necrons.unitAliases["Tétrarque avec linceul de translocalisation"], "Overlord with Translocation Shroud");
+  assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
+});
+
+test("Necron aliases do not collapse mutually exclusive wargear into a false equivalent", () => {
+  const necrons = getDefaultFactionAliases("Xenos - Necrons");
+  assert.equal(necrons.equipmentAliases["Faux du Néant"], "Voidscythe");
+  assert.notEqual(necrons.equipmentAliases["Faux du Néant"], "Overlord's blade");
+});
+
+test("unknown faction names receive no built-in aliases", () => {
+  assert.deepEqual(getDefaultFactionAliases("Unknown Catalogue"), {});
+});
