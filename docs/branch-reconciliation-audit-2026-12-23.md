@@ -457,3 +457,11 @@ The resolver already retained `model.categoryLinks`, but `serializeResolvedModel
 
 The existing generic ROSZ integration test now gives the Plague Marine child model an Infantry category and asserts that the category appears on the generated roster. No automated test was executed.
 
+## Partial model-group wargear now fills defaults or blocks incomplete assignments
+
+A static walkthrough of the Drukhari ALN examples exposed a general model-composition case in the shared resolver: one special weapon may be assigned to only one model in a multi-model group, while the catalogue defines a default weapon for the remaining models. Previously, `applyDefaultSelections` added a default only when no option at all had been selected in that group. A partial selection therefore suppressed the default for every other model. Conversely, when a required group had no default, the validator checked the representative per-model quantity but did not prove that the selected option accounted for every physical model.
+
+The resolver now derives the number of model instances covered by each selected parent option from the total serialized count and its per-model constraint quantity. In a max-one group, different parent choices are treated as disjoint model variants; an exact catalogue default is filled for the remaining model copies and the existing exclusive-group splitter serializes them as separate selections. If a required group has no default and its options do not cover every model, the loadout is blocked. Where multiple non-exclusive parent selections do not prove which models are covered, the resolver fails closed rather than assuming an allocation.
+
+The existing quantity regression now covers one Dark lance plus one default Splinter rifle across two Kabalite Warriors, expecting two separate one-model selections. It also covers the same partial assignment in a required group without a default and expects the loadout to remain unready. These are authored assertions; no automated test was executed.
+
