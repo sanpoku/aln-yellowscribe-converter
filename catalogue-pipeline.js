@@ -160,6 +160,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     loadout.unresolvedEnhancements = [...new Set(unresolvedEnhancements)];
     loadout.enhancementWarnings = enhancementWarnings;
     const unitIssues = [];
+    const displayIssues = [...enhancementWarnings];
     if (!loadout.ready) {
       if (loadout.unresolvedModels.length) {
         unitIssues.push({
@@ -224,7 +225,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         preservedAsNotes: loadout.unresolvedEnhancements
       },
       warnings: enhancementWarnings,
-      issues: unitIssues
+      issues: [...displayIssues, ...unitIssues]
     });
 
     if (ready) {
