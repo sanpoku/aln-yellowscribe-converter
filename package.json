@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --check server.js && node --check aln-html-safety.js && node --check public/app.js && node --check catalogue-pack-archive.js && node --check catalogue-pipeline.js && node --check aln-list-merge.js && node --check scripts/audit-faction-catalogues.js && node --test",
-    "audit:factions": "node scripts/audit-faction-catalogues.js"
+    "audit:factions": "node scripts/audit-faction-catalogues.js",
+    "inventory:factions": "node scripts/export-faction-mapping-inventory.js"
   },
   "engines": {
     "node": ">=20.19.0 <25.0.0"
