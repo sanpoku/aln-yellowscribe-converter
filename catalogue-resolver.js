@@ -1174,21 +1174,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       if (candidates.length === 1) {
         allocations = [{ model:candidates[0], count:Number(item.count || 1) }];
       } else if (candidates.length > 1) {
-        const exactCount = candidates.filter(model =>
-          perModel.get(model.entryId).number === Number(item.count)
+        // A quantity that happens to equal one candidate model group's size
+        // does not prove that the equipment belongs to that group: the same
+        // option may also be carried by a subset of another eligible group.
+        // Only accept the aggregate when it accounts for every eligible model;
+        // otherwise require an explicit unitEquipmentAssignments mapping.
+        const candidateTotal = candidates.reduce((sum,model) =>
+          sum + perModel.get(model.entryId).number,0
         );
-        if (exactCount.length === 1) {
-          allocations = [{ model:exactCount[0], count:Number(item.count) }];
-        } else {
-          const candidateTotal = candidates.reduce((sum,model) =>
-            sum + perModel.get(model.entryId).number,0
-          );
-          if (candidateTotal === Number(item.count)) {
-            allocations = candidates.map(model => ({
-              model,
-              count:perModel.get(model.entryId).number
-            }));
-          }
+        if (candidateTotal === Number(item.count)) {
+          allocations = candidates.map(model => ({
+            model,
+            count:perModel.get(model.entryId).number
+          }));
         }
         if (!allocations.length) {
           result.ambiguousEquipment.push({
