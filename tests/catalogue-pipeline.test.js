@@ -1494,3 +1494,165 @@ test("unit profile matching normalizes ALN invulnerable saves from 5++ to catalo
   }];
   assert.equal(unitProfileMatches(alnStats,catalogueProfiles),true);
 });
+
+test("translated ALN unit without a Unit statline resolves only when all weapon profiles identify one catalogue unit", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const railProfile = {
+    typeName:"Ranged Weapons",
+    characteristics:{Range:'60"',A:"2",BS:"4+",S:"12",AP:"-4",D:"D6+1"}
+  };
+  const entry = {
+    id:"broadside-unit",
+    name:"Broadside Team",
+    type:"unit",
+    profiles:[],
+    selectionEntries:[{
+      id:"broadside-model",
+      name:"Broadside Battlesuit",
+      type:"model",
+      profiles:[],
+      selectionEntries:[{
+        id:"heavy-rail-rifle",
+        name:"Heavy rail rifle",
+        profiles:[railProfile],
+        selectionEntries:[],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }],
+      selectionEntryGroups:[],
+      entryLinks:[]
+    }],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  };
+  const root = {
+    id:"tau-root",
+    name:"T'au Empire",
+    entryLinks:[{id:"broadside-link",name:"Broadside Team",targetId:"broadside-unit"}]
+  };
+  const library = {sharedSelectionEntries:[entry]};
+  const alnUnit = makeUnit({
+    name:"Exo-armure Broadside",
+    sourceName:"Exo-armure Broadside",
+    models:1,
+    stats:{},
+    modelBreakdown:[{name:"Broadside",count:1,stats:null}],
+    weapons:[{
+      name:"Fusil-rail lourd",
+      Range:"60",
+      A:"2",
+      BSWS:"4+",
+      S:"12",
+      AP:"-4",
+      D:"D6+1"
+    }]
+  });
+  const result = resolveTopLevelEntry(root,[library],alnUnit.name,alnUnit);
+  assert.equal(result?.name,"Broadside Team");
+  assert.equal(result?.entryId,"broadside-link::broadside-unit");
+});
+
+
+test("translated ALN unit without a Unit statline remains unresolved when weapon profiles are ambiguous", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const weapon = {
+    typeName:"Ranged Weapons",
+    characteristics:{Range:'24"',A:"2",BS:"3+",S:"5",AP:"-1",D:"2"}
+  };
+  const makeEntry = id => ({
+    id,
+    name:id,
+    type:"unit",
+    profiles:[],
+    selectionEntries:[{
+      id:id+"-model",
+      name:id+" model",
+      type:"model",
+      profiles:[],
+      selectionEntries:[{
+        id:id+"-weapon",
+        name:"Shared weapon",
+        profiles:[weapon],
+        selectionEntries:[],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }],
+      selectionEntryGroups:[],
+      entryLinks:[]
+    }],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  });
+  const root = {
+    id:"root",
+    name:"Faction",
+    entryLinks:[
+      {id:"unit-a-link",name:"Unit A",targetId:"unit-a"},
+      {id:"unit-b-link",name:"Unit B",targetId:"unit-b"}
+    ]
+  };
+  const library = {sharedSelectionEntries:[makeEntry("unit-a"),makeEntry("unit-b")]};
+  const alnUnit = makeUnit({
+    name:"Unité française",
+    stats:{},
+    modelBreakdown:[{name:"Modèle français",count:1,stats:null}],
+    weapons:[{
+      name:"Arme française",
+      Range:"24",
+      A:"2",
+      BSWS:"3+",
+      S:"5",
+      AP:"-1",
+      D:"2"
+    }]
+  });
+  assert.equal(resolveTopLevelEntry(root,[library],alnUnit.name,alnUnit),null);
+});
+
+
+test("translated ALN unit without a Unit statline is not accepted from only a partial weapon-profile match", () => {
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const weapon = {
+    typeName:"Ranged Weapons",
+    characteristics:{Range:'24"',A:"2",BS:"3+",S:"5",AP:"-1",D:"2"}
+  };
+  const entry = {
+    id:"unit-partial",
+    name:"Unit partial",
+    type:"unit",
+    profiles:[],
+    selectionEntries:[{
+      id:"model-partial",
+      name:"Model partial",
+      type:"model",
+      profiles:[],
+      selectionEntries:[{
+        id:"weapon-option",
+        name:"Shared weapon",
+        profiles:[weapon],
+        selectionEntries:[],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }],
+      selectionEntryGroups:[],
+      entryLinks:[]
+    }],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  };
+  const root = {
+    id:"root",
+    name:"Faction",
+    entryLinks:[{id:"unit-link",name:"Unit partial",targetId:"unit-partial"}]
+  };
+  const alnUnit = makeUnit({
+    name:"Unité française",
+    stats:{},
+    modelBreakdown:[{name:"Modèle français",count:1,stats:null}],
+    weapons:[
+      {name:"Weapon one",Range:"24",A:"2",BSWS:"3+",S:"5",AP:"-1",D:"2"},
+      {name:"Weapon two",Range:"36",A:"1",BSWS:"4+",S:"9",AP:"-3",D:"D6"}
+    ]
+  });
+  assert.equal(resolveTopLevelEntry(root,[{sharedSelectionEntries:[entry]}],alnUnit.name,alnUnit),null);
+});
