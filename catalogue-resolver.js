@@ -1191,7 +1191,23 @@ function collectModelWeaponProfiles(models) {
 function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
   const normalizedName = normalizeCatalogueName(name);
   if (!normalizedName) return null;
-  const links = rootCatalogue?.entryLinks || [];
+  const linkedEntries = rootCatalogue?.entryLinks || [];
+  const directEntries = [
+    ...(rootCatalogue?.selectionEntries || []),
+    ...(rootCatalogue?.sharedSelectionEntries || [])
+  ].map(entry => ({
+    id: entry.id,
+    name: entry.name,
+    targetId: entry.id,
+    type: "selectionEntry"
+  }));
+  const seenTargets = new Set();
+  const links = [...linkedEntries, ...directEntries].filter(link => {
+    const key = link.targetId || link.id;
+    if (!key || seenTargets.has(key)) return false;
+    seenTargets.add(key);
+    return true;
+  });
   const matches = links.filter(entry =>
     normalizeCatalogueName(entry.name) === normalizedName
   );
