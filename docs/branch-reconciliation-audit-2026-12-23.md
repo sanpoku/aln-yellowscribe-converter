@@ -67,7 +67,7 @@ These are documented fixture outcomes, not a claim that the entire faction is co
 
 ## Validation status
 
-This document records a source-level branch comparison only. No merge, cherry-pick, branch ref update, production-code edit, automated test run, or YellowScribe/TTS test was performed as part of this audit.
+The initial branch comparison was source-level only: no merge, cherry-pick, branch ref update, automated test run, or YellowScribe/TTS test was performed during that comparison. The selective alias implementation described below was added afterward as a separate, documented change.
 
 
 ## Selective alias integration progress
