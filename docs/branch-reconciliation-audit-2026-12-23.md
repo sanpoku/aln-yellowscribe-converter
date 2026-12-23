@@ -409,3 +409,11 @@ The resolver now retains the automatic multi-candidate allocation only when the 
 
 This is a source-level safeguard plus additional assertions inside an existing test declaration. The 213 test declaration inventory is unchanged, and no automated test has been executed.
 
+## Profile aliases now validate unique name-alias matches too
+
+A review of the real Custodes defaults showed that `Lance de gardien` has both an equipment-name alias to `Guardian spear` and a two-row profile alias for its ranged and melee modes. The matcher previously consulted ALN profiles only when the equipment name produced zero or multiple catalogue candidates. Because the name alias produced one candidate, the configured complete profile set was skipped in this real path; the earlier focused regression did not include both alias maps together.
+
+The matcher now treats configured ALN profile rows as a verification constraint even when a name alias resolves to exactly one catalogue option. When a name candidate exists, it must also match every configured ALN weapon row; when no name candidate exists, complete profile matching can still discover the catalogue option. The regression now supplies both aliases together and confirms that a misleading single-mode `Guardian spear` profile is rejected because it does not match the ALN melee row.
+
+This is a source-level correction and expanded assertions inside the existing profile-alias test. No test was executed.
+
