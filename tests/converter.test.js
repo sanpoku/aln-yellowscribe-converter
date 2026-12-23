@@ -1819,6 +1819,28 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
   assert.equal(exactAssigned.ready,true);
   assert.deepEqual(exactAssigned.models[1].selectedOptionCounts,{"marine::knives":9});
   assert.deepEqual(exactAssigned.models[0].selectedOptionCounts,{});
+
+  const duplicateModel = {
+    name:"Generic Warrior",
+    entryId:"unit::generic-warrior",
+    profiles:[],
+    directOptions:[],
+    selectionGroups:[]
+  };
+  const conflictingStats = resolveAlnModelLoadout([duplicateModel],{
+    name:"Warriors",
+    models:2,
+    modelBreakdown:[
+      {name:"Generic Warrior",count:1,stats:{M:"6",T:"4",SV:"3+",W:"2",LD:"6+",OC:"1"}},
+      {name:"Generic Warrior",count:1,stats:{M:"6",T:"5",SV:"3+",W:"2",LD:"6+",OC:"1"}}
+    ],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(conflictingStats.ready,false);
+  assert.ok(conflictingStats.unresolvedModels.some(item =>
+    item.reason.includes("conflicting ALN stat profiles")
+  ));
 });
 
 
