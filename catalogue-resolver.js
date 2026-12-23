@@ -216,6 +216,42 @@ function normalizeCatalogueName(value) {
 }
 
 /**
+ * Read an explicit mapping without making its key dependent on the exact
+ * casing, accents, apostrophes, or punctuation used by the ALN parser.
+ * If several normalized keys point to different values, fail closed instead
+ * of allowing object insertion order to decide which mapping is used.
+ */
+function getConfiguredAlias(aliases, sourceName) {
+  if (!aliases || typeof aliases !== "object" || Array.isArray(aliases)) return undefined;
+  const source = String(sourceName ?? "").trim();
+  if (!source) return undefined;
+  if (Object.prototype.hasOwnProperty.call(aliases, source)) return aliases[source];
+
+  const normalized = normalizeCatalogueName(source);
+  if (!normalized) return undefined;
+  const matches = Object.entries(aliases).filter(([key]) =>
+    normalizeCatalogueName(key) === normalized
+  );
+  if (!matches.length) return undefined;
+
+  const signatures = new Set(matches.map(([,value]) => {
+    if (typeof value === "string") return "string:" + normalizeCatalogueName(value);
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }));
+  if (signatures.size > 1) {
+    throw new Error(
+      'Conflicting configured aliases normalize to "' + normalized + '": ' +
+      matches.map(([key]) => JSON.stringify(key)).join(", ") + "."
+    );
+  }
+  return matches[0][1];
+}
+
+/**
  * Match ALN equipment names to options available on a single resolved model.
  * The caller supplies French/English aliases explicitly; fuzzy partial matches
  * are intentionally avoided because choosing the wrong wargear silently would
@@ -280,7 +316,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
   for (const item of requestedItems || []) {
     const sourceName = String(item?.name || "").trim();
     if (!sourceName) continue;
-    const alias = aliases[sourceName] || sourceName;
+    const alias = getConfiguredAlias(aliases, sourceName) ?? sourceName;
     const target = normalizeCatalogueName(alias);
     const count = item.count === undefined ? 1 : Number(item.count);
     const constraintCount = item.constraintCount === undefined
@@ -493,10 +529,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       equipmentProfilesByName[key] = weapon;
     }
   }
-  for (const [equipmentName,weaponName] of Object.entries(equipmentProfileAliases)) {
-    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(weaponName)];
+  for (const weapon of alnUnit?.weapons || []) {
+    const aliasName = getConfiguredAlias(equipmentProfileAliases, weapon.name);
+    if (!aliasName) continue;
+    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(aliasName)];
     if (weaponProfile) {
-      equipmentProfilesByName[normalizeCatalogueName(equipmentName)] = weaponProfile;
+      equipmentProfilesByName[normalizeCatalogueName(weapon.name)] = weaponProfile;
     }
   }
   function matchOptions(model,itemList) {
@@ -504,7 +542,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   function resolveModelName(sourceName, stats = null, requestedItems = []) {
-    const targetName = modelAliases[sourceName] || sourceName;
+    const targetName = getConfiguredAlias(modelAliases, sourceName) ?? sourceName;
     const target = normalizeCatalogueName(targetName);
     const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
@@ -575,7 +613,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   // inferred from a weapon name: the caller must provide both catalogue
   // model and ALN source-row names.
   for (const item of alnUnit?.equipmentItems || []) {
-    const mapping = modelCompositionAliases[item.name];
+    const mapping = getConfiguredAlias(modelCompositionAliases, item.name);
     if (!mapping) continue;
     const sourceModelName = typeof mapping === "object" ? mapping.sourceModelName : null;
     const targetModelName = typeof mapping === "object"
@@ -606,7 +644,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       count,
       equipmentName:item.name
     });
-    if (!unitEquipmentAssignments[item.name]) {
+    if (!getConfiguredAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
     }
   }
@@ -812,7 +850,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // the unique bundle when they are matched together below.
     const requestedByModel = new Map();
     for (const item of unitEquipmentItems) {
-      const forcedModelName = unitEquipmentAssignments[item.name];
+      const forcedModelName = getConfiguredAlias(unitEquipmentAssignments, item.name);
       let candidates = [];
       if (forcedModelName) {
         const forced = resolveModelName(forcedModelName);
@@ -1523,5 +1561,6 @@ module.exports = {
   unitProfileMatches,
   modelRowMatchesCatalogueModel,
   matchModelEquipmentOptions,
-  resolveAlnModelLoadout
+  resolveAlnModelLoadout,
+  getConfiguredAlias
 };

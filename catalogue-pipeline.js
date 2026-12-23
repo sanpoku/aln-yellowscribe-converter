@@ -3,7 +3,8 @@ const {
   resolveModelEntries,
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
-  buildCatalogueEntryIndex
+  buildCatalogueEntryIndex,
+  getConfiguredAlias
 } = require("./catalogue-resolver");
 
 function plainRecord(value) {
@@ -52,10 +53,14 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
   for (const alnUnit of data.units) {
     const sourceName = String(alnUnit.sourceName || alnUnit.name || "").trim();
     const unitName = String(alnUnit.name || sourceName).trim();
-    const catalogueUnitName = String(
-      unitAliases[sourceName] || unitAliases[unitName] || unitName
-    ).trim();
-    const scoped = plainRecord(scopedUnits[sourceName] || scopedUnits[unitName]);
+    const configuredUnitAlias =
+      getConfiguredAlias(unitAliases, sourceName) ??
+      getConfiguredAlias(unitAliases, unitName);
+    const catalogueUnitName = String(configuredUnitAlias ?? unitName).trim();
+    const scoped = plainRecord(
+      getConfiguredAlias(scopedUnits, sourceName) ??
+      getConfiguredAlias(scopedUnits, unitName)
+    );
 
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,

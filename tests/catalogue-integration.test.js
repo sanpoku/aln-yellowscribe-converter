@@ -7,7 +7,7 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
 const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
-const { resolveModelEntries, resolveTopLevelEntry } = require("../catalogue-resolver");
+const { resolveModelEntries, resolveTopLevelEntry, getConfiguredAlias } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
@@ -1551,5 +1551,38 @@ test("catalogue models without Unit profiles use ALN stats and never receive inv
   await assert.rejects(
     buildResolvedRosterArchive({pack,title:"Missing model stats",units:unresolvedStats.resolvedUnits}),
     /No Unit characteristic profile is available for Test Trooper/
+  );
+});
+
+
+test("configured aliases normalize French accents, case and punctuation safely", () => {
+  const aliases = {
+    "Lance-peste lourd": "Heavy blight launcher",
+    "Sonde de la Peste": "Plague probe"
+  };
+
+  assert.equal(
+    getConfiguredAlias(aliases, "LANCE PESTE LOUD"),
+    undefined
+  );
+  assert.equal(
+    getConfiguredAlias(aliases, "LANCE-PESTE LOuRD"),
+    "Heavy blight launcher"
+  );
+  assert.equal(
+    getConfiguredAlias(aliases, "sonde de la peste"),
+    "Plague probe"
+  );
+  assert.equal(getConfiguredAlias(aliases, "unknown equipment"), undefined);
+
+  const scoped = { "Drone fétide": { modelAliases: { "Drone fétide": "Foetid Bloat-Drone" } } };
+  assert.deepEqual(getConfiguredAlias(scoped, "DRONE FETIDE"), scoped["Drone fétide"]);
+
+  assert.throws(
+    () => getConfiguredAlias({
+      "Fusil à plasma": "Plasma gun",
+      "Fusil a plasma": "Plasma rifle"
+    }, "FUSIL A PLASMA"),
+    /Conflicting configured aliases/
   );
 });
