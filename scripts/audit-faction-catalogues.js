@@ -39,12 +39,14 @@ async function auditFaction(faction) {
     unitNames: listCatalogueUnitNames(root).length,
     topLevelLinks: links.length,
     importedRootCatalogueLinks: (root.catalogueLinks || []).filter(link => link.importRootEntries).length,
+    catalogueDependencies: imported.pack.catalogues.length + 1,
     unresolvedCatalogueLinks: [],
     resolvedTargets: 0,
     unresolvedTargets: [],
     modelEntries: 0,
     modelsWithUnitProfiles: 0,
     modelsWithoutUnitProfiles: 0,
+    modelsWithoutUnitProfileEntries: [],
     linksWithoutModelEntries: []
   };
 
@@ -52,12 +54,17 @@ async function auditFaction(faction) {
     root.id,
     ...imported.pack.catalogues.map(catalogue => catalogue.id)
   ]);
-  for (const catalogueLink of root.catalogueLinks || []) {
-    if (!availableCatalogueIds.has(catalogueLink.targetId)) {
-      report.unresolvedCatalogueLinks.push({
-        name: catalogueLink.name,
-        targetId: catalogueLink.targetId || null
-      });
+  // A faction pack retains every catalogue root and library as a dependency.
+  // Audit links in the full imported source, not only the selected faction root.
+  for (const sourceCatalogue of [root, ...imported.pack.catalogues]) {
+    for (const catalogueLink of sourceCatalogue.catalogueLinks || []) {
+      if (!availableCatalogueIds.has(catalogueLink.targetId)) {
+        report.unresolvedCatalogueLinks.push({
+          sourceCatalogue: sourceCatalogue.name,
+          name: catalogueLink.name,
+          targetId: catalogueLink.targetId || null
+        });
+      }
     }
   }
 
@@ -90,8 +97,16 @@ async function auditFaction(faction) {
       const hasUnitProfile = (model.profiles || []).some(profile =>
         normalizeCatalogueName(profile.typeName) === "unit"
       );
-      if (hasUnitProfile) report.modelsWithUnitProfiles++;
-      else report.modelsWithoutUnitProfiles++;
+      if (hasUnitProfile) {
+        report.modelsWithUnitProfiles++;
+      } else {
+        report.modelsWithoutUnitProfiles++;
+        report.modelsWithoutUnitProfileEntries.push({
+          unit: link.name,
+          model: model.name,
+          entryId: model.entryId
+        });
+      }
     }
   }
   return report;
@@ -106,13 +121,23 @@ async function main() {
     source: "40kdc-data",
     factionRoots: reports.length,
     totalTopLevelLinks: reports.reduce((sum, item) => sum + item.topLevelLinks, 0),
+    totalResolvedTargets: reports.reduce((sum, item) => sum + item.resolvedTargets, 0),
     unresolvedTargets: reports.reduce((sum, item) => sum + item.unresolvedTargets.length, 0),
     unresolvedCatalogueLinks: reports.reduce((sum, item) => sum + item.unresolvedCatalogueLinks.length, 0),
+    linksWithoutModelEntries: reports.reduce((sum, item) => sum + item.linksWithoutModelEntries.length, 0),
     modelsWithoutUnitProfiles: reports.reduce((sum, item) => sum + item.modelsWithoutUnitProfiles, 0),
+    modelsWithoutUnitProfileEntries: reports.flatMap(item => item.modelsWithoutUnitProfileEntries.map(model => ({
+      faction: item.faction,
+      ...model
+    }))),
     reports
   };
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-  if (summary.unresolvedTargets > 0 || summary.unresolvedCatalogueLinks > 0) process.exitCode = 1;
+  if (summary.unresolvedTargets > 0 ||
+      summary.unresolvedCatalogueLinks > 0 ||
+      summary.linksWithoutModelEntries > 0) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch(error => {
