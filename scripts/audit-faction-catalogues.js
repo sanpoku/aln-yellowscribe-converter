@@ -74,9 +74,16 @@ async function auditFaction(faction) {
   // library catalogue. The top-level unit scan alone cannot detect missing
   // targets buried inside a model's wargear groups.
   const allCatalogues = [root, ...imported.pack.catalogues];
-  const availableCategoryIds = new Set(
-    (imported.pack.categoryEntries || []).map(entry => entry.id).filter(Boolean)
-  );
+  // Categories can be authored in the .gst, a faction root, or any library /
+  // supplemental catalogue. Validate against the union rather than assuming
+  // the pack-level convenience index is complete for every source layout.
+  const categoryEntries = [
+    ...(imported.pack.categoryEntries || []),
+    ...(imported.pack.gameSystem?.categoryEntries || []),
+    ...allCatalogues.flatMap(catalogue => catalogue.categoryEntries || [])
+  ];
+  const availableCategoryIds = new Set(categoryEntries.map(entry => entry.id).filter(Boolean));
+  report.categoryEntries = availableCategoryIds.size;
   const visitedNodes = new Set();
   const entryCollectionKeys = [
     "selectionEntries",
@@ -232,6 +239,7 @@ async function main() {
       unitNames: item.unitNames,
       topLevelLinks: item.topLevelLinks,
       catalogueDependencies: item.catalogueDependencies,
+      categoryEntries: item.categoryEntries,
       resolvedTargets: item.resolvedTargets,
       unresolvedTargets: item.unresolvedTargets.length,
       unresolvedCatalogueLinks: item.unresolvedCatalogueLinks.length,
