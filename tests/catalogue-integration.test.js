@@ -1585,6 +1585,14 @@ test("configured aliases normalize French accents, case and punctuation safely",
     }, "FUSIL A PLASMA"),
     /Conflicting configured aliases/
   );
+  assert.throws(
+    () => getConfiguredAlias({
+      "Fusil à plasma": "Plasma gun",
+      "FUSIL A PLASMA": "Plasma rifle"
+    }, "FUSIL A PLASMA"),
+    /Conflicting configured aliases/,
+    "An exact-key lookup must not hide a normalized collision."
+  );
 });
 
 

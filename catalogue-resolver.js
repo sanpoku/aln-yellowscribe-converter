@@ -225,8 +225,6 @@ function getConfiguredAlias(aliases, sourceName) {
   if (!aliases || typeof aliases !== "object" || Array.isArray(aliases)) return undefined;
   const source = String(sourceName ?? "").trim();
   if (!source) return undefined;
-  if (Object.prototype.hasOwnProperty.call(aliases, source)) return aliases[source];
-
   const normalized = normalizeCatalogueName(source);
   if (!normalized) return undefined;
   const matches = Object.entries(aliases).filter(([key]) =>
@@ -248,7 +246,12 @@ function getConfiguredAlias(aliases, sourceName) {
       matches.map(([key]) => JSON.stringify(key)).join(", ") + "."
     );
   }
-  return matches[0][1];
+
+  // Exact spelling is preferred only after all normalized collisions have
+  // been checked. An exact key must not hide a contradictory accented or
+  // punctuated key that collapses to the same ALN label.
+  const exact = matches.find(([key]) => key === source);
+  return exact ? exact[1] : matches[0][1];
 }
 
 /**
