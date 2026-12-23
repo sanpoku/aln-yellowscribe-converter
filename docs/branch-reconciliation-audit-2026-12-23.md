@@ -199,3 +199,16 @@ The port adds 13 test declarations: one Custodes parser case, five Custodes cata
 The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture separately expects valid Tetrarch variants to resolve.
 
 The test files and their fixture inputs were copied from the universal branch at its current PR head. They have not been executed against the current branch. In particular, the newer current-branch parser/resolver may expose expectation differences; those must be reconciled in the final automated validation phase, not assumed away. No YellowScribe/TTS or production deployment validation was performed.
+
+
+## Static compatibility audit of the ported fixture suites
+
+A source-level compatibility pass was completed after the fixture port. This pass deliberately did not execute Node tests or invoke the live catalogue loader.
+
+- All eight newly added test files import modules and named exports that exist on the active branch: the ALN parser/legacy merge, catalogue XML parser, catalogue pipeline, and faction source registry.
+- Every fixture path referenced by the new test helpers is present in the active branch. The Custodes, Aeldari, Necrons, and Death Guard packs each include the root catalogue and game-system file expected by their respective loaders; the Aeldari test also references the included Aeldari library catalogue.
+- The root catalogue names in the pinned XML files normalize to the exact built-in alias registry keys used by `getDefaultFactionAliases`: `Imperium - Adeptus Custodes`, `Xenos - Aeldari`, `Xenos - Necrons`, and `Chaos - Death Guard`. This confirms that the intended French ALN aliases are selected by the current pipeline for all four fixture packs.
+- The Aeldari test's `Asuryani` faction label is registered as an alias of the Aeldari catalogue in the current source registry. The Necron legacy tests use the current branch's retained `normalizeLegacyAlnList` / `mergeAlnParserResults` API, and the Death Guard scoped Plague Marine assignment is present in the default alias configuration.
+- The negative assertions are consistent with the resolver's fail-closed design: unresolved or ambiguous equipment, unsupported enhancements, and catalogue constraint warnings make a report not ready rather than being silently discarded. This confirms the intent of the tests, not the exact runtime outcome of each fixture.
+
+No definite import, fixture-path, root-catalogue-key, or source-registry mismatch was found in this static pass. The detailed expected counts and exact per-model equipment selections still require the deferred automated test phase; source inspection alone cannot establish that they pass. No code changes were justified by this audit, and no test, deployment, YellowScribe, or Tabletop Simulator validation was performed.
