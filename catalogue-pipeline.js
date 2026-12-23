@@ -105,6 +105,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       modelAliases: mergeRecords(settings.modelAliases, scoped.modelAliases),
       equipmentAliases: mergeRecords(settings.equipmentAliases, scoped.equipmentAliases),
       equipmentProfileAliases: mergeRecords(settings.equipmentProfileAliases, scoped.equipmentProfileAliases),
+      equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases)
     });
