@@ -13,6 +13,21 @@ test("legacy equipment strings preserve explicit model counts", () => {
   assert.deepEqual(parseEquipmentItem("Power Sword x 1"), { name: "Power Sword", count: 1 });
 });
 
+test("legacy equipment lines split comma-separated items and retain each count", () => {
+  const parsed = normalizeLegacyAlnList({
+    units: [{
+      name: "Sentinel Guard Sodality",
+      models: 3,
+      equipment: ["Sentinel blade (3), Praesidium Shield (3), Vexilla"]
+    }]
+  });
+  assert.deepEqual(parsed.units[0].equipmentItems, [
+    { name: "Sentinel blade", count: 3 },
+    { name: "Praesidium Shield", count: 3 },
+    { name: "Vexilla", count: 1 }
+  ]);
+});
+
 test("legacy parser normalization does not invent a mixed-squad composition", () => {
   const parsed = normalizeLegacyAlnList({
     faction: "Death Guard",
