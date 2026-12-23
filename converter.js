@@ -224,9 +224,62 @@ function extractAlnListJson(html) {
 
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
-      const extra = clean($(figsNode).text());
+      const $figs = $(figsNode);
+      const childNodes = $figs.contents().toArray();
+      const modelLabels = childNodes
+        .map((node, index) => ({ node, index }))
+        .filter(({node}) => node.type === "tag" && $(node).hasClass("libelle"));
+
+      if (modelLabels.length) {
+        // Some ALN cards put several named model loadouts in one .figs block.
+        // Each .libelle element starts one model section; its following sibling
+        // nodes contain that model's equipment until the next .libelle element.
+        for (let index = 0; index < modelLabels.length; index++) {
+          const label = modelLabels[index];
+          const nextLabel = modelLabels[index + 1];
+          const segment = childNodes
+            .slice(label.index + 1, nextLabel ? nextLabel.index : childNodes.length)
+            .map(textWithSeparators)
+            .join(" ");
+          const equipmentMatch = segment.match(/^\s*(?:Equipement|Équipement)\s*:\s*([\s\S]*)$/i);
+          if (!equipmentMatch) continue;
+          const modelName = clean($(label.node).text()).replace(/^\+\s*/, "");
+          const equipmentText = clean(equipmentMatch[1]);
+          if (!modelName || !equipmentText) continue;
+          modelEquipment.push({
+            modelName,
+            equipment:equipmentText,
+            items:parseEquipmentItems(equipmentText)
+          });
+        }
+        return;
+      }
+
+      const extra = clean($figs.text());
+      const equipmentLabels = [...extra.matchAll(/(?:Equipement|Équipement)\s*:/gi)];
+      if (equipmentLabels.length > 1) {
+        // Without structured .libelle model labels, multiple equipment blocks
+        // cannot be assigned safely to their owners. Preserve an explicit
+        // unresolved record so the resolver rejects the roster rather than
+        // merging every model's equipment into one invented loadout.
+        modelEquipment.push({
+          modelName:"",
+          equipment:extra,
+          items:[]
+        });
+        return;
+      }
+
       const match = extra.match(/^\+?\s*(.*?)\s*(?:Equipement|Équipement)\s*:\s*(.*)$/i);
-      if (match) modelEquipment.push({ modelName:clean(match[1]), equipment:clean(match[2]), items:parseEquipmentItems(match[2]) });
+      if (match) {
+        const modelName = clean(match[1]).replace(/^\+\s*/, "");
+        const equipmentText = clean(match[2]);
+        modelEquipment.push({
+          modelName,
+          equipment:equipmentText,
+          items:parseEquipmentItems(equipmentText)
+        });
+      }
     });
 
     // A named model in an ALN .figs block is a distinct loadout owner. If
