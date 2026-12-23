@@ -41,7 +41,7 @@ It also explicitly distinguishes catalogue availability from completed ALN conve
 
 The current documented source-backed slices include:
 - Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
-- Adeptus Custodes: several roster fixtures cover 46 records across 20 unit types, but oversized units and an ambiguous Allarus loadout remain blocked in one fixture.
+- Adeptus Custodes: source-backed fixtures cover 46 records across 20 unit types. Oversized selections remain blocked in the 2,000-point case, and the 970-point legacy page verifies parser/routing/equipment extraction while all five multi-model units remain blocked because per-model composition is unavailable.
 - Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
 - Necrons: 17 of 18 entries are expected to resolve in the larger roster; the unsupported Tetrarch enhancement is retained as a visible note without blocking otherwise valid model import. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
 
@@ -260,3 +260,17 @@ The imported Necron structural test originally treated the unmatched `Ankh de De
 The Necron structural fixture now expects all 18 entries to remain ready when their model wargear resolves, including the Overlord carrying the unsupported enhancement note. The test continues to assert that the note and warning remain visible. This does not claim that the enhancement has catalogue/gameplay effects; it is retained as source metadata only.
 
 Commit: `e52592bd` (align Necron enhancement readiness with the non-blocking-note contract).
+
+
+## Legacy Custodes layout reconciled with fail-closed model composition
+
+The 970-point Custodes legacy fixture, like the 500-point legacy Necron page, has no structural `.nom` unit-card elements and enters through the legacy text parser. It contains five multi-model squads (15 models total) but no per-model breakdown. The previous imported test expected all five to resolve, which contradicted the active resolver's explicit safeguard against guessing multi-model composition.
+
+The test `tests/custodes-legacy-layout.test.js` was changed to verify:
+- the five ALN units, points total and model count are parsed;
+- the faction is identified as Adeptus Custodes by the legacy parser;
+- all five unit names route to the intended catalogue entries;
+- each unit remains blocked with the missing reliable per-model breakdown warning;
+- model-level equipment counts from the legacy page are retained in the parsed input.
+
+This is a deliberate safety boundary, not a catalogue alias failure. It does not claim that those five squads are exportable from the legacy page. Commit: `042684b4`.
