@@ -94,4 +94,19 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
   const resolvedTyphus = resolution.reports.find(report => report.catalogueUnitName === "Typhus");
   assert.equal(resolvedTyphus.ready, true);
   assert.ok(resolvedTyphus.models.some(model => model.equipment.some(item => item.name === "Warlord")));
+
+  const poxwalkers = resolution.reports.filter(report => report.catalogueUnitName === "Poxwalkers");
+  assert.equal(poxwalkers.length, 4);
+  assert.deepEqual(poxwalkers.map(report => report.models[0].count).sort((a,b) => a-b), [10,10,10,20]);
+
+  const haulers = resolution.reports.filter(report => report.catalogueUnitName === "Myphitic Blight-haulers");
+  assert.equal(haulers.length, 2);
+  assert.ok(haulers.every(report => report.ready && report.models[0].count === 2));
+  assert.ok(haulers.every(report => report.models[0].equipment.every(item => item.count === 2)));
+
+  const predator = resolution.reports.find(report => report.catalogueUnitName === "Chaos Predator Destructor");
+  assert.ok(predator.models[0].equipment.some(item => item.name === "Heavy bolter" && item.count === 2));
+
+  const defiler = resolution.reports.find(report => report.catalogueUnitName === "Defiler");
+  assert.ok(defiler.models[0].equipment.some(item => item.name === "Excruciator cannon" && item.count === 2));
 });
