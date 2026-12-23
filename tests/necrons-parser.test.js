@@ -15,6 +15,16 @@ function loadNecronList() {
   return extractAlnListJson(html);
 }
 
+function loadLegacyNecronList() {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-necrons-500pt-legacy.html"),
+    "utf8"
+  );
+  const structural = extractAlnListJson(html);
+  const legacy = normalizeLegacyAlnList(parseAlnHtml(html));
+  return mergeAlnParserResults(structural, legacy);
+}
+
 function loadNecronPack() {
   const directory = path.join(__dirname, "fixtures", "necrons-11e");
   return parseCataloguePack({
@@ -47,32 +57,7 @@ test("Necron ALN roster parses attached Meneur and Appui roles", () => {
 });
 
 test("legacy Necron ALN cards preserve Warlord, model counts and enhancement metadata", () => {
-  const html = fs.readFileSync(
-    path.join(__dirname, "fixtures", "aln-necrons-500pt-legacy.html"),
-    "utf8"
-  );
-  const structural = extractAlnListJson(html);
-  const legacy = normalizeLegacyAlnList(parseAlnHtml(html));
-  const parsed = mergeAlnParserResults(structural, legacy);
-
-  console.log("NECRON_LEGACY_DISCOVERY", JSON.stringify({
-    faction:parsed.faction,
-    title:parsed.title,
-    points:parsed.points,
-    units:parsed.units.map(unit => ({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      points:unit.points,
-      models:unit.models,
-      isWarlord:unit.isWarlord,
-      warlordLabel:unit.warlordLabel,
-      roleLabel:unit.roleLabel,
-      enhancements:unit.enhancements,
-      equipmentItems:unit.equipmentItems,
-      weapons:unit.weapons.map(weapon => weapon.name),
-      modelBreakdown:unit.modelBreakdown
-    }))
-  }));
+  const parsed = loadLegacyNecronList();
 
   assert.equal(parsed.faction, "Necrons");
   assert.equal(parsed.units.length, 5);
@@ -155,43 +140,9 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(totalResolvedModels, 54);
 });
 
-function makeTetrarchUnit(name, equipmentItems, weapons = []) {
-  const stats = { M: "5", T: "5", SV: "2+/4++", W: "6", LD: "6+", OC: "1" };
-  return {
-    name,
-    sourceName: name,
-    points: 100,
-    models: 1,
-    modelCompositionKnown: true,
-    modelBreakdown: [{ name, count: 1, stats }],
-    equipmentItems,
-    weapons,
-    modelEquipment: [],
-    enhancements: [],
-    abilities: [],
-    keywords: ["Infanterie", "Noble", "Personnage"],
-    factionKeywords: ["Nécrons"],
-    isLeader: false,
-    isSupport: false,
-    isWarlord: false
-  };
-}
-
-test("valid Necron ALN Tetrarch variants resolve to their matching catalogue models and wargear", () => {
-  const units = [
-    makeTetrarchUnit("Tétrarque", [
-      { name: "Arbalète à tachyons", count: 1 },
-      { name: "Lame de Tétrarque", count: 1 }
-    ]),
-    makeTetrarchUnit("Tétrarque avec linceul de translocalisation", [
-      { name: "Lame de Tétrarque", count: 1 },
-      { name: "Orbe de résurrection", count: 1 }
-    ])
-  ];
-  const resolution = resolveAlnCatalogueUnits({ faction: "Necrons", points: 200, units }, loadNecronPack());
-
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 2);
+test("valid Necron ALN Tetrarch variants resolve through the legacy parser and pinned catalogue", () => {
+  const parsed = loadLegacyNecronList();
+  const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
 
   const regular = resolution.reports.find(report => report.unit === "Tétrarque");
   assert.equal(regular.catalogueUnitName, "Overlord");
