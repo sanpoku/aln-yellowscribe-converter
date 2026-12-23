@@ -37,9 +37,30 @@ function normalizeLegacyAlnList(parsed) {
     const sourceName = String(unit.sourceName || unit.name || "").trim();
     // Legacy ALN headings may include a trailing model-count annotation.
     // Keep the exact original heading in sourceName for diagnostics and aliases.
-    const name = String(unit.name || sourceName)
+    let name = String(unit.name || sourceName)
       .replace(/\s*\(\s*\d+(?:\s*\+\s*\d+)*\s*\)\s*$/, "")
       .trim();
+    let roleLabel = String(unit.roleLabel || "");
+    let warlordLabel = String(unit.warlordLabel || "");
+    // Legacy ALN headings can prefix the unit name with role/Warlord labels.
+    // Normalize those labels here while retaining the verbatim sourceName.
+    let strippedPrefix = true;
+    while (strippedPrefix) {
+      strippedPrefix = false;
+      const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+      if (warlordMatch) {
+        warlordLabel = warlordLabel || warlordMatch[1];
+        name = name.slice(warlordMatch[0].length).trim();
+        strippedPrefix = true;
+        continue;
+      }
+      const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+      if (roleMatch) {
+        roleLabel = roleLabel || roleMatch[1];
+        name = name.slice(roleMatch[0].length).trim();
+        strippedPrefix = true;
+      }
+    }
     const modelBreakdown = modelCount === 1 && unit.stats && Object.keys(unit.stats).length
       ? [{ name, count: 1, stats: unit.stats }]
       : [];
@@ -47,6 +68,12 @@ function normalizeLegacyAlnList(parsed) {
       ...unit,
       name,
       sourceName,
+      ...(roleLabel ? {
+        roleLabel,
+        isLeader: /^(Meneur|Leader)$/i.test(roleLabel),
+        isSupport: /^(Appui|Support)$/i.test(roleLabel)
+      } : {}),
+      ...(warlordLabel ? { warlordLabel, isWarlord: true } : {}),
       copies: 1,
       models: modelCount,
       modelCounts: [modelCount],
