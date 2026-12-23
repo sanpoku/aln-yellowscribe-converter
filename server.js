@@ -58,7 +58,7 @@ async function loadList(value) {
 
 function normalizeLegacyAlnList(parsed) {
   const parseEquipmentItems = value => String(value || "").split(/[,;]/).map(part => {
-    const match = part.trim().match(/^(.*?)\\s*\\((\\d+)\\)\\s*$/);
+    const match = part.trim().match(/^(.*?)\s*\((\d+)\)\s*$/);
     const name = (match ? match[1] : part).trim();
     return name ? { name, count: match ? Number(match[2]) : 1 } : null;
   }).filter(Boolean);
