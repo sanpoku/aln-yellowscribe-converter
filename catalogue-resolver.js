@@ -1464,9 +1464,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     function check(group) {
       // Repeated copies of one option still occupy multiple catalogue
       // selections (for example, two Missile launchers on a Wraithlord).
-      // Composite parent options can expose several linked child entries,
-      // however, so count the maximum quantity per parent rather than adding
-      // every linked child's copy count together.
+      // Composite parent options can expose several linked child entries:
+      // each selected child must imply the same number of parent selections,
+      // after which the parent is counted once rather than once per child.
       const directCountsByParent = new Map();
       const inconsistentParentCounts = new Set();
       for (const option of group.options || []) {
