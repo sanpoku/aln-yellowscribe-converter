@@ -522,6 +522,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         });
         if (equipmentCandidates.length === 1) return equipmentCandidates[0];
       }
+    } else if (requestedItems.length) {
+      const equipmentCandidates = catalogueModels.filter(model => {
+        const match = matchOptions(model, requestedItems);
+        return match.matches.length > 0 &&
+          match.unmatched.length === 0 &&
+          match.ambiguous.length === 0;
+      });
+      if (equipmentCandidates.length === 1) return equipmentCandidates[0];
     }
     return null;
   }
