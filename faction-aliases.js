@@ -211,6 +211,7 @@ const DEFAULT_FACTION_ALIASES = {
           "Guerriers Kabalites": "Kabalite Warrior"
         },
         unitEquipmentAssignments: {
+          "Fusil éclateur": "Kabalite Warrior",
           "Arme de corps à corps": "Kabalite Warrior"
         },
         equipmentAliases: {
