@@ -580,6 +580,7 @@ function parseAlnHtml(html) {
       if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
       if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x => x.trim()).filter(Boolean)); continue; }
+      if (/^(Optimisations|Enhancements)\s*:/i.test(line)) { inWeapons = false; enhancements.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (/^Mots-clés de faction\s*:/i.test(line)) { factionKeywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (inWeapons) {
@@ -589,10 +590,27 @@ function parseAlnHtml(html) {
     }
     if (!weapons.length) unitWarnings.push("Aucune arme détectée dans le profil ALN.");
     if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
-    const unitName = s.heading.name.replace(/\s+\\[.*\\]$/, "");
     const parsedUnit = {
-      name: unitName, points: s.heading.points, models: parseUnitCount(unitName), category: s.category,
-      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], factionKeywords: [...new Set(factionKeywords)], warnings: unitWarnings
+      name: s.heading.name,
+      sourceName: s.heading.sourceName,
+      roleLabel: s.heading.roleLabel,
+      isLeader: s.heading.isLeader,
+      isSupport: s.heading.isSupport,
+      warlordLabel: s.heading.warlordLabel,
+      isWarlord: s.heading.isWarlord,
+      points: s.heading.points,
+      models: s.heading.models,
+      modelCounts: s.heading.modelCounts,
+      copies: s.heading.copies,
+      category: s.category,
+      stats: s.stats,
+      weapons,
+      abilities: [...new Set(abilities)],
+      equipment,
+      enhancements: enhancements.filter(Boolean),
+      keywords: [...new Set(keywords)],
+      factionKeywords: [...new Set(factionKeywords)],
+      warnings: unitWarnings
     };
     for (let copy = 0; copy < s.heading.copies; copy++) units.push({ ...parsedUnit, warnings: [...unitWarnings] });
   }
