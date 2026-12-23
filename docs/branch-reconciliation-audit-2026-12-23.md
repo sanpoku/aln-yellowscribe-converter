@@ -120,3 +120,18 @@ A source-level comparison of `converter.js` and `tests/converter.test.js` was co
 - The current branch also carries structural-parser protections and coverage for mixed faction keywords, per-unit faction labels, role labels, card label ordering, attached equipment, and ambiguous model compositions. These are retained rather than replaced by the smaller universal-branch test set.
 
 Decision: no converter source or test changes were ported from the universal branch in this pass. The current converter implementation and its broader regression suite are retained. This is a source/test inventory only; automated tests, live ALN conversions, YellowScribe imports, and Tabletop Simulator validation have not been run as part of this comparison.
+
+## Selective alias-regression coverage ported from the universal branch
+
+The universal branch's pipeline tests exposed useful edge-case coverage for normalized aliases that was not represented by equivalent test names in the current branch. The current resolver already implements normalized lookup through `getConfiguredAlias`, including fail-closed handling for conflicting normalized keys, so these behaviors were added as tests rather than by importing the older resolver implementation.
+
+Added to `tests/catalogue-pipeline.test.js`:
+
+- Unit aliases resolve despite differences in case, accents, apostrophes, and punctuation.
+- Model aliases use the same normalized matching.
+- Equipment aliases use normalized matching.
+- Conflicting equipment alias keys that normalize to the same source are rejected rather than selected by insertion order.
+- A single equipment-profile alias can map both ranged and melee ALN weapon rows to the same catalogue weapon option.
+- An additional-model composition alias adds a Plasmacyte while preserving the full Ophydian Destroyer model count.
+
+The tests were authored and committed, but have not been executed. No runtime behavior or live roster outcome is claimed until the agreed regression-test phase.
