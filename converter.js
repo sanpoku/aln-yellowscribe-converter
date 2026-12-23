@@ -80,7 +80,7 @@ function parseUnitHeading(line) {
     isLeader,
     isSupport,
     warlordLabel,
-    isWarlord: Boolean(warlordMatch),
+    isWarlord: Boolean(warlordLabel),
     models: modelCounts.reduce((sum, count) => sum + count, 0),
     modelCounts,
     points: Number(m[2].replace(/[\s,]/g, "")),
@@ -138,7 +138,7 @@ function extractAlnListJson(html) {
       isLeader,
       isSupport,
       warlordLabel,
-      isWarlord: Boolean(warlordMatch),
+      isWarlord: Boolean(warlordLabel),
       models: modelCounts.reduce((sum, n) => sum + n, 0),
       modelCounts,
       copies
