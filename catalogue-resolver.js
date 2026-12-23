@@ -353,15 +353,22 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       const profileKeys = request.items.map(({sourceName}) =>
         normalizeCatalogueName(sourceName)
       );
-      const alnWeapons = profileKeys
-        .map(key => equipmentProfilesByName[key] || equipmentProfilesByName[key.trim()])
-        .filter(Boolean);
+      const alnWeapons = profileKeys.flatMap(key => {
+        const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
+        if (Array.isArray(mapped)) return mapped;
+        return mapped ? [mapped] : [];
+      });
       if (alnWeapons.length) {
-        const profileCandidates = available.filter(option =>
-          (option.profiles || []).some(profile =>
-            alnWeapons.some(weapon => weaponProfileMatches(weapon,profile))
-          )
-        );
+        // An equipment alias may represent several ALN profile rows (for
+        // example a spear's ranged and melee profiles). A catalogue option
+        // must account for every supplied row; matching only one mode could
+        // select a weapon that is not actually the same complete item.
+        const profileCandidates = available.filter(option => {
+          const optionProfiles = option.profiles || [];
+          return alnWeapons.every(weapon =>
+            optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
+          );
+        });
         if (profileCandidates.length) candidates = profileCandidates;
       }
     }
@@ -741,12 +748,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       equipmentProfilesByName[key] = weapon;
     }
   }
-  for (const weapon of alnUnit?.weapons || []) {
-    const aliasName = getConfiguredAlias(equipmentProfileAliases, weapon.name);
-    if (!aliasName) continue;
-    const weaponProfile = equipmentProfilesByName[normalizeCatalogueName(aliasName)];
-    if (weaponProfile) {
-      equipmentProfilesByName[normalizeCatalogueName(weapon.name)] = weaponProfile;
+  for (const sourceEquipmentName of Object.keys(equipmentProfileAliases)) {
+    const configuredNames = getConfiguredAlias(equipmentProfileAliases,sourceEquipmentName);
+    const profileNames = Array.isArray(configuredNames)
+      ? configuredNames
+      : [configuredNames];
+    if (!profileNames.length || profileNames.some(name => typeof name !== "string" || !name.trim())) continue;
+    const sourceProfiles = profileNames.map(name =>
+      equipmentProfilesByName[normalizeCatalogueName(name)]
+    );
+    // Only install an explicit item-to-profile alias when every configured
+    // ALN weapon row is present and individually unambiguous. Missing or
+    // duplicate profile rows leave the item unresolved for this fallback.
+    if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
+      equipmentProfilesByName[normalizeCatalogueName(sourceEquipmentName)] = sourceProfiles;
     }
   }
   function matchOptions(model,itemList) {
