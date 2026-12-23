@@ -2141,6 +2141,21 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(squad.models[0].selectedOptionCounts["unit::guardian::catapult"],3);
   assert.equal(squad.models[0].selectedOptionConstraintCounts["unit::guardian::catapult"],1);
 
+  const individuallyEquippedSquad = resolveAlnModelLoadout(squadModel,{
+    name:"Guardian Defenders",
+    models:3,
+    modelBreakdown:[{name:"Guardian Defender",count:3}],
+    equipmentItems:[],
+    modelEquipment:[1,2,3].map(() => ({
+      modelName:"Guardian Defender",
+      equipment:"Shuriken catapult",
+      items:[{name:"Shuriken catapult",count:1}]
+    }))
+  });
+  assert.equal(individuallyEquippedSquad.ready,true,JSON.stringify(individuallyEquippedSquad.warnings,null,2));
+  assert.equal(individuallyEquippedSquad.models[0].selectedOptionCounts["unit::guardian::catapult"],3);
+  assert.equal(individuallyEquippedSquad.models[0].selectedOptionConstraintCounts["unit::guardian::catapult"],1);
+
   const compositeModel = [{
     name:"Blightlord Terminator",
     entryId:"unit::blightlord",
