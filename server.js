@@ -2,6 +2,7 @@ const express = require("express");
 const cheerio = require("cheerio");
 const JSZip = require("jszip");
 const crypto = require("crypto");
+const { assertSafeAlnHtml } = require("./aln-html-safety");
 const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converter");
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
@@ -39,6 +40,9 @@ async function loadAlnHtml(value) {
     if (!response.ok) throw new Error(`ALN a répondu avec le statut ${response.status}.`);
     const html = await response.text();
     if (html.length > 3_000_000) throw new Error("La page ALN dépasse la taille maximale autorisée.");
+    // ALN HTML is external input. Bound its DOM size/depth before Cheerio
+    // traverses it, mitigating pathological nested or extremely wide pages.
+    assertSafeAlnHtml(html);
     const $ = cheerio.load(html);
     const pageTitle = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
     return { html, pageTitle, url };
