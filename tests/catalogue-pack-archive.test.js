@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const JSZip = require("jszip");
 const { loadCataloguePackArchive } = require("../catalogue-pack-archive");
+const { parseCatalogueXml } = require("../catalogue-xml");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
@@ -106,4 +107,18 @@ test("catalogue ZIP loader selects one root and retains other faction roots as l
     "Shared Unit"
   );
   assert.equal(resolved.target.id, "shared-unit");
+});
+
+
+test("catalogue XML parser retains importRootEntries catalogue dependencies", () => {
+  const xml = `<?xml version="1.0"?><catalogue id="chapter-root" name="Chapter" revision="4" gameSystemId="${SYSTEM_ID}" library="false"><catalogueLinks><catalogueLink id="shared-root-link" name="Space Marines" targetId="space-marines-root" type="catalogue" importRootEntries="true" importChildEntries="false"/></catalogueLinks></catalogue>`;
+  const parsed = parseCatalogueXml(xml);
+  assert.deepEqual(parsed.catalogueLinks, [{
+    id: "shared-root-link",
+    name: "Space Marines",
+    targetId: "space-marines-root",
+    type: "catalogue",
+    importRootEntries: true,
+    importChildEntries: false
+  }]);
 });
