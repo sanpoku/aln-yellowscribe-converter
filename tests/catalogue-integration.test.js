@@ -1449,7 +1449,7 @@ test("Lot 06 Nurgle ally model groups resolve safely against the pinned Death Gu
   const config = {
     modelAliases: {
       "Beasts of Nurgle": "Beast of Nurgle",
-      "Nurglings": "Nurgling"
+      "Nurglings": "Nurgling Swarm"
     }
   };
   const resolution = resolveAlnCatalogueUnits(data, pack, config);
