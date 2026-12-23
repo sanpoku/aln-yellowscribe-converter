@@ -39,7 +39,7 @@ function normalizeLegacyAlnList(parsed) {
     // the structural parser. Strip only the trailing count while preserving
     // the original heading for diagnostics and exact source-alias lookup.
     const name = String(unit.name || sourceName)
-      .replace(/\\s*\\(\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s*\\)\\s*$/, "")
+      .replace(/\s*\(\s*\d+(?:\s*\+\s*\d+)*\s*\)\s*$/, "")
       .trim();
     const modelBreakdown = modelCount === 1 && unit.stats && Object.keys(unit.stats).length
       ? [{ name, count: 1, stats: unit.stats }]
