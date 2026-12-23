@@ -164,7 +164,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Soeurs Filières": "Brood Twain",
       "Chélicères": "Spider's Fangs",
       "Tranche-Fil": "Weaverender",
-      "Pion de Temple Aspect": "Aspect Shrine Token",
       "Lance-missiles": "Missile launcher"
     },
     equipmentProfileAliases: {
@@ -172,13 +171,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-missiles Aeldari": ["Lance-missiles Aeldari - Trait stellaire", "Lance-missiles Aeldari - Eruption solaire"],
       "Lance chantante": ["Lance chantante - Tir", "Lance chantante - Mêlée"]
     },
-    units: {
-      "Araignées Spectrales": {
-        unitOptionAliases: {
-          "Pion de Temple Aspect": "Aspect Shrine Token"
-        }
-      }
-    }
   },
   "xenos necrons": {
     unitAliases: {
