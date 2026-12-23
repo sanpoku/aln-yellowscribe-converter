@@ -1531,6 +1531,6 @@ test("unmatched ALN enhancements survive ROSZ export as visible note profiles", 
   const roster = zip.file(archive.filename.replace(/.rosz$/,".ros"));
   assert.ok(roster);
   const xml = await roster.async("string");
-  assert.ok(xml.includes('name="Optimisation ALN : ' + enhancement + '"'));
+  assert.ok(xml.includes('name="Optimisation ALN : [Force d&apos;assaut Firestorm] Creuset des Combats"'));
   assert.ok(xml.includes("Conservée depuis ALN comme note"));
 });
