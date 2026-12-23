@@ -85,6 +85,17 @@ function resolveFactionKeyword(value) {
   const exact = ALIAS_MAP.get(key);
   if (exact) return exact;
 
+  // A chapter keyword may appear after the generic Space Marines label in a
+  // combined ALN keyword string. Chapter identity is more specific, so detect
+  // it anywhere as a complete phrase before considering a generic prefix.
+  const chapterMatches = new Map([...ALIAS_MAP.entries()]
+    .filter(([alias,faction]) =>
+      faction.chapter && (" " + key + " ").includes(" " + alias + " ")
+    )
+    .map(([,faction]) => [faction.id,faction]));
+  if (chapterMatches.size === 1) return [...chapterMatches.values()][0];
+  if (chapterMatches.size > 1) return null;
+
   // ALN sometimes appends subfaction/model keywords to the faction label
   // without a comma (for example "Asuryani Felarque Neantari"). Resolve only
   // a complete alias at the beginning of the value, preferring the longest
