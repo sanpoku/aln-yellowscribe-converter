@@ -417,3 +417,11 @@ The matcher now treats configured ALN profile rows as a verification constraint 
 
 This is a source-level correction and expanded assertions inside the existing profile-alias test. No test was executed.
 
+## Additional-model composition aliases now preserve the source squad and consume their marker
+
+A static review of the existing Plasmacyte regression exposed a mismatch between its explicit configuration and the resolver implementation. The fixture marks `Plasmacyte` as `additional: true` and `skipEquipment: true`, expecting three Ophydian Destroyers plus one Plasmacyte. The resolver previously ignored both flags: it subtracted the Plasmacyte count from the Destroyer row and later attempted to match the Plasmacyte marker as equipment. That behavior contradicted the existing assertion.
+
+The resolver now retains the generic source-row count for `additional: true`, appends the requested catalogue model, and includes explicitly additional models in the expected resolved total. For `skipEquipment: true`, the source line is consumed as a composition marker and filtered out before the equipment resolver runs. Repeated aliases for the same source/target pair must also agree on count and both flags.
+
+The pre-existing Plasmacyte assertion already checks that the Destroyer count remains three and the additional Plasmacyte count is one. The implementation and README now agree with that contract. No automated test was executed.
+
