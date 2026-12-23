@@ -606,6 +606,29 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
 });
 
 
+test("ALN headings recognize Warlord and attached-leader prefixes in either order", () => {
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <p class="nom">Meneur : [Seigneur de Guerre] Typhus</p>
+        <p class="cout">100</p>
+        <div class="options">Equipement : Bâton de Typhus<br/>Mots-clés de faction : Death Guard</div>
+      </td></tr></table>
+      <table><tr><td>
+        <p class="nom">[Seigneur de Guerre] Meneur : Lord of Contagion</p>
+        <p class="cout">120</p>
+        <div class="options">Equipement : Manreaper<br/>Mots-clés de faction : Death Guard</div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+
+  assert.equal(parsed.units.length, 2);
+  assert.deepEqual(parsed.units.map(unit => unit.name), ["Typhus", "Lord of Contagion"]);
+  assert.ok(parsed.units.every(unit => unit.isLeader && unit.roleLabel === "Meneur"));
+  assert.ok(parsed.units.every(unit => unit.isWarlord && unit.warlordLabel === "Seigneur de Guerre"));
+});
+
+
 test("catalogue resolver finds linked equipment profiles inside nested shared entry groups", () => {
   const { findCatalogueEntry, resolveModelEntries } = require("../catalogue-resolver");
   const nestedCatalogue = {
