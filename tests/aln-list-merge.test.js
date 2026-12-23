@@ -30,6 +30,47 @@ test("legacy parser normalization does not invent a mixed-squad composition", ()
   assert.deepEqual(parsed.units[0].equipmentItems, [{ name: "Bolter", count: 4 }]);
 });
 
+test("legacy normalization restores Warlord and role prefixes in either order", () => {
+  const parsed = normalizeLegacyAlnList({
+    units: [
+      {
+        name: "Meneur : [Seigneur de Guerre] Typhus",
+        models: 1,
+        equipment: ["Bâton de Typhus"],
+        enhancements: ["[Marteau de Mortarion] Vrilles-Effluves"]
+      },
+      {
+        name: "[Seigneur de Guerre] Meneur : Lord of Contagion",
+        models: 1,
+        equipment: ["Manreaper"]
+      },
+      {
+        name: "Appui : Plasmancien",
+        models: 1,
+        equipment: ["Lance plasmique"]
+      }
+    ]
+  });
+
+  const [typhus, lord, plasmancer] = parsed.units;
+  assert.equal(typhus.name, "Typhus");
+  assert.equal(typhus.sourceName, "Meneur : [Seigneur de Guerre] Typhus");
+  assert.equal(typhus.isLeader, true);
+  assert.equal(typhus.isWarlord, true);
+  assert.equal(typhus.warlordLabel, "Seigneur de Guerre");
+  assert.deepEqual(typhus.enhancements, ["[Marteau de Mortarion] Vrilles-Effluves"]);
+
+  assert.equal(lord.name, "Lord of Contagion");
+  assert.equal(lord.isLeader, true);
+  assert.equal(lord.isWarlord, true);
+
+  assert.equal(plasmancer.name, "Plasmancien");
+  assert.equal(plasmancer.roleLabel, "Appui");
+  assert.equal(plasmancer.isSupport, true);
+  assert.equal(plasmancer.isLeader, false);
+});
+
+
 test("legacy parser can safely normalize a single-model unit", () => {
   const parsed = normalizeLegacyAlnList({
     faction: "Imperial Knights",
