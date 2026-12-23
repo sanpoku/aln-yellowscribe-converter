@@ -978,8 +978,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         continue;
       }
       const existing = modelCounts.get(model.entryId);
-      if (existing?.stats && row.stats && JSON.stringify(existing.stats) !== JSON.stringify(row.stats)) {
-        result.warnings.push("Conflicting ALN stat profiles were found for " + model.name + ".");
+      if (existing?.stats && row.stats && unitStatProfilesConflict(existing.stats,row.stats)) {
+        result.unresolvedModels.push({
+          sourceName:row.name,
+          count:row.count,
+          reason:"conflicting ALN stat profiles were assigned to the same catalogue model"
+        });
+        continue;
       }
       modelCounts.set(model.entryId, {
         model,
@@ -1679,6 +1684,20 @@ function normalizeStatValue(value, key) {
   if (key === "SV" && normalized.includes("/")) normalized = normalized.split("/")[0];
   if (key === "InvSv") normalized = normalized.replace(/\+{2}$/, "+");
   return normalized;
+}
+
+function unitStatProfilesConflict(left, right) {
+  if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+  const rightValues = new Map(Object.entries(right).map(([name,value]) => [
+    normalizeCatalogueName(name),
+    { name, value }
+  ]));
+  for (const [name,value] of Object.entries(left)) {
+    const match = rightValues.get(normalizeCatalogueName(name));
+    if (!match || value == null || value === "" || match.value == null || match.value === "") continue;
+    if (normalizeStatValue(value,name) !== normalizeStatValue(match.value,name)) return true;
+  }
+  return false;
 }
 
 function compareUnitProfile(stats, profiles = []) {
