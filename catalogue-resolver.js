@@ -972,6 +972,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
     for (const [entryId,count] of Object.entries(matchResult.selectedOptionConstraintCounts || {})) {
       const current = targetRecord.selectedOptionConstraintCounts[entryId] || 0;
+      if (options.constraintCountMode === "max" && current > 0 && current !== count) {
+        result.warnings.push(
+          "Inconsistent per-model equipment constraint quantities were provided for " +
+          (matchResult.matches.find(match => match.option.entryId === entryId)?.option.name || entryId) +
+          "; the loadout cannot be safely represented."
+        );
+      }
       targetRecord.selectedOptionConstraintCounts[entryId] =
         options.constraintCountMode === "max"
           ? Math.max(current,count)
