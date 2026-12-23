@@ -2145,3 +2145,78 @@ test("normalized equipment alias collisions fail closed", () => {
     }
   ), /Conflicting configured aliases normalize to/);
 });
+
+
+test("one equipment-profile alias can map ranged and melee ALN rows to one catalogue weapon", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const ranged = {
+    name: "Lance de gardien - Tir",
+    Range: "24", A: "2", BSWS: "2+", S: "5", AP: "-1", D: "2"
+  };
+  const melee = {
+    name: "Lance de gardien - Mêlée",
+    Range: "Mêlée", A: "5", BSWS: "2+", S: "7", AP: "-2", D: "2"
+  };
+  const model = {
+    name: "Custodian Guard",
+    profiles: [],
+    directOptions: [{
+      name: "Guardian spear",
+      entryId: "guardian-spear",
+      profiles: [
+        { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } },
+        { typeName: "Melee Weapons", characteristics: { Range: "Melee", A: "5", WS: "2+", S: "7", AP: "-2", D: "2" } }
+      ]
+    }],
+    selectionGroups: [],
+    constraints: []
+  };
+  const result = resolveAlnModelLoadout([model], {
+    name: "Custodian Guard",
+    models: 1,
+    modelBreakdown: [{ name: "Custodian Guard", count: 1 }],
+    equipmentItems: [{ name: "Lance de gardien", count: 1 }],
+    weapons: [ranged, melee],
+    modelEquipment: []
+  }, {
+    equipmentProfileAliases: {
+      "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"]
+    }
+  });
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.unmatchedEquipment, []);
+  assert.deepEqual(result.ambiguousEquipment, []);
+  assert.deepEqual(result.models[0].selectedOptionIds, ["guardian-spear"]);
+});
+
+test("additional-model aliases add Plasmacytes without reducing the Destroyer count", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const models = [
+    { entryId: "ophydian", name: "Ophydian Destroyer", profiles: [], directOptions: [], selectionGroups: [], constraints: [] },
+    { entryId: "plasmacyte", name: "Plasmacyte", profiles: [], directOptions: [], selectionGroups: [], constraints: [] }
+  ];
+  const result = resolveAlnModelLoadout(models, {
+    name: "Destroyers Ophydiens",
+    models: 3,
+    modelCompositionKnown: true,
+    modelBreakdown: [{ name: "Destroyers Ophydiens", count: 3, stats: null }],
+    equipmentItems: [{ name: "Plasmacyte", count: 1 }],
+    modelEquipment: [],
+    weapons: []
+  }, {
+    modelAliases: { "Destroyers Ophydiens": "Ophydian Destroyer" },
+    modelCompositionAliases: {
+      "Plasmacyte": {
+        sourceModelName: "Destroyers Ophydiens",
+        modelName: "Plasmacyte",
+        additional: true,
+        skipEquipment: true
+      }
+    }
+  });
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.models.map(row => [row.model.name, row.number]), [
+    ["Ophydian Destroyer", 3],
+    ["Plasmacyte", 1]
+  ]);
+});
