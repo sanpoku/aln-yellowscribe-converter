@@ -289,3 +289,10 @@ The second source-backed Death Guard roster test had asserted that Typhus receiv
 The structural/legacy merge previously spread structural fields over the legacy record without distinguishing meaningful values from empty defaults. That could erase a role or Warlord marker recovered by the legacy parser when the structural card parser had left those fields blank. The merge now prefers non-empty structural labels, falls back to legacy labels, and recomputes `isLeader` / `isSupport` from the selected role. Warlord state is retained from either parser.
 
 The existing merge regression case now checks both a Warlord leader recovered from the legacy record and an `Appui` support role recovered from a second legacy record, while confirming that structural model breakdowns and legacy equipment enrichment remain intact. Commits: `dcb98dd2` (merge correction) and `d0c7db1a` / `1246f05d` (regression coverage). No automated test was executed.
+
+
+## Custodes Caladius equipment alias gap closed
+
+The ALN Caladius card requests `Coque blindée`, while the pinned Custodes catalogue exposes the linked option as `Armoured hull`. Unlike its two weapon components, the hull has no ALN weapon profile to use for characteristic-based matching, and there was no explicit alias. Added the source-backed mapping `Coque blindée` → `Armoured hull` to the Custodes default equipment aliases and asserted it in `tests/faction-aliases.test.js`. The existing Caladius integration assertion already checks that `Armoured hull` appears in the resolved equipment report.
+
+The two Caladius weapon labels remain handled by exact weapon-profile comparison against the catalogue's `Arachnus Blaze Carronade` and `Twin lastrum bolt cannon`; no fuzzy name matching was introduced. Commit: `f2f4ac75` (alias), `5e1efb71` (alias regression assertion).
