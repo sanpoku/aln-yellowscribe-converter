@@ -32,17 +32,17 @@
         <div class="catalogue-heading">
           <div>
             <div class="eyebrow">MODE UNIVERSEL · BÊTA</div>
-            <h2 id="catalogue-title">Catalogue de faction automatique</h2>
+            <h2 id="catalogue-title">Catalogues de faction automatiques</h2>
           </div>
           <span class="beta-tag">EXPÉRIMENTAL</span>
         </div>
-        <p class="catalogue-intro">Sans fichier ZIP, ArmyBridge détecte la faction de ta liste ALN et charge automatiquement son catalogue BattleScribe 11e édition depuis la source communautaire 40kdc-data. Tu peux aussi fournir ton propre pack ZIP pour remplacer cette source.</p>
+        <p class="catalogue-intro">Sans fichier ZIP, ArmyBridge identifie la faction de chaque unité ALN et charge les catalogues BattleScribe 11e édition correspondants depuis la source communautaire 40kdc-data. Les listes mixtes sont réparties en forces distinctes dans un seul fichier ROSZ. Tu peux aussi fournir ton propre pack ZIP pour remplacer cette source.</p>
         <p class="hint"><strong>Plan de développement :</strong> la couverture de toutes les factions sera terminée avant les essais finaux dans YellowScribe et Tabletop Simulator.</p>
         <label for="catalogue-file">Pack de catalogue personnalisé (.zip, facultatif)</label>
         <input id="catalogue-file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
         <label for="catalogue-config">Correspondances manuelles (facultatif, JSON)</label>
         <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"faction":"Death Guard","unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
-        <p class="hint">Utilise « faction » uniquement si la détection ALN est ambiguë ; les autres correspondances servent aux noms français ou aux compositions particulières. Les équipements ambigus ou non reconnus bloquent l’export.</p>
+        <p class="hint">Laisse « faction » absent pour le routage automatique unité par unité. Renseigne-le uniquement pour imposer un catalogue unique à toute la liste. Les autres correspondances servent aux noms français ou aux compositions particulières. Les factions ou équipements ambigus ou non reconnus bloquent l’export.</p>
         <div class="catalogue-actions">
           <button id="catalogue-inspect-btn" type="button" class="button-secondary">Inspecter le pack ZIP</button>
           <button id="catalogue-preview-btn" type="button" class="button-secondary">Relancer l’analyse avec ces réglages</button>

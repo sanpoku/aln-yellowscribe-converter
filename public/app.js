@@ -180,7 +180,7 @@ function renderCatalogueReport(data){
     const article=document.createElement("article");
     article.className="catalogue-unit";
     const factionIssue=(unit.issues||[]).some(issue=>
-      ["ambiguous_unit_faction","unresolved_unit_faction","faction_catalogue_load_failed","faction_resolution_failed"].includes(issue.code)
+      ["ambiguous_unit_faction","unresolved_unit_faction","faction_catalogue_load_failed","faction_resolution_failed","catalogue_discovery_incomplete"].includes(issue.code)
     );
     const status=unit.ready?"Correspondance complète":unit.matched?"Correspondance partielle":
       (factionIssue?"Faction non résolue":"Introuvable dans le catalogue");
@@ -192,7 +192,8 @@ function renderCatalogueReport(data){
       chapter_keyword:"Chapitre identifié sur la fiche ALN",
       chapter_roster_default:"Chapitre repris du contexte de la liste",
       roster_default:"Faction reprise du contexte de la liste",
-      explicit_override:"Faction imposée par la configuration"
+      explicit_override:"Faction imposée par la configuration",
+      catalogue_signature:"Faction identifiée par correspondance unique dans les catalogues"
     };
     if(routingLabels[unit.routingMethod]){
       appendCatalogueText(article,"p",routingLabels[unit.routingMethod],"catalogue-model");
@@ -205,8 +206,9 @@ function renderCatalogueReport(data){
       }
     }
     const issueLabels={
-      ambiguous_unit_faction:"Plusieurs factions correspondent aux mots-clés de cette unité",
+      ambiguous_unit_faction:"Plusieurs factions correspondent aux mots-clés ou au profil de cette unité",
       unresolved_unit_faction:"Aucune faction autonome n’a pu être identifiée pour cette unité",
+      catalogue_discovery_incomplete:"Tous les catalogues n’ont pas pu être inspectés ; l’identification reste incertaine",
       faction_catalogue_load_failed:"Impossible de charger le catalogue de cette faction",
       faction_resolution_failed:"La résolution de cette faction a échoué",
       unit_not_found:"Unité absente du catalogue fourni",
