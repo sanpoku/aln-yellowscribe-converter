@@ -36,7 +36,9 @@ const modelAliases = {
   "Custodiens Allarus": "Allarus Custodians",
   "Escouade de Prosecutors": "Prosecutors",
   "Escouade de Répurgatrices": "Witchseekers",
-  "Venatari avec lances verutum": "Venatari"
+  "Venatari avec lances verutum": "Venatari",
+  "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
+  "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
 };
 
 const equipmentAliases = {
