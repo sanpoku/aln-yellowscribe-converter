@@ -52,6 +52,18 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
 | Unaligned Forces | `Unaligned Forces.cat` | Indexed | In progress | Deferred |
 
+## Shared cross-faction resolution improvements
+
+The shared resolver is being strengthened before faction-specific coverage is marked complete:
+
+- Catalogue names normalize French diacritics, ligatures (œ/æ), apostrophe variants, punctuation and spacing.
+- A single-model catalogue entry may use its parent unit's Unit profile for matching when the child model has no Unit profile of its own. This fallback is deliberately disabled for multi-model compositions to avoid copying a squad profile onto unlike models.
+- When several model types share a Unit statline, ALN weapon profiles must independently confirm the candidate before the resolver accepts an ambiguous model composition.
+- Exact ALN model labels take precedence when they agree with the statline; translated labels continue through profile-based matching.
+- Matching-only fallback profile data is kept separate from the model profiles serialized into ROSZ, so it cannot silently duplicate or rewrite catalogue datasheets.
+
+These are shared resolver capabilities, not a declaration that any faction is complete. All 37 faction rows remain In progress until their own ALN unit, model, equipment and option coverage is accounted for.
+
 ## ALN faction-label normalization
 
 The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
