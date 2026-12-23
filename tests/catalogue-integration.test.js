@@ -1492,3 +1492,45 @@ test("Lot 07 Death Guard fortification and variants resolve with catalogue defau
     assert.ok(report.models[0].equipment.length > 0, report.unit);
   }
 });
+
+
+test("unmatched ALN enhancements survive ROSZ export as visible note profiles", async () => {
+  const pack = makePack();
+  const enhancement = "[Force d'assaut Firestorm] Creuset des Combats";
+  const data = {
+    title: "Test Faction Enhancement",
+    points: 120,
+    units: [{
+      name: "Test Squad",
+      sourceName: "Test Squad",
+      models: 2,
+      points: 120,
+      modelBreakdown: [{
+        name: "Test Trooper",
+        count: 2,
+        stats: { M: "6", T: "4", SV: "3+", W: "2", LD: "6+", OC: "1" }
+      }],
+      equipmentItems: [{ name: "Bolter", count: 2 }],
+      modelEquipment: [],
+      weapons: [],
+      abilities: ["Test Ability"],
+      enhancements: [enhancement],
+      isWarlord: false
+    }]
+  };
+  const resolution = resolveAlnCatalogueUnits(data, pack);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.issues, null, 2));
+  assert.deepEqual(resolution.resolvedUnits[0].loadout.unresolvedEnhancements, [enhancement]);
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: data.title,
+    units: resolution.resolvedUnits
+  });
+  const zip = await JSZip.loadAsync(archive.buffer);
+  const roster = zip.file(archive.filename.replace(/.rosz$/,".ros"));
+  assert.ok(roster);
+  const xml = await roster.async("string");
+  assert.ok(xml.includes('name="Optimisation ALN : ' + enhancement + '"'));
+  assert.ok(xml.includes("Conservée depuis ALN comme note"));
+});
