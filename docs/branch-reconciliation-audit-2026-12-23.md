@@ -433,3 +433,11 @@ The resolver now records an unresolved sentinel for explicit profile aliases tha
 
 This is source and regression-assertion work only. No test was executed.
 
+## Contradictory ALN statlines cannot collapse into one catalogue model selection
+
+The model aggregation path grouped ALN breakdown rows by resolved catalogue model entry ID. If two rows resolved to the same model but supplied different stat profiles, the prior code kept the first row's stats, added a warning, and continued to mark the loadout ready. That could hide a genuine composition conflict when an exact name resolved to a model without its own Unit profile or when the source statlines were too incomplete to reject the name earlier.
+
+The resolver now compares overlapping stat characteristics by normalized key and value, ignoring harmless object-property order and treating missing characteristics as unknown. If two rows assigned to the same catalogue model disagree on an actual shared characteristic, the later row is recorded in `unresolvedModels` and the loadout is blocked. The existing model-allocation regression now includes two identically named rows with conflicting Toughness values and expects a fail-closed result.
+
+This is a source-level correction and additional assertions inside an existing test declaration. No automated test was executed.
+
