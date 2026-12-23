@@ -1430,7 +1430,7 @@ test("Blightlord ALN squad totals resolve a unique partition of composite Wargea
     equipmentItems:[
       { name:"Combi-Bolter de la Peste", count:2 },
       { name:"Autocanon Reaper", count:1 },
-      { name:"Gerbe-peste", count:1 },
+      { name:"Lance-peste", count:1 },
       { name:"Lame bubonique", count:4 }
     ],
     modelEquipment:[{
@@ -1448,7 +1448,7 @@ test("Blightlord ALN squad totals resolve a unique partition of composite Wargea
     equipmentAliases:{
       "Combi-Bolter de la Peste":"Combi-bolter",
       "Autocanon Reaper":"Reaper autocannon",
-      "Gerbe-peste":"Plague spewer",
+      "Lance-peste":"Blight launcher",
       "Lame bubonique":"Bubotic blade"
     }
   });
@@ -1456,18 +1456,18 @@ test("Blightlord ALN squad totals resolve a unique partition of composite Wargea
   assert.equal(loadout.ready,true);
   assert.deepEqual(loadout.models.map(record=>[record.model.name,record.number]),[
     ["Blightlord Champion",1],
-    ["Blightlord Terminator",2],
     ["Blightlord Terminator",1],
+    ["Blightlord Terminator",2],
     ["Blightlord Terminator",1]
   ]);
   assert.deepEqual(loadout.models.slice(1).map(record=>record.selectedOptionCounts),[
     {
-      "terminator::blade-combi::0":2,
-      "terminator::blade-combi::1":2
+      "terminator::launcher-blade::0":1,
+      "terminator::launcher-blade::1":1
     },
     {
-      "terminator::blade-spewer::0":1,
-      "terminator::blade-spewer::1":1
+      "terminator::blade-combi::0":2,
+      "terminator::blade-combi::1":2
     },
     {
       "terminator::blade-reaper::0":1,
