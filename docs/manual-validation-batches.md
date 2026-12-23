@@ -1,8 +1,8 @@
 # Historique du pilote Death Guard et validation finale
 
-Le mode universel doit être vérifié dans YellowScribe et Tabletop Simulator par **lots de cinq entrées d'armée**. Chaque lot est une seule liste ALN et une seule conversion ROSZ. On ne demande pas à l'utilisateur de refaire une conversion après chaque unité.
+Les lots de cinq décrivent le format de la **campagne finale d'acceptation**. Chaque lot sera une seule liste ALN et une seule conversion ROSZ. Aucune nouvelle validation manuelle YellowScribe / Tabletop Simulator ne sera demandée pendant le développement des factions. Les résultats déjà consignés ci-dessous sont conservés comme historique du pilote Death Guard.
 
-Le convertisseur reste libre de traiter des listes de toute taille : la règle des cinq concerne uniquement notre campagne de validation manuelle.
+Le convertisseur reste libre de traiter des listes de toute taille : la règle des cinq concerne uniquement la campagne finale.
 
 ## Résultats historiques du pilote Death Guard
 
@@ -13,7 +13,7 @@ Le convertisseur reste libre de traiter des listes de toute taille : la règle d
 | Foetid Bloat-Drone with Heavy Blight Launcher | Validée | YellowScribe et TTS, véhicule, Heavy Blight Launcher et Plague probe |
 | Lot 01 — Poxwalkers, Chaos Spawn, Plagueburst Crawler, Chaos Rhino, Biologus Putrifier | Validé visuellement | Captures utilisateur : cinq entrées prévues reconnues dans YellowScribe et modèles générés dans TTS |
 
-## Lot 01 — cinq entrées à tester ensemble
+## Lot 01 — référence historique du pilote
 
 Référence publique pour les libellés ALN : [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html). Cette page sert de référence pour les noms et équipements ; **ne colle pas directement cette liste complète dans le convertisseur**, car elle contient d'autres unités hors du lot. Crée une liste ALN de test avec seulement les cinq entrées ci-dessous.
 
@@ -101,9 +101,9 @@ Les captures envoyées montrent les cinq entrées du lot 01 dans YellowScribe av
 
 Le **test d'importation YellowScribe et de génération visuelle TTS du lot 01 est validé**. Les captures générales ne montrent toutefois pas toutes les fiches de caractéristiques individuelles dans TTS ; ce niveau de vérification des profils d'armes n'est pas revendiqué comme effectué pour chacune des cinq unités.
 
-En cas d'échec lors des prochains lots, conserve le rapport d'association et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+Lors de la campagne finale, conserver le rapport d'association et une capture de toute erreur ; corriger le lot avant de le déclarer accepté.
 
-## Lot 02 — cinq entrées à tester ensemble
+## Lot 02 — réservé à la campagne finale
 
 Ce lot diversifie les structures catalogue : un véhicule collectif à quatre armes liées, une escouade avec deux types de modèles, puis trois personnages dont l'équipement est fourni par des choix composites par défaut.
 
@@ -181,7 +181,7 @@ Ne télécharge le ROSZ que si les cinq entrées sont en « Correspondance compl
 
 Le lot est validé lorsque les cinq entrées sont présentes dans YellowScribe, que les quantités et équipements correspondent au tableau et que les sept figurines sont générées dans TTS. Les profils d'armes individuels seront contrôlés sur les fiches TTS visibles.
 
-Le contrôle de l'association ALN est désormais réussi. La prochaine action utilisateur est de retirer le Rhino témoin, de confirmer les cinq entrées / 435 points / 7 modèles, puis de télécharger le ROSZ pour YellowScribe et TTS.
+Le contrôle de l'association ALN est consigné comme résultat historique. La vérification YellowScribe / TTS de ce lot reste réservée à la campagne finale, après couverture de toutes les factions.
 
 ### Résultat YellowScribe / TTS — captures utilisateur du 22 décembre 2026
 
@@ -196,11 +196,11 @@ Profils et équipements visibles :
 
 La vue du plateau TTS montre quatre figurines individuelles et le Rhino témoin, soit cinq éléments visibles. Elle ne permet pas de confirmer les sept figurines attendues pour le lot 02 (Myphitic 1, Blightlords 3, personnages 3). Le lot a donc passé l'import YellowScribe, et la génération TTS est partiellement observée, mais **le décompte final des modèles reste ouvert**.
 
-### Vérification TTS encore nécessaire
+### Vérification TTS réservée à la campagne finale
 
 Dans TTS, affiche une vue rapprochée du plateau avec tous les modèles du lot 02, sans le Rhino témoin si possible. Nous devons compter les sept modèles séparément, notamment les trois Blightlord Terminators (un Champion et deux standards), le Myphitic et les trois personnages. Si certains modèles se trouvent sous un autre objet ou sont restés dans le sac de génération, déplace-les sur le plateau pour vérifier leur présence.
 
-En cas d'échec lors de l'import ou de la génération, conserve le rapport et une capture de l'erreur. On corrige le lot avant de passer au suivant.
+Lors de la campagne finale, conserver le rapport et une capture de toute erreur d'importation ou de génération, puis corriger avant validation.
 
 
 ## Périmètre Death Guard complet
@@ -237,7 +237,7 @@ Déjà couvertes dans les lots ou essais précédents :
 
 Les 23 unités restantes figurent dans les lots 03 à 07. Leur résolution avec les choix par défaut est couverte par des tests automatisés, mais aucune ne doit être déclarée manuellement validée avant association depuis ALN, import du ROSZ dans YellowScribe et vérification des figurines dans TTS. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
 
-### Lot 03 — personnages
+### Lot 03 — réservé à la campagne finale
 
 1. Lord of Poxes
 2. Lord of Contagion
@@ -245,7 +245,7 @@ Les 23 unités restantes figurent dans les lots 03 à 07. Leur résolution avec 
 4. Tallyman
 5. Noxious Blightbringer
 
-### Lot 04 — personnages et princes démons
+### Lot 04 — réservé à la campagne finale et princes démons
 
 1. Malignant Plaguecaster
 2. Icon Bearer
