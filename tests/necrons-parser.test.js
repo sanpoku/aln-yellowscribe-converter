@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries } = require("../catalogue-resolver");
 
 function loadNecronList() {
   const html = fs.readFileSync(
@@ -43,7 +44,46 @@ test("Necron ALN roster parses attached Meneur and Appui roles", () => {
 
 test("Necron ALN roster resolves against the pinned 11th-edition catalogue, including Plasmacytes", () => {
   const parsed = loadNecronList();
-  const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
+  const pack = loadNecronPack();
+  const context = [pack.rootCatalogue, ...(pack.catalogues || []).filter(cat => cat.id !== pack.rootCatalogue.id)];
+  const index = buildCatalogueEntryIndex(context);
+  const unitAliases = {
+    "Imotekh le Seigneur des Tempêtes":"Imotekh the Stormlord",
+    "Seigneur Skorpekh":"Skorpekh Lord",
+    "Dépeceurs":"Flayed Ones",
+    "Destroyers Ophydiens":"Ophydian Destroyers",
+    "Destroyers Skorpekhs":"Skorpekh Destroyers",
+    "Factionnaires":"Lychguard",
+    "Tétrarque":"Overlord with Translocation Shroud",
+    "Nuées de Scarabées Canoptek":"Canoptek Scarab Swarms",
+    "Destroyers Lokhusts":"Lokhust Destroyers",
+    "Seigneur Lokhust":"Lokhust Lord",
+    "Destroyers Lourds Lokhusts":"Lokhust Heavy Destroyers",
+    "Plasmancien":"Plasmancer",
+    "Réanimateur Canoptek":"Canoptek Reanimator"
+  };
+  const discovery = parsed.units.map(unit => {
+    const targetName = unitAliases[unit.name] || unit.name;
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue, context, targetName, unit, pack.topLevelCatalogues, index
+    );
+    const models = entry ? resolveModelEntries(entry.entryId, entry.target, context, index) : [];
+    return {
+      source:unit.name,
+      target:targetName,
+      modelNames:models.map(model => model.name),
+      options:models.map(model => ({
+        model:model.name,
+        direct:model.directOptions.map(option => option.name),
+        groups:model.selectionGroups.map(group => ({
+          name:group.name,
+          options:group.options.map(option => option.name)
+        }))
+      }))
+    };
+  });
+  console.log("NECRON_CATALOGUE_MODEL_DISCOVERY", JSON.stringify(discovery));
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
