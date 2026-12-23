@@ -7,12 +7,27 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   const aeldari = getDefaultFactionAliases("Xenos - Aeldari");
   const necrons = getDefaultFactionAliases("Xenos - Necrons");
   const deathGuard = getDefaultFactionAliases("Chaos - Death Guard");
+  const drukhari = getDefaultFactionAliases("Xenos - Drukhari");
 
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
   assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
   assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
   assert.equal(necrons.unitAliases["Tétrarque avec linceul de translocalisation"], "Overlord with Translocation Shroud");
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
+  assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
+  assert.equal(drukhari.unitAliases["Saccageur"], "Raider");
+  assert.equal(drukhari.unitAliases["Fléaux avec armes lourdes"], "Scourges with Heavy Weapons");
+  assert.equal(drukhari.units["Saccageur"].equipmentAliases["Ailerons acérés"], "Bladevanes and chainsnares");
+  assert.equal(drukhari.units["Venom"].equipmentAliases["Ailerons acérés"], "Bladevanes");
+  assert.equal(drukhari.units["Ravageur"].equipmentAliases["Ailerons acérés"], "Bladevanes");
+  assert.equal(
+    drukhari.units["Incubes"].equipmentProfileAliases["Demiklaives"].length,
+    2
+  );
+  assert.equal(
+    drukhari.units["Cronos"].equipmentAliases["Tentacules psychophages"],
+    "Spirit-leech tentacles"
+  );
 });
 
 test("Necron aliases do not collapse mutually exclusive wargear into a false equivalent", () => {
