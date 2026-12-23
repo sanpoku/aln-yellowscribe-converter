@@ -1462,3 +1462,33 @@ test("Lot 06 Nurgle ally model groups resolve safely against the pinned Death Gu
     18
   );
 });
+
+
+test("Lot 07 Death Guard fortification and variants resolve with catalogue default equipment", () => {
+  const pack = loadPinnedDeathGuardCataloguePack();
+  const names = [
+    "Foetid Bloat-Drone",
+    "Miasmic Malignifier",
+    "Rotigus"
+  ];
+  const data = {
+    title: "Death Guard Lot 07",
+    units: names.map(name => ({
+      name,
+      models: 1,
+      modelBreakdown: [{ name, count: 1 }],
+      modelEquipment: [],
+      equipmentItems: [],
+      weapons: [],
+      enhancements: []
+    }))
+  };
+  const resolution = resolveAlnCatalogueUnits(data, pack);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 3);
+  for (const report of resolution.reports) {
+    assert.equal(report.ready, true, report.unit);
+    assert.equal(report.models.length, 1, report.unit);
+    assert.ok(report.models[0].equipment.length > 0, report.unit);
+  }
+});
