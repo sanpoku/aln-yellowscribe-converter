@@ -1477,6 +1477,111 @@ test("Blightlord ALN squad totals resolve a unique partition of composite Wargea
 });
 
 
+test("Blightlord Wargear 3 totals that do not fit a complete catalogue partition stay unresolved", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const groupConstraints = [
+    { field:"selections", scope:"parent", type:"min", value:3 },
+    { field:"selections", scope:"parent", type:"max", value:10 }
+  ];
+  const champion = {
+    name:"Blightlord Champion",
+    entryId:"unit::champion",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:groupConstraints,
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"champion::wargear-1",
+        constraints:minMax,
+        options:[{
+          name:"Bubotic blade",
+          entryId:"champion::blade",
+          entryGroupId:"champion::wargear-1",
+          parentOptionId:"champion::blade-parent",
+          linkConstraints:minMax
+        }]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"champion::wargear-2",
+        constraints:minMax,
+        options:[{
+          name:"Combi-bolter",
+          entryId:"champion::combi-bolter",
+          entryGroupId:"champion::wargear-2",
+          parentOptionId:"champion::combi-parent",
+          linkConstraints:minMax
+        }]
+      }
+    ]
+  };
+  const parents = [
+    ["Bubotic blade","Combi-bolter","blade-combi"],
+    ["Bubotic blade","Plague spewer","blade-spewer"],
+    ["Close combat weapon","Plague spewer","ccw-spewer"]
+  ];
+  const standard = {
+    name:"Blightlord Terminator",
+    entryId:"unit::terminator",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:groupConstraints,
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 3",
+      entryGroupId:"terminator::wargear-3",
+      constraints:minMax,
+      options:parents.flatMap(([first,second,parent])=>[first,second].map((name,index)=>({
+        name,
+        entryId:"terminator::"+parent+"::"+index,
+        entryGroupId:"terminator::wargear-3",
+        parentOptionId:"terminator::"+parent,
+        linkConstraints:minMax
+      })))
+    }]
+  };
+  const loadout = resolveAlnModelLoadout([champion,standard],{
+    name:"Terminators Rouillarques",
+    models:3,
+    modelBreakdown:[
+      { name:"Champion Rouillarque", count:1 },
+      { name:"Terminators Rouillarques", count:2 }
+    ],
+    equipmentItems:[
+      { name:"Combi-Bolter de la Peste", count:2 },
+      { name:"Gerbe-peste", count:1 },
+      { name:"Lame bubonique", count:1 },
+      { name:"Arme de corps à corps", count:1 }
+    ],
+    modelEquipment:[{
+      modelName:"Champion Rouillarque",
+      items:[
+        { name:"Combi-Bolter de la Peste", count:1 },
+        { name:"Lame bubonique", count:1 }
+      ]
+    }]
+  },{
+    modelAliases:{
+      "Champion Rouillarque":"Blightlord Champion",
+      "Terminators Rouillarques":"Blightlord Terminator"
+    },
+    equipmentAliases:{
+      "Combi-Bolter de la Peste":"Combi-bolter",
+      "Gerbe-peste":"Plague spewer",
+      "Lame bubonique":"Bubotic blade",
+      "Arme de corps à corps":"Close combat weapon"
+    }
+  });
+
+  assert.equal(loadout.ready,false);
+  assert.ok(loadout.ambiguousEquipment.length > 0);
+});
+
+
 test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
