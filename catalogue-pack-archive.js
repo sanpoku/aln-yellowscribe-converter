@@ -97,9 +97,9 @@ async function loadCataloguePackArchive(buffer, options = {}) {
   const roots = parsedCatalogues.filter(file => !file.parsed.library);
   let rootFile;
   if (rootCatalogueFile) {
-    const requested = String(rootCatalogueFile).replace(/\\\\/g, "/").toLowerCase();
+    const requested = String(rootCatalogueFile).toLowerCase();
     const matches = roots.filter(file => {
-      const fileName = file.name.replace(/\\\\/g, "/").toLowerCase();
+      const fileName = file.name.toLowerCase();
       return fileName === requested || fileName.endsWith("/" + requested) ||
         file.parsed.name.toLowerCase() === requested;
     });
