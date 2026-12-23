@@ -370,7 +370,7 @@ function parseAlnHtml(html) {
 
   if (!faction) {
     const factionLine = lines.find(x => /^Mots-clés de faction\s*:/i.test(x));
-    if (factionLine) {
+    if (factionLine && !faction) {
       const values = factionLine.split(":").slice(1).join(":").trim().split(/[,;]/).map(x => x.trim()).filter(Boolean);
       faction = values[values.length - 1] || "";
     }
