@@ -277,3 +277,8 @@ This is a deliberate safety boundary, not a catalogue alias failure. It does not
 
 
 The legacy normalizer's marker recovery also received its own focused regression test in `tests/aln-list-merge.test.js`. It covers both Warlord/leader prefix orders, preservation of the verbatim source heading, the Warlord metadata flag, and the distinction between `Meneur` and `Appui`. This raises the static inventory to 212 line-start test declarations across 18 files; the test remains authored but unexecuted.
+
+
+## Death Guard Typhus Warlord assertion aligned with roster serialization
+
+The second source-backed Death Guard roster test had asserted that Typhus received a model equipment selection named `Warlord`. In the active serializer, Warlord is represented as a roster category (as verified by the existing serializer regression), while the source metadata remains `alnUnit.isWarlord`. The test now checks the flag on the resolved Typhus unit instead of treating it as wargear. Commit: `cce735b0`.
