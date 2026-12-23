@@ -25,16 +25,52 @@ function loadPack() {
   });
 }
 
-test("source-backed Death Guard V11 ALN roster parses and resolves against the pinned faction catalogue", () => {
+test("source-backed Death Guard V11 ALN roster resolves valid units and blocks illegal Plague Champion wargear", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Death Guard");
-  assert.ok(parsed.units.length >= 12, JSON.stringify(parsed.units.map(unit => unit.name)));
+  assert.equal(parsed.units.length, 18);
+  assert.equal(parsed.units.filter(unit => unit.name === "Rhino du Chaos").length, 2);
   assert.ok(parsed.units.some(unit => unit.name.includes("Seigneur de la Virulence")));
   assert.ok(parsed.units.some(unit => unit.name.includes("Marines de la Peste")));
   assert.ok(parsed.units.some(unit => unit.name.includes("Rejeton du Chaos")));
   assert.ok(parsed.units.some(unit => unit.name.includes("Chenillé Crachepeste")));
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
-  assert.equal(resolution.reports.length, parsed.units.length);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.resolvedUnits.length, 16);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+
+  const blockedMarines = resolution.reports.filter(report =>
+    report.unit === "Marines de la Peste"
+  );
+  assert.equal(blockedMarines.length, 2);
+  assert.ok(blockedMarines.every(report => !report.ready));
+  assert.ok(blockedMarines.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("Wargear 2") && detail.includes("2 selections"))
+  )));
+
+  const rhinos = resolution.reports.filter(report => report.catalogueUnitName === "Chaos Rhino");
+  assert.equal(rhinos.length, 2);
+  assert.ok(rhinos.every(report => report.ready));
+  assert.ok(rhinos.every(report => report.models.some(model =>
+    model.equipment.some(item => item.name === "Combi-bolter" && item.count === 2)
+  )));
+
+  const deathshroud = resolution.reports.filter(report =>
+    report.catalogueUnitName === "Deathshroud Terminators"
+  );
+  assert.equal(deathshroud.length, 2);
+  assert.ok(deathshroud.every(report => report.ready));
+  assert.ok(deathshroud.every(report => report.models.some(model =>
+    model.name === "Deathshroud Champion" &&
+    model.equipment.some(item => item.name === "Plaguespurt gauntlet" && item.count === 2) &&
+    model.equipment.some(item => item.name === "Icon of Despair (Aura)")
+  )));
+
+  for (const name of ["Poxwalkers", "Chaos Spawn", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
+    const report = resolution.reports.find(item => item.catalogueUnitName === name);
+    assert.ok(report, name + " should be present in the report");
+    assert.equal(report.ready, true, name + " should resolve");
+  }
 });
