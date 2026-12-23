@@ -2,7 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { extractAlnListJson } = require("../converter");
+const { extractAlnListJson, parseAlnHtml } = require("../converter");
+const { normalizeLegacyAlnList, mergeAlnParserResults } = require("../aln-list-merge");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
@@ -51,6 +52,44 @@ test("Necron ALN roster parses attached Meneur and Appui roles", () => {
   assert.equal(parsed.units.filter(unit => unit.isLeader).length, 4);
   assert.equal(parsed.units.filter(unit => unit.isSupport).length, 1);
   assert.ok(parsed.units.some(unit => unit.name === "Plasmancien" && unit.roleLabel === "Appui"));
+});
+
+test("legacy Necron ALN cards preserve Warlord, model counts and enhancement metadata", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-necrons-500pt-legacy.html"),
+    "utf8"
+  );
+  const structural = extractAlnListJson(html);
+  const legacy = normalizeLegacyAlnList(parseAlnHtml(html));
+  const parsed = mergeAlnParserResults(structural, legacy);
+
+  console.log("NECRON_LEGACY_DISCOVERY", JSON.stringify({
+    faction:parsed.faction,
+    title:parsed.title,
+    points:parsed.points,
+    units:parsed.units.map(unit => ({
+      name:unit.name,
+      sourceName:unit.sourceName,
+      points:unit.points,
+      models:unit.models,
+      isWarlord:unit.isWarlord,
+      warlordLabel:unit.warlordLabel,
+      roleLabel:unit.roleLabel,
+      enhancements:unit.enhancements,
+      equipmentItems:unit.equipmentItems,
+      weapons:unit.weapons.map(weapon => weapon.name),
+      modelBreakdown:unit.modelBreakdown
+    }))
+  }));
+
+  assert.equal(parsed.faction, "Necrons");
+  assert.equal(parsed.units.length, 5);
+  assert.equal(parsed.points, 500);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 18);
+  const shroudWarlord = parsed.units.find(unit => unit.name === "Tétrarque avec linceul de translocalisation");
+  assert.equal(shroudWarlord.isWarlord, true);
+  assert.equal(shroudWarlord.warlordLabel, "Seigneur de Guerre");
+  assert.deepEqual(shroudWarlord.enhancements, ["[Phalange d'obéissance] Conquérant éternel"]);
 });
 
 test("Necron ALN roster resolves against the pinned 11th-edition catalogue, including Plasmacytes", () => {
