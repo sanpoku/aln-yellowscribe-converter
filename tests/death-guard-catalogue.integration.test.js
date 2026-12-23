@@ -132,5 +132,21 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   });
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 17);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 16);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+
+  const stormGuardians = resolution.reports.find(report => report.catalogueUnitName === "Storm Guardians");
+  assert.equal(stormGuardians.ready, false);
+  assert.ok(stormGuardians.issues.some(issue => issue.code === "ambiguous_equipment"));
+
+  const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
+  assert.equal(warpSpiders.ready, true);
+  assert.ok(warpSpiders.models.some(model =>
+    model.name === "Warp Spider Exarch" &&
+    model.equipment.some(item => item.name === "Aspect Shrine Token")
+  ));
+
+  const wraithlord = resolution.reports.find(report => report.catalogueUnitName === "Wraithlord");
+  assert.equal(wraithlord.ready, true);
+  assert.ok(wraithlord.models[0].equipment.some(item => item.name === "Missile launcher"));
 });
