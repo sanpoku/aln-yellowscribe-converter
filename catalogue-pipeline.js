@@ -7,6 +7,47 @@ const {
   normalizeCatalogueName
 } = require("./catalogue-resolver");
 
+const DEFAULT_FACTION_ALIASES = {
+  "adeptus-custodes": {
+    unitAliases: {
+      "Custodiens Allarus": "Allarus Custodians",
+      "Escouade de Prosecutors": "Prosecutor Squad",
+      "Escouade de Répurgatrices": "Witchseeker Squad",
+      "Venatari avec lances verutum": "Venatari with Verutum Lances",
+      "Char antigrav Caladius Annihilator": "Caladius Annihilator Grav-Tank",
+      "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
+      "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
+    },
+    modelAliases: {
+      "Custodiens Allarus": "Allarus Custodians",
+      "Escouade de Prosecutors": "Prosecutors",
+      "Escouade de Répurgatrices": "Witchseekers",
+      "Venatari avec lances verutum": "Venatari",
+      "Dreadnought Contemptor-Galatus": "Contemptor-Galatus Dreadnought",
+      "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
+    },
+    equipmentAliases: {
+      "Lance-grenades Balistus": "Balistus grenade launcher",
+      "Lance de gardien": "Guardian spear",
+      "Cri d'Aigle": "Eagle's Scream",
+      "Hache du Guetteur": "Watcher's Axe",
+      "Bolter": "Boltgun",
+      "Crosse": "Gun Stock",
+      "Lance-flammes": "Flamer",
+      "Lance Verutum": "Verutum Lance",
+      "Lame guerrière": "Warblade",
+      "Projecteur à Cascade de Neutronium Jumelé": "Twin Neutronium Cascade Projectors",
+      "Lanceur de Bolts Spiculus": "Spiculus bolt launcher",
+      "Paire de Cestes": "Dual Caestus Fists"
+    },
+    equipmentProfileAliases: {
+      "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
+      "Lance Verutum": ["Lance Verutum - Tir", "Lance Verutum - Mêlée"],
+      "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"]
+    }
+  }
+};
+
 function plainRecord(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
@@ -51,7 +92,19 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     throw new Error("A complete imported catalogue pack is required.");
   }
 
-  const settings = plainRecord(config);
+  const suppliedSettings = plainRecord(config);
+  const defaults = plainRecord(DEFAULT_FACTION_ALIASES[pack.rootCatalogue.id]);
+  // Ship verified ALN-to-catalogue aliases with the faction resolver while
+  // allowing a caller's explicit mappings to override them.
+  const settings = {
+    ...defaults,
+    ...suppliedSettings,
+    unitAliases: mergeRecords(defaults.unitAliases, suppliedSettings.unitAliases),
+    modelAliases: mergeRecords(defaults.modelAliases, suppliedSettings.modelAliases),
+    equipmentAliases: mergeRecords(defaults.equipmentAliases, suppliedSettings.equipmentAliases),
+    equipmentProfileAliases: mergeRecords(defaults.equipmentProfileAliases, suppliedSettings.equipmentProfileAliases),
+    enhancementAliases: mergeRecords(defaults.enhancementAliases, suppliedSettings.enhancementAliases)
+  };
   // Nested model/wargear links may target entries owned by the selected root
   // faction catalogue itself, so every resolver receives the complete pack.
   const catalogueContext = [
