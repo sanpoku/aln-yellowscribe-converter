@@ -1959,3 +1959,123 @@ test("multi-faction ROSZ contains one zipped roster XML with separate catalogue-
   assert.match(xml,/catalogueId="test-root"/);
   assert.match(xml,/catalogueId="second-root"/);
 });
+
+
+test("Miasmic Malignifier ALN page resolves one model, Miasmic gouts and the Pox Furnace note", async () => {
+  const { getFactionCatalogueConfig } = require("../catalogue-multi-faction");
+  const rootXml =
+    '<catalogue id="miasmic-root" name="Death Guard" revision="10602" gameSystemId="' + SYSTEM_ID + '" library="false">' +
+      '<entryLinks><entryLink id="miasmic-root-link" name="Miasmic Malignifier" targetId="miasmic-model" type="selectionEntry"/></entryLinks>' +
+    '</catalogue>';
+  const libraryXml =
+    '<catalogue id="miasmic-library" name="Death Guard Library" revision="10602" gameSystemId="' + SYSTEM_ID + '" library="true">' +
+      '<selectionEntries>' +
+        '<selectionEntry id="miasmic-model" name="Miasmic Malignifier" type="model">' +
+          '<profiles><profile id="miasmic-unit-profile" name="Miasmic Malignifier" typeId="unit-type" typeName="Unit">' +
+            '<characteristics>' +
+              '<characteristic name="M" typeId="move">-</characteristic>' +
+              '<characteristic name="T" typeId="toughness">10</characteristic>' +
+              '<characteristic name="Sv" typeId="save">3+</characteristic>' +
+              '<characteristic name="W" typeId="wounds">12</characteristic>' +
+              '<characteristic name="LD" typeId="leadership">6+</characteristic>' +
+              '<characteristic name="OC" typeId="objective">0</characteristic>' +
+            '</characteristics>' +
+          '</profile></profiles>' +
+          '<entryLinks><entryLink id="miasmic-gouts-link" name="Miasmic gouts" targetId="miasmic-gouts" type="selectionEntry"/></entryLinks>' +
+        '</selectionEntry>' +
+      '</selectionEntries>' +
+      '<sharedSelectionEntries>' +
+        '<selectionEntry id="miasmic-gouts" name="Miasmic gouts" type="upgrade">' +
+          '<profiles><profile id="miasmic-gouts-profile" name="Miasmic gouts" typeId="ranged-type" typeName="Ranged Weapons">' +
+            '<characteristics>' +
+              '<characteristic name="Range" typeId="range">9"</characteristic>' +
+              '<characteristic name="A" typeId="attacks">2D6</characteristic>' +
+              '<characteristic name="BS" typeId="bs">N/A</characteristic>' +
+              '<characteristic name="S" typeId="strength">3</characteristic>' +
+              '<characteristic name="AP" typeId="ap">0</characteristic>' +
+              '<characteristic name="D" typeId="damage">1</characteristic>' +
+              '<characteristic name="Keywords" typeId="keywords">Ignores Cover, Torrent</characteristic>' +
+            '</characteristics>' +
+          '</profile></profiles>' +
+        '</selectionEntry>' +
+      '</sharedSelectionEntries>' +
+    '</catalogue>';
+  const gameSystemXml =
+    '<gameSystem id="' + SYSTEM_ID + '" name="Warhammer 40,000 11th Edition" revision="10602">' +
+      '<costTypes><costType id="points-id" name="pts" hidden="false"/></costTypes>' +
+      '<profileTypes>' +
+        '<profileType id="unit-type" name="Unit"><characteristicTypes>' +
+          '<characteristicType id="move" name="M"/><characteristicType id="toughness" name="T"/>' +
+          '<characteristicType id="save" name="Sv"/><characteristicType id="wounds" name="W"/>' +
+          '<characteristicType id="leadership" name="LD"/><characteristicType id="objective" name="OC"/>' +
+        '</characteristicTypes></profileType>' +
+        '<profileType id="ranged-type" name="Ranged Weapons"><characteristicTypes>' +
+          '<characteristicType id="range" name="Range"/><characteristicType id="attacks" name="A"/>' +
+          '<characteristicType id="bs" name="BS"/><characteristicType id="strength" name="S"/>' +
+          '<characteristicType id="ap" name="AP"/><characteristicType id="damage" name="D"/>' +
+          '<characteristicType id="keywords" name="Keywords"/>' +
+        '</characteristicTypes></profileType>' +
+        '<profileType id="ability-type" name="Abilities"><characteristicTypes>' +
+          '<characteristicType id="description-id" name="Description"/>' +
+        '</characteristicTypes></profileType>' +
+      '</profileTypes>' +
+      '<forceEntries><forceEntry id="army-roster" name="Army Roster"/></forceEntries>' +
+    '</gameSystem>';
+
+  const pack = parseCataloguePack({
+    rootXml,
+    libraryXmls: [libraryXml],
+    gameSystemXml
+  });
+  const html = [
+    "<html><body><table><tr><td>",
+    '<div class="nom">Miasmic Malignifier (1 + 1)</div>',
+    '<div class="cout">105</div>',
+    '<div class="profils">',
+    '<div class="cont-profil type-profil-1"><table class="profil">',
+    "<tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>",
+    "<tr><td>-</td><td>10</td><td>3+</td><td>12</td><td>6+</td><td>0</td><td></td></tr>",
+    "</table></div>",
+    '<div class="cont-profil type-profil-4"><table class="profil">',
+    "<tr><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>",
+    "<tr><td>Puanteur toxique</td><td>9</td><td>2D6</td><td>N/A</td><td>3</td><td>0</td><td>1</td><td>Ignore Couvert, Torrent</td></tr>",
+    "</table></div></div>",
+    '<div class="options">',
+    "<i>Equipement</i> : Noxious stink<br/>",
+    "<i>Aptitudes</i> : Putrecent Fog (Aura), Ceramite Cover, Fortification, Deadly Demise D3<br/>",
+    "<i>Mots-clés</i> : Chaos, Frame, Miasmic Malignifier, Fortification, Smoke, Nurgle<br/>",
+    "<i>Mots-clés de faction</i> : Death Guard + Pox Furnace",
+    "</div></td></tr></table></body></html>"
+  ].join("");
+
+  const data = extractAlnListJson(html);
+  assert.equal(data.units.length, 1);
+  assert.equal(data.units[0].models, 1);
+  assert.equal(data.units[0].listedPhysicalParts, 2);
+
+  const config = getFactionCatalogueConfig({}, { id: "death-guard" });
+  const resolution = resolveAlnCatalogueUnits(data, pack, config);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.issues, null, 2));
+  assert.deepEqual(resolution.reports[0].models.map(model => [
+    model.name,
+    model.count,
+    model.equipment.map(item => [item.name, item.count])
+  ]), [[
+    "Miasmic Malignifier",
+    1,
+    [["Miasmic gouts", 1]]
+  ]]);
+  assert.deepEqual(resolution.reports[0].modelComponents.map(item => item.name), [
+    "Pox Furnace"
+  ]);
+
+  const rosterXml = buildResolvedRosterXml({
+    pack,
+    title: data.title,
+    units: resolution.resolvedUnits
+  });
+  assert.match(rosterXml, /name="Miasmic Malignifier"[^>]*number="1"[^>]*type="model"/);
+  assert.match(rosterXml, /name="Miasmic gouts"[^>]*number="1"[^>]*type="upgrade"/);
+  assert.match(rosterXml, /name="Composant physique ALN : Pox Furnace"/);
+  assert.doesNotMatch(rosterXml, /name="Pox Furnace"[^>]*type="model"/);
+});
