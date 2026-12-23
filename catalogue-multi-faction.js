@@ -2,7 +2,8 @@ const {
   resolveFactionCatalogue,
   resolveFactionKeyword,
   resolveFactionForUnit,
-  loadFactionCataloguePack
+  loadFactionCataloguePack,
+  getSupportedFactions
 } = require("./catalogue-source");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 
@@ -43,6 +44,25 @@ function determineDefaultFaction(data, config, dependencies) {
   }
 }
 
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const workerCount = Math.min(Math.max(1,limit),items.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = cursor++;
+      if (index >= items.length) return;
+      try {
+        results[index] = await worker(items[index],index);
+      } catch (error) {
+        results[index] = { error };
+      }
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 /**
  * Resolve an ALN list across all required catalogue roots. The same .gst
  * system and source archive are shared by the faction loader, while every
@@ -58,6 +78,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     resolveFactionKeyword: injected.resolveFactionKeyword || resolveFactionKeyword,
     resolveFactionForUnit: injected.resolveFactionForUnit || resolveFactionForUnit,
     loadFactionCataloguePack: injected.loadFactionCataloguePack || loadFactionCataloguePack,
+    getSupportedFactions: injected.getSupportedFactions || getSupportedFactions,
     resolveAlnCatalogueUnits: injected.resolveAlnCatalogueUnits || resolveAlnCatalogueUnits
   };
 
@@ -65,29 +86,44 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
   const buckets = new Map();
   const reportsByIndex = new Array(data.units.length);
   const issues = [];
+  const unresolvedIndexes = [];
 
-  data.units.forEach((unit, index) => {
+  function addToBucket(faction, unit, index, routingMethod, imported = null) {
+    const bucket = buckets.get(faction.id) || {
+      faction,
+      units: [],
+      indexes: [],
+      routingMethods: [],
+      imported: null
+    };
+    bucket.units.push(unit);
+    bucket.indexes.push(index);
+    bucket.routingMethods.push(routingMethod);
+    if (!bucket.imported && imported) bucket.imported = imported;
+    buckets.set(faction.id,bucket);
+  }
+
+  data.units.forEach((unit,index) => {
     const routing = defaultResult.forced
-      ? dependencies.resolveFactionForUnit(unit, defaultResult.faction, { force: true })
-      : dependencies.resolveFactionForUnit(unit, {
+      ? dependencies.resolveFactionForUnit(unit,defaultResult.faction,{force:true})
+      : dependencies.resolveFactionForUnit(unit,{
           faction: defaultResult.faction,
           chapterFallback: defaultResult.chapterFallback || null
         });
+
     if (!routing.faction) {
+      if (routing.method === "unresolved") {
+        unresolvedIndexes.push(index);
+        return;
+      }
       const issue = {
-        code: routing.method === "ambiguous_chapter_keywords" ||
-          routing.method === "ambiguous_faction_keywords"
-          ? "ambiguous_unit_faction"
-          : "unresolved_unit_faction",
+        code: "ambiguous_unit_faction",
         unit: unit.name || unit.sourceName || "Unnamed ALN unit",
         candidates: routing.candidates.map(item => ({
           id: item.id,
           name: item.name
         })),
-        message: routing.method === "ambiguous_chapter_keywords" ||
-          routing.method === "ambiguous_faction_keywords"
-          ? "Several faction catalogues match this unit's ALN faction keywords."
-          : "No standalone faction catalogue could be identified for this ALN unit."
+        message: "Several faction catalogues match this unit's ALN faction keywords."
       };
       issues.push(issue);
       reportsByIndex[index] = {
@@ -100,27 +136,111 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       };
       return;
     }
-
-    const bucket = buckets.get(routing.faction.id) || {
-      faction: routing.faction,
-      units: [],
-      indexes: [],
-      routingMethods: []
-    };
-    bucket.units.push(unit);
-    bucket.indexes.push(index);
-    bucket.routingMethods.push(routing.method);
-    buckets.set(routing.faction.id, bucket);
+    addToBucket(routing.faction,unit,index,routing.method);
   });
 
-  const groups = await Promise.all([...buckets.values()].map(async bucket => {
-    let imported;
-    try {
-      imported = await dependencies.loadFactionCataloguePack(
-        bucket.faction.name,
-        [],
-        { force: true }
+  // Units without a usable faction keyword can still be routed when their
+  // complete catalogue unit identity occurs in exactly one standalone root.
+  // An incomplete catalogue scan is never treated as proof of uniqueness.
+  if (unresolvedIndexes.length) {
+    const standaloneFactions = dependencies.getSupportedFactions()
+      .filter(faction => faction.standaloneForce !== false);
+    const unresolvedUnits = unresolvedIndexes.map(index => data.units[index]);
+    const scans = await mapWithConcurrency(standaloneFactions,4,async faction => {
+      const imported = await dependencies.loadFactionCataloguePack(
+        faction.name,[],{force:true}
       );
+      const resolution = dependencies.resolveAlnCatalogueUnits(
+        { ...data,units:unresolvedUnits },
+        imported.pack,
+        config
+      );
+      if (!Array.isArray(resolution?.reports) ||
+          resolution.reports.length !== unresolvedUnits.length) {
+        throw new Error("The catalogue scan did not return one result per unresolved ALN unit.");
+      }
+      return { faction, imported, resolution };
+    });
+    const scanFailures = scans
+      .map((scan,index) => scan?.error ? {
+        faction: standaloneFactions[index].name,
+        message: scan.error?.message || "Catalogue scan failed."
+      } : null)
+      .filter(Boolean);
+
+    unresolvedIndexes.forEach((originalIndex,localIndex) => {
+      const unit = data.units[originalIndex];
+      const candidates = scans.filter(scan =>
+        !scan?.error && scan.resolution.reports[localIndex]?.matched === true
+      );
+      if (scanFailures.length) {
+        const issue = {
+          code: "catalogue_discovery_incomplete",
+          unit: unit.name || unit.sourceName || "Unnamed ALN unit",
+          candidates: candidates.map(scan => ({
+            id: scan.faction.id,
+            name: scan.faction.name
+          })),
+          failedCatalogues: scanFailures,
+          message: "At least one faction catalogue could not be checked, so a unique faction match cannot be guaranteed."
+        };
+        issues.push(issue);
+        reportsByIndex[originalIndex] = {
+          unit: issue.unit,
+          matched: false,
+          ready: false,
+          faction: null,
+          routingMethod: "catalogue_scan_incomplete",
+          issues: [issue]
+        };
+        return;
+      }
+
+      if (candidates.length === 1) {
+        const match = candidates[0];
+        addToBucket(
+          match.faction,
+          unit,
+          originalIndex,
+          "catalogue_signature",
+          match.imported
+        );
+        return;
+      }
+
+      const issue = {
+        code: candidates.length > 1 ? "ambiguous_unit_faction" : "unresolved_unit_faction",
+        unit: unit.name || unit.sourceName || "Unnamed ALN unit",
+        candidates: candidates.map(scan => ({
+          id: scan.faction.id,
+          name: scan.faction.name
+        })),
+        message: candidates.length > 1
+          ? "The unit matches more than one faction catalogue; no catalogue was selected."
+          : "No standalone faction catalogue contains a confident match for this unit."
+      };
+      issues.push(issue);
+      reportsByIndex[originalIndex] = {
+        unit: issue.unit,
+        matched: false,
+        ready: false,
+        faction: null,
+        routingMethod: candidates.length > 1 ? "ambiguous_catalogue_signature" : "catalogue_signature_not_found",
+        issues: [issue]
+      };
+    });
+  }
+
+  const groups = await Promise.all([...buckets.values()].map(async bucket => {
+    let imported = bucket.imported;
+    try {
+      if (!imported) {
+        imported = await dependencies.loadFactionCataloguePack(
+          bucket.faction.name,
+          [],
+          { force: true }
+        );
+      }
     } catch (error) {
       const message = error?.message || "The faction catalogue could not be loaded.";
       for (const index of bucket.indexes) {
@@ -203,7 +323,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       };
     }
 
-    resolution.reports.forEach((report, localIndex) => {
+    resolution.reports.forEach((report,localIndex) => {
       const originalIndex = bucket.indexes[localIndex];
       reportsByIndex[originalIndex] = {
         ...report,
@@ -212,7 +332,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
         routingMethod: bucket.routingMethods[localIndex] || "unknown"
       };
     });
-    issues.push(...resolution.issues.map(issue => ({
+    issues.push(...(resolution.issues || []).map(issue => ({
       ...issue,
       faction: issue.faction || bucket.faction.name
     })));
@@ -253,5 +373,6 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
 
 module.exports = {
   determineDefaultFaction,
+  mapWithConcurrency,
   resolveAlnMultiFactionCatalogueUnits
 };
