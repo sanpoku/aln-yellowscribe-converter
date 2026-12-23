@@ -157,6 +157,7 @@ test("catalogue source pins the release archive to the exact reviewed data revis
 
 test("combined ALN faction keyword strings resolve from their leading faction alias", () => {
   assert.equal(resolveFactionCatalogue("Asuryani Felarque Neantari", []).id,"aeldari");
+  assert.equal(resolveFactionCatalogue("Adeptus Astartes Dark Angels", []).id,"dark-angels");
   assert.equal(resolveFactionCatalogue("Eldars Noirs", []).id,"drukhari");
   assert.equal(resolveFactionCatalogue("Garde de la Mort", []).id,"death-guard");
 });
