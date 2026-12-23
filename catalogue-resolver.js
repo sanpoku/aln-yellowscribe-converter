@@ -1207,8 +1207,8 @@ function normalizeStatValue(value, key) {
   return normalized;
 }
 
-function unitProfileMatches(stats, profiles = []) {
-  if (!stats || typeof stats !== "object") return false;
+function compareUnitProfile(stats, profiles = []) {
+  if (!stats || typeof stats !== "object") return null;
   const aliases = {
     m: "M", movement: "M",
     t: "T", toughness: "T",
@@ -1221,7 +1221,7 @@ function unitProfileMatches(stats, profiles = []) {
   const profile = (profiles || []).find(item =>
     normalizeCatalogueName(item.typeName) === "unit"
   );
-  if (!profile?.characteristics) return false;
+  if (!profile?.characteristics) return null;
 
   const characteristics = new Map();
   for (const [name, value] of Object.entries(profile.characteristics)) {
@@ -1239,7 +1239,11 @@ function unitProfileMatches(stats, profiles = []) {
     compared++;
     if (normalizeStatValue(value, key) !== normalizeStatValue(actual, key)) return false;
   }
-  return compared >= 4;
+  return compared >= 4 ? true : null;
+}
+
+function unitProfileMatches(stats, profiles = []) {
+  return compareUnitProfile(stats,profiles) === true;
 }
 
 
@@ -1257,12 +1261,13 @@ function modelRowMatchesCatalogueModel(row, model) {
   // If both sides have Unit characteristics, those characteristics remain
   // authoritative. An exact label must never override contradictory stats.
   if (hasCatalogueUnitProfile && hasAlnStats) {
-    return unitProfileMatches(row.stats,profiles) ? true : false;
+    const profileMatch = compareUnitProfile(row.stats,profiles);
+    if (profileMatch !== null) return profileMatch;
   }
 
-  // Exact normalized model names can identify catalogue entries with no
-  // direct Unit profile. Non-matching names are not a negative result: the
-  // candidate may still be identified by ALN equipment or weapon profiles.
+  // Exact normalized model names can identify catalogue entries when the
+  // source omits Unit profiles or the ALN statline is too incomplete to
+  // compare safely. A contradictory complete profile still rejects the row.
   if (exactNameMatch) return true;
   return null;
 }
