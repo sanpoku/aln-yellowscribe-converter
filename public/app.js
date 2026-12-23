@@ -20,40 +20,10 @@ function escapeHtml(value){
   return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 
-form.addEventListener("submit",async event=>{
+form.addEventListener("submit",event=>{
   event.preventDefault();
-  errorBox.hidden=true;
-  results.hidden=true;
-  const url=input.value.trim();
-  if(!url)return;
-  currentUrl=url;
-  setBusy(previewBtn,true,"Analyse en cours…");
-  try{
-    const response=await fetch("/api/preview",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({url})
-    });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Analyse impossible.");
-    document.querySelector("#list-title").textContent=data.title||"Liste ALN";
-    document.querySelector("#total-points").textContent=data.points??"—";
-    document.querySelector("#faction-name").textContent=data.faction||"Faction inconnue";
-    document.querySelector("#unit-count").textContent=data.units.length+" unités détectées";
-    const warnings=[...(data.warnings||[]),...data.units.flatMap(u=>u.warnings||[])];
-    const warningsBox=document.querySelector("#warnings");
-    warningsBox.hidden=!warnings.length;
-    warningsBox.textContent=warnings.length?"À vérifier : "+[...new Set(warnings)].join(" · "):"";
-    document.querySelector("#unit-list").innerHTML=data.units.map(unit=>`<article class="unit"><div><strong>${escapeHtml(unit.name)}</strong><small>${escapeHtml(unit.category||"Unité")} · ${unit.models} figurine(s) · ${unit.weapons.length} arme(s)</small></div><span class="unit-points">${unit.points} pts</span></article>`).join("");
-    results.hidden=false;
-    results.scrollIntoView({behavior:"smooth",block:"start"});
-  }catch(error){
-    showError(error.message);
-  }finally{
-    setBusy(previewBtn,false);
-  }
+  document.querySelector("#catalogue-preview-btn").click();
 });
-
 downloadBtn.addEventListener("click",async()=>{
   if(!currentUrl)return;
   setBusy(downloadBtn,true,"Préparation du fichier…");
