@@ -85,3 +85,12 @@ The four catalogue root names were checked against the source XML headers on the
 - `Chaos - Death Guard`
 
 No automated tests have been executed, in accordance with the current development-phase instruction. The integration is source-reviewed only and remains pending regression validation.
+
+## Pipeline alias regression coverage prepared
+
+The existing pipeline test helper now accepts a synthetic faction root name and catalogue entry name. Two focused cases were added to `tests/catalogue-pipeline.test.js`:
+
+- A recognized Adeptus Custodes root must apply the built-in French ALN alias `Custodiens Allarus` to the catalogue entry `Allarus Custodians`.
+- An explicit caller-provided alias for the same French label must override the built-in default, and a nonexistent target must remain unresolved rather than silently falling back.
+
+The tests were added in commit `359df51e3955d72822a6845565e9cbb0d3221d97`. They have not been executed. This is additional regression coverage, not a test-pass claim.
