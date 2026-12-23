@@ -46,8 +46,15 @@ function normalizeLegacyAlnList(parsed) {
       modelBreakdown,
       modelCompositionKnown: isReliableModelComposition({ models: modelCount, modelBreakdown }),
       equipmentItems: (unit.equipment || []).flatMap(item => {
-        const parsedItem = parseEquipmentItem(item);
-        return parsedItem ? [parsedItem] : [];
+        if (item && typeof item === "object") {
+          const parsedItem = parseEquipmentItem(item);
+          return parsedItem ? [parsedItem] : [];
+        }
+        // Legacy ALN layouts place the complete comma-separated equipment
+        // line in one text node. Split it before parsing per-item quantities.
+        return String(item || "").split(/[,;]/)
+          .map(part => parseEquipmentItem(part))
+          .filter(Boolean);
       }),
       modelEquipment: [],
       enhancements: Array.isArray(unit.enhancements) ? unit.enhancements : [],
