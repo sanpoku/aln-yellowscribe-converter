@@ -194,9 +194,9 @@ function renderCatalogueReport(data){
       unmatched_equipment:"Équipement non reconnu",
       ambiguous_equipment:"Équipement attribuable à plusieurs figurines",
       catalogue_constraints_or_warnings:"Une contrainte du catalogue n’est pas respectée",
-      unmatched_enhancement:"Amélioration non reconnue",
-      ambiguous_enhancement:"Amélioration impossible à attribuer sans ambiguïté",
-      duplicate_enhancement:"Amélioration détectée en double"
+      unmatched_enhancement:"Amélioration conservée comme note ALN (effet non appliqué)",
+      ambiguous_enhancement:"Amélioration ambiguë conservée comme note ALN (effet non appliqué)",
+      duplicate_enhancement:"Amélioration déjà sélectionnée dans l’équipement"
     };
     for(const issue of unit.issues||[]){
       const details=Array.isArray(issue.details)?issue.details:null;
