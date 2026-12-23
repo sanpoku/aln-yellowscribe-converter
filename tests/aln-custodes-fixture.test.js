@@ -208,14 +208,15 @@ const cards = [
   })
 ];
 
-test("Custodes ALN fixture preserves all nine entries, unit totals, leaders, profiles and enhancements", () => {
+test("Custodes ALN fixture preserves the attached leader and all nine battlefield units", () => {
   const html = "<html><head><title>Adeptus Custodes : Liste jouable ?</title></head><body>" +
     "<h1>Adeptus Custodes : Liste jouable ?</h1>" + cards.join("") +
     "<div>Points | : | 1860</div></body></html>";
   const parsed = extractAlnListJson(html);
 
   assert.equal(parsed.faction, "Adeptus Custodes");
-  assert.equal(parsed.units.length, 9);
+  assert.equal(parsed.units.length, 10);
+  assert.equal(parsed.units.filter(unit => !unit.isLeader).length, 9);
   assert.equal(parsed.points, 1860);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 23);
   assert.deepEqual(parsed.units.map(unit => unit.name), [
