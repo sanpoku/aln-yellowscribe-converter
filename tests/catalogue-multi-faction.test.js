@@ -898,6 +898,10 @@ test("Death Guard built-in ALN aliases cover verified units and remain isolated 
     "Plague knife"
   );
   assert.equal(
+    deathGuard.units["Rhino du Chaos"].equipmentCountMinimums["Combi-Bolter de la Peste additionnel"],
+    2
+  );
+  assert.equal(
     deathGuard.units["Terminators du Linceul"].equipmentAliases["Gantelet Gicle-peste supplémentaire"],
     "Plaguespurt gauntlet"
   );
@@ -931,6 +935,11 @@ test("Death Guard built-in ALN aliases preserve user overrides and unrelated bui
             equipmentAliases: {
               "Pistolet Injector": "Custom injector"
             }
+          },
+          "Rhino du Chaos": {
+            equipmentCountMinimums: {
+              "Combi-Bolter de la Peste additionnel": 1
+            }
           }
         }
       }
@@ -952,5 +961,9 @@ test("Death Guard built-in ALN aliases preserve user overrides and unrelated bui
   assert.equal(
     config.units["Essaimeur Répugnant"].equipmentAliases["Bâton corrompu"],
     "Corrupted staff"
+  );
+  assert.equal(
+    config.units["Rhino du Chaos"].equipmentCountMinimums["Combi-Bolter de la Peste additionnel"],
+    1
   );
 });
