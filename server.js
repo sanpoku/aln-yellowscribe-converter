@@ -154,7 +154,10 @@ async function resolveAutomaticCatalogueList(req) {
   if (!data.units.length) {
     throw new Error("Aucune unité exploitable n'a été détectée dans la structure ALN.");
   }
-  const imported = await loadFactionCataloguePack(data.faction, data.units);
+  const explicitFaction = typeof config.faction === "string" ? config.faction.trim() : "";
+  const imported = await loadFactionCataloguePack(explicitFaction || data.faction, data.units, {
+    force: Boolean(explicitFaction)
+  });
   const resolution = resolveAlnCatalogueUnits(data, imported.pack, config);
   return { data, config, imported, resolution };
 }
