@@ -146,3 +146,16 @@ test("model composition without stats is accepted only when ALN names every dist
     modelBreakdown: [{ name: "Plague Marines", count: 5, stats: null }]
   }), false);
 });
+
+
+test("page-level faction labels are not copied onto every legacy unit", () => {
+  const parsed = normalizeLegacyAlnList({
+    faction: "Agents of the Imperium",
+    units: [
+      { name: "Astra Militarum Unit", models: 1 },
+      { name: "Imperial Agent", models: 1 }
+    ]
+  });
+  assert.deepEqual(parsed.units.map(unit => unit.factionKeywords), [[], []]);
+  assert.equal(parsed.faction, "Agents of the Imperium");
+});
