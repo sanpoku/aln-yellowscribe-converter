@@ -24,6 +24,7 @@ The exporter now builds model and equipment selections from faction catalogue de
 - Dark Angels (selected units in the current test roster)
 - Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
 - Adeptus Custodes (initial public-list slices covering Sentinel Guard, Allarus, Trajann, Shield-Captain on Dawneagle, Blade Champion, Custodian Guard, Aquilon Terminators, Prosecutors, Witchseekers, Wardens, Venatari, Vertus Praetors, Caladius, Galatus, Achillus, Telemon, Knight-Centura and Vigilators)
+- Necrons (initial public-list slice covering 14 unit types, including Imotekh, Nekrosor Ammentar, Skorpekh and Ophydian Destroyers, Lychguard, Lokhust units, Plasmancer and Canoptek Reanimator)
 
 The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
 
@@ -36,6 +37,14 @@ Coverage includes Sentinel Guard Sodality, Allarus with Guardian Spear and Caste
 Multi-profile matching requires every ranged/melee profile belonging to one ALN weapon to match the same catalogue option, preventing partial-profile false positives. Legacy equipment lines are split into individual counted selections, and trailing model counts are removed from legacy unit names while original headings are retained. When legacy data has no explicit model breakdown, the resolver uses a single catalogue model type only if that unit entry exposes exactly one model type; ambiguous multi-model entries remain blocked. The parser prefers the declared ALN army heading for faction identification, which correctly identifies mixed Custodes/Anathema Psykana lists as Adeptus Custodes. Two enhancements not exposed as model-level catalogue options are preserved as notes.
 
 Some ALN cards omit characteristic-profile tables. The parser reports missing source characteristics instead of inventing statistics. These are initial roster slices, not complete Adeptus Custodes coverage or YellowScribe/TTS acceptance.
+
+### Necrons: initial technical slice
+
+One source-backed ALN fixture now exercises 18 roster records across 14 distinct Necron unit types against the pinned 11th-edition Necrons catalogue. It covers Imotekh the Stormlord, Nekrosor Ammentar, Skorpekh Lord, Flayed Ones, Ophydian and Skorpekh Destroyers, Lychguard, Overlord with Translocation Shroud, Canoptek Scarab Swarms, Lokhust Destroyers and Lord, Lokhust Heavy Destroyers, Plasmancer and Canoptek Reanimator.
+
+The parser recognizes four `Meneur` entries and one `Appui` support entry. Plasmacyte is resolved as a selectable catalogue wargear option on Ophydian and Skorpekh Destroyers, preserving its one- and two-model counts without inventing separate catalogue models. Seventeen of the eighteen roster records resolve. The Tetrarch remains deliberately blocked because this ALN card requests a Tachyon arrow and an Ankh of the Destroyer enhancement that are not selectable on the pinned 11th-edition Overlord-with-Translocation-Shroud entry. The resolver does not silently discard either choice.
+
+The card values sum to 1,995 points; the ALN list is titled 2,000 points. This is a first Necron slice, not complete faction coverage or YellowScribe/TTS acceptance.
 
 ## Faction catalogue coverage
 
