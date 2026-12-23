@@ -23,8 +23,15 @@ The exporter now builds model and equipment selections from faction catalogue de
 
 - Dark Angels (selected units in the current test roster)
 - Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
+- Adeptus Custodes (initial public-list slice covering Allarus, Trajann, Prosecutors, Witchseekers, Venatari, Caladius, Galatus and Telemon)
 
 The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
+
+### Adeptus Custodes: initial technical slice
+
+A source-backed regression fixture uses a public ALN list and the pinned 40kdc-data 11th-edition Custodes catalogue. It covers nine battlefield entries plus Trajann Valoris as an attached leader, for ten parsed records. Built-in French ALN aliases resolve all model and equipment selections, including the Allarus Guardian Spear's separate ranged/melee profiles and the Galatus/Telemon wargear. Two enhancements absent from the model-level catalogue options are preserved as explicit notes rather than fabricated selections.
+
+The captured ALN HTML omits characteristic-profile tables from most cards; the parser preserves the list and reports missing source characteristics instead of inventing statistics. This is a first integration slice, not completed Adeptus Custodes coverage or YellowScribe/TTS acceptance.
 
 ## Faction catalogue coverage
 
