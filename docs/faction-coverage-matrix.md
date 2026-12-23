@@ -95,6 +95,12 @@ The branch now contains additional source-backed ALN HTML and pinned 11th-editio
 
 The source-page URLs are recorded in [tests/fixtures/ALN-SOURCES.md](../tests/fixtures/ALN-SOURCES.md), and each pinned catalogue pack carries its own attribution note. The new tests and fixtures were ported from the universal branch, but have **not yet been executed against this branch**. The resolution counts above describe the assertions encoded in those tests and the prior branch's reported outcomes, not fresh passing results. All affected factions therefore remain **In progress**, and YellowScribe/TTS acceptance remains deferred.
 
+
+
+## Additional faction mapping candidates under inspection
+
+Drukhari has a source-backed mapping candidate sheet at [docs/drukhari-aln-mapping-candidates.md](drukhari-aln-mapping-candidates.md). It records candidate unit/equipment aliases from two public ALN lists against the pinned Drukhari catalogue. The top-level aliases are now present in `faction-aliases.js`, but model composition, all equipment allocations, regression coverage and YellowScribe/TTS acceptance are still open. Drukhari therefore remains **In progress**.
+
 ## Completion criteria for each faction
 
 A faction can be marked complete only when all of the following are true:
