@@ -927,6 +927,11 @@ test("ALN Plague Marine cards split Wargear 3 choices while preserving Champion 
     {
       name:"Plague Champion",
       entryId:"unit::champion",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:[
+        { field:"selections", scope:"parent", type:"min", value:5 },
+        { field:"selections", scope:"parent", type:"max", value:10 }
+      ],
       selectionGroups:[
         {
           name:"Wargear 1",
@@ -956,6 +961,11 @@ test("ALN Plague Marine cards split Wargear 3 choices while preserving Champion 
     {
       name:"Plague Marine",
       entryId:"unit::marine",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:[
+        { field:"selections", scope:"parent", type:"min", value:5 },
+        { field:"selections", scope:"parent", type:"max", value:10 }
+      ],
       selectionGroups:[
         {
           name:"Wargear 3",
