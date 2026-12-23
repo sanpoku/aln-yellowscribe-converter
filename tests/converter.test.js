@@ -476,7 +476,7 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
   }).join("");
   const parsed = extractAlnListJson('<html><head><title>Aeldari : Aldari aln par Amalia</title></head><body>' + cardsHtml + '</body></html>');
 
-  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.faction, "Aeldari");
   assert.equal(parsed.units.length, 7);
   assert.equal(parsed.points, 805);
   assert.equal(parsed.units.reduce((sum, item) => sum + item.models, 0), 31);
