@@ -1404,6 +1404,9 @@ test("Space Marine chapter packs resolve shared units through importRootEntries 
     models: 5,
     modelBreakdown: [{ name: "Intercessor", count: 5, stats }]
   });
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const importedEntry = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Intercessor Squad", unit);
+  assert.equal(importedEntry.entryId, "space-catalogue-link::intercessor-link::intercessor-entry");
 
   const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
   assert.equal(result.ready, true);
