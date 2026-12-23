@@ -492,7 +492,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const singularCandidates = catalogueModels.filter(model =>
         normalizeCatalogueName(model.name) === singularTarget
       );
-      if (singularCandidates.length === 1) return singularCandidates[0];
+      if (singularCandidates.length === 1 &&
+          (!stats || unitProfileMatches(stats, singularCandidates[0].profiles))) {
+        return singularCandidates[0];
+      }
     }
 
     // When ALN and BSData use different language labels, an exact Unit-profile
