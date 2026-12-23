@@ -6,7 +6,7 @@ const JSZip = require("jszip");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
-const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
+const { buildResolvedRosterArchive, buildResolvedRosterXml } = require("../catalogue-roster-xml");
 const { resolveModelEntries, resolveTopLevelEntry, getConfiguredAlias, resolveAlnModelLoadout } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
@@ -1809,4 +1809,59 @@ test("an exact model name cannot override contradictory ALN Unit characteristics
   assert.equal(contradictory.ready, false);
   assert.equal(contradictory.unresolvedModels.length, 1);
   assert.match(contradictory.unresolvedModels[0].reason, /no unique catalogue model match/);
+});
+
+
+test("serializes one roster with separate forces for multiple catalogues", async () => {
+  const pack = makePack();
+  const data = extractAlnListJson(makeAlnHtml());
+  const resolution = resolveAlnCatalogueUnits(data,pack);
+  assert.equal(resolution.ready,true);
+
+  const secondPack = {
+    ...pack,
+    rootCatalogue: {
+      ...pack.rootCatalogue,
+      id: "second-root",
+      name: "Second Faction",
+      revision: "2"
+    }
+  };
+  const secondUnit = {
+    ...resolution.resolvedUnits[0],
+    resolvedEntry: {
+      ...resolution.resolvedUnits[0].resolvedEntry,
+      entryId: "second-squad-link::test-squad"
+    }
+  };
+  const xml = buildResolvedRosterXml({
+    title: "Mixed faction roster",
+    forces: [
+      { pack, units: resolution.resolvedUnits },
+      { pack: secondPack, units: [secondUnit], forceName: "Second Force" }
+    ]
+  });
+
+  assert.equal((xml.match(/<force /g) || []).length,2);
+  assert.match(xml,/catalogueId="test-root"/);
+  assert.match(xml,/catalogueId="second-root"/);
+  assert.match(xml,/name="Second Force"/);
+  assert.match(xml,/name="pts" typeId="points-id" value="240"/);
+});
+
+test("refuses a library-only catalogue as a standalone force root", () => {
+  const pack = makePack();
+  const libraryOnlyPack = {
+    ...pack,
+    rootCatalogue: { ...pack.rootCatalogue, library: true }
+  };
+  const resolution = resolveAlnCatalogueUnits(extractAlnListJson(makeAlnHtml()),pack);
+  assert.throws(
+    () => buildResolvedRosterXml({
+      pack: libraryOnlyPack,
+      title: "Invalid library root",
+      units: resolution.resolvedUnits
+    }),
+    /library catalogue and cannot be used as a standalone force root/
+  );
 });

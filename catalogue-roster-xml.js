@@ -212,42 +212,124 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
     '<selections>' + modelSelections + '</selections>' + costs + '</selection>';
 }
 
-function buildResolvedRosterXml({ pack, title, units, forceEntryName, forceName, costTypeName = "pts" } = {}) {
-  if (!pack?.rootCatalogue || !pack?.gameSystem) {
-    throw new Error("A complete catalogue pack with its .gst game system is required.");
+function buildResolvedRosterXml(options = {}) {
+  const {
+    pack,
+    title,
+    units,
+    forceEntryName,
+    forceName,
+    costTypeName = "pts"
+  } = options;
+  const forceGroups = Array.isArray(options.forces)
+    ? options.forces
+    : [{ pack, units, forceEntryName, forceName, costTypeName }];
+
+  if (!forceGroups.length) {
+    throw new Error("At least one resolved catalogue force is required.");
   }
-  if (!Array.isArray(units) || units.length === 0) {
-    throw new Error("At least one resolved ALN unit is required.");
+
+  let rosterSystem = null;
+  let rosterSystemId = "";
+  let rosterSystemRevision = "";
+  let rosterCostType = null;
+  let totalPoints = 0;
+  const forceXml = [];
+
+  for (const [index, group] of forceGroups.entries()) {
+    const forcePack = group?.pack;
+    const forceUnits = group?.units;
+    if (!forcePack?.rootCatalogue || !forcePack?.gameSystem) {
+      throw new Error("Every force group requires a complete catalogue pack with its .gst game system.");
+    }
+    if (!Array.isArray(forceUnits) || forceUnits.length === 0) {
+      throw new Error("Force group " + (index + 1) + " must contain at least one resolved ALN unit.");
+    }
+
+    const root = forcePack.rootCatalogue;
+    if (root.library === true) {
+      throw new Error(
+        'The catalogue "' + (root.name || root.id) +
+        '" is a library catalogue and cannot be used as a standalone force root.'
+      );
+    }
+    if (!root.id || !root.name) {
+      throw new Error("Every force root must provide a catalogue ID and name.");
+    }
+
+    const system = forcePack.gameSystem;
+    const systemId = forcePack.gameSystemId || system.id;
+    const systemRevision = String(system.revision || forcePack.gameSystemRevision || "0");
+    if (!systemId || !system.name) {
+      throw new Error("The imported .gst file must provide a game-system ID and name.");
+    }
+    if (rosterSystemId && systemId !== rosterSystemId) {
+      throw new Error("A single ROSZ roster cannot combine different game systems.");
+    }
+    if (rosterSystemRevision && systemRevision !== rosterSystemRevision) {
+      throw new Error("A single ROSZ roster cannot combine different game-system revisions.");
+    }
+    if (!rosterSystem) {
+      rosterSystem = system;
+      rosterSystemId = systemId;
+      rosterSystemRevision = systemRevision;
+    }
+
+    const requestedForceEntryName = group.forceEntryName ?? forceEntryName;
+    const forceEntries = forcePack.forceEntries || system.forceEntries || [];
+    const forceEntry = requestedForceEntryName
+      ? forceEntries.find(entry => entry.name === requestedForceEntryName)
+      : (forceEntries.length === 1 ? forceEntries[0] : null);
+    if (!forceEntry?.id) {
+      throw new Error(
+        'Select an exact force entry from the imported .gst file for "' + root.name + '".'
+      );
+    }
+
+    const requestedCostTypeName = group.costTypeName ?? costTypeName;
+    const costTypes = forcePack.costTypes || system.costTypes || [];
+    const costType = costTypes.find(type => type.name === requestedCostTypeName);
+    if (!costType?.id) {
+      throw new Error(
+        'The .gst file does not define the requested cost type: ' + requestedCostTypeName + "."
+      );
+    }
+    if (rosterCostType && (costType.id !== rosterCostType.id || costType.name !== rosterCostType.name)) {
+      throw new Error("Every force in a single ROSZ roster must use the same points cost type.");
+    }
+    if (!rosterCostType) rosterCostType = costType;
+
+    const unitXml = forceUnits.map(unit =>
+      renderResolvedUnit(unit,system,costType)
+    ).join("");
+    const forcePoints = forceUnits.reduce(
+      (sum,unit) => sum + Number(unit.alnUnit?.points || 0),
+      0
+    );
+    if (!Number.isFinite(forcePoints) || forcePoints < 0) {
+      throw new Error("Force points total is invalid for " + root.name + ".");
+    }
+    totalPoints += forcePoints;
+
+    const forceDisplayName = group.forceName ?? forceName ?? forceEntry.name;
+    forceXml.push(
+      '<force id="' + uid() + '" name="' + esc(forceDisplayName) +
+      '" entryId="' + esc(forceEntry.id) + '" catalogueName="' + esc(root.name) +
+      '" catalogueId="' + esc(root.id) + '" catalogueRevision="' + esc(root.revision || "0") +
+      '"><selections>' + unitXml + '</selections></force>'
+    );
   }
-  const forceEntries = pack.forceEntries || pack.gameSystem.forceEntries || [];
-  const forceEntry = forceEntryName
-    ? forceEntries.find(entry => entry.name === forceEntryName)
-    : (forceEntries.length === 1 ? forceEntries[0] : null);
-  if (!forceEntry) {
-    throw new Error("Select an exact force entry from the imported .gst file.");
-  }
-  const costTypes = pack.costTypes || pack.gameSystem.costTypes || [];
-  const costType = costTypes.find(type => type.name === costTypeName);
-  if (!costType?.id) {
-    throw new Error("The .gst file does not define the requested cost type: " + costTypeName + ".");
-  }
-  const unitXml = units.map(unit => renderResolvedUnit(unit,pack.gameSystem,costType)).join("");
-  const totalPoints = units.reduce((sum,unit) => sum + Number(unit.alnUnit?.points || 0),0);
+
   if (!Number.isFinite(totalPoints)) throw new Error("Roster points total is invalid.");
-  const root = pack.rootCatalogue;
   const rosterName = title || "Liste ALN";
-  const revision = pack.gameSystem.revision || pack.gameSystemRevision || "0";
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n' +
     '<roster id="' + uid() + '" name="' + esc(rosterName) +
     '" battleScribeVersion="2.03" generatedBy="ArmyBridge" gameSystemId="' +
-    esc(pack.gameSystemId || pack.gameSystem.id) + '" gameSystemName="' +
-    esc(pack.gameSystem.name) + '" gameSystemRevision="' + esc(revision) +
+    esc(rosterSystemId) + '" gameSystemName="' +
+    esc(rosterSystem.name) + '" gameSystemRevision="' + esc(rosterSystemRevision) +
     '" xmlns="' + NS + '">' +
-    renderCost(costType,totalPoints) +
-    '<forces><force id="' + uid() + '" name="' + esc(forceName || forceEntry.name) +
-    '" entryId="' + esc(forceEntry.id) + '" catalogueName="' + esc(root.name) +
-    '" catalogueId="' + esc(root.id) + '" catalogueRevision="' + esc(root.revision || "0") +
-    '"><selections>' + unitXml + '</selections></force></forces></roster>';
+    renderCost(rosterCostType,totalPoints) +
+    '<forces>' + forceXml.join("") + '</forces></roster>';
 }
 
 
