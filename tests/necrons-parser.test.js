@@ -6,6 +6,7 @@ const { extractAlnListJson, parseAlnHtml } = require("../converter");
 const { normalizeLegacyAlnList, mergeAlnParserResults } = require("../aln-list-merge");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
 
 function loadNecronList() {
   const html = fs.readFileSync(
@@ -47,7 +48,8 @@ function modelCounts(report) {
 
 test("Necron ALN roster parses attached Meneur and Appui roles", () => {
   const parsed = loadNecronList();
-  assert.equal(parsed.faction, "Necrons");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "necrons");
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.points, 1995);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 54);
@@ -59,7 +61,8 @@ test("Necron ALN roster parses attached Meneur and Appui roles", () => {
 test("legacy Necron ALN cards preserve Warlord, model counts and enhancement metadata", () => {
   const parsed = loadLegacyNecronList();
 
-  assert.equal(parsed.faction, "Necrons");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "necrons");
   assert.equal(parsed.units.length, 5);
   assert.equal(parsed.points, 500);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 18);
