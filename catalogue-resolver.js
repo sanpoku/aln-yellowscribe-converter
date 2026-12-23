@@ -1201,17 +1201,12 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
     targetId: entry.id,
     type: "selectionEntry"
   }));
-  const seenTargets = new Set();
-  const links = [...linkedEntries, ...directEntries].filter(link => {
-    const key = link.targetId || link.id;
-    if (!key || seenTargets.has(key)) return false;
-    seenTargets.add(key);
-    return true;
-  });
-  const matches = links.filter(entry =>
+  const allLinks = [...linkedEntries, ...directEntries];
+  const matches = allLinks.filter(entry =>
     normalizeCatalogueName(entry.name) === normalizedName
   );
-  if (matches.length === 1) {
+  const matchingTargetIds = new Set(matches.map(entry => entry.targetId || entry.id));
+  if (matches.length === 1 || (matches.length > 1 && matchingTargetIds.size === 1)) {
     const link = matches[0];
     const target = targetForCatalogueLink(rootCatalogue, catalogues, link);
     if (!target) return null;
@@ -1223,6 +1218,14 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
       target
     };
   }
+
+  const seenTargets = new Set();
+  const links = allLinks.filter(link => {
+    const key = link.targetId || link.id;
+    if (!key || seenTargets.has(key)) return false;
+    seenTargets.add(key);
+    return true;
+  });
 
   // French ALN unit names often differ from the English BSData catalogue.
   // Use exact model stat profiles as a conservative fallback, then use weapon
