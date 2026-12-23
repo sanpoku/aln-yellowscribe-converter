@@ -84,9 +84,11 @@ function extractAlnListJson(html) {
     const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
     const warlordLabel = warlordMatch ? warlordMatch[1] : "";
     if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
-    const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
-    const roleLabel = leaderMatch ? leaderMatch[1] : "";
-    if (leaderMatch) name = name.slice(leaderMatch[0].length).trim();
+    const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+    const roleLabel = roleMatch ? roleMatch[1] : "";
+    const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
+    const isSupport = /^(Appui|Support)$/i.test(roleLabel);
+    if (roleMatch) name = name.slice(roleMatch[0].length).trim();
     const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
@@ -94,7 +96,8 @@ function extractAlnListJson(html) {
       name,
       sourceName,
       roleLabel,
-      isLeader: Boolean(leaderMatch),
+      isLeader,
+      isSupport,
       warlordLabel,
       isWarlord: Boolean(warlordMatch),
       models: modelCounts.reduce((sum, n) => sum + n, 0),
@@ -450,6 +453,7 @@ function extractAlnListJson(html) {
       sourceName: parsedHeading.sourceName,
       roleLabel: parsedHeading.roleLabel,
       isLeader: parsedHeading.isLeader,
+      isSupport: parsedHeading.isSupport,
       warlordLabel: parsedHeading.warlordLabel,
       isWarlord: parsedHeading.isWarlord,
       models: parsedHeading.models,
