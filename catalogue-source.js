@@ -195,24 +195,7 @@ function createFactionPack(sourcePack, faction) {
   const dependencies = allCatalogues.filter(catalogue => catalogue !== rootCatalogue);
   const libraries = dependencies.filter(catalogue => catalogue.library);
   const supplementalCatalogues = dependencies.filter(catalogue => !catalogue.library);
-  const familyRoots = faction.family
-    ? FACTION_CATALOGUES
-      .filter(item => item.family === faction.family)
-      .map(item => allCatalogues.find(catalogue =>
-        String(catalogue.sourceFile || "").split("/").pop().toLowerCase() === item.rootFile.toLowerCase()
-      ))
-      .filter(Boolean)
-    : [];
-  let topLevelCatalogues = [rootCatalogue];
-  if (faction.family === "space-marines") {
-    const sharedSpaceMarines = familyRoots.find(catalogue =>
-      String(catalogue.sourceFile || "").split("/").pop().toLowerCase() === "imperium - space marines.cat"
-    );
-    topLevelCatalogues = faction.id === "space-marines"
-      ? familyRoots
-      : [rootCatalogue, sharedSpaceMarines].filter(Boolean);
-  }
-
+  const topLevelCatalogues = [rootCatalogue];
   const pack = {
     ...sourcePack.pack,
     rootCatalogue,
