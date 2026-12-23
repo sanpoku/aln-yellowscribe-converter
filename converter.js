@@ -229,7 +229,7 @@ function extractAlnListJson(html) {
         if (cells[0] && /^M$/i.test(cells[0])) continue;
         if (cells.length < 6) continue;
         const values = cells.slice(0, 6);
-        if (!/^(?:\d+\\"?|-)$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
+        if (!/^(?:\d+"?|-)$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
             !/^\d+\+{1,2}(?:\/\d+\+{1,2})?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
             !/^\d+\+?$/.test(values[4]) || !/^\d+$/.test(values[5])) continue;
         statsProfiles.push({
