@@ -101,3 +101,14 @@ Cet audit confirme l'intégrité des cibles et décrit la structure du catalogue
 - l'import final YellowScribe et la génération des modèles dans Tabletop Simulator.
 
 La Death Guard reste donc **En cours** dans la matrice de couverture. Les données de cet audit servent à ordonner le travail de correspondance et à repérer les zones de forte complexité. Les tests automatisés et l'acceptation manuelle finale restent réservés à la phase de validation globale demandée pour ArmyBridge.
+
+
+## ALN example: French labels and the PLAGUE LEGIONS keyword
+
+The public ALN list [Death Guard - Vectorium](https://40k.armylistnetwork.com/liste-2091130-liste_complete_death_guard.html) provides a useful source-label sample. It uses French labels including `Intendant`, `Prince Démon de Nurgle`, `Marines de la Peste`, `Rhino du Chaos`, `Terminators du Linceul`, `Seigneur de la Contagion`, `Terminators Rouillarques`, `Seigneur de la Virulence`, `Véroleux`, `Profanateur` and `Semi-chenillé méphitique`. It also shows attached `Meneur` entries and a `[2X]` duplicate marker. ALN reports 11 units and 39 models for this list. It is a useful extraction/mapping reference, but it is not a five-unit final acceptance batch.
+
+One especially clear name/profile correspondence is `Intendant` → `Tallyman`: the ALN profile is M 5", T 6, Sv 3+, W 4, LD 6+, OC 1, which matches the Tallyman Unit profile in the pinned Death Guard Library. The label is therefore a strong candidate for a unit alias; its plasma pistol and close combat weapon labels still need to be checked against the exact catalogue options in an end-to-end resolution.
+
+A separate ALN list, [Dgh](https://40k.armylistnetwork.com/liste-2092004-dgh.html), displays `Mots-clés de faction : Legions de la Peste` on Rotigus. The 11th-edition Death Guard rules use the `PLAGUE LEGIONS` keyword for eligible Nurgle daemon allies and explicitly state that those units do not have the `DEATH GUARD` Faction keyword; the same rules list Rotigus among them ([rules reference](https://wahapedia.ru/wh40k11ed/factions/death-guard/datasheets-tooltips.html)). The Death Guard catalogue also exposes the Nurgle daemon entries through its ally structure.
+
+**Routing rule:** `Legions de la Peste` / `Plague Legions` must not be registered as an alias for the `Chaos Daemons` army root or for a new standalone faction. When the ALN roster identifies Death Guard, these units can use the Death Guard roster default and resolve against the Death Guard root's ally entries. When no army-root context exists, ArmyBridge must retain an unresolved/ambiguous result rather than infer an army from this ally keyword alone. A regression case now records both outcomes; it has been authored but, like the rest of the automated suite, has not been executed.

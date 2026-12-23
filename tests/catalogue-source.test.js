@@ -176,6 +176,28 @@ test("unit-level faction routing recognizes current Chaos faction labels", () =>
   );
 });
 
+test("PLAGUE LEGIONS is an ally keyword, not a standalone army-root alias", () => {
+  for (const keyword of ["Legions de la Peste", "Plague Legions"]) {
+    const withDeathGuardContext = resolveFactionForUnit(
+      { factionKeywords: [keyword] },
+      "Death Guard"
+    );
+    assert.equal(withDeathGuardContext.faction.id, "death-guard");
+    assert.equal(withDeathGuardContext.method, "roster_default");
+
+    const withoutArmyContext = resolveFactionForUnit({
+      factionKeywords: [keyword]
+    });
+    assert.equal(withoutArmyContext.faction, null);
+    assert.equal(withoutArmyContext.method, "unresolved");
+
+    assert.throws(
+      () => resolveFactionCatalogue(keyword, []),
+      /is not recognized/
+    );
+  }
+});
+
 test("unit-level routing prioritizes chapter identity over generic Astartes keywords", () => {
   const routed = resolveFactionForUnit({
     factionKeywords: ["Imperium", "Adeptus Astartes", "Dark Angels"]

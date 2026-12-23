@@ -74,7 +74,7 @@ These are shared resolver capabilities, not a declaration that any faction is co
 ## ALN faction-label normalization
 
 - Resolver configuration supports shared defaults plus faction-specific overrides keyed by stable catalogue ID. Unit-name aliases, model aliases, equipment aliases, equipment-profile aliases, model composition aliases, unit equipment assignments and unit-scoped options remain isolated between factions even when ALN reuses the same unit label.
-- The structural ALN parser keeps faction keywords on each unit card and never promotes the first or last card keyword to a roster-wide faction. The merged structural/legacy parser likewise sets the roster-level faction to `Non spécifiée`; the per-unit `factionKeywords` arrays are the authoritative faction evidence.
+- The structural ALN parser keeps faction keywords on each unit card and never promotes the first or last card keyword to a roster-wide faction. The merged structural/legacy parser likewise sets the roster-level faction to `Non spécifiée`; the per-unit `factionKeywords` arrays are the authoritative faction evidence. The Death Guard ALN label `Legions de la Peste` is the `PLAGUE LEGIONS` ally keyword, not an army-root alias: it uses the Death Guard roster default when available and remains unresolved without reliable army context. The source example and regression boundary are documented in [docs/death-guard-catalogue-audit.md](death-guard-catalogue-audit.md).
 The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
 
 - `Asuryani`, `Arlequins`, `Harlequins` and `Ynnari` select the Aeldari catalogue.
