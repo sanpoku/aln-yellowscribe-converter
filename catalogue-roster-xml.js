@@ -211,6 +211,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       selectedOptionIds:model.selectedOptionIds,
       selectedOptionCounts:model.selectedOptionCounts,
       renderProfile:profile => renderProfile(profile,gameSystem),
+      renderCategories:links => renderCategories(links,false,gameSystem),
       extraProfiles:fallbackUnitProfile ? [fallbackUnitProfile] : []
     });
   }).join("");
