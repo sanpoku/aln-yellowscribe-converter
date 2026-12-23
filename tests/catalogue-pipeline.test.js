@@ -2188,6 +2188,9 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
     weapons: [ranged, melee],
     modelEquipment: []
   }, {
+    equipmentAliases: {
+      "Lance de gardien": "Guardian spear"
+    },
     equipmentProfileAliases: {
       "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"]
     }
@@ -2196,6 +2199,34 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
   assert.deepEqual(result.unmatchedEquipment, []);
   assert.deepEqual(result.ambiguousEquipment, []);
   assert.deepEqual(result.models[0].selectedOptionIds, ["guardian-spear"]);
+
+  const mismatchedModel = {
+    ...model,
+    directOptions: [{
+      name: "Guardian spear",
+      entryId: "mismatched-guardian-spear",
+      profiles: [
+        { typeName: "Ranged Weapons", characteristics: { Range: "24", A: "2", BS: "2+", S: "5", AP: "-1", D: "2" } }
+      ]
+    }]
+  };
+  const rejected = resolveAlnModelLoadout([mismatchedModel], {
+    name: "Custodian Guard",
+    models: 1,
+    modelBreakdown: [{ name: "Custodian Guard", count: 1 }],
+    equipmentItems: [{ name: "Lance de gardien", count: 1 }],
+    weapons: [ranged, melee],
+    modelEquipment: []
+  }, {
+    equipmentAliases: {
+      "Lance de gardien": "Guardian spear"
+    },
+    equipmentProfileAliases: {
+      "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"]
+    }
+  });
+  assert.equal(rejected.ready, false);
+  assert.deepEqual(rejected.unmatchedEquipment.map(item => item.name), ["Lance de gardien"]);
 });
 
 test("additional-model aliases add Plasmacytes without reducing the Destroyer count", () => {
