@@ -86,3 +86,60 @@ Le catalogue épinglé contient une seule entrée `Miasmic Malignifier`, de type
 **Traitement ArmyBridge :** une seule sélection catalogue `Miasmic Malignifier` doit être exportée. `Pox Furnace` est conservé comme composant physique associé et comme note, mais ne doit pas augmenter le nombre de sélections de modèles. Le nombre de composants physiques affiché par ALN reste disponible séparément pour le rapport ; il ne remplace pas la quantité de modèle attendue par le catalogue. Le parseur contient maintenant une règle explicite et limitée à ce couple exact d'unité/composant et à la composition ALN `1 + 1`. Une autre unité utilisant un compte `1 + 1` n'est pas affectée par cette exception.
 
 Ce correctif corrige le compte de sélection dans le parseur et préserve l'information sur le Pox Furnace. Il ne valide pas encore l'asset TTS correspondant ni son import visuel dans YellowScribe ; ces contrôles restent reportés à la campagne finale.
+
+
+## Élargissement du relevé à partir d'autres listes ALN
+
+Les correspondances ci-dessous ont été recoupées sur plusieurs listes publiques, et non déduites d'un seul roster :
+
+- [Death Guard : 1000 dg](https://40k.armylistnetwork.com/liste-2118956-1000_dg.html), liste ALN signalée comme modifiée le 13 décembre 2026.
+- [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html).
+- [Death Guard : Mortar et Ions](https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html).
+- [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html).
+
+### Nouveaux noms d'unités intégrés dans la configuration Death Guard
+
+| Libellé ALN | Cible catalogue | Preuve complémentaire relevée |
+|---|---|---|
+| Biologus Putréfacteur | Biologus Putrifier | Le trio Hyper grenades buboniques, Pistolet Injector et Couteaux de la Peste correspond au choix composite catalogue Hyper blight grenades, Injector pistol et Plague knives. |
+| Essaimeur Répugnant | Malignant Plaguecaster | Pistolet bolter de la Peste, Vent de la Peste et Bâton corrompu correspondent à Bolt pistol, Plague Wind et Corrupted staff ; les deux profils de Vent de la Peste retrouvent les deux modes du profil catalogue Plague Wind. |
+| Corrupteur Nidoreux | Foul Blightspawn | Lance à Peste correspond au profil Plague sprayer ; l'arme de corps à corps est également présente dans le choix composite du Foul Blightspawn. |
+| Porte-icône | Icon Bearer | Le profil de Bolter de la Peste et de Couteau de la Peste correspond au couple Boltgun / Plague knife du modèle Icon Bearer. |
+| Chenillé Crachepeste | Plagueburst Crawler | Le profil M 10, T 10, Sv 2+/5++, W 12, OC 3 correspond au profil du Plagueburst Crawler ; Canon Entropie, Mortier Crachepeste, Sulfateuse et Chenilles blindées correspondent à ses trois groupes d'équipement. |
+| Rejeton du Chaos | Chaos Spawn | Le profil d'arme Hideuses Mutations correspond à Hideous mutations ; la composition ALN (2) doit rester deux modèles dans l'unité Chaos Spawn. |
+| Drone fétide avec Lance-peste lourd | Foetid Bloat-Drone with Heavy Blight Launcher | Les profils Lance-peste lourd et Sonde de la Peste correspondent à Heavy blight launcher et Plague probe, deux choix distincts du modèle. |
+
+Ces noms et leurs alias d'équipement sont maintenant présents dans la configuration intégrée de la seule faction `death-guard`. Les autres catalogues ne reçoivent pas ces mappings. Les entrées `unitAliases` conduisent les noms ALN vers l'entrée racine catalogue ; les réglages `modelAliases` et `equipmentAliases` correspondants sont conservés à l'échelle de chaque unité.
+
+### Autres correspondances d'armes recoupées
+
+| Libellé ALN | Cible catalogue | Unité / élément |
+|---|---|---|
+| Pistolet Injector | Injector pistol | Biologus Putrifier |
+| Hyper grenades buboniques | Hyper blight grenades | Biologus Putrifier |
+| Pistolet bolter de la Peste / Pistolet bolter | Bolt pistol | Malignant Plaguecaster |
+| Vent de la Peste | Plague Wind | Malignant Plaguecaster |
+| Bâton corrompu | Corrupted staff | Malignant Plaguecaster |
+| Lance à Peste | Plague sprayer | Foul Blightspawn |
+| Hideuses Mutations | Hideous mutations | Chaos Spawn |
+| Canon Entropie | Entropy cannon | Plagueburst Crawler |
+| Mortier Crachepeste | Plagueburst mortar | Plagueburst Crawler |
+| Sulfateuse | Heavy slugger | Plagueburst Crawler |
+| Lance-peste lourd | Heavy blight launcher | Foetid Bloat-Drone |
+| Sonde de la Peste | Plague probe | Foetid Bloat-Drone |
+| Faucheuse d'homme de maître | Lakrimae | Typhus |
+| Lanterne | Lantern | Mortarion |
+| Vent de Pourriture | Rotwind | Mortarion |
+| Silence | Silence | Mortarion |
+
+Le cas de Typhus est particulièrement bien départagé : les lignes ALN Frappe et Balayage de la Faucheuse d'homme de maître correspondent aux deux profils d'attaque du choix catalogue Lakrimae. Pour Mortarion, les trois profils nommés correspondent directement à Lantern, Rotwind et Silence dans son choix composite.
+
+### Limites qui restent ouvertes
+
+1. **Les alias ne constituent pas une résolution intégrale.** Ils permettent de présenter au résolveur les entrées et options candidates correctes ; ils ne prouvent pas que chaque composition ALN produit déjà un chargement unique et conforme.
+2. **Les escouades multi-modèles restent délicates.** Les listes donnent parfois les équipements de l'escouade en totaux et décrivent le Champion dans un bloc `.figs` séparé. Les alias de modèles Champion et standards sont présents pour Plague Marines, Deathshroud et Blightlords, mais les équipements agrégés doivent encore être alloués sans deviner le porteur.
+3. **Les quantités sont des contraintes, pas de simples compteurs.** Le Plagueburst Crawler possède trois groupes de sélection distincts ; le Defiler en possède quatre. Les combinaisons comme deux canons Entropy ou deux canons Excruciator doivent sélectionner le parent composite du bon groupe.
+4. **Certaines pages emploient des libellés différents pour une même arme selon le profil ou le modèle.** Les alias sont donc volontairement limités à une unité ; par exemple, `Plague knife` et `Plague knives`, ou `Armoured tracks`, ne doivent pas être convertis en règle globale valable pour toutes les unités Death Guard.
+5. **Les cas insuffisamment déterminés doivent rester bloqués.** Aucun `unitEquipmentAssignments` générique n'a été ajouté pour forcer l'affectation d'une arme à un modèle quand les données ALN ne la précisent pas.
+
+Les tests de configuration étendus ont été écrits mais ne sont pas exécutés. La Death Guard reste **En cours** dans la matrice de couverture, et la validation complète ROSZ / YellowScribe / TTS reste différée jusqu'à la couverture de toutes les factions.
