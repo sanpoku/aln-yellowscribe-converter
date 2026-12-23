@@ -27,7 +27,7 @@ function parseStatLine(line) {
   const tokens = line.trim().split(/\s+/);
   if (tokens.length < 6) return null;
   const [m,t,sv,w,ld,oc] = tokens;
-  if (!/^\d+"?$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
+  if (!/^(?:\d+"?|-)$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
@@ -61,6 +61,7 @@ const ALN_NON_MODEL_COMPONENT_RULES = Object.freeze([
     attachedTo: "Miasmic Malignifier",
     listedModelCounts: [1, 1],
     rosterModelCount: 1,
+    faction: "Death Guard",
     kind: "terrain_component",
     description: "Composant de décor physiquement distinct associé au Miasmic Malignifier. En 11e édition, les deux éléments sont traités comme un seul modèle ; ce composant ne crée donc pas une sélection de modèle indépendante."
   }
@@ -94,7 +95,7 @@ function resolveAlnNonModelComponentRule(unitName, modelCounts, factionText) {
     if (JSON.stringify(rule.listedModelCounts) !== JSON.stringify(modelCounts)) return false;
     const strippedFaction = removeAlnComponentFactionSuffix(factionText,rule.componentName);
     return strippedFaction !== String(factionText || "").trim() &&
-      normalizeAlnComponentLabel(strippedFaction).length > 0;
+      normalizeAlnComponentLabel(strippedFaction) === normalizeAlnComponentLabel(rule.faction);
   }) || null;
 }
 
@@ -228,7 +229,7 @@ function extractAlnListJson(html) {
         if (cells[0] && /^M$/i.test(cells[0])) continue;
         if (cells.length < 6) continue;
         const values = cells.slice(0, 6);
-        if (!/^\d+\"?$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
+        if (!/^(?:\d+\\"?|-)$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
             !/^\d+\+{1,2}(?:\/\d+\+{1,2})?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
             !/^\d+\+?$/.test(values[4]) || !/^\d+$/.test(values[5])) continue;
         statsProfiles.push({
