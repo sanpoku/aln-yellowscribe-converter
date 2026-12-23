@@ -117,17 +117,19 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   }]);
 });
 
-test("generic ALN pipeline blocks an enhancement that is absent from the model catalogue", () => {
+test("generic ALN pipeline preserves an enhancement absent from the model catalogue as a note", () => {
   const result = resolveAlnCatalogueUnits(
     { units: [makeUnit({ enhancements: ["Unknown Enhancement"] })] },
     makePack()
   );
-  assert.equal(result.ready, false);
-  assert.equal(result.resolvedUnits.length, 0);
-  assert.equal(result.issues.some(issue => issue.code === "unmatched_enhancement"), true);
+  assert.equal(result.ready, true);
+  assert.equal(result.resolvedUnits.length, 1);
+  assert.deepEqual(result.resolvedUnits[0].loadout.unresolvedEnhancements, ["Unknown Enhancement"]);
+  assert.deepEqual(result.reports[0].enhancements.preservedAsNotes, ["Unknown Enhancement"]);
+  assert.equal(result.reports[0].warnings.some(issue => issue.code === "unmatched_enhancement"), true);
 });
 
-test("generic ALN pipeline blocks ambiguous enhancements available on multiple model options", () => {
+test("generic ALN pipeline preserves ambiguous enhancements as notes without blocking model import", () => {
   const pack = makePack({
     enhancementOptions: [
       { id: "enhancement-a", name: "Example Enhancement", type: "upgrade" },
@@ -138,8 +140,9 @@ test("generic ALN pipeline blocks ambiguous enhancements available on multiple m
     { units: [makeUnit({ enhancements: ["Example Enhancement"] })] },
     pack
   );
-  assert.equal(result.ready, false);
-  assert.equal(result.issues.some(issue => issue.code === "ambiguous_enhancement"), true);
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.resolvedUnits[0].loadout.unresolvedEnhancements, ["Example Enhancement"]);
+  assert.equal(result.reports[0].warnings.some(issue => issue.code === "ambiguous_enhancement"), true);
 });
 
 
