@@ -84,6 +84,17 @@ The automatic registry recognizes the current ALN naming variants that do not ex
 - `[FW] Chaos Titan Legions` selects Chaos Titanicus Traitoris.
 - The generic Space Marines root is selected when no chapter-specific faction keyword is present; chapter-specific lists select their own root and import common entries from the shared Space Marines root.
 
+## Source-backed ALN fixture suites added to the development branch
+
+The branch now contains additional source-backed ALN HTML and pinned 11th-edition catalogue fixtures, paired with executable test files. These are development regression inputs, not a declaration that the factions are complete.
+
+- **Adeptus Custodes:** five ALN lists cover 46 roster records across 20 distinct unit types and both structural and legacy card layouts. The test assertions cover Sentinel Guard, Allarus, Trajann, Shield-Captains, Blade Champion, Prosecutors, Witchseekers, Wardens, Venatari, Vertus Praetors, Caladius, Contemptor variants, Telemon, Knight-Centura and Vigilators. The 2,000-point variant case deliberately expects two oversized Custodian Guard squads and one oversized Allarus squad to remain blocked by catalogue limits or ambiguous wargear.
+- **Aeldari:** one 17-record source list covers mixed infantry, platforms, leaders and vehicles. The existing expected outcome is 14 resolved entries and three deliberately blocked entries: Storm Guardians, Warp Spiders and Wraithlord. The unresolved selections are retained as failures rather than silently removed.
+- **Necrons:** one 18-record structural list covers 14 distinct unit types, attached `Meneur`/`Appui` roles and Plasmacyte quantities; a separate 500-point legacy list exercises both valid Tetrarch variants. The structural fixture intentionally blocks the incompatible Tetrarch enhancement/loadout while retaining the other resolvable selections.
+- **Death Guard:** two additional source-backed lists cover 34 roster entries across 18 unit types. The expected assertions retain two Plague Marine squads as blocked by the pinned catalogue's Wargear 2 constraint while resolving the other 32 entries.
+
+The source-page URLs are recorded in [tests/fixtures/ALN-SOURCES.md](../tests/fixtures/ALN-SOURCES.md), and each pinned catalogue pack carries its own attribution note. The new tests and fixtures were ported from the universal branch, but have **not yet been executed against this branch**. The resolution counts above describe the assertions encoded in those tests and the prior branch's reported outcomes, not fresh passing results. All affected factions therefore remain **In progress**, and YellowScribe/TTS acceptance remains deferred.
+
 ## Completion criteria for each faction
 
 A faction can be marked complete only when all of the following are true:
