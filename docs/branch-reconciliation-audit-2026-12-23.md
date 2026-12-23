@@ -276,7 +276,7 @@ The test `tests/custodes-legacy-layout.test.js` was changed to verify:
 This is a deliberate safety boundary, not a catalogue alias failure. It does not claim that those five squads are exportable from the legacy page. Commit: `042684b4`.
 
 
-The legacy normalizer's marker recovery also received its own focused regression test in `tests/aln-list-merge.test.js`. It covers both Warlord/leader prefix orders, preservation of the verbatim source heading, the Warlord metadata flag, and the distinction between `Meneur` and `Appui`. This raises the static inventory to 212 line-start test declarations across 18 files; the test remains authored but unexecuted.
+The legacy normalizer's marker recovery also received its own focused regression test in `tests/aln-list-merge.test.js`. It covers both Warlord/leader prefix orders, preservation of the verbatim source heading, the Warlord metadata flag, and the distinction between `Meneur` and `Appui`. This raises the static inventory to 213 line-start test declarations across 18 files; the test remains authored but unexecuted.
 
 
 ## Death Guard Typhus Warlord assertion aligned with roster serialization
