@@ -1412,3 +1412,15 @@ test("Space Marine chapter packs resolve shared units through importRootEntries 
   assert.equal(result.ready, true);
   assert.equal(result.reports[0].catalogueUnitName, "Intercessor Squad");
 });
+
+
+test("multi-model ALN units without a reliable composition are not exported by guessing", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const result = resolveAlnModelLoadout([], {
+    name: "Escouade mixte",
+    models: 4,
+    modelCompositionKnown: false
+  });
+  assert.equal(result.ready, false);
+  assert.match(result.warnings[0], /will not be guessed/);
+});
