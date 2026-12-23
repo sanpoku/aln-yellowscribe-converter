@@ -211,11 +211,11 @@ Le contrôle automatisé charge les trois fichiers XML réels et vérifie que le
 
 ### Couverture automatisée réelle
 
-Les lots 01 et 02 passent maintenant aussi par le pipeline complet avec le catalogue XML 11e figé :
+Les lots 01 et 02 passent par le pipeline complet avec le catalogue XML 11e figé :
 - Lot 01 : cinq unités, équipements regroupés, ROSZ généré et 15 modèles sérialisés.
 - Lot 02 : cinq unités, choix composites et options par défaut, ROSZ généré et 7 modèles sérialisés.
 
-Ces tests prouvent le total inscrit dans le ROSZ. Ils ne vérifient pas l'apparition visuelle des modèles dans TTS.
+Les lots 03 à 07 ont un contrôle automatisé de résolution avec les options par défaut du vrai catalogue. Les lots 06 et 07 vérifient aussi respectivement 18 modèles Nurgle et l'équipement par défaut des trois entrées du lot. Ces tests vérifient les associations de modèles et d'équipements côté convertisseur; ils ne vérifient pas l'apparition visuelle dans YellowScribe ou TTS et ne remplacent pas un ROSZ de liste ALN réelle pour chaque unité.
 
 ### État par unité
 
@@ -235,7 +235,7 @@ Déjà couvertes dans les lots ou essais précédents :
 - Blightlord Terminators
 - Myphitic Blight-haulers
 
-Les 23 unités restantes sont réparties en lots d’essai. Chaque lot devra avoir ses associations ALN, un ROSZ accepté par YellowScribe, puis la génération TTS vérifiée. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
+Les 23 unités restantes figurent dans les lots 03 à 07. Leur résolution avec les choix par défaut est couverte par des tests automatisés, mais aucune ne doit être déclarée manuellement validée avant association depuis ALN, import du ROSZ dans YellowScribe et vérification des figurines dans TTS. Le lot 02 reste incomplet tant que le décompte des sept figurines TTS n’est pas confirmé.
 
 ### Lot 03 — personnages
 
@@ -275,4 +275,4 @@ Les 23 unités restantes sont réparties en lots d’essai. Chaque lot devra avo
 2. Miasmic Malignifier
 3. Rotigus
 
-Quand les lots 03 à 07 seront passés, les 36 entrées du périmètre auront chacune un contrôle manuel. Les profils et équipements de chaque fiche devront aussi être vérifiés avant de déclarer la Death Guard complète.
+Les 36 entrées du périmètre résolvent maintenant vers des modèles dans le catalogue épinglé, et les 23 entrées des lots 03 à 07 passent les contrôles automatisés de valeurs par défaut. La validation Death Guard dans YellowScribe et TTS reste à faire pour ces lots; les profils et équipements visibles de chaque fiche devront être vérifiés avant de déclarer la Death Guard complète.
