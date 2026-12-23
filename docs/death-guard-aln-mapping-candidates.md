@@ -72,6 +72,14 @@ Ces correspondances sont fondées sur les libellés ALN et les profils d'armes c
 5. **Le Profanateur a plusieurs groupes distincts.** Le choix « 2x Excruciator cannon » appartient à un groupe différent de Heavy baleflamer / Heavy missile launcher et de Shearing claws. Une association par noms isolés ne doit pas casser cette hiérarchie.
 6. **Les marqueurs ALN doivent rester explicites.** Le préfixe « Meneur : » identifie une entrée de meneur et « [2X] » doit être développé en deux entrées distinctes.
 
+### Rhino : interprétation du combi-bolter additionnel
+
+Le catalogue épinglé distingue le choix `Combi-bolter, Havoc launcher`, dont le lien du combi-bolter est limité à 1, et le choix `2x Combi-bolter, Havoc launcher`, dont le lien du combi-bolter est limité à 2. La carte ALN [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html) ne montre que `Combi-Bolter de la Peste additionnel` avec le Lanceur Havoc, alors que [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html) affiche le combi-bolter de base et l'additionnel séparément.
+
+Pour ne pas perdre l'équipement de base implicite dans la première représentation, l'unité Rhino possède maintenant une règle `equipmentCountMinimums` : lorsque le libellé additionnel est présent, le total des entrées ALN qui ciblent `Combi-bolter` doit être au moins égal à 2. Le calcul est effectué après agrégation des lignes ciblant la même option ; une liste qui affiche déjà le combi-bolter de base et son exemplaire additionnel reste donc à 2, et une liste qui ne mentionne que l'arme de base reste à 1. Les choix composites et leurs contraintes de quantité continuent ensuite à déterminer le parent exact, notamment avec le Lanceur Havoc.
+
+Cette règle est limitée au Rhino Death Guard et reste surchargeable par configuration. Des cas de régression couvrent l'additionnel seul, la base et l'additionnel explicitement listés, ainsi que la base seule. Ces tests sont écrits mais volontairement non exécutés avant la couverture de toutes les factions.
+
 ## Vérification des équipements par modèle dans les cartes ALN
 
 L'inspection du HTML des cartes ALN confirme que les blocs `.figs` donnent l'équipement du Champion séparément des quantités affichées au niveau de l'escouade. Trois exemples concrets sont particulièrement utiles :
