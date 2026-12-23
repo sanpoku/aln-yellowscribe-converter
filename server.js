@@ -6,6 +6,11 @@ const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converte
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 const { buildResolvedRosterXml, buildResolvedRosterArchive } = require("./catalogue-roster-xml");
+const {
+  loadFactionCataloguePack,
+  getSupportedFactions,
+  getCatalogueSourceInfo
+} = require("./catalogue-source");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
@@ -65,7 +70,14 @@ const catalogueArchiveUpload = express.raw({
 
 function readCatalogueConfig(req) {
   const raw = req.headers["x-armybridge-config"];
-  if (!raw) return {};
+  if (!raw) {
+    const bodyConfig = req.body?.config;
+    if (bodyConfig == null) return {};
+    if (!bodyConfig || typeof bodyConfig !== "object" || Array.isArray(bodyConfig)) {
+      throw new Error("The catalogue config must be a JSON object.");
+    }
+    return bodyConfig;
+  }
   if (Buffer.byteLength(raw, "utf8") > 8192) {
     throw new Error("The X-ArmyBridge-Config header exceeds the 8 KB limit.");
   }
@@ -102,6 +114,102 @@ async function resolveUploadedCatalogueList(req) {
   const resolution = resolveAlnCatalogueUnits(data, imported.pack, config);
   return { data, config, imported, resolution };
 }
+
+async function resolveAutomaticCatalogueList(req) {
+  if (typeof req.body?.url !== "string") {
+    throw new Error("The public ALN list URL is required in the JSON body.");
+  }
+  const config = readCatalogueConfig(req);
+  const data = await loadStructuralList(req.body.url);
+  if (!data.units.length) {
+    throw new Error("Aucune unité exploitable n'a été détectée dans la structure ALN.");
+  }
+  const imported = await loadFactionCataloguePack(data.faction, data.units);
+  const resolution = resolveAlnCatalogueUnits(data, imported.pack, config);
+  return { data, config, imported, resolution };
+}
+
+app.get("/api/catalogue/factions", (_req, res) => {
+  res.json({
+    source: getCatalogueSourceInfo(),
+    factions: getSupportedFactions()
+  });
+});
+
+app.post("/api/catalogue/auto-preview", async (req, res) => {
+  try {
+    const { data, imported, resolution } = await resolveAutomaticCatalogueList(req);
+    const rosterIssues = [];
+    if (resolution.ready) {
+      try {
+        buildResolvedRosterXml({
+          pack: imported.pack,
+          title: data.title,
+          units: resolution.resolvedUnits,
+          forceEntryName: req.body?.config?.forceEntryName,
+          forceName: req.body?.config?.forceName,
+          costTypeName: req.body?.config?.costTypeName || "pts"
+        });
+      } catch (error) {
+        rosterIssues.push({
+          code: "roster_serialization_error",
+          message: error.message || "The resolved selections could not be serialized."
+        });
+      }
+    }
+    res.json({
+      ok: resolution.ready && rosterIssues.length === 0,
+      title: data.title,
+      faction: data.faction,
+      selectedFaction: imported.faction.name,
+      points: data.points,
+      catalogue: imported.summary.catalogue,
+      gameSystem: imported.summary.gameSystem,
+      libraryCount: imported.summary.libraryCount,
+      supplementalCatalogueCount: imported.summary.supplementalCatalogueCount,
+      unitCount: imported.summary.unitCount,
+      catalogueSource: imported.source,
+      units: resolution.reports,
+      issues: resolution.issues,
+      rosterIssues
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Impossible de charger automatiquement le catalogue de cette faction." });
+  }
+});
+
+app.post("/api/catalogue/auto-convert", async (req, res) => {
+  try {
+    const { data, config, imported, resolution } = await resolveAutomaticCatalogueList(req);
+    if (!resolution.ready) {
+      return res.status(422).json({
+        error: "La liste contient des unités ou équipements qui ne peuvent pas encore être associés sans ambiguïté.",
+        catalogue: imported.summary.catalogue,
+        selectedFaction: imported.faction.name,
+        catalogueSource: imported.source,
+        units: resolution.reports,
+        issues: resolution.issues
+      });
+    }
+    const archive = await buildResolvedRosterArchive({
+      pack: imported.pack,
+      title: data.title,
+      units: resolution.resolvedUnits,
+      forceEntryName: config.forceEntryName,
+      forceName: config.forceName,
+      costTypeName: config.costTypeName || "pts"
+    });
+    res.set({
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="${archive.filename}"`,
+      "Content-Length": archive.buffer.length,
+      "Cache-Control": "no-store"
+    });
+    res.send(archive.buffer);
+  } catch (error) {
+    res.status(400).json({ error: error.message || "La conversion automatique a échoué." });
+  }
+});
 
 app.post("/api/catalogue/inspect", catalogueArchiveUpload, async (req, res) => {
   try {
