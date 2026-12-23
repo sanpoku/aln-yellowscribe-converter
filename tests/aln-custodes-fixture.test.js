@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
+const { resolveFactionCatalogue } = require("../catalogue-source");
 
 test("real ALN Custodes page preserves nine units, attached leader and list totals", () => {
   const html = fs.readFileSync(
@@ -11,7 +12,8 @@ test("real ALN Custodes page preserves nine units, attached leader and list tota
   );
   const parsed = extractAlnListJson(html);
 
-  assert.equal(parsed.faction, "Adeptus Custodes");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "adeptus-custodes");
   assert.equal(parsed.units.length, 10);
   assert.equal(parsed.units.filter(unit => !unit.isLeader).length, 9);
   assert.deepEqual(parsed.units.map(unit => unit.points), [270, 135, 45, 55, 55, 270, 250, 250, 220, 310]);
