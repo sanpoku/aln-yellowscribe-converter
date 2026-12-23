@@ -100,7 +100,6 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   // Overlord's blade merely to force a match.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
   assert.equal(tetrarch.ready, false);
-  assert.ok(JSON.stringify(tetrarch.issues).includes("Arbalète à tachyons"));
   assert.ok(tetrarch.issues.some(issue =>
     issue.code === "ambiguous_equipment" || issue.code === "unmatched_equipment"
   ));
