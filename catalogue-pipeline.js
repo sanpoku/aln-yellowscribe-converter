@@ -132,6 +132,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Epée d'hyperphase": "Hyperphase sword",
       "Bouclier à dispersion": "Dispersion Shield",
       "Arbalète à tachyons": "Tachyon arrow",
+      "Lame de Tétrarque": "Overlord's blade",
+      "Carabine Tesla": "Tesla carbine",
+      "Fauchard": "Warscythe",
       "Faux du Néant": "Voidscythe",
       "Lame de Tétrarque": "Overlord's blade",
       "Orbe de résurrection": "Resurrection Orb",
@@ -148,6 +151,10 @@ const DEFAULT_FACTION_ALIASES = {
     equipmentProfileAliases: {
       "Bâton du Destroyer": ["Bâton du Destroyer - tir", "Bâton du Destroyer - mêlée"],
       "Lance plasmique": ["Lance plasmique - tir", "Lance plasmique - mêlée"]
+    },
+    enhancementAliases: {
+      "[Phalange d'obéissance] Conquérant éternel": "Eternal Conqueror",
+      "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   }
 };
