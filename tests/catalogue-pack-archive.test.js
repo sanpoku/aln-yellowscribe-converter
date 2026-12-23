@@ -77,3 +77,33 @@ test("catalogue ZIP loader rejects archives containing multiple root catalogues"
     /more than one root faction catalogue/
   );
 });
+
+
+test("catalogue ZIP loader selects one root and retains other faction roots as linked dependencies", async () => {
+  const systemId = SYSTEM_ID;
+  const root = `<?xml version="1.0"?><catalogue id="selected-root" name="Selected Faction" revision="4" gameSystemId="${systemId}" library="false"><entryLinks><entryLink id="unit-link" name="Shared Unit" targetId="shared-unit" type="selectionEntry"/></entryLinks></catalogue>`;
+  const dependency = `<?xml version="1.0"?><catalogue id="shared-root" name="Shared Catalogue" revision="4" gameSystemId="${systemId}" library="false"><selectionEntries><selectionEntry id="shared-unit" name="Shared Unit" type="unit"/></selectionEntries></catalogue>`;
+  const gameSystem = xmlPack().gameSystem;
+  const archive = await makeZip({
+    "Faction/selected.cat": root,
+    "Faction/shared.cat": dependency,
+    "Warhammer 40,000.gst": gameSystem
+  });
+
+  const result = await loadCataloguePackArchive(archive, {
+    rootCatalogueFile: "selected.cat",
+    allowSupplementalRoots: true
+  });
+  assert.equal(result.pack.rootCatalogue.id, "selected-root");
+  assert.equal(result.pack.catalogues.length, 1);
+  assert.equal(result.pack.supplementalCatalogues.length, 1);
+  assert.equal(result.summary.supplementalCatalogueCount, 1);
+
+  const { resolveTopLevelEntry } = require("../catalogue-resolver");
+  const resolved = resolveTopLevelEntry(
+    result.pack.rootCatalogue,
+    result.pack.catalogues,
+    "Shared Unit"
+  );
+  assert.equal(resolved.target.id, "shared-unit");
+});
