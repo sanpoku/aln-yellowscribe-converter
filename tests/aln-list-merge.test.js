@@ -28,6 +28,19 @@ test("legacy equipment lines split comma-separated items and retain each count",
   ]);
 });
 
+test("legacy unit names drop trailing model counts but retain the source heading", () => {
+  const parsed = normalizeLegacyAlnList({
+    units: [{
+      name: "Custodiens Allarus (3)",
+      models: 3,
+      equipment: []
+    }]
+  });
+  assert.equal(parsed.units[0].name, "Custodiens Allarus");
+  assert.equal(parsed.units[0].sourceName, "Custodiens Allarus (3)");
+  assert.deepEqual(parsed.units[0].modelCounts, [3]);
+});
+
 test("legacy parser normalization does not invent a mixed-squad composition", () => {
   const parsed = normalizeLegacyAlnList({
     faction: "Death Guard",
