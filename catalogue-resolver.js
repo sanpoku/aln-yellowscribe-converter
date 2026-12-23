@@ -464,14 +464,15 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
 
-  function resolveModelName(sourceName) {
+  function resolveModelName(sourceName, stats = null) {
     const targetName = modelAliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(targetName);
     const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
     );
     if (exactCandidates.length === 1) return exactCandidates[0];
-    if (exactCandidates.length > 1 || !target) return null;
+    if (!target) return null;
+    if (exactCandidates.length > 1 && !stats) return null;
 
     // ALN sometimes labels a single-model vehicle entry with the unit's
     // plural name (e.g. "Myphitic Blight-Haulers"), while the catalogue's
@@ -486,12 +487,23 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     } else if (finalWord.length > 2 && finalWord.endsWith("s") && !finalWord.endsWith("ss")) {
       singularFinalWord = finalWord.slice(0,-1);
     }
-    if (singularFinalWord === finalWord) return null;
-    const singularTarget = [...words.slice(0,-1),singularFinalWord].join(" ");
-    const singularCandidates = catalogueModels.filter(model =>
-      normalizeCatalogueName(model.name) === singularTarget
-    );
-    return singularCandidates.length === 1 ? singularCandidates[0] : null;
+    if (singularFinalWord !== finalWord) {
+      const singularTarget = [...words.slice(0,-1),singularFinalWord].join(" ");
+      const singularCandidates = catalogueModels.filter(model =>
+        normalizeCatalogueName(model.name) === singularTarget
+      );
+      if (singularCandidates.length === 1) return singularCandidates[0];
+    }
+
+    // When ALN and BSData use different language labels, an exact Unit-profile
+    // statline can identify the model without relying on a translated name.
+    if (stats) {
+      const statCandidates = catalogueModels.filter(model =>
+        unitProfileMatches(stats, model.profiles)
+      );
+      if (statCandidates.length === 1) return statCandidates[0];
+    }
+    return null;
   }
 
   const modelCounts = new Map();
@@ -576,7 +588,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const effectiveBreakdown = breakdown.filter(row => row.count > 0);
   if (effectiveBreakdown.length) {
     for (const row of effectiveBreakdown) {
-      const model = resolveModelName(row.name);
+      const model = resolveModelName(row.name, row.stats);
       if (!model || !Number.isInteger(row.count) || row.count < 1) {
         result.unresolvedModels.push({
           sourceName:row.name || "",
@@ -1090,27 +1102,144 @@ function findCatalogueEntry(catalogues, targetId) {
   return null;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name) {
+function normalizeStatValue(value, key) {
+  let normalized = String(value ?? "").replace(/\\s+/g, "").replace(/"/g, "").toLowerCase();
+  if (key === "SV" && normalized.includes("/")) normalized = normalized.split("/")[0];
+  return normalized;
+}
+
+function unitProfileMatches(stats, profiles = []) {
+  if (!stats || typeof stats !== "object") return false;
+  const aliases = {
+    m: "M", movement: "M",
+    t: "T", toughness: "T",
+    sv: "SV", save: "SV", armoursave: "SV",
+    w: "W", wounds: "W",
+    ld: "LD", leadership: "LD",
+    oc: "OC", objectivecontrol: "OC",
+    invsv: "InvSv", invulnerablesave: "InvSv"
+  };
+  const profile = (profiles || []).find(item =>
+    normalizeCatalogueName(item.typeName) === "unit"
+  );
+  if (!profile?.characteristics) return false;
+
+  const characteristics = new Map();
+  for (const [name, value] of Object.entries(profile.characteristics)) {
+    const key = normalizeCatalogueName(name).replace(/\\s+/g, "");
+    const canonical = aliases[key];
+    if (canonical) characteristics.set(canonical, value);
+  }
+
+  let compared = 0;
+  for (const [name, value] of Object.entries(stats)) {
+    const key = aliases[normalizeCatalogueName(name).replace(/\\s+/g, "")];
+    if (!key || value == null || value === "") continue;
+    const actual = characteristics.get(key);
+    if (actual == null || actual === "") continue;
+    compared++;
+    if (normalizeStatValue(value, key) !== normalizeStatValue(actual, key)) return false;
+  }
+  return compared >= 4;
+}
+
+function targetForCatalogueLink(rootCatalogue, catalogues, link) {
+  return findCatalogueEntry(catalogues, link.targetId) ||
+    (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.sharedSelectionEntryGroups || []).find(entry => entry.id === link.targetId) ||
+    (rootCatalogue?.selectionEntryGroups || []).find(entry => entry.id === link.targetId);
+}
+
+function collectModelWeaponProfiles(models) {
+  const profiles = [];
+  function visitGroups(groups) {
+    for (const group of groups || []) {
+      for (const option of group.options || []) profiles.push(...(option.profiles || []));
+      visitGroups(group.selectionGroups || []);
+    }
+  }
+  for (const model of models || []) {
+    for (const option of model.directOptions || []) profiles.push(...(option.profiles || []));
+    visitGroups(model.selectionGroups || []);
+  }
+  return profiles;
+}
+
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
   const normalizedName = normalizeCatalogueName(name);
   if (!normalizedName) return null;
-  const matches = (rootCatalogue?.entryLinks || []).filter(entry =>
+  const links = rootCatalogue?.entryLinks || [];
+  const matches = links.filter(entry =>
     normalizeCatalogueName(entry.name) === normalizedName
   );
-  // Do not silently select the first link when punctuation/spacing
-  // normalization makes two distinct catalogue entries collide.
-  if (matches.length !== 1) return null;
-  const link = matches[0];
-  const target = findCatalogueEntry(catalogues, link.targetId) ||
-    (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
-    (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId);
-  if (!target) return null;
-  return {
-    name: target.name || link.name,
-    type: target.type,
-    entryId: linkedEntryPath(link, target),
-    link,
-    target
-  };
+  if (matches.length === 1) {
+    const link = matches[0];
+    const target = targetForCatalogueLink(rootCatalogue, catalogues, link);
+    if (!target) return null;
+    return {
+      name: target.name || link.name,
+      type: target.type,
+      entryId: linkedEntryPath(link, target),
+      link,
+      target
+    };
+  }
+
+  // French ALN unit names often differ from the English BSData catalogue.
+  // Use exact model stat profiles as a conservative fallback, then use weapon
+  // profiles to distinguish otherwise identical unit compositions.
+  const rows = (Array.isArray(alnUnit?.modelBreakdown) ? alnUnit.modelBreakdown : [])
+    .filter(row => row?.stats && Object.keys(row.stats).length);
+  if (!rows.length && alnUnit?.stats && Object.keys(alnUnit.stats).length) {
+    rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
+  }
+  if (!rows.length) return null;
+
+  const candidates = [];
+  for (const link of links) {
+    const target = targetForCatalogueLink(rootCatalogue, catalogues, link);
+    if (!target) continue;
+    const models = resolveModelEntries(link, target, catalogues);
+    if (!models.length) continue;
+    const rowMatches = rows.map(row =>
+      models.filter(model => unitProfileMatches(row.stats, model.profiles))
+    );
+    if (rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
+
+    const weaponProfiles = collectModelWeaponProfiles(models);
+    const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
+    const weaponMatches = weapons.filter(weapon =>
+      weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
+    ).length;
+    candidates.push({ link, target, weaponMatches, weaponCount: weapons.length });
+  }
+
+  if (candidates.length === 1) {
+    const { link, target } = candidates[0];
+    return { name: target.name || link.name, type: target.type, entryId: linkedEntryPath(link, target), link, target };
+  }
+  if (candidates.length > 1) {
+    const ranked = candidates.slice().sort((a, b) => {
+      const left = a.weaponCount ? a.weaponMatches / a.weaponCount : 0;
+      const right = b.weaponCount ? b.weaponMatches / b.weaponCount : 0;
+      return right - left;
+    });
+    const best = ranked[0];
+    const next = ranked[1];
+    const bestCoverage = best.weaponCount ? best.weaponMatches / best.weaponCount : 0;
+    const nextCoverage = next.weaponCount ? next.weaponMatches / next.weaponCount : 0;
+    if (bestCoverage > 0 && bestCoverage > nextCoverage) {
+      return {
+        name: best.target.name || best.link.name,
+        type: best.target.type,
+        entryId: linkedEntryPath(best.link, best.target),
+        link: best.link,
+        target: best.target
+      };
+    }
+  }
+  return null;
 }
 
 module.exports = {
@@ -1123,6 +1252,7 @@ module.exports = {
   resolveGroupOptions,
   resolveModelEntries,
   normalizeCatalogueName,
+  unitProfileMatches,
   matchModelEquipmentOptions,
   resolveAlnModelLoadout
 };
