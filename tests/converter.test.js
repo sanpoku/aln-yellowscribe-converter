@@ -606,7 +606,7 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
 });
 
 
-test("ALN headings recognize Warlord and attached-leader prefixes in either order", () => {
+test("ALN headings recognize Warlord, leader and support prefixes", () => {
   const html = `
     <html><body>
       <table><tr><td>
@@ -619,13 +619,21 @@ test("ALN headings recognize Warlord and attached-leader prefixes in either orde
         <p class="cout">120</p>
         <div class="options">Equipement : Manreaper<br/>Mots-clés de faction : Death Guard</div>
       </td></tr></table>
+      <table><tr><td>
+        <p class="nom">Appui : Plasmancien</p>
+        <p class="cout">55</p>
+        <div class="options">Equipement : Lance plasmique<br/>Mots-clés de faction : Nécrons</div>
+      </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
 
-  assert.equal(parsed.units.length, 2);
-  assert.deepEqual(parsed.units.map(unit => unit.name), ["Typhus", "Lord of Contagion"]);
-  assert.ok(parsed.units.every(unit => unit.isLeader && unit.roleLabel === "Meneur"));
-  assert.ok(parsed.units.every(unit => unit.isWarlord && unit.warlordLabel === "Seigneur de Guerre"));
+  assert.equal(parsed.units.length, 3);
+  assert.deepEqual(parsed.units.map(unit => unit.name), ["Typhus", "Lord of Contagion", "Plasmancien"]);
+  assert.ok(parsed.units.slice(0,2).every(unit => unit.isLeader && unit.roleLabel === "Meneur"));
+  assert.ok(parsed.units.slice(0,2).every(unit => unit.isWarlord && unit.warlordLabel === "Seigneur de Guerre"));
+  assert.equal(parsed.units[2].isSupport, true);
+  assert.equal(parsed.units[2].isLeader, false);
+  assert.equal(parsed.units[2].roleLabel, "Appui");
 });
 
 
