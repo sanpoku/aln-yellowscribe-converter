@@ -136,4 +136,5 @@ test("French ALN faction labels map to their 11th-edition catalogue roots", () =
   assert.equal(resolveFactionCatalogue("Fortifications et Non Alignés", []).id, "unaligned-forces");
   assert.equal(resolveFactionCatalogue("[FW] Titan Legions", []).id, "adeptus-titanicus");
   assert.equal(resolveFactionCatalogue("[FW] Chaos Titan Legions", []).id, "chaos-titanicus");
+  assert.equal(resolveFactionCatalogue("Heretic Astartes", []).id, "chaos-space-marines");
 });
