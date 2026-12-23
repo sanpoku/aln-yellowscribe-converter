@@ -219,3 +219,33 @@ test("a library-only Unaligned Forces catalogue cannot be forced as a faction", 
     /not a standalone faction force/
   );
 });
+
+
+test("a faction resolver cannot mark a group ready after dropping ALN unit reports", async () => {
+  const data = {
+    title: "Complete report required",
+    faction: "Death Guard",
+    units: [
+      { name: "Plague Marines", factionKeywords: ["Death Guard"] },
+      { name: "Poxwalkers", factionKeywords: ["Death Guard"] }
+    ]
+  };
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => fakePack({
+      id: "death-guard",
+      name
+    }),
+    resolveAlnCatalogueUnits: () => ({
+      ready: true,
+      resolvedUnits: [],
+      reports: [],
+      issues: []
+    })
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.forces.length,0);
+  assert.equal(result.reports.length,2);
+  assert.equal(result.reports.every(report => report.ready === false),true);
+  assert.equal(result.issues.some(issue => issue.code === "faction_resolution_failed"),true);
+});

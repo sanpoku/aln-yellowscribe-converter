@@ -104,10 +104,12 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     const bucket = buckets.get(routing.faction.id) || {
       faction: routing.faction,
       units: [],
-      indexes: []
+      indexes: [],
+      routingMethods: []
     };
     bucket.units.push(unit);
     bucket.indexes.push(index);
+    bucket.routingMethods.push(routing.method);
     buckets.set(routing.faction.id, bucket);
   });
 
@@ -158,6 +160,18 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
         imported.pack,
         config
       );
+      if (!resolution || !Array.isArray(resolution.reports) ||
+          !Array.isArray(resolution.resolvedUnits) ||
+          resolution.reports.length !== bucket.units.length) {
+        throw new Error(
+          "Faction resolution did not return exactly one report for each ALN unit."
+        );
+      }
+      if (resolution.ready && resolution.resolvedUnits.length !== bucket.units.length) {
+        throw new Error(
+          "Faction resolution marked the group ready without resolving every ALN unit."
+        );
+      }
     } catch (error) {
       const message = error?.message || "Faction unit resolution failed.";
       const failure = {
@@ -195,7 +209,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
         ...report,
         faction: bucket.faction.name,
         factionId: bucket.faction.id,
-        routingMethod: "catalogue_keyword_or_roster_default"
+        routingMethod: bucket.routingMethods[localIndex] || "unknown"
       };
     });
     issues.push(...resolution.issues.map(issue => ({
