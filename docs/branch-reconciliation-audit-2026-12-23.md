@@ -94,3 +94,14 @@ The existing pipeline test helper now accepts a synthetic faction root name and 
 - An explicit caller-provided alias for the same French label must override the built-in default, and a nonexistent target must remain unresolved rather than silently falling back.
 
 The tests were added in commit `359df51e3955d72822a6845565e9cbb0d3221d97`. They have not been executed. This is additional regression coverage, not a test-pass claim.
+## Selective ALN legacy-parser hardening
+
+A further source-level comparison of `aln-list-merge.js` and its tests identified three useful changes from `feat/universal-catalogue-upload` that were compatible with the current branch:
+
+- Split comma- or semicolon-separated legacy equipment text into individual selections before parsing quantities, while retaining object-shaped equipment records.
+- Remove only a trailing parenthesized model-count annotation from the normalized unit display name, while preserving the original heading in `sourceName` for diagnostics and exact alias lookup.
+- Enrich structural cards from legacy parser data only when both parsers found the same number of cards with that normalized source name. A single legacy card is no longer copied onto multiple structural cards with identical names.
+
+These changes were ported into `aln-list-merge.js` and covered by three focused tests in `tests/aln-list-merge.test.js`. The current branch's stricter roster-faction behavior was deliberately retained: `mergeAlnParserResults` continues to return `Non spécifiée` rather than promoting one parser's page-level faction guess to a mixed roster.
+
+Commits: `707dfb2` (merge safety and legacy normalization), `050ee7d` (corrected trailing-count matcher), and `6bcbacb` (regression cases). The source was re-fetched from GitHub and checked for the three intended code paths and test cases. Automated tests remain unexecuted.
