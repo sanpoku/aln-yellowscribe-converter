@@ -425,3 +425,11 @@ The resolver now retains the generic source-row count for `additional: true`, ap
 
 The Plasmacyte assertion checks that the Destroyer count remains three and the additional Plasmacyte count is one. The same existing test declaration now also covers the replacement form: a specialist model is split out of the generic source row, and its composition marker is skipped by wargear matching. The implementation and README now describe both forms. No automated test was executed.
 
+## Incomplete explicit weapon-profile aliases cannot fall back to name-only matching
+
+The profile-alias verification pass revealed one remaining fail-open path: if an explicitly configured multi-row profile alias could not be constructed because one source row was missing or ambiguous, the matcher simply had no profile data and could still accept a unique equipment-name alias. For a two-mode weapon, that could let a ranged-only source record pass even though the required melee row was unavailable.
+
+The resolver now records an unresolved sentinel for explicit profile aliases that cannot be assembled, unless a valid raw profile for the same equipment label is already available. When a requested equipment label hits that sentinel, the candidate is rejected instead of reverting to name-only matching. The existing profile-alias test now also covers a missing melee row and expects the weapon to remain unresolved.
+
+This is source and regression-assertion work only. No test was executed.
+
