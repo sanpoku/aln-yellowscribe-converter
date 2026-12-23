@@ -90,6 +90,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Destroyers Ophydiens": "Ophydian Destroyers",
       "Destroyers Skorpekhs": "Skorpekh Destroyers",
       "Factionnaires": "Lychguard",
+      "Immortels": "Immortal",
+      "Immortels": "Immortals",
       "Tétrarque": "Overlord",
       "Tétrarque avec linceul de translocalisation": "Overlord with Translocation Shroud",
       "Nuées de Scarabées Canoptek": "Canoptek Scarab Swarms",
