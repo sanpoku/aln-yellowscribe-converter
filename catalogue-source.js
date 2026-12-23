@@ -56,6 +56,8 @@ const FACTION_CATALOGUES = Object.freeze([
 
 function normalizeFactionName(value) {
   return String(value || "")
+    .replace(/[œŒ]/g, "oe")
+    .replace(/[æÆ]/g, "ae")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[’‘]/g, "'")
