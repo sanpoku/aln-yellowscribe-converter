@@ -603,3 +603,159 @@ test("shared resolver aliases remain available unless a faction-specific value o
     "Common catalogue weapon"
   );
 });
+
+
+test("faction-scoped unit and model aliases cannot leak across identical ALN unit names", async () => {
+  const data = {
+    title: "Mixed roster with duplicate unit labels",
+    faction: "Non spécifiée",
+    units: [
+      { name: "Shared Unit", factionKeywords: ["Death Guard"] },
+      { name: "Shared Unit", factionKeywords: ["Drukhari"] }
+    ]
+  };
+  const captured = new Map();
+  const config = {
+    unitAliases: { "Shared Unit": "Generic shared alias" },
+    units: {
+      "Shared Unit": {
+        equipmentAliases: { "Shared weapon": "Generic weapon" }
+      }
+    },
+    factions: {
+      "death-guard": {
+        unitAliases: { "Shared Unit": "Plague Marines" },
+        modelAliases: { "Shared model": "Plague Champion" },
+        units: {
+          "Shared Unit": {
+            modelAliases: { "Shared model": "Plague Champion" },
+            equipmentAliases: { "Shared weapon": "Plague knife" }
+          }
+        }
+      },
+      "drukhari": {
+        unitAliases: { "Shared Unit": "Kabalite Warriors" },
+        modelAliases: { "Shared model": "Sybarite" },
+        units: {
+          "Shared Unit": {
+            modelAliases: { "Shared model": "Sybarite" },
+            equipmentAliases: { "Shared weapon": "Splinter rifle" }
+          }
+        }
+      }
+    }
+  };
+
+  const result = await resolveAlnMultiFactionCatalogueUnits(data,config,{
+    loadFactionCataloguePack: async name => fakePack({
+      id: name === "Death Guard" ? "death-guard" : "drukhari",
+      name
+    }),
+    resolveAlnCatalogueUnits: (subset,pack,effectiveConfig) => {
+      captured.set(pack.rootCatalogue.id,effectiveConfig);
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(captured.get("root-death-guard").unitAliases["Shared Unit"],"Plague Marines");
+  assert.equal(captured.get("root-drukhari").unitAliases["Shared Unit"],"Kabalite Warriors");
+  assert.equal(captured.get("root-death-guard").modelAliases["Shared model"],"Plague Champion");
+  assert.equal(captured.get("root-drukhari").modelAliases["Shared model"],"Sybarite");
+  assert.equal(
+    captured.get("root-death-guard").units["Shared Unit"].equipmentAliases["Shared weapon"],
+    "Plague knife"
+  );
+  assert.equal(
+    captured.get("root-drukhari").units["Shared Unit"].equipmentAliases["Shared weapon"],
+    "Splinter rifle"
+  );
+});
+
+test("shared resolver aliases remain available unless a faction-specific value overrides them", async () => {
+  const data = {
+    title: "Mixed roster",
+    faction: "Non spécifiée",
+    units: [
+      { name: "Shared Unit", factionKeywords: ["Death Guard"] },
+      { name: "Other Unit", factionKeywords: ["Drukhari"] }
+    ]
+  };
+  const captured = new Map();
+  const result = await resolveAlnMultiFactionCatalogueUnits(data,{
+    unitAliases: { "Shared Unit": "Global Shared Name" },
+    equipmentAliases: { "Common weapon": "Common catalogue weapon" },
+    factions: {
+      "death-guard": {
+        unitAliases: { "Shared Unit": "Faction-specific Death Guard name" }
+      }
+    }
+  },{
+    loadFactionCataloguePack: async name => fakePack({
+      id: name === "Death Guard" ? "death-guard" : "drukhari",
+      name
+    }),
+    resolveAlnCatalogueUnits: (subset,pack,effectiveConfig) => {
+      captured.set(pack.rootCatalogue.id,effectiveConfig);
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(
+    captured.get("root-death-guard").unitAliases["Shared Unit"],
+    "Faction-specific Death Guard name"
+  );
+  assert.equal(
+    captured.get("root-drukhari").unitAliases["Shared Unit"],
+    "Global Shared Name"
+  );
+  assert.equal(
+    captured.get("root-drukhari").equipmentAliases["Common weapon"],
+    "Common catalogue weapon"
+  );
+});
+
+test("faction-scoped aliases override shared keys despite case and accent differences", async () => {
+  const data = {
+    title: "Mixed roster",
+    faction: "Non spécifiée",
+    units: [{ name: "Plague Marine", factionKeywords: ["Death Guard"] }]
+  };
+  let resolvedConfig = null;
+  const result = await resolveAlnMultiFactionCatalogueUnits(data,{
+    unitAliases: { "Plague Marine": "Shared translated name" },
+    equipmentAliases: { "Fusil à plasma": "Shared plasma gun" },
+    units: {
+      "Plague Marine": {
+        equipmentAliases: { "Fusil à plasma": "Shared plasma gun" }
+      }
+    },
+    factions: {
+      "death-guard": {
+        unitAliases: { "PLAGUE MARINE": "Plague Marine" },
+        equipmentAliases: { "FUSIL A PLASMA": "Death Guard plasma option" },
+        units: {
+          "PLAGUE MARINE": {
+            equipmentAliases: { "FUSIL A PLASMA": "Death Guard plasma option" }
+          }
+        }
+      }
+    }
+  },{
+    loadFactionCataloguePack: async name => fakePack({
+      id:"death-guard",
+      name
+    }),
+    resolveAlnCatalogueUnits: (subset,pack,config) => {
+      resolvedConfig = config;
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(resolvedConfig.unitAliases["PLAGUE MARINE"],"Plague Marine");
+  assert.equal(resolvedConfig.unitAliases["Plague Marine"],undefined);
+  assert.equal(resolvedConfig.equipmentAliases["FUSIL A PLASMA"],"Death Guard plasma option");
+  assert.equal(resolvedConfig.units["PLAGUE MARINE"].equipmentAliases["FUSIL A PLASMA"],"Death Guard plasma option");
+});

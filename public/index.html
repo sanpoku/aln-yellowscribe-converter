@@ -41,8 +41,8 @@
         <label for="catalogue-file">Pack de catalogue personnalisé (.zip, facultatif)</label>
         <input id="catalogue-file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
         <label for="catalogue-config">Correspondances manuelles (facultatif, JSON)</label>
-        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"faction":"Death Guard","unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
-        <p class="hint">Laisse « faction » absent pour le routage automatique unité par unité. Renseigne-le uniquement pour imposer un catalogue unique à toute la liste. Les autres correspondances servent aux noms français ou aux compositions particulières. Les factions ou équipements ambigus ou non reconnus bloquent l’export.</p>
+        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"unitAliases":{"Nom ALN":"Catalogue Unit Name"},"factions":{"death-guard":{"unitAliases":{"Nom ALN":"Catalogue Unit Name"},"units":{"Nom ALN":{"modelAliases":{"Nom ALN":"Catalogue Model"},"equipmentAliases":{"Equipement ALN":"Catalogue Option"}}}}}}'></textarea>
+        <p class="hint">Laisse « faction » absent pour le routage automatique unité par unité. Renseigne-le uniquement pour imposer un catalogue unique à toute la liste. Les réglages communs peuvent être placés à la racine du JSON ; pour éviter les collisions entre noms d’unités identiques, ajoute des réglages propres à une faction dans « factions », en utilisant son identifiant de catalogue (par exemple « death-guard »). Les réglages propres à la faction remplacent les valeurs communes de même nom, sans contaminer les autres factions. Les correspondances ambiguës ou non reconnues bloquent l’export.</p>
         <div class="catalogue-actions">
           <button id="catalogue-inspect-btn" type="button" class="button-secondary">Inspecter le pack ZIP</button>
           <button id="catalogue-preview-btn" type="button" class="button-secondary">Relancer l’analyse avec ces réglages</button>

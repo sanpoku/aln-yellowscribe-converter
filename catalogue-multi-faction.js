@@ -6,6 +6,7 @@ const {
   getSupportedFactions
 } = require("./catalogue-source");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
+const { normalizeCatalogueName } = require("./catalogue-resolver");
 
 const FACTION_CONFIG_MAP_KEYS = [
   "unitAliases",
@@ -20,6 +21,21 @@ const FACTION_CONFIG_MAP_KEYS = [
 
 function configRecord(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function mergeConfigMap(sharedValue, localValue) {
+  const merged = { ...configRecord(sharedValue) };
+  const sharedKeys = Object.keys(merged);
+  for (const [localKey, localEntry] of Object.entries(configRecord(localValue))) {
+    const normalizedLocalKey = normalizeCatalogueName(localKey);
+    for (const sharedKey of sharedKeys) {
+      if (normalizeCatalogueName(sharedKey) === normalizedLocalKey) {
+        delete merged[sharedKey];
+      }
+    }
+    merged[localKey] = localEntry;
+  }
+  return merged;
 }
 
 /**
@@ -39,8 +55,19 @@ function getFactionCatalogueConfig(config, faction) {
     const localMap = configRecord(local[key]);
     if (key === "units") {
       const mergedUnits = { ...sharedMap };
+      const sharedUnitKeys = Object.keys(mergedUnits);
       for (const [unitName, localUnit] of Object.entries(localMap)) {
-        const sharedUnit = configRecord(mergedUnits[unitName]);
+        const normalizedUnitName = normalizeCatalogueName(unitName);
+        for (const sharedUnitName of sharedUnitKeys) {
+          if (normalizeCatalogueName(sharedUnitName) === normalizedUnitName) {
+            delete mergedUnits[sharedUnitName];
+          }
+        }
+        const sharedUnit = configRecord(
+          Object.entries(sharedMap).find(([name]) =>
+            normalizeCatalogueName(name) === normalizedUnitName
+          )?.[1]
+        );
         const scopedUnit = configRecord(localUnit);
         const mergedUnit = { ...sharedUnit, ...scopedUnit };
         for (const nestedKey of [
@@ -54,14 +81,14 @@ function getFactionCatalogueConfig(config, faction) {
           const sharedNested = configRecord(sharedUnit[nestedKey]);
           const localNested = configRecord(scopedUnit[nestedKey]);
           if (Object.keys(sharedNested).length || Object.keys(localNested).length) {
-            mergedUnit[nestedKey] = { ...sharedNested, ...localNested };
+            mergedUnit[nestedKey] = mergeConfigMap(sharedNested,localNested);
           }
         }
         mergedUnits[unitName] = mergedUnit;
       }
       result[key] = mergedUnits;
     } else {
-      result[key] = { ...sharedMap, ...localMap };
+      result[key] = mergeConfigMap(sharedMap,localMap);
     }
   }
 
