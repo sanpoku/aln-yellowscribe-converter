@@ -152,18 +152,13 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     "Bladevanes and chainsnares",
     "Dark lance"
   ]);
-  assert.deepEqual(findReport(result, "Venom").models[0].equipment, [
-    {
-      entryId: findReport(result, "Venom").models[0].equipment.find(item => item.name === "Splinter cannon").entryId,
-      name: "Splinter cannon",
-      count: 2
-    },
-    {
-      entryId: findReport(result, "Venom").models[0].equipment.find(item => item.name === "Bladevanes").entryId,
-      name: "Bladevanes",
-      count: 1
-    }
-  ].sort((a,b) => a.name.localeCompare(b.name)));
+  const venomGear = findReport(result, "Venom").models[0].equipment
+    .map(item => [item.name, item.count])
+    .sort((a,b) => a[0].localeCompare(b[0]));
+  assert.deepEqual(venomGear, [
+    ["Bladevanes", 1],
+    ["Splinter cannon", 2]
+  ]);
 
   const ravagerGear = findReport(result, "Ravageur").models[0].equipment;
   assert.equal(ravagerGear.find(item => item.name === "Dark lance")?.count, 3);
