@@ -1056,6 +1056,145 @@ test("ALN Plague Marine cards split Wargear 3 choices while preserving Champion 
 });
 
 
+test("ALN Chaos Rhino additional combi-bolter preserves the two-weapon catalogue choice", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const doubleCount = [
+    { field:"selections", scope:"parent", type:"min", value:2 },
+    { field:"selections", scope:"parent", type:"max", value:2 }
+  ];
+  const model = {
+    name:"Chaos Rhino",
+    entryId:"unit::rhino",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:minMax,
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"rhino::wargear-1",
+        constraints:minMax,
+        options:[{
+          name:"Armoured tracks",
+          entryId:"rhino::armoured-tracks",
+          entryGroupId:"rhino::wargear-1",
+          parentOptionId:"rhino::tracks-parent"
+        }]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"rhino::wargear-2",
+        constraints:minMax,
+        options:[
+          {
+            name:"Combi-bolter",
+            entryId:"rhino::combi-bolter-base",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::base-parent",
+            linkConstraints:minMax
+          },
+          {
+            name:"Combi-bolter",
+            entryId:"rhino::combi-bolter-one-havoc",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::one-havoc-parent",
+            linkConstraints:minMax
+          },
+          {
+            name:"Havoc launcher",
+            entryId:"rhino::havoc-one-havoc",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::one-havoc-parent",
+            linkConstraints:minMax
+          },
+          {
+            name:"Combi-bolter",
+            entryId:"rhino::combi-bolter-double",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::double-parent",
+            linkConstraints:doubleCount
+          },
+          {
+            name:"Combi-bolter",
+            entryId:"rhino::combi-bolter-double-havoc",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::double-havoc-parent",
+            linkConstraints:doubleCount
+          },
+          {
+            name:"Havoc launcher",
+            entryId:"rhino::havoc-double-havoc",
+            entryGroupId:"rhino::wargear-2",
+            parentOptionId:"rhino::double-havoc-parent",
+            linkConstraints:minMax
+          }
+        ]
+      }
+    ]
+  };
+  const options = {
+    modelAliases:{ "Rhino du Chaos":"Chaos Rhino" },
+    equipmentAliases:{
+      "Combi-Bolter de la Peste":"Combi-bolter",
+      "Combi-Bolter de la Peste additionnel":"Combi-bolter",
+      "Lanceur Havoc":"Havoc launcher",
+      "Chenilles blindées":"Armoured tracks"
+    },
+    equipmentCountMinimums:{
+      "Combi-Bolter de la Peste additionnel":2
+    }
+  };
+  function resolve(items) {
+    return resolveAlnModelLoadout([model],{
+      name:"Rhino du Chaos",
+      models:1,
+      modelBreakdown:[{ name:"Rhino du Chaos", count:1 }],
+      equipmentItems:items,
+      modelEquipment:[]
+    },options);
+  }
+  const additionalOnly = resolve([
+    { name:"Combi-Bolter de la Peste additionnel", count:1 },
+    { name:"Lanceur Havoc", count:1 },
+    { name:"Chenilles blindées", count:1 }
+  ]);
+  assert.equal(additionalOnly.ready,true);
+  assert.deepEqual(additionalOnly.models[0].selectedOptionCounts,{
+    "rhino::combi-bolter-double-havoc":2,
+    "rhino::havoc-double-havoc":1,
+    "rhino::armoured-tracks":1
+  });
+
+  const baseAndAdditional = resolve([
+    { name:"Combi-Bolter de la Peste", count:1 },
+    { name:"Combi-Bolter de la Peste additionnel", count:1 },
+    { name:"Lanceur Havoc", count:1 },
+    { name:"Chenilles blindées", count:1 }
+  ]);
+  assert.equal(baseAndAdditional.ready,true);
+  assert.deepEqual(baseAndAdditional.models[0].selectedOptionCounts,{
+    "rhino::combi-bolter-double-havoc":2,
+    "rhino::havoc-double-havoc":1,
+    "rhino::armoured-tracks":1
+  });
+
+  const baseOnly = resolve([
+    { name:"Combi-Bolter de la Peste", count:1 },
+    { name:"Lanceur Havoc", count:1 },
+    { name:"Chenilles blindées", count:1 }
+  ]);
+  assert.equal(baseOnly.ready,true);
+  assert.deepEqual(baseOnly.models[0].selectedOptionCounts,{
+    "rhino::combi-bolter-one-havoc":1,
+    "rhino::havoc-one-havoc":1,
+    "rhino::armoured-tracks":1
+  });
+});
+
+
 test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
