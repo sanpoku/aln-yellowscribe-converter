@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  getFactionCatalogueConfig,
   resolveAlnMultiFactionCatalogueUnits
 } = require("../catalogue-multi-faction");
 
@@ -811,5 +812,33 @@ test("faction-scoped resolver settings must be JSON objects", async () => {
       ]
     }),
     /Faction resolver settings for "death-guard" must be a JSON object/
+  );
+});
+
+
+test("built-in Miasmic Malignifier equipment alias is Death Guard scoped and user-overridable", () => {
+  const deathGuard = getFactionCatalogueConfig({}, { id: "death-guard" });
+  assert.equal(
+    deathGuard.units["Miasmic Malignifier"].equipmentAliases["Noxious stink"],
+    "Miasmic gouts"
+  );
+
+  const aeldari = getFactionCatalogueConfig({}, { id: "aeldari" });
+  assert.equal(aeldari.units?.["Miasmic Malignifier"],undefined);
+
+  const override = getFactionCatalogueConfig({
+    factions: {
+      "death-guard": {
+        units: {
+          "Miasmic Malignifier": {
+            equipmentAliases: { "Noxious stink": "Custom option" }
+          }
+        }
+      }
+    }
+  }, { id: "death-guard" });
+  assert.equal(
+    override.units["Miasmic Malignifier"].equipmentAliases["Noxious stink"],
+    "Custom option"
   );
 });
