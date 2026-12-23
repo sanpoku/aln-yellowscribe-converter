@@ -1537,6 +1537,31 @@ test("multi-model ALN units without a reliable composition are not exported by g
 });
 
 
+test("legacy multi-model ALN data resolves when the catalogue exposes exactly one model type", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = {
+    entryId: "single-custodes-model",
+    name: "Sentinel Guard",
+    profiles: [],
+    directOptions: [],
+    selectionGroups: [],
+    constraints: []
+  };
+  const result = resolveAlnModelLoadout([model], {
+    name: "Sodalité de Gardes Sentinelles",
+    models: 3,
+    modelCompositionKnown: false,
+    modelBreakdown: [],
+    equipmentItems: [],
+    modelEquipment: [],
+    weapons: []
+  });
+  assert.equal(result.ready, true);
+  assert.equal(result.models.length, 1);
+  assert.equal(result.models[0].number, 3);
+  assert.equal(result.models[0].model.name, "Sentinel Guard");
+});
+
 test("translated model names can resolve from a unique model-specific weapon profile without stats", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const model = {
