@@ -7,7 +7,7 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
 const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
-const { resolveModelEntries, resolveTopLevelEntry, getConfiguredAlias } = require("../catalogue-resolver");
+const { resolveModelEntries, resolveTopLevelEntry, getConfiguredAlias, resolveAlnModelLoadout } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
 
@@ -1760,4 +1760,53 @@ test("translated unit fallback rejects a candidate supported by only partial wea
     [root]
   );
   assert.equal(resolved, null);
+});
+
+
+test("an exact model name cannot override contradictory ALN Unit characteristics", () => {
+  const model = {
+    name: "Warrior",
+    entryId: "unit-link::warrior",
+    profiles: [{
+      typeName: "Unit",
+      characteristics: {
+        M: "6",
+        T: "4",
+        SV: "3+",
+        W: "2",
+        LD: "7+",
+        OC: "1"
+      }
+    }],
+    directOptions: [],
+    selectionGroups: []
+  };
+  const makeUnit = (wounds) => ({
+    name: "Warrior Squad",
+    models: 5,
+    modelBreakdown: [{
+      name: "Warrior",
+      count: 5,
+      stats: {
+        M: "6",
+        T: "4",
+        SV: "3+",
+        W: String(wounds),
+        LD: "7+",
+        OC: "1"
+      }
+    }],
+    modelEquipment: [],
+    equipmentItems: [],
+    weapons: []
+  });
+
+  const matching = resolveAlnModelLoadout([model], makeUnit(2));
+  assert.equal(matching.unresolvedModels.length, 0);
+  assert.equal(matching.models[0].number, 5);
+
+  const contradictory = resolveAlnModelLoadout([model], makeUnit(3));
+  assert.equal(contradictory.ready, false);
+  assert.equal(contradictory.unresolvedModels.length, 1);
+  assert.match(contradictory.unresolvedModels[0].reason, /no unique catalogue model match/);
 });

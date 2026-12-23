@@ -550,7 +550,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
     );
-    if (exactCandidates.length === 1) return exactCandidates[0];
+    if (exactCandidates.length === 1) {
+      const exact = exactCandidates[0];
+      const profiles = exact.matchingProfiles || exact.profiles || [];
+      const hasUnitProfile = profiles.some(profile =>
+        normalizeCatalogueName(profile.typeName) === "unit"
+      );
+      // Exact names are strong evidence, but must not override a contradictory
+      // ALN statline when the catalogue exposes a comparable Unit profile.
+      if (stats && hasUnitProfile && compareUnitProfile(stats,profiles) === false) {
+        return null;
+      }
+      return exact;
+    }
     if (!target) return null;
     if (exactCandidates.length > 1 && !stats) return null;
 
