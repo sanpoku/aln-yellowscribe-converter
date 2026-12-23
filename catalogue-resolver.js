@@ -598,26 +598,25 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     }
 
     const parents = [];
-    let invalidParentShape = false;
     for (const [parentId,parentOptions] of parentMap) {
       const coefficients = new Map();
+      let completeParent = true;
       for (const option of parentOptions) {
         const target = normalizeCatalogueName(option.name);
         if (!targetNames.has(target)) {
-          invalidParentShape = true;
+          completeParent = false;
           break;
         }
         const amount = exactOptionAmount(option);
         if (amount === null) {
-          invalidParentShape = true;
+          completeParent = false;
           break;
         }
         coefficients.set(target,(coefficients.get(target) || 0) + amount);
       }
-      if (invalidParentShape) break;
-      parents.push({ parentId, options:parentOptions, coefficients });
+      if (completeParent) parents.push({ parentId, options:parentOptions, coefficients });
     }
-    if (invalidParentShape || parents.length < 2) continue;
+    if (parents.length < 2) continue;
 
     const targets = [...targetOptions.keys()];
     const wanted = targets.map(target => requests.get(target).count);
