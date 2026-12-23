@@ -1,6 +1,16 @@
 name: Faction catalogue audit
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/audit-factions.yml"
+      - "catalogue-source.js"
+      - "catalogue-pack-archive.js"
+      - "catalogue-xml.js"
+      - "catalogue-resolver.js"
+      - "catalogue-pipeline.js"
+      - "scripts/audit-faction-catalogues.js"
+      - "tests/**"
   workflow_dispatch:
 
 permissions:
