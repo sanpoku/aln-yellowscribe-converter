@@ -73,6 +73,7 @@ A faction can be marked complete only when all of the following are true:
 5. Enhancements, upgrades, restrictions, minimum/maximum selections and mutually exclusive options are preserved.
 6. ROSZ serialization preserves the catalogue hierarchy and the ownership of model-specific equipment.
 7. Automated regression coverage is added for the faction's distinctive structures and edge cases.
+8. The ALN parser must expose a reliable per-model composition for multi-model units; incomplete aggregate data must block export rather than be flattened into a guessed model type.
 
 ## Final acceptance phase
 
