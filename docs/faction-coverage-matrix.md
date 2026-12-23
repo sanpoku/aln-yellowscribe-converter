@@ -74,6 +74,7 @@ A faction can be marked complete only when all of the following are true:
 6. ROSZ serialization preserves the catalogue hierarchy and the ownership of model-specific equipment.
 7. Automated regression coverage is added for the faction's distinctive structures and edge cases.
 8. The ALN parser must expose a reliable per-model composition for multi-model units; incomplete aggregate data must block export rather than be flattened into a guessed model type.
+9. ALN enhancements missing from the BattleScribe catalogue are preserved as labelled unit-note profiles; they must never fabricate selection IDs or block otherwise valid model import.
 
 ## Final acceptance phase
 
