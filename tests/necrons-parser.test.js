@@ -142,13 +142,24 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(totalResolvedModels, 54);
 });
 
-test("valid Necron ALN Tetrarch variants resolve through the legacy parser and pinned catalogue", () => {
+test("legacy Necron Tetrarch variants resolve while unknown multi-model compositions stay blocked", () => {
   const parsed = loadLegacyNecronList();
   const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
 
   assert.equal(parsed.units.length, 5);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 5);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.length, 5);
+  assert.equal(resolution.resolvedUnits.length, 3);
+
+  const blockedSquads = resolution.reports.filter(report =>
+    ["Immortals", "Lychguard"].includes(report.catalogueUnitName)
+  );
+  assert.equal(blockedSquads.length, 2);
+  assert.ok(blockedSquads.every(report => !report.ready));
+  assert.ok(blockedSquads.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("reliable per-model breakdown"))
+  )));
 
   const regular = resolution.reports.find(report => report.unit === "Tétrarque");
   assert.equal(regular.catalogueUnitName, "Overlord");
@@ -162,15 +173,19 @@ test("valid Necron ALN Tetrarch variants resolve through the legacy parser and p
   );
   assert.equal(shroud.catalogueUnitName, "Overlord with Translocation Shroud");
   assert.equal(shroud.ready, true);
-  assert.ok(equipmentNames(shroud).includes("Warlord"));
+  const resolvedShroud = resolution.resolvedUnits.find(item =>
+    item.alnUnit.name === "Tétrarque avec linceul de translocalisation"
+  );
+  assert.ok(resolvedShroud);
+  assert.equal(resolvedShroud.alnUnit.isWarlord, true);
   assert.ok(equipmentNames(shroud).includes("Overlord's blade"));
   assert.ok(equipmentNames(shroud).includes("Resurrection Orb"));
   assert.ok(shroud.enhancements.preservedAsNotes.some(note => note.includes("Conquérant éternel")));
 
-  const immortals = resolution.reports.find(report => report.catalogueUnitName === "Immortals");
-  assert.ok(equipmentNames(immortals).includes("Tesla carbine"));
-  const lychguard = resolution.reports.find(report => report.catalogueUnitName === "Lychguard");
-  assert.ok(equipmentNames(lychguard).includes("Warscythe"));
+  const immortals = parsed.units.find(unit => unit.name === "Immortals");
+  assert.deepEqual(immortals.equipmentItems, [{ name: "Carabine Tesla", count: 10 }]);
+  const lychguard = parsed.units.find(unit => unit.name === "Lychguard");
+  assert.deepEqual(lychguard.equipmentItems, [{ name: "Fauchard", count: 5 }]);
   const plasmancer = resolution.reports.find(report => report.catalogueUnitName === "Plasmancer");
   assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
 });
