@@ -2221,6 +2221,50 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(composite.ready,true,JSON.stringify(composite.warnings,null,2));
   assert.equal(composite.models[0].selectedOptionIds.length,2);
 
+  const mismatchedCompositeModel = [{
+    name:"Composite Gear Model",
+    entryId:"unit::composite-mismatch",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Composite Wargear",
+      entryGroupId:"unit::composite-mismatch::wargear",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:2},
+        {field:"selections",scope:"parent",type:"max",value:2}
+      ],
+      options:[
+        {
+          name:"Composite weapon A",
+          entryId:"unit::composite-mismatch::weapon-a",
+          entryGroupId:"unit::composite-mismatch::wargear",
+          parentOptionId:"unit::composite-mismatch::bundle"
+        },
+        {
+          name:"Composite weapon B",
+          entryId:"unit::composite-mismatch::weapon-b",
+          entryGroupId:"unit::composite-mismatch::wargear",
+          parentOptionId:"unit::composite-mismatch::bundle"
+        }
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const mismatchedComposite = resolveAlnModelLoadout(mismatchedCompositeModel,{
+    name:"Composite Gear Model",
+    models:1,
+    modelBreakdown:[{name:"Composite Gear Model",count:1}],
+    equipmentItems:[
+      {name:"Composite weapon A",count:2},
+      {name:"Composite weapon B",count:1}
+    ],
+    modelEquipment:[]
+  });
+  assert.equal(mismatchedComposite.ready,false);
+  assert.ok(mismatchedComposite.warnings.some(warning =>
+    warning.includes("inconsistent across linked items") &&
+    warning.includes("parent choice count cannot be verified")
+  ));
+
   const modelGroupConstraints = [
     {field:"selections",scope:"parent",type:"min",value:3},
     {field:"selections",scope:"parent",type:"max",value:10}
