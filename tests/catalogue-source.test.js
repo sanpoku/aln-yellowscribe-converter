@@ -13,6 +13,21 @@ test("the automatic source registry indexes every 11th-edition catalogue root", 
   assert.equal(new Set(factions.map(item => item.id)).size, 37);
 });
 
+test("every registered faction name and ALN alias resolves to its own catalogue root", () => {
+  const { FACTION_CATALOGUES } = require("../catalogue-source");
+  for (const faction of FACTION_CATALOGUES) {
+    for (const alias of [faction.name, ...faction.aliases]) {
+      const resolved = resolveFactionCatalogue(alias, []);
+      assert.equal(
+        resolved.id,
+        faction.id,
+        `Alias "${alias}" should resolve to ${faction.name}`
+      );
+      assert.equal(resolved.rootFile, faction.rootFile);
+    }
+  }
+});
+
 test("faction normalization handles accents, apostrophes and punctuation", () => {
   assert.equal(normalizeFactionName("T'au Empire"), "t au empire");
   assert.equal(normalizeFactionName("Sœurs de Bataille"), "soeurs de bataille");
