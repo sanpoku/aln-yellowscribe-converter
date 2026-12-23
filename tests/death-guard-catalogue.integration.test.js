@@ -149,8 +149,8 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   });
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 17);
-  assert.equal(resolution.resolvedUnits.length, 14);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 14);
+  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 15);
 
   const stormGuardians = resolution.reports.find(report => report.catalogueUnitName === "Storm Guardians");
   assert.equal(stormGuardians.ready, false);
@@ -164,12 +164,17 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   ));
 
   const wraithlord = resolution.reports.find(report => report.catalogueUnitName === "Wraithlord");
-  assert.equal(wraithlord.ready, false);
+  assert.equal(wraithlord.ready, true);
+  assert.deepEqual(equipmentNames(wraithlord), [
+    "Flamer",
+    "Ghostglaive",
+    "Missile launcher",
+    "Wraithbone fists"
+  ]);
   assert.ok(wraithlord.models[0].equipment.some(item =>
     item.name === "Missile launcher" && item.count === 2
   ));
-  assert.ok(wraithlord.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail => detail.includes("min 2"))
+  assert.ok(wraithlord.models[0].equipment.some(item =>
+    item.name === "Flamer" && item.count === 2
   ));
 });
