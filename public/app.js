@@ -150,15 +150,28 @@ function prepareCatalogueRequest(){
 }
 async function postCatalogue(endpoint,withListUrl,includeConfig=true){
   const file=currentCatalogueFile();
-  if(!file)throw new Error("Sélectionne d’abord un pack de catalogue au format ZIP.");
-  const headers=catalogueHeaders(includeConfig);
   let url=endpoint;
+  let requestOptions;
   if(withListUrl){
     const alnUrl=input.value.trim();
     if(!alnUrl)throw new Error("Colle d’abord le lien public de ta liste ALN dans le champ situé au-dessus.");
-    url+="?url="+encodeURIComponent(alnUrl);
+    if(file){
+      url+="?url="+encodeURIComponent(alnUrl);
+      requestOptions={method:"POST",headers:catalogueHeaders(includeConfig),body:file};
+    }else{
+      url=endpoint.replace("/api/catalogue/preview","/api/catalogue/auto-preview")
+        .replace("/api/catalogue/convert","/api/catalogue/auto-convert");
+      requestOptions={
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({url:alnUrl,config:includeConfig?readCatalogueConfig():{}})
+      };
+    }
+  }else{
+    if(!file)throw new Error("Ajoute un pack ZIP si tu souhaites inspecter un catalogue manuellement.");
+    requestOptions={method:"POST",headers:catalogueHeaders(includeConfig),body:file};
   }
-  const response=await fetch(url,{method:"POST",headers,body:file});
+  const response=await fetch(url,requestOptions);
   const contentType=response.headers.get("Content-Type")||"";
   if(!response.ok){
     let message="La requête catalogue a échoué.";
@@ -186,7 +199,8 @@ function renderCatalogueReport(data){
   catalogueSummary.replaceChildren();
   appendCatalogueText(catalogueSummary,"strong",data.catalogue?.name||"Catalogue");
   appendCatalogueText(catalogueSummary,"p",
-    `${data.faction||"Faction non identifiée"} · ${data.points??"?"} points · ${data.units?.length||0} unité(s) analysée(s)`);
+    `${data.selectedFaction||data.faction||"Faction non identifiée"} · ${data.points??"?"} points · ${data.units?.length||0} unité(s) analysée(s)`);
+  if(data.catalogueSource)appendCatalogueText(catalogueSummary,"p","Source : "+data.catalogueSource.name+" · "+data.catalogueSource.license+" · révision "+data.catalogueSource.revision);
   catalogueSummary.hidden=false;
 
   catalogueReport.replaceChildren();
