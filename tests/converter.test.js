@@ -2107,3 +2107,27 @@ test("ALN card labels remain separate when faction keywords and enhancements cha
   assert.deepEqual(marines.factionKeywords,["Adeptus Astartes","Ultramarines"]);
   assert.deepEqual(marines.enhancements,["Adept of the Codex"]);
 });
+
+
+test("Miasmic Malignifier component rule does not collapse unrelated 1+1 units", () => {
+  const { extractAlnListJson } = require("../converter");
+  const source = [
+    "<html><body><table><tr><td>",
+    '<div class="nom">Other Fortification (1 + 1)</div>',
+    '<div class="cout">100</div>',
+    '<div class="cont-profil type-profil-1"><table class="profil">',
+    "<tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>",
+    "<tr><td>-</td><td>10</td><td>3+</td><td>12</td><td>6+</td><td>0</td><td></td></tr>",
+    "</table></div>",
+    '<div class="options">',
+    "<i>Equipement</i> : Other equipment<br/>",
+    "<i>Mots-clés de faction</i> : Death Guard + Pox Furnace",
+    "</div></td></tr></table></body></html>"
+  ].join("");
+  const parsed = extractAlnListJson(source);
+  assert.equal(parsed.units.length, 1);
+  assert.equal(parsed.units[0].models, 2);
+  assert.deepEqual(parsed.units[0].modelCounts, [1, 1]);
+  assert.equal((parsed.units[0].modelComponents || []).length, 0);
+  assert.deepEqual(parsed.units[0].factionKeywords, ["Death Guard", "Pox Furnace"]);
+});
