@@ -32,7 +32,7 @@ The experimental automatic source registry indexes 37 Warhammer 40,000 11th-edit
 
 The source data is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution: Alpaca Software and 40kdc community contributors. The source revision and archive digest are pinned in `catalogue-source.js`; the catalogue data is fetched at runtime rather than bundled into the application.
 
-Catalogue availability is not the same as completed faction support. Each ALN unit, model composition, French/English name difference, weapon profile, equipment option, enhancement, and quantity constraint must resolve safely. Unknown or ambiguous selections continue to block export instead of receiving invented catalogue IDs.
+Catalogue availability is not the same as completed faction support. Each ALN unit, model composition, French/English name difference, weapon profile, equipment option, enhancement, and quantity constraint must resolve safely. Unknown or ambiguous selections continue to block export instead of receiving invented catalogue IDs. The complete 37-root inventory and faction completion criteria are tracked in [docs/faction-coverage-matrix.md](docs/faction-coverage-matrix.md).
 
 All manual acceptance checks in YellowScribe and Tabletop Simulator are intentionally deferred until the full faction-coverage phase is complete. This is an independent community tool and is not an official ALN, Games Workshop, or YellowScribe product.
 
