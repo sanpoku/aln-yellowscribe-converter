@@ -1364,6 +1364,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   // "None") for a wargear slot. When ALN does not explicitly choose anything
   // in that slot, preserve the catalogue's declared default rather than
   // leaving a required min-1 group empty.
+  function optionAmountPerParentSelection(option) {
+    const constraints = (option.linkConstraints || []).filter(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      ["min","max"].includes(constraint.type) &&
+      Number.isFinite(constraint.value)
+    );
+    const minimum = constraints.find(constraint => constraint.type === "min");
+    const maximum = constraints.find(constraint => constraint.type === "max");
+    if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
+    const fallback = Number(option.number ?? 1);
+    return Number.isInteger(fallback) && fallback > 0 ? fallback : 1;
+  }
+
   function applyDefaultSelections(modelRecord) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     function visit(groups) {
@@ -1383,9 +1397,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
                     constraint.scope === "parent" && constraint.type === "min" &&
                     Number.isFinite(constraint.value))
                   .map(constraint => Number(constraint.value)));
-                const defaultCount = Math.max(Number(option.number || 1),groupMinimum || 1);
+                const defaultCount = Math.max(
+                  Number(option.number || 1),
+                  (groupMinimum || 1) * optionAmountPerParentSelection(option)
+                );
                 modelRecord.selectedOptionCounts[option.entryId] = defaultCount;
-                modelRecord.selectedOptionConstraintCounts[option.entryId] = defaultCount;
+                modelRecord.selectedOptionConstraintCounts[option.entryId] =
+                  (groupMinimum || 1) * optionAmountPerParentSelection(option);
                 selectedIds.add(option.entryId);
               }
             }
@@ -1413,11 +1431,24 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         if (!selectedIds.has(option.entryId)) continue;
         const parentId = option.parentOptionId || option.entryId;
         const rawCount = modelRecord.selectedOptionConstraintCounts[option.entryId] ?? option.number ?? 1;
-        const parsedCount = Number(rawCount);
-        const count = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 1;
+        const itemCountPerModel = Number(rawCount);
+        const itemAmountPerParent = optionAmountPerParentSelection(option);
+        const validCount = Number.isInteger(itemCountPerModel) && itemCountPerModel > 0;
+        const validAmount = Number.isInteger(itemAmountPerParent) && itemAmountPerParent > 0;
+        if (!validCount || !validAmount || itemCountPerModel % itemAmountPerParent !== 0) {
+          messages.push(
+            "Catalogue equipment constraint quantity for " + option.name +
+            " cannot be distributed across its linked parent selection."
+          );
+          continue;
+        }
+        // A linked child may represent several physical items within one
+        // parent choice (e.g. two gauntlets). Convert item quantity back to
+        // the number of parent selections before validating the outer group.
+        const parentSelectionCount = itemCountPerModel / itemAmountPerParent;
         directCountsByParent.set(
           parentId,
-          Math.max(directCountsByParent.get(parentId) || 0,count)
+          Math.max(directCountsByParent.get(parentId) || 0,parentSelectionCount)
         );
       }
       const directSelected = [...directCountsByParent.values()]
