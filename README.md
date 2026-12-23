@@ -23,19 +23,19 @@ The exporter now builds model and equipment selections from faction catalogue de
 
 - Dark Angels (selected units in the current test roster)
 - Aeldari (Avatar of Khaine, Kharseth, Autarch, Guardian Defenders with Heavy Weapon Platform, Storm Guardians with Serpent's Scale Platform, Wraithguard and Starfangs)
-- Adeptus Custodes (initial public-list slices covering Sentinel Guard, Allarus, Trajann, Prosecutors, Witchseekers, Wardens, Venatari, Vertus Praetors, Caladius, Galatus, Telemon, Knight-Centura and Vigilators)
+- Adeptus Custodes (initial public-list slices covering Sentinel Guard, Allarus, Trajann, Shield-Captain on Dawneagle, Blade Champion, Custodian Guard, Aquilon Terminators, Prosecutors, Witchseekers, Wardens, Venatari, Vertus Praetors, Caladius, Galatus, Achillus, Telemon, Knight-Centura and Vigilators)
 
 The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, including distinct platform models and their weapon selections. The Dark Angels path also preserves squad model groups and nested weapon upgrades.
 
 ### Adeptus Custodes: initial technical slices
 
-Three source-backed ALN fixtures now cover 21 roster records across 13 distinct Custodes unit types. They exercise both the newer structural ALN card layout and the older table-based layout, and resolve automatically against the pinned 11th-edition Custodes catalogue using built-in French ALN aliases.
+Four source-backed ALN fixtures now cover 33 roster records across 18 distinct Custodes unit types. They exercise both the newer structural ALN card layout and the older table-based layout, and resolve automatically against the pinned 11th-edition Custodes catalogue using built-in French ALN aliases.
 
-Coverage includes Sentinel Guard Sodality, Allarus with Guardian Spear and Castellan Axe loadouts, Trajann Valoris, Prosecutors, Witchseekers, Custodian Wardens, Venatari, Vertus Praetors, Caladius, Contemptor-Galatus, Telemon, Knight-Centura and Vigilator Squad. The tests include default Witchseeker equipment, two Venatari entries, and alternate Telemon wargear with an Adrathic Desolator and Caestus Fist. Multi-profile matching requires every ranged/melee profile belonging to one ALN weapon to match the same catalogue option, preventing partial-profile false positives.
+Coverage includes Sentinel Guard Sodality, Allarus with Guardian Spear and Castellan Axe loadouts, Trajann Valoris, Shield-Captain on Dawneagle Jetbike, Blade Champion, Custodian Guard Sodality, Aquilon Terminators with Solarite Power Gauntlets, Prosecutors, Witchseekers, Custodian Wardens, Venatari, Vertus Praetors, Caladius, Contemptor-Galatus, Contemptor-Achillus, Telemon, Knight-Centura and Vigilator Squad. The tests include default Witchseeker equipment, repeated Venatari and Caladius entries, alternate Telemon wargear, the three-profile Vaultswords, and the ranged/melee Dreadspear.
 
-Legacy equipment lines are split into individual counted selections, and trailing model counts are removed from legacy unit names while original headings are retained. When legacy data has no explicit model breakdown, the resolver uses a single catalogue model type only if that unit entry exposes exactly one model type; ambiguous multi-model entries remain blocked. The parser prefers the declared ALN army heading for faction identification, which correctly identifies mixed Custodes/Anathema Psykana lists as Adeptus Custodes. Two enhancements not exposed as model-level catalogue options are preserved as notes.
+Multi-profile matching requires every ranged/melee profile belonging to one ALN weapon to match the same catalogue option, preventing partial-profile false positives. Legacy equipment lines are split into individual counted selections, and trailing model counts are removed from legacy unit names while original headings are retained. When legacy data has no explicit model breakdown, the resolver uses a single catalogue model type only if that unit entry exposes exactly one model type; ambiguous multi-model entries remain blocked. The parser prefers the declared ALN army heading for faction identification, which correctly identifies mixed Custodes/Anathema Psykana lists as Adeptus Custodes. Two enhancements not exposed as model-level catalogue options are preserved as notes.
 
-The newer ALN fixtures omit characteristic-profile tables from some cards. The parser reports missing source characteristics instead of inventing statistics. These are initial roster slices, not complete Adeptus Custodes coverage or YellowScribe/TTS acceptance.
+Some ALN cards omit characteristic-profile tables. The parser reports missing source characteristics instead of inventing statistics. These are initial roster slices, not complete Adeptus Custodes coverage or YellowScribe/TTS acceptance.
 
 ## Faction catalogue coverage
 
