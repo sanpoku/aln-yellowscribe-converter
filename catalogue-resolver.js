@@ -1188,27 +1188,39 @@ function collectModelWeaponProfiles(models) {
   return profiles;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null) {
   const normalizedName = normalizeCatalogueName(name);
   if (!normalizedName) return null;
-  const linkedEntries = rootCatalogue?.entryLinks || [];
-  const directEntries = [
-    ...(rootCatalogue?.selectionEntries || []),
-    ...(rootCatalogue?.sharedSelectionEntries || [])
-  ].map(entry => ({
-    id: entry.id,
-    name: entry.name,
-    targetId: entry.id,
-    type: "selectionEntry"
-  }));
-  const allLinks = [...linkedEntries, ...directEntries];
-  const matches = allLinks.filter(entry =>
-    normalizeCatalogueName(entry.name) === normalizedName
+  const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
+    ? topLevelCatalogues
+    : [rootCatalogue];
+  const allLinks = [];
+
+  for (const sourceCatalogue of roots) {
+    const linkedEntries = sourceCatalogue?.entryLinks || [];
+    const directEntries = [
+      ...(sourceCatalogue?.selectionEntries || []),
+      ...(sourceCatalogue?.sharedSelectionEntries || [])
+    ].map(entry => ({
+      id: entry.id,
+      name: entry.name,
+      targetId: entry.id,
+      type: "selectionEntry"
+    }));
+    for (const link of [...linkedEntries, ...directEntries]) {
+      allLinks.push({ sourceCatalogue, link });
+    }
+  }
+
+  const matches = allLinks.filter(record =>
+    normalizeCatalogueName(record.link.name) === normalizedName
   );
-  const matchingTargetIds = new Set(matches.map(entry => entry.targetId || entry.id));
+  const matchingTargetIds = new Set(matches.map(record =>
+    record.link.targetId || record.link.id
+  ));
   if (matches.length === 1 || (matches.length > 1 && matchingTargetIds.size === 1)) {
-    const link = matches[0];
-    const target = targetForCatalogueLink(rootCatalogue, catalogues, link);
+    const { sourceCatalogue, link } = matches[0];
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link);
     if (!target) return null;
     return {
       name: target.name || link.name,
@@ -1220,9 +1232,10 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
   }
 
   const seenTargets = new Set();
-  const links = allLinks.filter(link => {
-    const key = link.targetId || link.id;
-    if (!key || seenTargets.has(key)) return false;
+  const links = allLinks.filter(record => {
+    const key = String(record.sourceCatalogue?.id || record.sourceCatalogue?.name || "root") +
+      ":" + String(record.link.targetId || record.link.id || "");
+    if (key.endsWith(":") || seenTargets.has(key)) return false;
     seenTargets.add(key);
     return true;
   });
@@ -1238,8 +1251,9 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
   if (!rows.length) return null;
 
   const candidates = [];
-  for (const link of links) {
-    const target = targetForCatalogueLink(rootCatalogue, catalogues, link);
+  for (const record of links) {
+    const { sourceCatalogue, link } = record;
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link);
     if (!target) continue;
     const models = resolveModelEntries(link, target, catalogues);
     if (!models.length) continue;
@@ -1253,7 +1267,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null) {
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    candidates.push({ link, target, weaponMatches, weaponCount: weapons.length });
+    candidates.push({ sourceCatalogue, link, target, weaponMatches, weaponCount: weapons.length });
   }
 
   if (candidates.length === 1) {
