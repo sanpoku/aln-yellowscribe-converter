@@ -83,8 +83,15 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.faction, "Death Guard");
   assert.equal(parsed.units.length, 16);
+  const typhus = parsed.units.find(unit => unit.name === "Typhus");
+  assert.ok(typhus);
+  assert.equal(typhus.isLeader, true);
+  assert.equal(typhus.isWarlord, true);
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 16);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  const resolvedTyphus = resolution.reports.find(report => report.catalogueUnitName === "Typhus");
+  assert.equal(resolvedTyphus.ready, true);
+  assert.ok(resolvedTyphus.models.some(model => model.equipment.some(item => item.name === "Warlord")));
 });
