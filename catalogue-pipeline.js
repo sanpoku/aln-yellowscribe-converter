@@ -33,6 +33,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade de Prosecutors": "Prosecutors",
       "Escouade de Répurgatrices": "Witchseekers",
       "Venatari avec lances verutum": "Venatari",
+      "Praetors Vertus": "Vertus Praetors",
       "Chevalière-Centura": "Knight-Centura",
       "Escouade de Vigilators": "Vigilators",
       "Capitaine-Rempart sur Motojet Dawneagle": "Shield-Captain on Dawneagle Jetbike",
