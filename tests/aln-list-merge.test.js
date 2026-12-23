@@ -81,7 +81,7 @@ test("structural ALN data is enriched from legacy fields without losing model br
   });
 
   const merged = mergeAlnParserResults(structural, legacy);
-  assert.equal(merged.faction, "Space Marines");
+  assert.equal(merged.faction, "Non spécifiée");
   assert.equal(merged.units[0].modelCompositionKnown, true);
   assert.equal(merged.units[0].modelBreakdown[0].name, "Modèle français");
   assert.equal(merged.units[0].weapons[0].name, "Boltgun");
@@ -158,4 +158,50 @@ test("page-level faction labels are not copied onto every legacy unit", () => {
   });
   assert.deepEqual(parsed.units.map(unit => unit.factionKeywords), [[], []]);
   assert.equal(parsed.faction, "Agents of the Imperium");
+});
+
+
+test("mixed ALN unit faction keywords are never promoted to a roster-wide faction", () => {
+  const structural = {
+    title: "Mixed roster",
+    faction: "Non spécifiée",
+    points: 200,
+    units: [
+      {
+        name: "Plague Marines",
+        sourceName: "Plague Marines",
+        models: 1,
+        points: 100,
+        stats: { M:"5", T:"5", SV:"3+", W:"2", LD:"6+", OC:"1" },
+        modelBreakdown: [{ name:"Plague Marine", count:1, stats:{M:"5",T:"5",SV:"3+",W:"2",LD:"6+",OC:"1"} }],
+        factionKeywords: ["Death Guard"]
+      },
+      {
+        name: "Imperial Agent",
+        sourceName: "Imperial Agent",
+        models: 1,
+        points: 100,
+        stats: { M:"6", T:"3", SV:"4+", W:"2", LD:"7+", OC:"1" },
+        modelBreakdown: [{ name:"Imperial Agent", count:1, stats:{M:"6",T:"3",SV:"4+",W:"2",LD:"7+",OC:"1"} }],
+        factionKeywords: []
+      }
+    ],
+    warnings: []
+  };
+  const legacy = normalizeLegacyAlnList({
+    faction: "Death Guard",
+    points: 200,
+    units: [
+      { name:"Plague Marines", models:1, points:100, factionKeywords:["Death Guard"] },
+      { name:"Imperial Agent", models:1, points:100, factionKeywords:[] }
+    ],
+    warnings: []
+  });
+
+  const merged = mergeAlnParserResults(structural,legacy);
+  assert.equal(merged.faction,"Non spécifiée");
+  assert.deepEqual(merged.units.map(unit=>unit.factionKeywords),[
+    ["Death Guard"],
+    []
+  ]);
 });

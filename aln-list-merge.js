@@ -129,13 +129,13 @@ function mergeAlnParserResults(structural, legacy) {
     if (index >= (structuralCounts.get(key) || 0)) mergedUnits.push(unit);
   }
 
-  const faction = structural.faction && structural.faction !== "Non spécifiée"
-    ? structural.faction
-    : legacy.faction;
+  // Both ALN parsers infer faction labels from unit cards. The unit-level
+  // factionKeywords arrays above are authoritative; neither parser supplies
+  // a distinct roster-wide faction field that is safe as a default.
   return {
     ...legacy,
     ...structural,
-    faction: faction || "Non spécifiée",
+    faction: "Non spécifiée",
     points: Number(structural.points) > 0 ? structural.points : Number(legacy.points) || 0,
     units: mergedUnits,
     warnings: [...new Set([...(legacy.warnings || []), ...(structural.warnings || [])])]

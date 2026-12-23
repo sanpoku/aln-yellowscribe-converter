@@ -51,16 +51,13 @@ function determineDefaultFaction(data, config, dependencies) {
   }
 
   const direct = dependencies.resolveFactionKeyword(data.faction);
+  const chapterContext = inferChapterRosterContext(data,dependencies);
+
   if (direct?.id === "unaligned-forces") {
-    return {
-      faction: direct,
-      ...inferChapterRosterContext(data,dependencies),
-      forced: false
-    };
+    return { faction: direct, ...chapterContext, forced: false };
   }
 
   if (direct?.id === "space-marines") {
-    const chapterContext = inferChapterRosterContext(data,dependencies);
     if (chapterContext.chapterFallback) {
       return {
         faction: chapterContext.chapterFallback,
@@ -69,21 +66,18 @@ function determineDefaultFaction(data, config, dependencies) {
       };
     }
     if (chapterContext.chapterCandidates.length > 1) {
-      return {
-        faction: null,
-        ...chapterContext,
-        forced: false
-      };
+      return { faction: null, ...chapterContext, forced: false };
     }
-    return { faction: direct, forced: false };
+    return { faction: direct, ...chapterContext, forced: false };
   }
 
-  // A concrete faction heading is a safe default for ALN unit cards that
-  // omit their faction keywords. Broad labels such as "Imperium" or "Chaos"
-  // are not: a majority of tagged units must never decide the catalogue for
-  // an untagged allied unit in a mixed list.
+  // Structural ALN parsing does not provide a trustworthy roster-wide
+  // faction. When it returns "Non spécifiée", per-unit faction keywords and
+  // the unique chapter context above determine routing. Broad Imperium/Chaos
+  // headings are never inferred from the majority of tagged units.
   return {
     faction: direct && direct.id !== "unaligned-forces" ? direct : null,
+    ...chapterContext,
     forced: false
   };
 }

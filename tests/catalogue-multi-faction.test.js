@@ -463,3 +463,27 @@ test("multiple chapter identities do not send generic Astartes units to the shar
     issue.unit === "Generic unit"
   ),true);
 });
+
+
+test("generic Astartes cards inherit a unique chapter when the roster faction is unspecified", async () => {
+  const data = {
+    title: "Dark Angels roster",
+    faction: "Non spécifiée",
+    units: [
+      { name: "Deathwing Knights", factionKeywords: ["Dark Angels","Adeptus Astartes"] },
+      { name: "Intercessors", factionKeywords: ["Adeptus Astartes"] }
+    ]
+  };
+  const result = await resolveAlnMultiFactionCatalogueUnits(data,{},{
+    loadFactionCataloguePack: async name => fakePack({
+      id: "dark-angels",
+      name
+    }),
+    resolveAlnCatalogueUnits: fakeResolver
+  });
+
+  assert.equal(result.ready,true);
+  assert.equal(result.groups.length,1);
+  assert.equal(result.groups[0].faction.id,"dark-angels");
+  assert.equal(result.reports[1].routingMethod,"chapter_roster_default");
+});

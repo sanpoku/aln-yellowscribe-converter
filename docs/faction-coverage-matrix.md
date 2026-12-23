@@ -73,6 +73,7 @@ These are shared resolver capabilities, not a declaration that any faction is co
 
 ## ALN faction-label normalization
 
+- The structural ALN parser keeps faction keywords on each unit card and never promotes the first or last card keyword to a roster-wide faction. The merged structural/legacy parser likewise sets the roster-level faction to `Non spécifiée`; the per-unit `factionKeywords` arrays are the authoritative faction evidence.
 The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
 
 - `Asuryani`, `Arlequins`, `Harlequins` and `Ynnari` select the Aeldari catalogue.

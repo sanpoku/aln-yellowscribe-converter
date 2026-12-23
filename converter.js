@@ -59,7 +59,6 @@ function extractAlnListJson(html) {
   const $ = cheerio.load(html);
   const title = $("h1").first().text().trim() || $("title").text().trim() || "Liste ALN";
   const units = [];
-  let faction = "";
 
   function clean(value) {
     return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -157,7 +156,6 @@ function extractAlnListJson(html) {
     const keywordsText = labelledValue(optionsText, ["Mots-clés", "Mots clés", "Keywords"], ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
     const factionText = labelledValue(optionsText, ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"], ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities", "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
     const enhancementsText = labelledValue(optionsText, ["Optimisations", "Enhancements"], []);
-    if (!faction && factionText) faction = factionText.split(/[,;]/).map(clean).filter(Boolean).pop() || "";
 
     const statsProfiles = [];
     $scope.find(".cont-profil.type-profil-1 table.profil, .type-profil-1 table.profil").each((__, table) => {
@@ -454,17 +452,16 @@ function extractAlnListJson(html) {
     for (let copy = 0; copy < parsedHeading.copies; copy++) units.push({ ...unit, warnings:[...unitWarnings] });
   });
 
-  if (!faction) {
-    const pageText = clean($("body").text());
-    const fallback = pageText.match(/(?:Mots-clés de faction|Mots clés de faction|Faction keywords|É?tiquettes)\s*:\s*([^]+?)(?=Mots-clés|Mots clés|$)/i);
-    if (fallback) faction = clean(fallback[1]).split(/[,;]/).map(clean).filter(Boolean).pop() || "";
-  }
   const warnings = [];
-  if (!faction) warnings.push("Faction non identifiée automatiquement à partir de la page.");
+  if (!units.some(unit => Array.isArray(unit.factionKeywords) && unit.factionKeywords.length)) {
+    warnings.push("Aucun mot-clé de faction n'a été détecté dans les fiches ALN.");
+  }
   if (!units.length) warnings.push("Aucune unité détectée à partir des blocs ALN.");
   return {
     title,
-    faction: faction || "Non spécifiée",
+    // ALN exposes faction identity on each unit card, not as a reliable
+    // roster-wide faction. Keep this field unset for multi-faction routing.
+    faction: "Non spécifiée",
     points: units.reduce((sum, unit) => sum + unit.points, 0),
     units,
     warnings,

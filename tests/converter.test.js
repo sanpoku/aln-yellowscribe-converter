@@ -331,7 +331,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
     </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.title, "Test ALN list");
-  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length, 2);
   assert.equal(parsed.units[0].name, "Guardian Defenders");
   assert.equal(parsed.units[0].models, 11);
@@ -476,7 +476,7 @@ test("live-shaped ALN Aeldari roster parses all seven units, 805 points and 31 m
   }).join("");
   const parsed = extractAlnListJson('<html><head><title>Aeldari : Aldari aln par Amalia</title></head><body>' + cardsHtml + '</body></html>');
 
-  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length, 7);
   assert.equal(parsed.points, 805);
   assert.equal(parsed.units.reduce((sum, item) => sum + item.models, 0), 31);
@@ -529,7 +529,7 @@ test("ALN parser preserves French leader marker, untabbed model equipment and en
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction, "Drukhari");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length, 2);
   assert.equal(parsed.units[0].modelEquipment[0].modelName, "Hekatrix");
   assert.equal(parsed.units[0].modelEquipment[0].equipment, "Pistolet disloqueur, Arme énergétique");
@@ -579,7 +579,7 @@ test("Death Guard ALN headings preserve Warlord, [2X] duplicates, Plague Champio
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction, "Death Guard");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length, 5);
   assert.equal(parsed.points, 555);
   assert.equal(parsed.units[0].name, "Seigneur de la Virulence");
@@ -1240,7 +1240,7 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"Death Guard");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,2);
   assert.equal(parsed.units[0].name,"Seigneur de la Virulence");
   assert.equal(parsed.units[0].isWarlord,true);
@@ -1690,7 +1690,7 @@ test("real-shaped Aeldari platform card preserves the 10+1 model split and platf
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"Asuryani");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,1);
   const unit = parsed.units[0];
   assert.equal(unit.name,"Gardiens de Choc");
@@ -1738,7 +1738,7 @@ test("real-shaped T'au Broadside card splits named Shas'ui and Shas'vre equipmen
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"T'au Empire");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,1);
   const unit = parsed.units[0];
   assert.equal(unit.name,"Exo-armures Broadside");
@@ -1789,7 +1789,7 @@ test("ALN parser counts repeated same-name model instances in mixed Votann squad
       </td></tr></table>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"Ligues de Votann");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,1);
   const unit = parsed.units[0];
   assert.equal(unit.models,5);
@@ -1882,7 +1882,7 @@ test("current-shaped Aeldari cards preserve the named Corsair Felarch and attach
       </div>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"Asuryani");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,2);
   assert.equal(parsed.points,215);
   assert.equal(parsed.units[0].modelCompositionKnown,true);
@@ -1926,7 +1926,7 @@ test("current-shaped T'au Broadside cards normalize typographic apostrophes in n
       </div>
     </body></html>`;
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction,"T'au Empire");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length,1);
   assert.equal(parsed.units[0].modelCompositionKnown,true);
   assert.deepEqual(parsed.units[0].modelBreakdown.map(model=>[model.name,model.count]),[
@@ -1959,7 +1959,7 @@ test("ALN structural parser recognizes legacy faction labels and stops before at
     </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.units.length,1);
-  assert.equal(parsed.faction,"Asuryani Felarque Neantari");
+  assert.equal(parsed.faction, "Non spécifiée");
   assert.deepEqual(parsed.units[0].factionKeywords,["Asuryani Felarque Neantari"]);
   assert.deepEqual(parsed.units[0].equipmentItems,[
     {name:"Pistolet shuriken",count:7},
