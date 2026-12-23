@@ -1195,6 +1195,288 @@ test("ALN Chaos Rhino additional combi-bolter preserves the two-weapon catalogue
 });
 
 
+test("Deathshroud ALN loadout resolves the Champion's double gauntlet and the squad's two standard models", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const models = [
+    {
+      name:"Deathshroud Champion",
+      entryId:"unit::champion",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:[
+        { field:"selections", scope:"parent", type:"min", value:3 },
+        { field:"selections", scope:"parent", type:"max", value:6 }
+      ],
+      directOptions:[],
+      selectionGroups:[
+        {
+          name:"Wargear 1",
+          entryGroupId:"champion::wargear-1",
+          constraints:minMax,
+          options:[{
+            name:"Icon of Despair (Aura)",
+            entryId:"champion::icon",
+            entryGroupId:"champion::wargear-1",
+            parentOptionId:"champion::icon-parent",
+            linkConstraints:minMax
+          }]
+        },
+        {
+          name:"Wargear 2",
+          entryGroupId:"champion::wargear-2",
+          constraints:minMax,
+          options:[
+            {
+              name:"Manreaper",
+              entryId:"champion::manreaper-single",
+              entryGroupId:"champion::wargear-2",
+              parentOptionId:"champion::single-parent",
+              linkConstraints:minMax
+            },
+            {
+              name:"Plaguespurt gauntlet",
+              entryId:"champion::gauntlet-single",
+              entryGroupId:"champion::wargear-2",
+              parentOptionId:"champion::single-parent",
+              linkConstraints:minMax
+            },
+            {
+              name:"Manreaper",
+              entryId:"champion::manreaper-double",
+              entryGroupId:"champion::wargear-2",
+              parentOptionId:"champion::double-parent",
+              linkConstraints:minMax
+            },
+            {
+              name:"Plaguespurt gauntlet",
+              entryId:"champion::gauntlet-double",
+              entryGroupId:"champion::wargear-2",
+              parentOptionId:"champion::double-parent",
+              linkConstraints:[
+                { field:"selections", scope:"parent", type:"min", value:2 },
+                { field:"selections", scope:"parent", type:"max", value:2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      name:"Deathshroud Terminator",
+      entryId:"unit::terminator",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:[
+        { field:"selections", scope:"parent", type:"min", value:3 },
+        { field:"selections", scope:"parent", type:"max", value:6 }
+      ],
+      directOptions:[],
+      selectionGroups:[{
+        name:"Wargear 3",
+        entryGroupId:"terminator::wargear-3",
+        constraints:minMax,
+        options:[
+          {
+            name:"Manreaper",
+            entryId:"terminator::manreaper",
+            entryGroupId:"terminator::wargear-3",
+            parentOptionId:"terminator::loadout",
+            linkConstraints:minMax
+          },
+          {
+            name:"Plaguespurt gauntlet",
+            entryId:"terminator::gauntlet",
+            entryGroupId:"terminator::wargear-3",
+            parentOptionId:"terminator::loadout",
+            linkConstraints:minMax
+          }
+        ]
+      }]
+    }
+  ];
+  const loadout = resolveAlnModelLoadout(models,{
+    name:"Terminators du Linceul",
+    models:3,
+    modelBreakdown:[
+      { name:"Champion du Linceul", count:1 },
+      { name:"Terminators du Linceul", count:2 }
+    ],
+    equipmentItems:[
+      { name:"Gantelet Gicle-peste", count:2 },
+      { name:"Faucheuse d'Hommes", count:2 }
+    ],
+    modelEquipment:[{
+      modelName:"Champion du Linceul",
+      items:[
+        { name:"Gantelet Gicle-peste", count:1 },
+        { name:"Gantelet Gicle-peste supplémentaire", count:1 },
+        { name:"Faucheuse d'Hommes", count:1 },
+        { name:"Icône du Désespoir (Aura)", count:1 }
+      ]
+    }]
+  },{
+    modelAliases:{
+      "Champion du Linceul":"Deathshroud Champion",
+      "Terminators du Linceul":"Deathshroud Terminator"
+    },
+    equipmentAliases:{
+      "Gantelet Gicle-peste":"Plaguespurt gauntlet",
+      "Gantelet Gicle-peste supplémentaire":"Plaguespurt gauntlet",
+      "Faucheuse d'Hommes":"Manreaper",
+      "Icône du Désespoir (Aura)":"Icon of Despair (Aura)"
+    }
+  });
+
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models.map(record=>[record.model.name,record.number]),[
+    ["Deathshroud Champion",1],
+    ["Deathshroud Terminator",2]
+  ]);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{
+    "champion::manreaper-double":1,
+    "champion::gauntlet-double":2,
+    "champion::icon":1
+  });
+  assert.deepEqual(loadout.models[1].selectedOptionCounts,{
+    "terminator::manreaper":2,
+    "terminator::gauntlet":2
+  });
+});
+
+
+test("Blightlord ALN squad totals resolve a unique partition of composite Wargear 3 parents", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const modelGroupConstraints = [
+    { field:"selections", scope:"parent", type:"min", value:3 },
+    { field:"selections", scope:"parent", type:"max", value:10 }
+  ];
+  const champion = {
+    name:"Blightlord Champion",
+    entryId:"unit::champion",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:modelGroupConstraints,
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"champion::wargear-1",
+        constraints:minMax,
+        options:[{
+          name:"Bubotic blade",
+          entryId:"champion::blade",
+          entryGroupId:"champion::wargear-1",
+          parentOptionId:"champion::blade-parent",
+          linkConstraints:minMax
+        }]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"champion::wargear-2",
+        constraints:minMax,
+        options:[{
+          name:"Combi-bolter",
+          entryId:"champion::combi-bolter",
+          entryGroupId:"champion::wargear-2",
+          parentOptionId:"champion::combi-parent",
+          linkConstraints:minMax
+        }]
+      }
+    ]
+  };
+  const wargear3 = [
+    ["Blight launcher","Bubotic blade","launcher-blade"],
+    ["Bubotic blade","Combi-bolter","blade-combi"],
+    ["Bubotic blade","Combi-weapon","blade-combi-weapon"],
+    ["Bubotic blade","Plague spewer","blade-spewer"],
+    ["Bubotic blade","Reaper autocannon","blade-reaper"],
+    ["Close combat weapon","Plague spewer","ccw-spewer"],
+    ["Flail of corruption",null,"flail"]
+  ];
+  const standard = {
+    name:"Blightlord Terminator",
+    entryId:"unit::terminator",
+    entryGroupId:"unit::models",
+    entryGroupConstraints:modelGroupConstraints,
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 3",
+      entryGroupId:"terminator::wargear-3",
+      constraints:minMax,
+      options:wargear3.flatMap(([first,second,parent]) => {
+        const entries = [first,second].filter(Boolean);
+        return entries.map((name,index)=>({
+          name,
+          entryId:"terminator::"+parent+"::"+index,
+          entryGroupId:"terminator::wargear-3",
+          parentOptionId:"terminator::"+parent,
+          linkConstraints:minMax
+        }));
+      })
+    }]
+  };
+  const loadout = resolveAlnModelLoadout([champion,standard],{
+    name:"Terminators Rouillarques",
+    models:5,
+    modelBreakdown:[
+      { name:"Champion Rouillarque", count:1 },
+      { name:"Terminators Rouillarques", count:4 }
+    ],
+    equipmentItems:[
+      { name:"Combi-Bolter de la Peste", count:2 },
+      { name:"Autocanon Reaper", count:1 },
+      { name:"Gerbe-peste", count:1 },
+      { name:"Lame bubonique", count:4 }
+    ],
+    modelEquipment:[{
+      modelName:"Champion Rouillarque",
+      items:[
+        { name:"Combi-Bolter de la Peste", count:1 },
+        { name:"Lame bubonique", count:1 }
+      ]
+    }]
+  },{
+    modelAliases:{
+      "Champion Rouillarque":"Blightlord Champion",
+      "Terminators Rouillarques":"Blightlord Terminator"
+    },
+    equipmentAliases:{
+      "Combi-Bolter de la Peste":"Combi-bolter",
+      "Autocanon Reaper":"Reaper autocannon",
+      "Gerbe-peste":"Plague spewer",
+      "Lame bubonique":"Bubotic blade"
+    }
+  });
+
+  assert.equal(loadout.ready,true);
+  assert.deepEqual(loadout.models.map(record=>[record.model.name,record.number]),[
+    ["Blightlord Champion",1],
+    ["Blightlord Terminator",2],
+    ["Blightlord Terminator",1],
+    ["Blightlord Terminator",1]
+  ]);
+  assert.deepEqual(loadout.models.slice(1).map(record=>record.selectedOptionCounts),[
+    {
+      "terminator::blade-combi::0":2,
+      "terminator::blade-combi::1":2
+    },
+    {
+      "terminator::blade-spewer::0":1,
+      "terminator::blade-spewer::1":1
+    },
+    {
+      "terminator::blade-reaper::0":1,
+      "terminator::blade-reaper::1":1
+    }
+  ]);
+});
+
+
 test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
