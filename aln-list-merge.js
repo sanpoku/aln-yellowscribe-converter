@@ -51,9 +51,7 @@ function normalizeLegacyAlnList(parsed) {
       }),
       modelEquipment: [],
       enhancements: Array.isArray(unit.enhancements) ? unit.enhancements : [],
-      factionKeywords: unit.factionKeywords?.length
-        ? unit.factionKeywords
-        : (parsed.faction && parsed.faction !== "Non spécifiée" ? [parsed.faction] : []),
+      factionKeywords: Array.isArray(unit.factionKeywords) ? unit.factionKeywords : [],
       warnings: Array.isArray(unit.warnings) ? unit.warnings : []
     };
   });
