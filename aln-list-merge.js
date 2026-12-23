@@ -18,6 +18,19 @@ function parseEquipmentItem(value) {
   return { name: text, count: 1 };
 }
 
+function isReliableModelComposition(unit) {
+  const models = Math.max(1, Number(unit?.models) || 1);
+  const rows = Array.isArray(unit?.modelBreakdown) ? unit.modelBreakdown : [];
+  if (models === 1) return rows.length === 1 && Number(rows[0].count || 1) === 1;
+  if (!rows.length) return false;
+  const total = rows.reduce((sum, row) => sum + Math.max(0, Number(row.count) || 0), 0);
+  if (total !== models || rows.some(row => !row.name || !(Number(row.count) > 0))) return false;
+  const allHaveStats = rows.every(row => row.stats && Object.keys(row.stats).length > 0);
+  if (allHaveStats) return true;
+  const uniqueNames = new Set(rows.map(row => normalizeCatalogueName(row.name)));
+  return rows.length > 1 && uniqueNames.size === rows.length;
+}
+
 function normalizeLegacyAlnList(parsed) {
   const units = (parsed.units || []).map(unit => {
     const modelCount = Math.max(1, Number(unit.models) || 1);
@@ -31,7 +44,7 @@ function normalizeLegacyAlnList(parsed) {
       models: modelCount,
       modelCounts: [modelCount],
       modelBreakdown,
-      modelCompositionKnown: modelBreakdown.length > 0,
+      modelCompositionKnown: isReliableModelComposition({ models: modelCount, modelBreakdown }),
       equipmentItems: (unit.equipment || []).flatMap(item => {
         const parsedItem = parseEquipmentItem(item);
         return parsedItem ? [parsedItem] : [];
@@ -69,7 +82,7 @@ function mergeAlnParserResults(structural, legacy) {
       const hasBreakdown = Array.isArray(unit.modelBreakdown) && unit.modelBreakdown.length > 0;
       return {
         ...unit,
-        modelCompositionKnown: hasBreakdown || models === 1
+        modelCompositionKnown: isReliableModelComposition({ models, modelBreakdown: unit.modelBreakdown })
       };
     }
 
@@ -97,7 +110,7 @@ function mergeAlnParserResults(structural, legacy) {
       modelEquipment: Array.isArray(unit.modelEquipment) && unit.modelEquipment.length
         ? unit.modelEquipment
         : fallback.modelEquipment || [],
-      modelCompositionKnown: modelBreakdown.length > 0 || models === 1,
+      modelCompositionKnown: isReliableModelComposition({ models, modelBreakdown }),
       enhancements: Array.isArray(unit.enhancements) && unit.enhancements.length
         ? unit.enhancements
         : fallback.enhancements || [],
@@ -134,6 +147,7 @@ function mergeAlnParserResults(structural, legacy) {
 
 module.exports = {
   parseEquipmentItem,
+  isReliableModelComposition,
   normalizeLegacyAlnList,
   mergeAlnParserResults
 };
