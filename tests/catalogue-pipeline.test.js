@@ -77,7 +77,11 @@ test("generic ALN pipeline supports explicit unit-name aliases", () => {
 
 test("generic ALN pipeline blocks unknown units instead of inventing catalogue IDs", () => {
   const result = resolveAlnCatalogueUnits(
-    { units: [makeUnit({ name: "Unknown Unit", sourceName: "Unknown Unit" })] },
+    { units: [makeUnit({
+      name: "Unknown Unit",
+      sourceName: "Unknown Unit",
+      modelBreakdown: [{ name: "Unknown Unit", count: 1, stats: null }]
+    })] },
     makePack()
   );
   assert.equal(result.ready, false);

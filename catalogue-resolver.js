@@ -1220,7 +1220,7 @@ function unitProfileMatches(stats, profiles = []) {
 
 
 function modelRowMatchesCatalogueModel(row, model) {
-  if (!row || !model) return false;
+  if (!row || !model) return null;
   const rowName = normalizeCatalogueName(row.name);
   const modelName = normalizeCatalogueName(model.name);
   const exactNameMatch = Boolean(rowName && modelName && rowName === modelName);
@@ -1235,12 +1235,11 @@ function modelRowMatchesCatalogueModel(row, model) {
     return unitProfileMatches(row.stats,model.profiles);
   }
 
-  // Some valid model entries have no direct Unit profile in the source
-  // catalogue. In that case, accept only an exact normalized ALN model label.
-  // Similar or translated labels still require a unique stat/weapon match.
+  // Exact normalized model names can identify catalogue entries with no
+  // direct Unit profile. Non-matching names are not a negative result: the
+  // candidate may still be identified by every ALN weapon profile below.
   if (exactNameMatch) return true;
-
-  return Boolean(hasAlnStats && unitProfileMatches(row.stats,model.profiles));
+  return null;
 }
 function targetForCatalogueLink(rootCatalogue, catalogues, link, entryIndex = null) {
   return findCatalogueEntry(catalogues, link.targetId, entryIndex) ||
@@ -1383,16 +1382,29 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     if (!target) continue;
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
-    const rowMatches = rows.map(row =>
-      models.filter(model => modelRowMatchesCatalogueModel(row,model))
+    const rowResults = rows.map(row =>
+      models.map(model => modelRowMatchesCatalogueModel(row,model))
     );
-    if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length !== 1)) continue;
+    // A row contradicted by every available Unit profile rejects this unit.
+    // More than one exact/profile match is ambiguous. If no model can be
+    // identified from a row (all results are null), defer that row to the
+    // ALN weapon profiles rather than rejecting a legitimate translated name.
+    if (rowResults.some(results =>
+      results.length > 0 && results.every(result => result === false)
+    )) continue;
+    if (rowResults.some(results =>
+      results.filter(result => result === true).length > 1
+    )) continue;
+    const rowsRequireWeaponEvidence = rowResults.some(results =>
+      !results.includes(true)
+    );
 
     const weaponProfiles = collectModelWeaponProfiles(models);
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    if (!rows.length && (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
+    if ((rowsRequireWeaponEvidence || !rows.length) &&
+        (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
     candidates.push({
       link,
       target,
