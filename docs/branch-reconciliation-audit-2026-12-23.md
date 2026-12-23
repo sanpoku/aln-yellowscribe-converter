@@ -441,3 +441,11 @@ The resolver now compares overlapping stat characteristics by normalized key and
 
 This is a source-level correction and additional assertions inside an existing test declaration. No automated test was executed.
 
+## Variable linked quantities are no longer treated as one default child per parent
+
+A consistency audit compared the two composite-resolution paths. The multi-model composite solver already refuses to infer a child-per-parent quantity when a link has non-exact min/max constraints. The per-model group validator, however, fell back to `option.number` (usually 1) for the same variable link. A selected item count could therefore be converted into a guessed number of parent selections. Catalogue defaults could be affected by the same fallback.
+
+The resolver now uses one shared helper for both paths. A linked amount is considered exact only when every applicable parent-selection min and max constraint agrees on one value; contradictory duplicate constraints, a one-sided range or a variable range return unknown. Selected variable-quantity links now produce a blocking equipment-constraint warning. A default option with an unknowable linked amount is not silently assigned a guessed count and the required group remains blocked.
+
+The existing quantity regression now includes both a selected option with a 1-to-2 linked quantity and a required default with the same variable range; both are expected to remain unready. No automated test was executed.
+
