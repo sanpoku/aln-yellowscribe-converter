@@ -59,3 +59,12 @@ test("roster-wide faction keywords override a single allied-unit faction label",
   ]);
   assert.equal(faction.id, "astra-militarum");
 });
+
+
+test("an explicit faction override wins when ALN roster keywords are ambiguous", () => {
+  const faction = resolveFactionCatalogue("Agents of the Imperium", [
+    { factionKeywords: ["Imperium", "Astra Militarum"] },
+    { factionKeywords: ["Imperium", "Agents of the Imperium"] }
+  ], { force: true });
+  assert.equal(faction.id, "agents-of-the-imperium");
+});
