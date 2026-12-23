@@ -8,7 +8,7 @@ The pinned 40kdc-data 11th-edition BattleScribe archive exposes 37 root catalogu
 - 2 Titanicus auxiliary roots.
 - 1 Unaligned Forces root.
 
-The root catalogue registry is implemented in `catalogue-source.js`. This matrix deliberately distinguishes catalogue availability from completed ALN conversion support. Space Marine chapters are treated as a related catalogue family: chapter lists use their chapter root and the shared Space Marines root, while generic Space Marines lists can resolve chapter-specific entries without exposing unrelated faction roots as top-level choices. A row is not complete merely because its XML catalogue can be downloaded.
+The root catalogue registry is implemented in `catalogue-source.js`. This matrix deliberately distinguishes catalogue availability from completed ALN conversion support. Space Marine chapters are treated as a related catalogue family: chapter lists keep their chapter root and resolve common units through the chapter catalogue's `importRootEntries` link to the shared Space Marines catalogue. Chapter-specific lists are selected from ALN faction keywords rather than borrowing another chapter's root paths. A row is not complete merely because its XML catalogue can be downloaded.
 
 ## Faction and catalogue inventory
 
