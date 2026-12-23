@@ -3,34 +3,93 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
-test("Necron ALN roster parses attached Meneur and Appui roles", () => {
+function loadNecronList() {
   const html = fs.readFileSync(
     path.join(__dirname, "fixtures", "aln-necrons-2026-v11.html"),
     "utf8"
   );
-  const parsed = extractAlnListJson(html);
-  console.log("NECRON_PARSER_DISCOVERY", JSON.stringify({
-    faction: parsed.faction,
-    title: parsed.title,
-    points: parsed.points,
-    models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
-    units: parsed.units.map(unit => ({
-      name: unit.name,
-      sourceName: unit.sourceName,
-      points: unit.points,
-      models: unit.models,
-      roleLabel: unit.roleLabel,
-      isLeader: unit.isLeader,
-      isSupport: unit.isSupport,
-      modelBreakdown: unit.modelBreakdown,
-      equipmentItems: unit.equipmentItems,
-      weapons: unit.weapons.map(weapon => weapon.name),
-      warnings: unit.warnings
-    }))
-  }));
+  return extractAlnListJson(html);
+}
+
+function loadNecronPack() {
+  const directory = path.join(__dirname, "fixtures", "necrons-11e");
+  return parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(directory, "Necrons.cat"), "utf8"),
+    gameSystemXml: fs.readFileSync(path.join(directory, "Warhammer 40,000.gst"), "utf8")
+  });
+}
+
+function equipmentNames(report) {
+  return report.models.flatMap(model => model.equipment.map(item => item.name));
+}
+
+function modelCounts(report) {
+  return report.models.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0]));
+}
+
+test("Necron ALN roster parses attached Meneur and Appui roles", () => {
+  const parsed = loadNecronList();
   assert.equal(parsed.faction, "Necrons");
   assert.equal(parsed.units.length, 18);
-  assert.ok(parsed.units.some(unit => unit.roleLabel === "Appui" && unit.isSupport));
-  assert.ok(parsed.units.some(unit => unit.roleLabel === "Meneur" && unit.isLeader));
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 54);
+  assert.equal(parsed.units.filter(unit => unit.isLeader).length, 4);
+  assert.equal(parsed.units.filter(unit => unit.isSupport).length, 1);
+  assert.ok(parsed.units.some(unit => unit.name === "Plasmancien" && unit.roleLabel === "Appui"));
+});
+
+test("Necron ALN roster resolves against the pinned 11th-edition catalogue, including Plasmacytes", () => {
+  const parsed = loadNecronList();
+  const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
+
+  assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 18);
+
+  const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
+  assert.deepEqual(modelCounts(ophydians), [
+    ["Ophydian Destroyer", 3],
+    ["Plasmacyte", 1]
+  ]);
+  assert.ok(equipmentNames(ophydians).includes("Ophydian hyperphase weapons"));
+
+  const skorpekhReports = resolution.reports.filter(report => report.catalogueUnitName === "Skorpekh Destroyers");
+  assert.equal(skorpekhReports.length, 2);
+  assert.deepEqual(
+    skorpekhReports.map(report => modelCounts(report)).sort((a,b) => a[0][1] - b[0][1]),
+    [
+      [["Plasmacyte", 1], ["Skorpekh Destroyer", 3]],
+      [["Plasmacyte", 2], ["Skorpekh Destroyer", 6]]
+    ]
+  );
+  assert.ok(skorpekhReports.every(report => equipmentNames(report).includes("Skorpekh hyperphase weapons")));
+
+  const imotekh = resolution.reports.find(report => report.catalogueUnitName === "Imotekh the Stormlord");
+  assert.ok(equipmentNames(imotekh).includes("Gauntlet of Fire"));
+  assert.ok(equipmentNames(imotekh).includes("Staff of the Destroyer"));
+
+  const nekrosor = resolution.reports.find(report => report.catalogueUnitName === "Nekrosor Ammentar");
+  assert.deepEqual(equipmentNames(nekrosor).sort(), [
+    "Blade tail and whip coils",
+    "Enmitic disintegrators",
+    "Nullstone Field Generator (Aura)",
+    "Unmaker Gauntlet"
+  ].sort());
+
+  const lychguard = resolution.reports.find(report => report.catalogueUnitName === "Lychguard");
+  assert.ok(equipmentNames(lychguard).includes("Hyperphase sword"));
+  assert.ok(equipmentNames(lychguard).includes("Dispersion Shield"));
+
+  const reanimator = resolution.reports.find(report => report.catalogueUnitName === "Canoptek Reanimator");
+  assert.ok(equipmentNames(reanimator).includes("Atomiser beam"));
+  assert.ok(equipmentNames(reanimator).includes("Reanimator's claws"));
+
+  const totalResolvedModels = resolution.reports.reduce(
+    (sum, report) => sum + report.models.reduce((unitSum, model) => unitSum + model.count, 0),
+    0
+  );
+  assert.equal(totalResolvedModels, 58);
 });
