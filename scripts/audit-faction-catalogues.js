@@ -48,8 +48,12 @@ async function auditFaction(faction) {
     linksWithoutModelEntries: []
   };
 
+  const availableCatalogueIds = new Set([
+    root.id,
+    ...imported.pack.catalogues.map(catalogue => catalogue.id)
+  ]);
   for (const catalogueLink of root.catalogueLinks || []) {
-    if (!imported.pack.catalogues.some(catalogue => catalogue.id === catalogueLink.targetId)) {
+    if (!availableCatalogueIds.has(catalogueLink.targetId)) {
       report.unresolvedCatalogueLinks.push({
         name: catalogueLink.name,
         targetId: catalogueLink.targetId || null
