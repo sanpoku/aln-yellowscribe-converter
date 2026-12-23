@@ -962,7 +962,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     });
   }
 
-  function addMatches(targetRecord, matchResult) {
+  function addMatches(targetRecord, matchResult, options = {}) {
     for (const entryId of matchResult.selectedOptionIds) {
       if (!targetRecord.selectedOptionIds.includes(entryId)) targetRecord.selectedOptionIds.push(entryId);
     }
@@ -971,8 +971,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         (targetRecord.selectedOptionCounts[entryId] || 0) + count;
     }
     for (const [entryId,count] of Object.entries(matchResult.selectedOptionConstraintCounts || {})) {
+      const current = targetRecord.selectedOptionConstraintCounts[entryId] || 0;
       targetRecord.selectedOptionConstraintCounts[entryId] =
-        (targetRecord.selectedOptionConstraintCounts[entryId] || 0) + count;
+        options.constraintCountMode === "max"
+          ? Math.max(current,count)
+          : current + count;
     }
   }
 
@@ -995,7 +998,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
     const items = Array.isArray(line.items) ? line.items : [];
     const matched = matchOptions(model,items);
-    addMatches(perModel.get(model.entryId), matched);
+    // Each named model-equipment block describes one physical model
+    // instance. Preserve total copies for export, but do not sum the same
+    // per-model constraint quantity across repeated instances.
+    addMatches(perModel.get(model.entryId), matched, { constraintCountMode:"max" });
     if (matched.unmatched.length) {
       result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
         modelName:model.name,
@@ -1365,10 +1371,6 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         const perModelCount = Number(modelRecord.selectedOptionConstraintCounts[id] ?? 1);
         selectedOptionCounts[id] = perModelCount * count;
         selectedOptionConstraintCounts[id] = perModelCount;
-      }
-      for (const id of selectedOptionIds) {
-        selectedOptionConstraintCounts[id] =
-          modelRecord.selectedOptionConstraintCounts[id] ?? 1;
       }
       return {
         ...modelRecord,
