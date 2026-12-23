@@ -1865,3 +1865,44 @@ test("refuses a library-only catalogue as a standalone force root", () => {
     /library catalogue and cannot be used as a standalone force root/
   );
 });
+
+
+test("multi-faction ROSZ contains one zipped roster XML with separate catalogue-bound forces", async () => {
+  const pack = makePack();
+  const data = extractAlnListJson(makeAlnHtml());
+  const resolution = resolveAlnCatalogueUnits(data,pack);
+  assert.equal(resolution.ready,true);
+
+  const secondPack = {
+    ...pack,
+    rootCatalogue: {
+      ...pack.rootCatalogue,
+      id: "second-root",
+      name: "Second Faction",
+      revision: "2"
+    }
+  };
+  const secondUnit = {
+    ...resolution.resolvedUnits[0],
+    resolvedEntry: {
+      ...resolution.resolvedUnits[0].resolvedEntry,
+      entryId: "second-squad-link::test-squad"
+    }
+  };
+  const archive = await buildResolvedRosterArchive({
+    title: "Mixed faction roster",
+    forces: [
+      { pack, units: resolution.resolvedUnits },
+      { pack: secondPack, units: [secondUnit], forceName: "Second Force" }
+    ]
+  });
+
+  const zip = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(zip.files).filter(item => !item.dir);
+  assert.equal(files.length,1);
+  assert.match(files[0].name,/\.ros$/);
+  const xml = await files[0].async("string");
+  assert.equal((xml.match(/<force /g) || []).length,2);
+  assert.match(xml,/catalogueId="test-root"/);
+  assert.match(xml,/catalogueId="second-root"/);
+});
