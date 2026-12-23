@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check public/app.js && node --check catalogue-pack-archive.js && node --check catalogue-pipeline.js && node --check scripts/audit-faction-catalogues.js && node --test",
+    "test": "node --check server.js && node --check public/app.js && node --check catalogue-pack-archive.js && node --check catalogue-pipeline.js && node --check aln-list-merge.js && node --check scripts/audit-faction-catalogues.js && node --test",
     "audit:factions": "node scripts/audit-faction-catalogues.js"
   },
   "engines": {
