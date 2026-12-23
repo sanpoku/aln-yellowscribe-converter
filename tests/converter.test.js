@@ -2444,6 +2444,56 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   });
   assert.equal(defaultLoadout.ready,true,JSON.stringify(defaultLoadout.warnings,null,2));
   assert.equal(defaultLoadout.models[0].selectedOptionCounts["unit::wraithlord-default::none"],2);
+
+  const variableLinkModel = [{
+    name:"Flexible Gear Model",
+    entryId:"unit::flexible-gear",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear",
+      defaultSelectionEntryId:"flexible-choice",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[{
+        name:"Flexible option",
+        entryId:"unit::flexible-gear::flexible-option",
+        parentOptionId:"flexible-choice",
+        number:1,
+        linkConstraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:2}
+        ]
+      }],
+      selectionGroups:[]
+    }]
+  }];
+  const variableSelected = resolveAlnModelLoadout(variableLinkModel,{
+    name:"Flexible Gear Model",
+    models:1,
+    modelBreakdown:[{name:"Flexible Gear Model",count:1}],
+    equipmentItems:[{name:"Flexible option",count:2}],
+    modelEquipment:[]
+  });
+  assert.equal(variableSelected.ready,false);
+  assert.ok(variableSelected.warnings.some(warning =>
+    warning.includes("equipment constraint quantity") &&
+    warning.includes("cannot be distributed")
+  ));
+
+  const variableDefault = resolveAlnModelLoadout(variableLinkModel,{
+    name:"Flexible Gear Model",
+    models:1,
+    modelBreakdown:[{name:"Flexible Gear Model",count:1}],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(variableDefault.ready,false);
+  assert.ok(variableDefault.warnings.some(warning =>
+    warning.includes("default Flexible option") &&
+    warning.includes("cannot be inferred safely")
+  ));
 });
 
 
