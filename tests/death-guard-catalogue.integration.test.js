@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
 
 function loadList() {
   const html = fs.readFileSync(
@@ -117,7 +118,8 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
     "utf8"
   );
   const parsed = extractAlnListJson(html);
-  assert.equal(parsed.faction, "Aeldari");
+  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(resolveFactionCatalogue(parsed.faction).id, "aeldari");
   assert.equal(parsed.units.length, 17);
 
   const directory = path.join(__dirname, "fixtures", "aeldari-11e");
