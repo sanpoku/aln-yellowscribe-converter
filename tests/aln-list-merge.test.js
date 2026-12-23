@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   parseEquipmentItem,
+  isReliableModelComposition,
   normalizeLegacyAlnList,
   mergeAlnParserResults
 } = require("../aln-list-merge");
@@ -129,4 +130,19 @@ test("legacy parser can restore a unit omitted by the structural parser", () => 
   const merged = mergeAlnParserResults(structural, legacy);
   assert.equal(merged.units.length, 1);
   assert.equal(merged.units[0].name, "Immortals");
+});
+
+
+test("model composition without stats is accepted only when ALN names every distinct model type", () => {
+  assert.equal(isReliableModelComposition({
+    models: 5,
+    modelBreakdown: [
+      { name: "Plague Marine Champion", count: 1, stats: null },
+      { name: "Plague Marine", count: 4, stats: null }
+    ]
+  }), true);
+  assert.equal(isReliableModelComposition({
+    models: 5,
+    modelBreakdown: [{ name: "Plague Marines", count: 5, stats: null }]
+  }), false);
 });
