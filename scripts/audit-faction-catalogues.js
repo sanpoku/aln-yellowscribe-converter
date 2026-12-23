@@ -41,6 +41,8 @@ async function auditFaction(faction) {
     importedRootCatalogueLinks: (root.catalogueLinks || []).filter(link => link.importRootEntries).length,
     catalogueDependencies: imported.pack.catalogues.length + 1,
     unresolvedCatalogueLinks: [],
+    unresolvedEntryLinks: [],
+    unresolvedCategoryLinks: [],
     resolvedTargets: 0,
     unresolvedTargets: [],
     modelEntries: 0,
@@ -66,6 +68,54 @@ async function auditFaction(faction) {
         });
       }
     }
+  }
+
+  // Inspect every nested entry link and category reference in every root and
+  // library catalogue. The top-level unit scan alone cannot detect missing
+  // targets buried inside a model's wargear groups.
+  const allCatalogues = [root, ...imported.pack.catalogues];
+  const availableCategoryIds = new Set(
+    (imported.pack.gameSystem.categoryEntries || []).map(entry => entry.id).filter(Boolean)
+  );
+  const visitedNodes = new Set();
+  const entryCollectionKeys = [
+    "selectionEntries",
+    "sharedSelectionEntries",
+    "selectionEntryGroups",
+    "sharedSelectionEntryGroups"
+  ];
+  function auditNestedNode(node, sourceCatalogue, pathParts = []) {
+    if (!node || typeof node !== "object" || visitedNodes.has(node)) return;
+    visitedNodes.add(node);
+    const nodeName = node.name || node.id || "(unnamed)";
+    for (const entryLink of node.entryLinks || []) {
+      if (!entryLink.targetId || !findCatalogueEntry(allCatalogues, entryLink.targetId)) {
+        report.unresolvedEntryLinks.push({
+          sourceCatalogue: sourceCatalogue.name,
+          parent: [...pathParts, nodeName].join(" / "),
+          name: entryLink.name,
+          targetId: entryLink.targetId || null
+        });
+      }
+    }
+    for (const categoryLink of node.categoryLinks || []) {
+      if (!categoryLink.targetId || !availableCategoryIds.has(categoryLink.targetId)) {
+        report.unresolvedCategoryLinks.push({
+          sourceCatalogue: sourceCatalogue.name,
+          parent: [...pathParts, nodeName].join(" / "),
+          name: categoryLink.name,
+          targetId: categoryLink.targetId || null
+        });
+      }
+    }
+    for (const key of entryCollectionKeys) {
+      for (const child of node[key] || []) {
+        auditNestedNode(child, sourceCatalogue, [...pathParts, nodeName]);
+      }
+    }
+  }
+  for (const sourceCatalogue of allCatalogues) {
+    auditNestedNode(sourceCatalogue, sourceCatalogue);
   }
 
   for (const link of links) {
@@ -124,6 +174,8 @@ async function main() {
     totalResolvedTargets: reports.reduce((sum, item) => sum + item.resolvedTargets, 0),
     unresolvedTargets: reports.reduce((sum, item) => sum + item.unresolvedTargets.length, 0),
     unresolvedCatalogueLinks: reports.reduce((sum, item) => sum + item.unresolvedCatalogueLinks.length, 0),
+    unresolvedEntryLinks: reports.reduce((sum, item) => sum + item.unresolvedEntryLinks.length, 0),
+    unresolvedCategoryLinks: reports.reduce((sum, item) => sum + item.unresolvedCategoryLinks.length, 0),
     linksWithoutModelEntries: reports.reduce((sum, item) => sum + item.linksWithoutModelEntries.length, 0),
     modelsWithoutUnitProfiles: reports.reduce((sum, item) => sum + item.modelsWithoutUnitProfiles, 0),
     modelsWithoutUnitProfileEntries: reports.flatMap(item => item.modelsWithoutUnitProfileEntries.map(model => ({
@@ -135,6 +187,8 @@ async function main() {
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
   if (summary.unresolvedTargets > 0 ||
       summary.unresolvedCatalogueLinks > 0 ||
+      summary.unresolvedEntryLinks > 0 ||
+      summary.unresolvedCategoryLinks > 0 ||
       summary.linksWithoutModelEntries > 0) {
     process.exitCode = 1;
   }
