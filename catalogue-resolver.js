@@ -1233,9 +1233,8 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
 
   const seenTargets = new Set();
   const links = allLinks.filter(record => {
-    const key = String(record.sourceCatalogue?.id || record.sourceCatalogue?.name || "root") +
-      ":" + String(record.link.targetId || record.link.id || "");
-    if (key.endsWith(":") || seenTargets.has(key)) return false;
+    const key = record.link.targetId || record.link.id;
+    if (!key || seenTargets.has(key)) return false;
     seenTargets.add(key);
     return true;
   });
