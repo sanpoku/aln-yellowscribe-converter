@@ -60,5 +60,5 @@ test("legacy-shaped Custodes ALN page parses and resolves against the pinned 11t
   assert.deepEqual(equipmentNames(wardens), ["Castellan axe", "Vexilla"]);
 
   const praetors = resolution.reports.find(report => report.catalogueUnitName === "Vertus Praetors");
-  assert.deepEqual(equipmentNames(praetors), ["Hurricane bolter", "Interceptor lance"]);
+  assert.deepEqual(equipmentNames(praetors), ["Hurricane Bolter", "Interceptor lance"]);
 });
