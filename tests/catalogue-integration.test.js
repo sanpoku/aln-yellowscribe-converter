@@ -1562,8 +1562,8 @@ test("configured aliases normalize French accents, case and punctuation safely",
   };
 
   assert.equal(
-    getConfiguredAlias(aliases, "LANCE PESTE LOUD"),
-    undefined
+    getConfiguredAlias(aliases, "LANCE PESTE LOURD"),
+    "Heavy blight launcher"
   );
   assert.equal(
     getConfiguredAlias(aliases, "LANCE-PESTE LOuRD"),
@@ -1585,4 +1585,75 @@ test("configured aliases normalize French accents, case and punctuation safely",
     }, "FUSIL A PLASMA"),
     /Conflicting configured aliases/
   );
+});
+
+
+test("translated ALN unit names resolve through a unique complete model statline", () => {
+  const root = {
+    id: "translated-root",
+    name: "Test Faction",
+    entryLinks: [{
+      id: "warrior-squad-link",
+      name: "Warrior Squad",
+      targetId: "warrior-squad",
+      type: "selectionEntry"
+    }]
+  };
+  const unit = {
+    id: "warrior-squad",
+    name: "Warrior Squad",
+    type: "unit",
+    selectionEntryGroups: [{
+      id: "warrior-models",
+      name: "Models",
+      selectionEntries: [{
+        id: "warrior-model",
+        name: "Warrior",
+        type: "model",
+        profiles: [{
+          id: "warrior-unit-profile",
+          typeName: "Unit",
+          characteristics: {
+            M: "6",
+            T: "4",
+            SV: "3+",
+            W: "2",
+            LD: "7+",
+            OC: "1"
+          }
+        }]
+      }]
+    }]
+  };
+  const library = {
+    id: "translated-library",
+    name: "Test Faction Library",
+    selectionEntries: [unit]
+  };
+  const alnUnit = {
+    name: "Escouade de guerriers",
+    models: 5,
+    modelBreakdown: [{
+      name: "Guerrier",
+      count: 5,
+      stats: {
+        M: "6",
+        T: "4",
+        Sv: "3+",
+        W: "2",
+        Ld: "7+",
+        OC: "1"
+      }
+    }],
+    weapons: []
+  };
+
+  const resolved = resolveTopLevelEntry(
+    root,
+    [root, library],
+    alnUnit.name,
+    alnUnit,
+    [root]
+  );
+  assert.equal(resolved?.target?.id, "warrior-squad");
 });

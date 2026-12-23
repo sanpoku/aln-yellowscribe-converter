@@ -1515,8 +1515,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
       target,
       entryId: record.direct ? link.id : linkedEntryPath(link, target),
       weaponMatches,
-      weaponCount: weapons.length,
-      hasAmbiguousModelRows
+      weaponCount: weapons.length
     });
   }
 
