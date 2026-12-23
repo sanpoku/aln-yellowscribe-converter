@@ -101,7 +101,7 @@ function resolveFactionKeyword(value) {
 }
 
 function resolveFactionCatalogue(factionName, units = [], options = {}) {
-  const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
+  const direct = resolveFactionKeyword(factionName);
   if (options.force) {
     if (direct) return direct;
     throw new Error(
