@@ -153,3 +153,10 @@ test("catalogue source pins the release archive to the exact reviewed data revis
   assert.equal(source.SOURCE.releaseTag,"bsdata-v1.6.2");
   assert.equal(source.SOURCE.archiveSha256,"2660e3017264075c06aeb41cf7e1ba3e85b74dff8d96df0712df2502f2542e07");
 });
+
+
+test("combined ALN faction keyword strings resolve from their leading faction alias", () => {
+  assert.equal(resolveFactionCatalogue("Asuryani Felarque Neantari", []).id,"aeldari");
+  assert.equal(resolveFactionCatalogue("Eldars Noirs", []).id,"drukhari");
+  assert.equal(resolveFactionCatalogue("Garde de la Mort", []).id,"death-guard");
+});

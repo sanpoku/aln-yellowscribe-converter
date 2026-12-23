@@ -177,12 +177,36 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
   }
   walkGroups(unitEntry?.selectionEntryGroups, rootPath);
 
-  return [...directModels, ...groupedModels];
+  const resolvedModels = [...directModels, ...groupedModels];
+
+  // Some single-model catalogue entries store the only Unit profile on the
+  // parent unit rather than on the child model. Reuse that profile strictly
+  // for one-model compositions; copying a squad-level profile onto several
+  // different model types would create false matches.
+  for (const model of resolvedModels) {
+    model.matchingProfiles = model.profiles || [];
+  }
+  if (resolvedModels.length === 1) {
+    const model = resolvedModels[0];
+    const hasUnitProfile = (model.profiles || []).some(profile =>
+      normalizeCatalogueName(profile.typeName) === "unit"
+    );
+    const parentUnitProfiles = (unitEntry?.profiles || []).filter(profile =>
+      normalizeCatalogueName(profile.typeName) === "unit"
+    );
+    if (!hasUnitProfile && parentUnitProfiles.length === 1) {
+      model.matchingProfiles = [...(model.profiles || []), ...parentUnitProfiles];
+    }
+  }
+
+  return resolvedModels;
 }
 
 
 function normalizeCatalogueName(value) {
   return String(value || "")
+    .replace(/[œŒ]/g, "oe")
+    .replace(/[æÆ]/g, "ae")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[’‘]/g, "'")
@@ -508,7 +532,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         normalizeCatalogueName(model.name) === singularTarget
       );
       if (singularCandidates.length === 1 &&
-          (!stats || unitProfileMatches(stats, singularCandidates[0].profiles))) {
+          (!stats || unitProfileMatches(stats, singularCandidates[0].matchingProfiles || singularCandidates[0].profiles))) {
         return singularCandidates[0];
       }
     }
@@ -517,7 +541,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // statline can identify the model without relying on a translated name.
     if (stats) {
       const statCandidates = catalogueModels.filter(model =>
-        unitProfileMatches(stats, model.profiles)
+        unitProfileMatches(stats, model.matchingProfiles || model.profiles)
       );
       if (statCandidates.length === 1) return statCandidates[0];
       if (statCandidates.length > 1 && requestedItems.length) {
@@ -1183,8 +1207,8 @@ function normalizeStatValue(value, key) {
   return normalized;
 }
 
-function unitProfileMatches(stats, profiles = []) {
-  if (!stats || typeof stats !== "object") return false;
+function compareUnitProfile(stats, profiles = []) {
+  if (!stats || typeof stats !== "object") return null;
   const aliases = {
     m: "M", movement: "M",
     t: "T", toughness: "T",
@@ -1197,7 +1221,7 @@ function unitProfileMatches(stats, profiles = []) {
   const profile = (profiles || []).find(item =>
     normalizeCatalogueName(item.typeName) === "unit"
   );
-  if (!profile?.characteristics) return false;
+  if (!profile?.characteristics) return null;
 
   const characteristics = new Map();
   for (const [name, value] of Object.entries(profile.characteristics)) {
@@ -1215,7 +1239,11 @@ function unitProfileMatches(stats, profiles = []) {
     compared++;
     if (normalizeStatValue(value, key) !== normalizeStatValue(actual, key)) return false;
   }
-  return compared >= 4;
+  return compared >= 4 ? true : null;
+}
+
+function unitProfileMatches(stats, profiles = []) {
+  return compareUnitProfile(stats,profiles) === true;
 }
 
 
@@ -1224,7 +1252,8 @@ function modelRowMatchesCatalogueModel(row, model) {
   const rowName = normalizeCatalogueName(row.name);
   const modelName = normalizeCatalogueName(model.name);
   const exactNameMatch = Boolean(rowName && modelName && rowName === modelName);
-  const hasCatalogueUnitProfile = (model.profiles || []).some(profile =>
+  const profiles = model.matchingProfiles || model.profiles || [];
+  const hasCatalogueUnitProfile = profiles.some(profile =>
     normalizeCatalogueName(profile.typeName) === "unit"
   );
   const hasAlnStats = row.stats && Object.keys(row.stats).length > 0;
@@ -1232,12 +1261,13 @@ function modelRowMatchesCatalogueModel(row, model) {
   // If both sides have Unit characteristics, those characteristics remain
   // authoritative. An exact label must never override contradictory stats.
   if (hasCatalogueUnitProfile && hasAlnStats) {
-    return unitProfileMatches(row.stats,model.profiles);
+    const profileMatch = compareUnitProfile(row.stats,profiles);
+    if (profileMatch !== null) return profileMatch;
   }
 
-  // Exact normalized model names can identify catalogue entries with no
-  // direct Unit profile. Non-matching names are not a negative result: the
-  // candidate may still be identified by every ALN weapon profile below.
+  // Exact normalized model names can identify catalogue entries when the
+  // source omits Unit profiles or the ALN statline is too incomplete to
+  // compare safely. A contradictory complete profile still rejects the row.
   if (exactNameMatch) return true;
   return null;
 }
@@ -1369,6 +1399,17 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     rows.push({ name: alnUnit.name, count: alnUnit.models || 1, stats: alnUnit.stats });
   }
   const weapons = Array.isArray(alnUnit?.weapons) ? alnUnit.weapons : [];
+  const equipmentProfilesByName = Object.create(null);
+  for (const weapon of weapons) {
+    const key = normalizeCatalogueName(weapon.name);
+    if (!key) continue;
+    if (equipmentProfilesByName[key] &&
+        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
+      equipmentProfilesByName[key] = null;
+    } else if (!(key in equipmentProfilesByName)) {
+      equipmentProfilesByName[key] = weapon;
+    }
+  }
   // Some ALN unit cards omit their Unit characteristic table entirely while
   // still listing complete weapon profiles. A translated unit can be resolved
   // from weapon profiles only when every ALN weapon row matches a catalogue
@@ -1382,35 +1423,62 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     if (!target) continue;
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
-    const rowResults = rows.map(row =>
-      models.map(model => modelRowMatchesCatalogueModel(row,model))
-    );
-    // A row contradicted by every available Unit profile rejects this unit.
-    // More than one exact/profile match is ambiguous. If no model can be
-    // identified from a row (all results are null), defer that row to the
-    // ALN weapon profiles rather than rejecting a legitimate translated name.
+    const rowResults = rows.map(row => {
+      let results = models.map(model => modelRowMatchesCatalogueModel(row,model));
+      if (results.every(result => result === false)) return results;
+
+      // If ALN gives a model-specific equipment block but no unique Unit
+      // statline or exact model label, use its equipment choices as separate
+      // evidence. Weapon profiles can reconcile translated equipment names.
+      const positiveCount = results.filter(result => result === true).length;
+      const unresolved = positiveCount !== 1 || results.some(result => result === null);
+      if (unresolved) {
+        const requestedItems = (alnUnit?.modelEquipment || [])
+          .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name))
+          .flatMap(line => Array.isArray(line.items) ? line.items : []);
+        if (requestedItems.length) {
+          const equipmentResults = models.map(model => {
+            const match = matchModelEquipmentOptions(model,requestedItems,{},equipmentProfilesByName);
+            if (match.matches.length > 0 &&
+                match.unmatched.length === 0 &&
+                match.ambiguous.length === 0) return true;
+            // An unmatched translated label is not a contradiction here:
+            // faction/unit aliases are applied later by the loadout resolver.
+            return null;
+          });
+          results = results.map((result,index) => {
+            if (result === false || equipmentResults[index] === false) return false;
+            if (result === true || equipmentResults[index] === true) return true;
+            return null;
+          });
+        }
+      }
+      return results;
+    });
     if (rowResults.some(results =>
       results.length > 0 && results.every(result => result === false)
     )) continue;
-    if (rowResults.some(results =>
-      results.filter(result => result === true).length > 1
-    )) continue;
     const rowsRequireWeaponEvidence = rowResults.some(results =>
-      !results.includes(true)
+      results.filter(result => result === true).length !== 1 ||
+      results.some(result => result === null)
     );
 
     const weaponProfiles = collectModelWeaponProfiles(models);
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    if ((rowsRequireWeaponEvidence || !rows.length) &&
-        (weaponMatches === 0 || weaponMatches !== weapons.length)) continue;
+    const completeWeaponMatch = weapons.length > 0 && weaponMatches === weapons.length;
+
+    // Unidentified or ambiguous model rows require complete weapon-profile
+    // confirmation. Unknown model labels alone are never treated as a match.
+    if ((rowsRequireWeaponEvidence || !rows.length) && !completeWeaponMatch) continue;
     candidates.push({
       link,
       target,
       entryId: record.direct ? link.id : linkedEntryPath(link, target),
       weaponMatches,
-      weaponCount: weapons.length
+      weaponCount: weapons.length,
+      hasAmbiguousModelRows
     });
   }
 

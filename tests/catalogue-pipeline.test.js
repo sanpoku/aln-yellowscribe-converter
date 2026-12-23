@@ -1932,3 +1932,114 @@ test("model-name fallback rejects contradictory statlines and translated names w
     null
   );
 });
+
+
+test("single-model catalogue entries reuse a parent Unit profile for ALN stat matching", () => {
+  const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+  const unitProfile = {
+    typeName:"Unit",
+    characteristics:{M:'10"',T:"9",Sv:"3+",W:"10",Ld:"6+",OC:"3"}
+  };
+  const pack = {
+    rootCatalogue:{
+      id:"vehicle-root",
+      name:"Example Faction",
+      entryLinks:[{id:"vehicle-link",name:"English Vehicle",targetId:"vehicle-unit"}]
+    },
+    catalogues:[{
+      sharedSelectionEntries:[{
+        id:"vehicle-unit",
+        name:"English Vehicle",
+        type:"unit",
+        profiles:[unitProfile],
+        selectionEntries:[{
+          id:"vehicle-model",
+          name:"English Vehicle Model",
+          type:"model",
+          profiles:[],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }]
+    }],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  };
+  const unit = makeUnit({
+    name:"Véhicule traduit",
+    sourceName:"Véhicule traduit",
+    models:1,
+    stats:{M:"10",T:"9",SV:"3+",W:"10",LD:"6+",OC:"3"},
+    modelBreakdown:[{
+      name:"Modèle traduit",
+      count:1,
+      stats:{M:"10",T:"9",SV:"3+",W:"10",LD:"6+",OC:"3"}
+    }]
+  });
+
+  const result = resolveAlnCatalogueUnits({units:[unit]},pack);
+  assert.equal(result.ready,true,JSON.stringify(result.issues));
+  assert.equal(result.reports[0].catalogueUnitName,"English Vehicle");
+  assert.deepEqual(result.reports[0].models.map(model=>[model.name,model.count]),[
+    ["English Vehicle Model",1]
+  ]);
+});
+
+test("translated model rows can identify a faction unit through model-specific equipment", () => {
+  const pack = {
+    rootCatalogue:{
+      id:"faction-root",
+      name:"Example Faction",
+      entryLinks:[{id:"squad-link",name:"English Squad",targetId:"squad-unit"}]
+    },
+    catalogues:[{
+      sharedSelectionEntries:[{
+        id:"squad-unit",
+        name:"English Squad",
+        type:"unit",
+        profiles:[],
+        selectionEntries:[{
+          id:"specialist-model",
+          name:"English Specialist",
+          type:"model",
+          profiles:[],
+          selectionEntries:[{
+            id:"specialist-bolter",
+            name:"Boltgun",
+            type:"upgrade",
+            profiles:[],
+            constraints:[]
+          }],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }]
+    }],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  };
+  const unit = makeUnit({
+    name:"Escouade française",
+    sourceName:"Escouade française",
+    models:1,
+    stats:{},
+    modelBreakdown:[{name:"Spécialiste traduit",count:1,stats:null}],
+    weapons:[],
+    equipmentItems:[],
+    modelEquipment:[{
+      modelName:"Spécialiste traduit",
+      items:[{name:"Boltgun",count:1}]
+    }]
+  });
+
+  const result = resolveAlnCatalogueUnits({units:[unit]},pack);
+  assert.equal(result.ready,true,JSON.stringify(result.issues));
+  assert.equal(result.reports[0].catalogueUnitName,"English Squad");
+  assert.deepEqual(result.reports[0].models.map(model=>[model.name,model.count]),[
+    ["English Specialist",1]
+  ]);
+  assert.equal(result.reports[0].models[0].equipment[0].name,"Boltgun");
+});

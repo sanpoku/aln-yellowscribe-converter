@@ -152,10 +152,10 @@ function extractAlnListJson(html) {
     const $options = $scope.find(".options").first().clone();
     $options.find(".figs").remove();
     const optionsText = clean(textWithSeparators($options[0]));
-    const equipment = labelledValue(optionsText, ["Equipement", "Équipement"], ["Aptitudes", "Mots-clés", "Mots-clés de faction"]);
-    const abilitiesText = labelledValue(optionsText, ["Aptitudes"], ["Mots-clés", "Mots-clés de faction"]);
-    const keywordsText = labelledValue(optionsText, ["Mots-clés"], ["Mots-clés de faction"]);
-    const factionText = labelledValue(optionsText, ["Mots-clés de faction"], ["Optimisations", "Enhancements"]);
+    const equipment = labelledValue(optionsText, ["Equipement", "Équipement", "Equipment"], ["Aptitudes", "Abilities", "Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
+    const abilitiesText = labelledValue(optionsText, ["Aptitudes", "Abilities"], ["Mots-clés", "Mots-clés de faction", "Etiquettes", "Étiquettes"]);
+    const keywordsText = labelledValue(optionsText, ["Mots-clés", "Mots clés", "Keywords"], ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
+    const factionText = labelledValue(optionsText, ["Mots-clés de faction", "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"], ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities", "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
     const enhancementsText = labelledValue(optionsText, ["Optimisations", "Enhancements"], []);
     if (!faction && factionText) faction = factionText.split(/[,;]/).map(clean).filter(Boolean).pop() || "";
 
@@ -278,6 +278,8 @@ function extractAlnListJson(html) {
     // Assistant and three E-COGs with different equipment.
     function modelKey(value) {
       return clean(value)
+        .replace(/[œŒ]/g, "oe")
+        .replace(/[æÆ]/g, "ae")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[’‘]/g, "'")
@@ -454,7 +456,7 @@ function extractAlnListJson(html) {
 
   if (!faction) {
     const pageText = clean($("body").text());
-    const fallback = pageText.match(/Mots-clés de faction\s*:\s*([^]+?)(?=Mots-clés|$)/i);
+    const fallback = pageText.match(/(?:Mots-clés de faction|Mots clés de faction|Faction keywords|É?tiquettes)\s*:\s*([^]+?)(?=Mots-clés|Mots clés|$)/i);
     if (fallback) faction = clean(fallback[1]).split(/[,;]/).map(clean).filter(Boolean).pop() || "";
   }
   const warnings = [];

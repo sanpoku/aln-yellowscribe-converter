@@ -17,7 +17,7 @@ const SOURCE = Object.freeze({
 
 const FACTION_CATALOGUES = Object.freeze([
   { id: "aeldari", name: "Aeldari", rootFile: "Aeldari - Craftworlds.cat", aliases: ["Aeldari", "Asuryani", "Craftworlds", "Eldar", "Harlequins", "Arlequins", "Ynnari"] },
-  { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar"] },
+  { id: "drukhari", name: "Drukhari", rootFile: "Aeldari - Drukhari.cat", aliases: ["Drukhari", "Dark Eldar", "Eldars Noirs"] },
   { id: "chaos-daemons", name: "Chaos Daemons", rootFile: "Chaos - Chaos Daemons.cat", aliases: ["Chaos Daemons", "Daemons", "Démons du Chaos"] },
   { id: "chaos-knights", name: "Chaos Knights", rootFile: "Chaos - Chaos Knights.cat", aliases: ["Chaos Knights", "Chevaliers du Chaos"] },
   { id: "chaos-space-marines", name: "Chaos Space Marines", rootFile: "Chaos - Chaos Space Marines.cat", aliases: ["Chaos Space Marines", "Marines du Chaos", "Space Marines du Chaos", "Heretic Astartes", "[Horus Heresy Legends] Heretic Astartes"] },
@@ -79,8 +79,29 @@ for (const faction of FACTION_CATALOGUES) {
   }
 }
 
+function resolveFactionKeyword(value) {
+  const key = normalizeFactionName(value);
+  if (!key) return null;
+  const exact = ALIAS_MAP.get(key);
+  if (exact) return exact;
+
+  // ALN sometimes appends subfaction/model keywords to the faction label
+  // without a comma (for example "Asuryani Felarque Neantari"). Resolve only
+  // a complete alias at the beginning of the value, preferring the longest
+  // alias so a chapter-specific name wins over a broader faction prefix.
+  const prefixes = [...ALIAS_MAP.entries()]
+    .filter(([alias]) => key.startsWith(alias + " "))
+    .sort((a,b) => b[0].length - a[0].length);
+  if (!prefixes.length) return null;
+  const longest = prefixes[0][0].length;
+  const matches = new Map(prefixes
+    .filter(([alias]) => alias.length === longest)
+    .map(([,faction]) => [faction.id,faction]));
+  return matches.size === 1 ? [...matches.values()][0] : null;
+}
+
 function resolveFactionCatalogue(factionName, units = [], options = {}) {
-  const direct = ALIAS_MAP.get(normalizeFactionName(factionName));
+  const direct = resolveFactionKeyword(factionName);
   if (options.force) {
     if (direct) return direct;
     throw new Error(
@@ -93,7 +114,7 @@ function resolveFactionCatalogue(factionName, units = [], options = {}) {
 
   for (const unit of Array.isArray(units) ? units : []) {
     for (const keyword of Array.isArray(unit.factionKeywords) ? unit.factionKeywords : []) {
-      const match = ALIAS_MAP.get(normalizeFactionName(keyword));
+      const match = resolveFactionKeyword(keyword);
       if (!match) continue;
       keywordMatches.set(match.id, (keywordMatches.get(match.id) || 0) + 1);
       if (match.chapter) chapterMatches.set(match.id, match);

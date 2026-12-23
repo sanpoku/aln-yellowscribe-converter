@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { buildRosterXml } = require("../converter");
+const { buildRosterXml, extractAlnListJson } = require("../converter");
 
 function unit(name, models, points = 100) {
   return {
@@ -1938,5 +1938,31 @@ test("current-shaped T'au Broadside cards normalize typographic apostrophes in n
   assert.equal(parsed.units[0].modelEquipment[1].modelName,"Shas’vre Broadside");
   assert.deepEqual(parsed.units[0].modelEquipment[1].items.map(item=>item.name),[
     "Fusil-rail lourd","Fusil à plasma froid jumelé","Missile Seeker","Masse écrasante"
+  ]);
+});
+
+
+test("ALN structural parser recognizes legacy faction labels and stops before attached equipment", () => {
+  const html = `
+    <html><body>
+      <div class="card">
+        <div class="nom">Corsaires Neantari (10)</div>
+        <div class="cout">110</div>
+        <div class="options">
+          <i>Equipement</i> : Pistolet shuriken (7), Disloqueur<br/>
+          <i>Aptitudes</i> : Ecumeurs de l'Espace<br/>
+          <i>Mots-clés</i> : Aeldari, Infanterie, Ligne<br/>
+          <i>Etiquettes</i> : Asuryani Felarque Neantari
+          <i>Equipement</i> : Neuro-disrupteur, Bouclier de brume
+        </div>
+      </div>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  assert.equal(parsed.faction,"Asuryani Felarque Neantari");
+  assert.deepEqual(parsed.units[0].factionKeywords,["Asuryani Felarque Neantari"]);
+  assert.deepEqual(parsed.units[0].equipmentItems,[
+    {name:"Pistolet shuriken",count:7},
+    {name:"Disloqueur",count:1}
   ]);
 });
