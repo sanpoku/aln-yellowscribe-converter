@@ -471,3 +471,5 @@ Added a source-backed Drukhari candidate mapping sheet at `docs/drukhari-aln-map
 
 Built-in top-level unit aliases and per-unit equipment aliases for the first roster have been added under the normalized `xenos drukhari` catalogue key in `faction-aliases.js`. The aliases intentionally keep context-dependent labels such as `Ailerons acérés` scoped to Raider, Venom or Ravager rather than forcing one faction-wide target. Model composition and the Solarite/Sybarite/Klaivex/Nightfiend special-role assignments remain open until an ALN source fixture is committed and parsed in regression coverage. Drukhari remains In progress. No tests have been executed.
 
+The existing built-in faction-alias test now also checks the Drukhari root key, representative unit aliases, the Raider/Venom/Ravager-specific `Ailerons acérés` targets, the complete two-row Demiklaives profile alias, and the Cronos tentacle target. This is configuration-level regression coverage only; no Drukhari ALN conversion test exists yet.
+
