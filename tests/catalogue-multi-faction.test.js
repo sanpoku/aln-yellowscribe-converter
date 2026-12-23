@@ -842,3 +842,95 @@ test("built-in Miasmic Malignifier equipment alias is Death Guard scoped and use
     "Custom option"
   );
 });
+
+test("Death Guard built-in ALN aliases cover verified units and remain isolated by faction", () => {
+  const deathGuard = getFactionCatalogueConfig({}, { id: "death-guard" });
+
+  assert.equal(deathGuard.unitAliases["Biologus Putréfacteur"],"Biologus Putrifier");
+  assert.equal(deathGuard.unitAliases["Essaimeur Répugnant"],"Malignant Plaguecaster");
+  assert.equal(deathGuard.unitAliases["Corrupteur Nidoreux"],"Foul Blightspawn");
+  assert.equal(deathGuard.unitAliases["Porte-icône"],"Icon Bearer");
+  assert.equal(deathGuard.unitAliases["Chenillé Crachepeste"],"Plagueburst Crawler");
+  assert.equal(deathGuard.unitAliases["Rejeton du Chaos"],"Chaos Spawn");
+  assert.equal(
+    deathGuard.unitAliases["Drone fétide avec Lance-peste lourd"],
+    "Foetid Bloat-Drone with Heavy Blight Launcher"
+  );
+
+  assert.equal(
+    deathGuard.units["Biologus Putréfacteur"].equipmentAliases["Pistolet Injector"],
+    "Injector pistol"
+  );
+  assert.equal(
+    deathGuard.units["Essaimeur Répugnant"].equipmentAliases["Vent de la Peste"],
+    "Plague Wind"
+  );
+  assert.equal(
+    deathGuard.units["Corrupteur Nidoreux"].equipmentAliases["Lance à Peste"],
+    "Plague sprayer"
+  );
+  assert.equal(
+    deathGuard.units["Marines de la Peste"].modelAliases["Champion de la Peste"],
+    "Plague Champion"
+  );
+  assert.equal(
+    deathGuard.units["Marines de la Peste"].modelAliases["Marines de la Peste"],
+    "Plague Marine"
+  );
+  assert.equal(
+    deathGuard.units["Terminators du Linceul"].equipmentAliases["Gantelet Gicle-peste supplémentaire"],
+    "Plaguespurt gauntlet"
+  );
+  assert.equal(
+    deathGuard.units["Chenillé Crachepeste"].equipmentAliases["Canon Entropie"],
+    "Entropy cannon"
+  );
+  assert.equal(
+    deathGuard.units["Typhus"].equipmentAliases["Faucheuse d'homme de maître"],
+    "Lakrimae"
+  );
+  assert.equal(
+    deathGuard.units["Mortarion"].equipmentAliases["Vent de Pourriture"],
+    "Rotwind"
+  );
+
+  const aeldari = getFactionCatalogueConfig({}, { id: "aeldari" });
+  assert.equal(aeldari.unitAliases?.["Biologus Putréfacteur"],undefined);
+  assert.equal(aeldari.units?.["Chenillé Crachepeste"],undefined);
+});
+
+test("Death Guard built-in ALN aliases preserve user overrides and unrelated built-ins", () => {
+  const config = getFactionCatalogueConfig({
+    factions: {
+      "death-guard": {
+        unitAliases: {
+          "Biologus Putréfacteur": "Custom Biologus"
+        },
+        units: {
+          "Biologus Putréfacteur": {
+            equipmentAliases: {
+              "Pistolet Injector": "Custom injector"
+            }
+          }
+        }
+      }
+    }
+  }, { id: "death-guard" });
+
+  assert.equal(
+    config.unitAliases["Biologus Putréfacteur"],
+    "Custom Biologus"
+  );
+  assert.equal(
+    config.units["Biologus Putréfacteur"].equipmentAliases["Pistolet Injector"],
+    "Custom injector"
+  );
+  assert.equal(
+    config.units["Biologus Putréfacteur"].equipmentAliases["Hyper grenades buboniques"],
+    "Hyper blight grenades"
+  );
+  assert.equal(
+    config.units["Essaimeur Répugnant"].equipmentAliases["Bâton corrompu"],
+    "Corrupted staff"
+  );
+});
