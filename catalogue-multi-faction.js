@@ -7,6 +7,36 @@ const {
 } = require("./catalogue-source");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 
+function collectChapterCandidates(units, resolveFactionKeyword) {
+  const chapters = new Map();
+  for (const unit of Array.isArray(units) ? units : []) {
+    for (const keyword of Array.isArray(unit?.factionKeywords) ? unit.factionKeywords : []) {
+      const match = resolveFactionKeyword(keyword);
+      if (match?.chapter) chapters.set(match.id,match);
+    }
+  }
+  return [...chapters.values()];
+}
+
+function inferChapterRosterContext(data, dependencies) {
+  try {
+    const inferred = dependencies.resolveFactionCatalogue("Adeptus Astartes",data.units);
+    if (inferred?.chapter) {
+      return { chapterFallback: inferred, chapterCandidates: [inferred] };
+    }
+  } catch {
+    // Multiple chapters must not be collapsed into whichever appears first.
+  }
+  const candidates = collectChapterCandidates(
+    data.units,
+    dependencies.resolveFactionKeyword
+  );
+  return {
+    chapterFallback: candidates.length === 1 ? candidates[0] : null,
+    chapterCandidates: candidates.length > 1 ? candidates : []
+  };
+}
+
 function determineDefaultFaction(data, config, dependencies) {
   const explicitName = typeof config?.faction === "string" ? config.faction.trim() : "";
   if (explicitName) {
@@ -22,26 +52,40 @@ function determineDefaultFaction(data, config, dependencies) {
 
   const direct = dependencies.resolveFactionKeyword(data.faction);
   if (direct?.id === "unaligned-forces") {
-    let chapterFallback = null;
-    try {
-      const inferred = dependencies.resolveFactionCatalogue("Adeptus Astartes",data.units);
-      if (inferred?.chapter) chapterFallback = inferred;
-    } catch {
-      // Multiple chapter identities are not a safe default for generic units.
-    }
-    return { faction: direct, chapterFallback, forced: false };
-  }
-
-  try {
     return {
-      faction: dependencies.resolveFactionCatalogue(data.faction, data.units),
+      faction: direct,
+      ...inferChapterRosterContext(data,dependencies),
       forced: false
     };
-  } catch {
-    // Preserve a recognized list label as the default only when roster-wide
-    // inference is ambiguous. Per-unit keywords still take precedence.
+  }
+
+  if (direct?.id === "space-marines") {
+    const chapterContext = inferChapterRosterContext(data,dependencies);
+    if (chapterContext.chapterFallback) {
+      return {
+        faction: chapterContext.chapterFallback,
+        ...chapterContext,
+        forced: false
+      };
+    }
+    if (chapterContext.chapterCandidates.length > 1) {
+      return {
+        faction: null,
+        ...chapterContext,
+        forced: false
+      };
+    }
     return { faction: direct, forced: false };
   }
+
+  // A concrete faction heading is a safe default for ALN unit cards that
+  // omit their faction keywords. Broad labels such as "Imperium" or "Chaos"
+  // are not: a majority of tagged units must never decide the catalogue for
+  // an untagged allied unit in a mixed list.
+  return {
+    faction: direct && direct.id !== "unaligned-forces" ? direct : null,
+    forced: false
+  };
 }
 
 async function mapWithConcurrency(items, limit, worker) {
@@ -108,7 +152,8 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       ? dependencies.resolveFactionForUnit(unit,defaultResult.faction,{force:true})
       : dependencies.resolveFactionForUnit(unit,{
           faction: defaultResult.faction,
-          chapterFallback: defaultResult.chapterFallback || null
+          chapterFallback: defaultResult.chapterFallback || null,
+          chapterCandidates: defaultResult.chapterCandidates || []
         });
 
     if (!routing.faction) {

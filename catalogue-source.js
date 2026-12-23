@@ -119,7 +119,8 @@ function resolveFactionKeyword(value) {
 function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
   const context = defaultFaction && typeof defaultFaction === "object" &&
     (Object.prototype.hasOwnProperty.call(defaultFaction,"faction") ||
-     Object.prototype.hasOwnProperty.call(defaultFaction,"chapterFallback"))
+     Object.prototype.hasOwnProperty.call(defaultFaction,"chapterFallback") ||
+     Object.prototype.hasOwnProperty.call(defaultFaction,"chapterCandidates"))
     ? defaultFaction
     : { faction: defaultFaction };
   const fallback = typeof context.faction === "string"
@@ -128,6 +129,9 @@ function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
   const chapterFallback = context.chapterFallback?.chapter
     ? context.chapterFallback
     : (fallback?.chapter ? fallback : null);
+  const chapterCandidates = Array.isArray(context.chapterCandidates)
+    ? context.chapterCandidates.filter(item => item?.chapter)
+    : [];
   if (options.force) {
     if (!fallback || fallback.id === "unaligned-forces") {
       return {
@@ -165,6 +169,12 @@ function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
 
   if (keywordMatches.size === 1) {
     const faction = [...keywordMatches.values()][0];
+    // When multiple chapters occur in the same list, a generic Astartes
+    // keyword cannot decide which chapter root owns this unit. Let the
+    // cross-catalogue signature scan find a unique chapter-specific entry.
+    if (faction.id === "space-marines" && chapterCandidates.length > 1) {
+      return { faction: null, method: "unresolved", candidates: [] };
+    }
     // Generic Astartes unit cards often omit the chapter keyword. A known
     // chapter-level roster context is more precise than the shared root.
     if (faction.id === "space-marines" && chapterFallback) {

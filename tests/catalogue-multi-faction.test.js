@@ -371,3 +371,95 @@ test("an incomplete cross-catalogue scan cannot claim a unique faction match", a
   assert.equal(result.issues[0].code,"catalogue_discovery_incomplete");
   assert.deepEqual(result.issues[0].failedCatalogues.map(item => item.name),["Space Marines"]);
 });
+
+
+test("a broad Imperium header does not route untagged allied units to the majority faction", async () => {
+  const data = {
+    title: "Mixed Imperium roster",
+    faction: "Imperium",
+    units: [
+      { name: "Guard unit A", factionKeywords: ["Astra Militarum"] },
+      { name: "Guard unit B", factionKeywords: ["Astra Militarum"] },
+      { name: "Allied unit without tags", factionKeywords: [] }
+    ]
+  };
+  const factions = [
+    { id: "astra-militarum", name: "Astra Militarum", standaloneForce: true },
+    { id: "agents-of-the-imperium", name: "Agents of the Imperium", standaloneForce: true }
+  ];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name =>
+      fakePack(factions.find(item => item.name === name)),
+    resolveAlnCatalogueUnits: (subset,pack) =>
+      pack.rootCatalogue.id === "root-astra-militarum"
+        ? fakeResolver(subset)
+        : {
+            ready: false,
+            resolvedUnits: [],
+            reports: subset.units.map(unit => ({
+              unit: unit.name,
+              matched: unit.name === "Allied unit without tags",
+              ready: false,
+              issues: []
+            })),
+            issues: []
+          }
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.reports[0].factionId,"astra-militarum");
+  assert.equal(result.reports[1].factionId,"astra-militarum");
+  assert.equal(result.reports[2].faction,null);
+  assert.equal(result.issues.some(issue =>
+    issue.code === "ambiguous_unit_faction" &&
+    issue.unit === "Allied unit without tags"
+  ),true);
+});
+
+test("multiple chapter identities do not send generic Astartes units to the shared root", async () => {
+  const data = {
+    title: "Mixed Space Marines",
+    faction: "Adeptus Astartes",
+    units: [
+      { name: "Dark Angels unit", factionKeywords: ["Adeptus Astartes","Dark Angels"] },
+      { name: "Blood Angels unit", factionKeywords: ["Adeptus Astartes","Blood Angels"] },
+      { name: "Generic unit", factionKeywords: ["Adeptus Astartes"] }
+    ]
+  };
+  const factions = [
+    { id: "dark-angels", name: "Dark Angels", standaloneForce: true },
+    { id: "blood-angels", name: "Blood Angels", standaloneForce: true },
+    { id: "space-marines", name: "Space Marines", standaloneForce: true }
+  ];
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name =>
+      fakePack(factions.find(item => item.name === name)),
+    resolveAlnCatalogueUnits: (subset,pack) => {
+      if (subset.units[0].name === "Generic unit") {
+        return {
+          ready: false,
+          resolvedUnits: [],
+          reports: subset.units.map(unit => ({
+            unit: unit.name,
+            matched: pack.rootCatalogue.id !== "root-space-marines",
+            ready: false,
+            issues: []
+          })),
+          issues: []
+        };
+      }
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.equal(result.ready,false);
+  assert.equal(result.reports[0].factionId,"dark-angels");
+  assert.equal(result.reports[1].factionId,"blood-angels");
+  assert.equal(result.reports[2].faction,null);
+  assert.equal(result.issues.some(issue =>
+    issue.code === "ambiguous_unit_faction" &&
+    issue.unit === "Generic unit"
+  ),true);
+});
