@@ -34,12 +34,20 @@ function isReliableModelComposition(unit) {
 function normalizeLegacyAlnList(parsed) {
   const units = (parsed.units || []).map(unit => {
     const modelCount = Math.max(1, Number(unit.models) || 1);
+    const sourceName = String(unit.sourceName || unit.name || "").trim();
+    // Legacy ALN headings keep the model count in the display name, unlike
+    // the structural parser. Strip only the trailing count while preserving
+    // the original heading for diagnostics and exact source-alias lookup.
+    const name = String(unit.name || sourceName)
+      .replace(/\\s*\\(\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s*\\)\\s*$/, "")
+      .trim();
     const modelBreakdown = modelCount === 1 && unit.stats && Object.keys(unit.stats).length
-      ? [{ name: unit.name, count: 1, stats: unit.stats }]
+      ? [{ name, count: 1, stats: unit.stats }]
       : [];
     return {
       ...unit,
-      sourceName: unit.name,
+      name,
+      sourceName,
       copies: 1,
       models: modelCount,
       modelCounts: [modelCount],
