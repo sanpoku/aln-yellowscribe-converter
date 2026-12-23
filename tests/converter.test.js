@@ -2154,16 +2154,24 @@ test("catalogue wargear group constraints count repeated copies of one selected 
       ],
       options:[
         {
-          name:"Power fist",
-          entryId:"unit::blightlord::composite-wargear::power-fist",
+          name:"Plaguespurt gauntlet",
+          entryId:"unit::blightlord::composite-wargear::gauntlet",
           entryGroupId:"unit::blightlord::composite-wargear",
-          parentOptionId:"unit::blightlord::composite-choice"
+          parentOptionId:"unit::blightlord::composite-choice",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:2},
+            {field:"selections",scope:"parent",type:"max",value:2}
+          ]
         },
         {
-          name:"Twin plague spewer",
-          entryId:"unit::blightlord::composite-wargear::spewer",
+          name:"Manreaper",
+          entryId:"unit::blightlord::composite-wargear::manreaper",
           entryGroupId:"unit::blightlord::composite-wargear",
-          parentOptionId:"unit::blightlord::composite-choice"
+          parentOptionId:"unit::blightlord::composite-choice",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
         }
       ],
       selectionGroups:[]
@@ -2174,8 +2182,8 @@ test("catalogue wargear group constraints count repeated copies of one selected 
     models:1,
     modelBreakdown:[{name:"Blightlord Terminator",count:1}],
     equipmentItems:[
-      {name:"Power fist",count:1},
-      {name:"Twin plague spewer",count:1}
+      {name:"Plaguespurt gauntlet",count:2},
+      {name:"Manreaper",count:1}
     ],
     modelEquipment:[]
   });
