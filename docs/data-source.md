@@ -21,6 +21,10 @@ The XML and JSON exports are not separate faction datasets. They are two seriali
 
 The source repository describes its public dataset as numerical facts and community-authored structured mechanics, not Games Workshop rules prose, lore, or artwork. ArmyBridge uses catalogue identities, model characteristics, weapon profiles, options, constraints, and points needed to resolve and serialize army lists. Source attribution and the applicable CC BY 4.0 notice are retained in the repository.
 
+## Game-system force and points definitions
+
+The pinned `Warhammer 40,000.gst` file identifies **Warhammer 40,000 11th Edition** with game-system ID `sys-352e-adc2-7639-d610` and revision `10602`. It defines one force entry, `Army Roster` (`bb9d-299a-ed60-2d8a`), and three cost types: `pts` (default army points), `Detachment Points`, and `Enhancements`. The universal serializer selects the only available force entry when `forceEntryName` is omitted and uses `pts` by default; it does not invent a `Matched Play` force entry.
+
 ## BattleScribe compatibility considerations
 
 The source project documents three differences between BattleScribe and NewRecruit:

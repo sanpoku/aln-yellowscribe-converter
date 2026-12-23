@@ -1843,6 +1843,7 @@ test("serializes one roster with separate forces for multiple catalogues", async
   });
 
   assert.equal((xml.match(/<force /g) || []).length,2);
+  assert.match(xml,/entryId="army-roster"/);
   assert.match(xml,/catalogueId="test-root"/);
   assert.match(xml,/catalogueId="second-root"/);
   assert.match(xml,/name="Second Force"/);
