@@ -1473,35 +1473,131 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     function visit(groups) {
       for (const group of groups || []) {
-        const defaultId = group.defaultSelectionEntryId;
-        if (defaultId) {
-          const alreadySelected = selectedOptionsInGroup(group,selectedIds).length > 0;
-          if (!alreadySelected) {
-            const defaults = (group.options || []).filter(option =>
-              option.parentOptionId === defaultId
+        const groupMinimum = Math.max(0,...(group.constraints || [])
+          .filter(constraint => constraint.field === "selections" &&
+            constraint.scope === "parent" && constraint.type === "min" &&
+            Number.isFinite(constraint.value))
+          .map(constraint => Number(constraint.value)));
+        const maxOne = (group.constraints || []).some(constraint =>
+          constraint.field === "selections" &&
+          constraint.scope === "parent" &&
+          constraint.type === "max" &&
+          Number(constraint.value) === 1
+        );
+        const selected = selectedOptionsInGroup(group,selectedIds);
+        const selectedParents = new Map();
+        let selectionEvidenceValid = true;
+        for (const option of selected) {
+          const amountPerParent = optionAmountPerParentSelection(option);
+          const totalCount = Number(
+            modelRecord.selectedOptionCounts[option.entryId] ?? option.number ?? 1
+          );
+          const constraintCount = Number(
+            modelRecord.selectedOptionConstraintCounts[option.entryId] ?? amountPerParent
+          );
+          if (amountPerParent === null ||
+              !Number.isInteger(totalCount) || totalCount < 1 ||
+              !Number.isInteger(constraintCount) || constraintCount < 1 ||
+              constraintCount % amountPerParent !== 0 ||
+              totalCount % constraintCount !== 0) {
+            result.warnings.push(
+              "Catalogue equipment constraint quantities cannot determine how many models carry " +
+              option.name + " in " + (group.name || "an equipment group") + "."
             );
-            for (const option of defaults) {
-              if (!selectedIds.has(option.entryId)) {
-                const amountPerParent = optionAmountPerParentSelection(option);
-                if (amountPerParent === null) {
-                  result.warnings.push(
-                    "Catalogue equipment constraint quantity for default " + option.name +
-                    " cannot be inferred safely."
-                  );
-                  continue;
-                }
-                modelRecord.selectedOptionIds.push(option.entryId);
-                const groupMinimum = Math.max(0,...(group.constraints || [])
-                  .filter(constraint => constraint.field === "selections" &&
-                    constraint.scope === "parent" && constraint.type === "min" &&
-                    Number.isFinite(constraint.value))
-                  .map(constraint => Number(constraint.value)));
-                const defaultCount = Math.max(1,groupMinimum) * amountPerParent;
-                modelRecord.selectedOptionCounts[option.entryId] = defaultCount;
-                modelRecord.selectedOptionConstraintCounts[option.entryId] = defaultCount;
-                selectedIds.add(option.entryId);
-              }
+            selectionEvidenceValid = false;
+            continue;
+          }
+          const parentId = option.parentOptionId || option.entryId;
+          const copies = totalCount / constraintCount;
+          const selectionsPerModel = constraintCount / amountPerParent;
+          const current = selectedParents.get(parentId);
+          if (current && (
+            current.copies !== copies ||
+            current.selectionsPerModel !== selectionsPerModel
+          )) {
+            result.warnings.push(
+              "Catalogue equipment constraint quantities disagree across linked items in " +
+              (option.parentOptionName || option.name) +
+              "; the parent choice count cannot be verified."
+            );
+            selectionEvidenceValid = false;
+            continue;
+          }
+          selectedParents.set(parentId,{ copies,selectionsPerModel });
+        }
+
+        let selectedModelCopies = 0;
+        if (selectionEvidenceValid && selectedParents.size) {
+          if (maxOne) {
+            // Different parent choices in a max-one group must belong to
+            // different model instances. The exclusive-group splitter below
+            // will preserve them as separate model records.
+            selectedModelCopies = [...selectedParents.values()]
+              .reduce((sum,item) => sum + item.copies,0);
+          } else if ([...selectedParents.values()].every(item =>
+            item.copies === modelRecord.number
+          )) {
+            selectedModelCopies = modelRecord.number;
+          } else {
+            result.warnings.push(
+              "Catalogue equipment constraint allocation across models is ambiguous in " +
+              (group.name || "an equipment group") + "."
+            );
+            selectionEvidenceValid = false;
+          }
+        }
+
+        const missingModelCopies = modelRecord.number - selectedModelCopies;
+        if (missingModelCopies < 0) {
+          result.warnings.push(
+            "Catalogue equipment constraint selections exceed the " +
+            modelRecord.number + " models in " + (group.name || "an equipment group") + "."
+          );
+          selectionEvidenceValid = false;
+        }
+        if (groupMinimum > 0 && !group.defaultSelectionEntryId &&
+            missingModelCopies > 0 && selectionEvidenceValid) {
+          result.warnings.push(
+            "Catalogue equipment constraint selections do not account for all " +
+            modelRecord.number + " models in " + (group.name || "an equipment group") +
+            " and no default option is available."
+          );
+        }
+
+        const defaultId = group.defaultSelectionEntryId;
+        if (defaultId && missingModelCopies > 0 && selectionEvidenceValid) {
+          const defaults = (group.options || []).filter(option =>
+            option.parentOptionId === defaultId
+          );
+          if (!defaults.length) {
+            result.warnings.push(
+              "Catalogue equipment constraint default selection " + defaultId +
+              " has no resolvable linked options."
+            );
+          }
+          for (const option of defaults) {
+            const amountPerParent = optionAmountPerParentSelection(option);
+            if (amountPerParent === null) {
+              result.warnings.push(
+                "Catalogue equipment constraint quantity for default " + option.name +
+                " cannot be inferred safely."
+              );
+              continue;
             }
+            if (!selectedIds.has(option.entryId)) {
+              modelRecord.selectedOptionIds.push(option.entryId);
+              selectedIds.add(option.entryId);
+            }
+            const existingConstraintCount = Number(
+              modelRecord.selectedOptionConstraintCounts[option.entryId] || 0
+            );
+            const defaultConstraintCount =
+              Math.max(1,groupMinimum) * amountPerParent;
+            modelRecord.selectedOptionCounts[option.entryId] =
+              (modelRecord.selectedOptionCounts[option.entryId] || 0) +
+              missingModelCopies * defaultConstraintCount;
+            modelRecord.selectedOptionConstraintCounts[option.entryId] =
+              Math.max(existingConstraintCount,defaultConstraintCount);
           }
         }
         visit(group.selectionGroups || []);
