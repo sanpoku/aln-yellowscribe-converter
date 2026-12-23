@@ -183,7 +183,7 @@ test("normalized alias collisions are rejected instead of selecting an arbitrary
   };
   assert.throws(() => matchModelEquipmentOptions(
     model,
-    [{ name: "Lance de gardien", count: 1 }],
+    [{ name: "LANCE DE GARDIEN?", count: 1 }],
     { "Lance de gardien": "Guardian spear", "LANCE DE GARDIEN!": "Castellan axe" }
   ), /Ambiguous alias configuration/);
 });
