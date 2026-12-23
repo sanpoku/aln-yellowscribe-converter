@@ -627,7 +627,7 @@ function parseAlnHtml(html) {
   for (let n = 0; n < starts.length; n++) {
     const s = starts[n], end = starts[n + 1]?.index ?? lines.length;
     const block = lines.slice(s.dataEnd, end);
-    const weapons = [], abilities = [], equipment = [], keywords = [], factionKeywords = [], unitWarnings = [];
+    const weapons = [], abilities = [], equipment = [], keywords = [], factionKeywords = [], enhancements = [], unitWarnings = [];
     let inWeapons = true;
     for (const line of block) {
       if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
@@ -635,6 +635,7 @@ function parseAlnHtml(html) {
       if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés de faction\s*:/i.test(line)) { factionKeywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
+      if (/^(Optimisations|Enhancements)\s*:/i.test(line)) { inWeapons = false; enhancements.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (inWeapons) {
         const weapon = parseWeapon(line);
         if (weapon) weapons.push(weapon);
@@ -645,7 +646,7 @@ function parseAlnHtml(html) {
     const unitName = s.heading.name.replace(/\s+\\[.*\\]$/, "");
     const parsedUnit = {
       name: unitName, points: s.heading.points, models: parseUnitCount(unitName), category: s.category,
-      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], factionKeywords: [...new Set(factionKeywords)], warnings: unitWarnings
+      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], factionKeywords: [...new Set(factionKeywords)], enhancements: [...new Set(enhancements)], warnings: unitWarnings
     };
     for (let copy = 0; copy < s.heading.copies; copy++) units.push({ ...parsedUnit, warnings: [...unitWarnings] });
   }
