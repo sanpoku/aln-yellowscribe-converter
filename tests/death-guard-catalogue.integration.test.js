@@ -38,7 +38,7 @@ test("source-backed Death Guard V11 ALN roster resolves valid units and blocks i
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.resolvedUnits.length, 16, JSON.stringify(resolution.reports, null, 2));
+  assert.ok(resolution.resolvedUnits.length === 16, JSON.stringify(resolution.reports, null, 2));
   assert.equal(resolution.reports.filter(report => report.ready).length, 16);
 
   const blockedMarines = resolution.reports.filter(report =>
