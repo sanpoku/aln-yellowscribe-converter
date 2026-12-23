@@ -28,7 +28,7 @@ The Aeldari mappings preserve the NewRecruit hierarchy for multi-model units, in
 
 ## Faction catalogue coverage
 
-The experimental automatic source registry indexes 37 Warhammer 40,000 11th-edition catalogue roots from the community-maintained [40kdc-data](https://github.com/wn-mitch/40kdc-data) project. ArmyBridge downloads the pinned BattleScribe archive on demand, verifies its SHA-256 digest, selects the root catalogue from the ALN faction keywords, and keeps the remaining faction catalogues available as linked dependencies. This is necessary for chapter catalogues that refer to entries in the shared Space Marines catalogue.
+The experimental automatic source registry indexes 37 Warhammer 40,000 11th-edition catalogue roots from the community-maintained [40kdc-data](https://github.com/wn-mitch/40kdc-data) project. ArmyBridge downloads the pinned BattleScribe archive on demand, verifies its SHA-256 digest, selects the root catalogue from the ALN faction keywords, and keeps the remaining faction catalogues available as linked dependencies. This is necessary for chapter catalogues that refer to entries in the shared Space Marines catalogue. The shared pack is parsed once per server process; a chapter pack exposes its own root plus the common Space Marines root, while the generic Space Marines pack can also see chapter-specific top-level entries.
 
 The source data is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution: Alpaca Software and 40kdc community contributors. The source revision and archive digest are pinned in `catalogue-source.js`; the catalogue data is fetched at runtime rather than bundled into the application.
 
