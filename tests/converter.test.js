@@ -331,7 +331,7 @@ test("structured ALN extraction preserves ALN unit, model-profile, weapon and pl
     </body></html>`;
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.title, "Test ALN list");
-  assert.equal(parsed.faction, "Asuryani");
+  assert.equal(parsed.faction, "Aeldari");
   assert.equal(parsed.units.length, 2);
   assert.equal(parsed.units[0].name, "Guardian Defenders");
   assert.equal(parsed.units[0].models, 11);
