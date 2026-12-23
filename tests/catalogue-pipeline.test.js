@@ -1205,7 +1205,7 @@ test("generic ALN pipeline resolves a translated unit name from a unique catalog
   assert.equal(result.ready, true);
   assert.equal(result.issues.length, 0);
   assert.equal(result.reports[0].catalogueUnitName, "English Catalogue Hero");
-  assert.deepEqual(result.resolvedUnits[0].loadout.models.map(model => model.name), ["English Catalogue Hero"]);
+  assert.deepEqual(result.resolvedUnits[0].loadout.models.map(model => model.model.name), ["English Catalogue Hero"]);
 });
 
 test("profile-based unit resolution refuses two catalogue units with identical stat profiles", () => {
