@@ -1657,3 +1657,99 @@ test("translated ALN unit names resolve through a unique complete model statline
   );
   assert.equal(resolved?.target?.id, "warrior-squad");
 });
+
+
+test("translated unit fallback rejects a candidate supported by only partial weapon overlap", () => {
+  const unitProfile = {
+    typeName: "Unit",
+    characteristics: {
+      M: "6",
+      T: "4",
+      SV: "3+",
+      W: "2",
+      LD: "7+",
+      OC: "1"
+    }
+  };
+  const partialWeapon = {
+    typeName: "Ranged Weapons",
+    characteristics: {
+      Range: '24"',
+      A: "2",
+      BS: "3+",
+      S: "4",
+      AP: "0",
+      D: "1"
+    }
+  };
+  const makeUnit = (id, name, modelId, weaponProfile) => ({
+    id,
+    name,
+    type: "unit",
+    selectionEntries: [{
+      id: modelId,
+      name: "Warrior",
+      type: "model",
+      profiles: [unitProfile],
+      selectionEntries: [{
+        id: modelId + "-weapon",
+        name: "Catalogue weapon",
+        type: "upgrade",
+        profiles: [weaponProfile]
+      }]
+    }]
+  });
+  const first = makeUnit("candidate-a", "Warrior Squad A", "warrior-a", partialWeapon);
+  const second = makeUnit("candidate-b", "Warrior Squad B", "warrior-b", {
+    typeName: "Ranged Weapons",
+    characteristics: {
+      Range: '36"',
+      A: "1",
+      BS: "4+",
+      S: "4",
+      AP: "0",
+      D: "1"
+    }
+  });
+  const root = {
+    id: "ambiguous-root",
+    name: "Test Faction",
+    entryLinks: [
+      { id: "candidate-a-link", name: first.name, targetId: first.id, type: "selectionEntry" },
+      { id: "candidate-b-link", name: second.name, targetId: second.id, type: "selectionEntry" }
+    ]
+  };
+  const library = {
+    id: "ambiguous-library",
+    name: "Test Faction Library",
+    selectionEntries: [first, second]
+  };
+  const alnUnit = {
+    name: "Escouade de guerriers",
+    modelBreakdown: [{
+      name: "Guerrier",
+      count: 5,
+      stats: {
+        M: "6",
+        T: "4",
+        Sv: "3+",
+        W: "2",
+        Ld: "7+",
+        OC: "1"
+      }
+    }],
+    weapons: [
+      { name: "Weapon A", Range: '24"', A: "2", BSWS: "3+", S: "4", AP: "0", D: "1" },
+      { name: "Weapon B", Range: '12"', A: "1", BSWS: "3+", S: "9", AP: "-4", D: "D6" }
+    ]
+  };
+
+  const resolved = resolveTopLevelEntry(
+    root,
+    [root, library],
+    alnUnit.name,
+    alnUnit,
+    [root]
+  );
+  assert.equal(resolved, null);
+});

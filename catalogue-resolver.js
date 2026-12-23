@@ -1524,22 +1524,22 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     return { name: target.name || link.name, type: target.type, entryId, link, target };
   }
   if (candidates.length > 1) {
-    const ranked = candidates.slice().sort((a, b) => {
-      const left = a.weaponCount ? a.weaponMatches / a.weaponCount : 0;
-      const right = b.weaponCount ? b.weaponMatches / b.weaponCount : 0;
-      return right - left;
-    });
-    const best = ranked[0];
-    const next = ranked[1];
-    const bestCoverage = best.weaponCount ? best.weaponMatches / best.weaponCount : 0;
-    const nextCoverage = next.weaponCount ? next.weaponMatches / next.weaponCount : 0;
-    if (bestCoverage > 0 && bestCoverage > nextCoverage) {
+    // Partial weapon overlap is not enough to distinguish translated unit
+    // names: a single shared weapon could otherwise make one unrelated unit
+    // outrank another. Accept a tie-break only when every ALN weapon profile
+    // exists in exactly one candidate's catalogue model options.
+    const completeCandidates = candidates.filter(candidate =>
+      candidate.weaponCount > 0 &&
+      candidate.weaponMatches === candidate.weaponCount
+    );
+    if (completeCandidates.length === 1) {
+      const { link, target, entryId } = completeCandidates[0];
       return {
-        name: best.target.name || best.link.name,
-        type: best.target.type,
-        entryId: best.entryId,
-        link: best.link,
-        target: best.target
+        name: target.name || link.name,
+        type: target.type,
+        entryId,
+        link,
+        target
       };
     }
   }
