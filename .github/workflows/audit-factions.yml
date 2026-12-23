@@ -10,6 +10,7 @@ on:
       - "catalogue-resolver.js"
       - "catalogue-pipeline.js"
       - "scripts/audit-faction-catalogues.js"
+      - "package.json"
       - "tests/**"
   workflow_dispatch:
 
