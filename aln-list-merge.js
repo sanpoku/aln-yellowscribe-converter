@@ -24,7 +24,7 @@ function isReliableModelComposition(unit) {
   if (models === 1) return rows.length === 1 && Number(rows[0].count || 1) === 1;
   if (!rows.length) return false;
   const total = rows.reduce((sum, row) => sum + Math.max(0, Number(row.count) || 0), 0);
-  if (total !== models || rows.some(row => !row.name || !(Number(row.count) > 0))) return false;
+  if (total !== models || rows.some(row => !row.name || !Number.isInteger(Number(row.count)) || !(Number(row.count) > 0))) return false;
   const allHaveStats = rows.every(row => row.stats && Object.keys(row.stats).length > 0);
   if (allHaveStats) return true;
   const uniqueNames = new Set(rows.map(row => normalizeCatalogueName(row.name)));
@@ -79,7 +79,6 @@ function mergeAlnParserResults(structural, legacy) {
     const fallback = legacyByName.get(key)?.[index] || legacyByName.get(key)?.[0];
     if (!fallback) {
       const models = Math.max(1, Number(unit.models) || 1);
-      const hasBreakdown = Array.isArray(unit.modelBreakdown) && unit.modelBreakdown.length > 0;
       return {
         ...unit,
         modelCompositionKnown: isReliableModelComposition({ models, modelBreakdown: unit.modelBreakdown })
