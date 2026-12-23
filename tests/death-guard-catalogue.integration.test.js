@@ -110,3 +110,25 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
   const defiler = resolution.reports.find(report => report.catalogueUnitName === "Defiler");
   assert.ok(defiler.models[0].equipment.some(item => item.name === "Excruciator cannon" && item.count === 2));
 });
+
+test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, leaders and vehicles", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, "fixtures", "aln-aeldari-2000pt-v11.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction, "Aeldari");
+  assert.equal(parsed.units.length, 17);
+
+  const directory = path.join(__dirname, "fixtures", "aeldari-11e");
+  const pack = parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(directory, "Aeldari - Craftworlds.cat"), "utf8"),
+    libraryXmls: [
+      fs.readFileSync(path.join(directory, "Aeldari - Aeldari Library.cat"), "utf8")
+    ],
+    gameSystemXml: fs.readFileSync(path.join(directory, "Warhammer 40,000.gst"), "utf8")
+  });
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  assert.equal(resolution.reports.length, 17);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+});
