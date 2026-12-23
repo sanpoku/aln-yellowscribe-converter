@@ -94,6 +94,13 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 16);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  const virulence = resolution.reports.find(report =>
+    report.catalogueUnitName === "Lord of Virulence"
+  );
+  assert.ok(virulence);
+  assert.equal(virulence.ready, true);
+  assert.deepEqual(equipmentNames(virulence).sort(), ["Power fist", "Twin plague spewer"]);
+
   const resolvedTyphus = resolution.reports.find(report => report.catalogueUnitName === "Typhus");
   assert.equal(resolvedTyphus.ready, true);
   const typhusResolution = resolution.resolvedUnits.find(item =>
