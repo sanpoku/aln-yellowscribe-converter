@@ -43,7 +43,7 @@ The current documented source-backed slices include:
 - Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
 - Adeptus Custodes: several roster fixtures cover 46 records across 20 unit types, but oversized units and an ambiguous Allarus loadout remain blocked in one fixture.
 - Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
-- Necrons: 17 of 18 entries are expected to resolve in the larger roster; the Tetrarch's conflicting wargear remains blocked. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
+- Necrons: 17 of 18 entries are expected to resolve in the larger roster; the unsupported Tetrarch enhancement is retained as a visible note without blocking otherwise valid model import. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
 
 These are documented fixture outcomes, not a claim that the entire faction is complete.
 
@@ -196,7 +196,7 @@ Added inputs:
 
 The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 211 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
 
-The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
+The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement is expected to remain visible as a note without blocking valid model import. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
 
 The test files and their fixture inputs were copied from the universal branch at its current PR head. They have not been executed against the current branch. In particular, the newer current-branch parser/resolver may expose expectation differences; those must be reconciled in the final automated validation phase, not assumed away. No YellowScribe/TTS or production deployment validation was performed.
 
@@ -251,3 +251,12 @@ Commits:
 - `fc237be0`: align the legacy Necron resolver test with fail-closed multi-model behavior.
 
 These are source and assertion corrections only. The legacy parser, catalogue resolution, generated ROSZ, and manual YellowScribe/TTS import have not been executed in this phase.
+
+
+## Necron enhancement readiness expectation corrected
+
+The imported Necron structural test originally treated the unmatched `Ankh de Destroyer` enhancement as a unit-blocking failure. That expectation contradicted the current pipeline contract and the existing ROSZ regression test: unmatched ALN enhancements are surfaced through `unmatched_enhancement` and `preservedAsNotes`, but they do not make a valid model loadout unready.
+
+The Necron structural fixture now expects all 18 entries to remain ready when their model wargear resolves, including the Overlord carrying the unsupported enhancement note. The test continues to assert that the note and warning remain visible. This does not claim that the enhancement has catalogue/gameplay effects; it is retained as source metadata only.
+
+Commit: `e52592bd` (align Necron enhancement readiness with the non-blocking-note contract).
