@@ -54,13 +54,19 @@ function serializeResolvedModel(model, options = {}) {
   const grouped = (model.selectionGroups || []).map(group => serializeGroup(group)).join("");
   const children = direct + grouped;
   const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(renderProfile).join("");
+  const categoryContent = typeof options.renderCategories === "function"
+    ? options.renderCategories(model.categoryLinks || [])
+    : "";
+  const categories = categoryContent
+    ? "<categories>" + categoryContent + "</categories>"
+    : "";
   const from = model.from || "entry";
   const attrs = from === "group"
     ? ' entryGroupId="' + esc(model.entryGroupId || "") + '" group="' + esc(model.group || "") + '"'
     : "";
   return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + esc(model.entryId) +
     '" number="' + number + '" type="' + type + '" from="' + esc(from) + '"' + attrs +
-    '><profiles>' + profiles + '</profiles>' +
+    '><profiles>' + profiles + '</profiles>' + categories +
     (children ? '<selections>' + children + '</selections>' : "") + '</selection>';
 }
 
