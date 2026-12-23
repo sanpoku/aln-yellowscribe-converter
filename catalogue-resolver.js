@@ -1099,11 +1099,21 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
     function check(group) {
-      const directSelected = new Set(
-        (group.options || [])
-          .filter(option => selectedIds.has(option.entryId))
-          .map(option => option.parentOptionId || option.entryId)
-      ).size;
+      const directQuantities = new Map();
+      for (const option of group.options || []) {
+        if (!selectedIds.has(option.entryId)) continue;
+        const parentId = option.parentOptionId || option.entryId;
+        const quantity = Number(modelRecord.selectedOptionCounts?.[option.entryId] ?? 1);
+        directQuantities.set(parentId, Math.max(directQuantities.get(parentId) || 0, quantity));
+      }
+      const totalSelectedQuantity = [...directQuantities.values()]
+        .reduce((sum, quantity) => sum + quantity, 0);
+      // Constraints describe choices per model, not the raw squad-wide
+      // quantity. Five identical choices on five models are one choice per
+      // model, while two copies on a single Wraithlord satisfy a min-2 slot.
+      const directSelected = modelRecord.number > 0
+        ? Math.ceil(totalSelectedQuantity / modelRecord.number)
+        : totalSelectedQuantity;
       const childResults = (group.selectionGroups || []).map(check);
       const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
       for (const constraint of group.constraints || []) {
