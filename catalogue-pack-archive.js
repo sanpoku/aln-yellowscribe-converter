@@ -24,7 +24,8 @@ function listCatalogueUnitNames(rootCatalogue) {
 }
 
 async function loadCataloguePackArchive(buffer, options = {}) {
-  const limits = { ...DEFAULT_LIMITS, ...options };
+  const { rootCatalogueFile = null, allowSupplementalRoots = false, ...limitOptions } = options;
+  const limits = { ...DEFAULT_LIMITS, ...limitOptions };
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw new Error("Upload a non-empty ZIP archive containing the BattleScribe catalogue pack.");
   }
@@ -94,14 +95,36 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     }
   });
   const roots = parsedCatalogues.filter(file => !file.parsed.library);
-  if (roots.length !== 1) {
-    throw new Error(
-      roots.length === 0
-        ? "The ZIP archive does not contain a root faction catalogue (library=false)."
-        : "The ZIP archive contains more than one root faction catalogue; upload one faction pack at a time."
-    );
+  let rootFile;
+  if (rootCatalogueFile) {
+    const requested = String(rootCatalogueFile).replace(/\\\\/g, "/").toLowerCase();
+    const matches = roots.filter(file => {
+      const fileName = file.name.replace(/\\\\/g, "/").toLowerCase();
+      return fileName === requested || fileName.endsWith("/" + requested) ||
+        file.parsed.name.toLowerCase() === requested;
+    });
+    if (matches.length !== 1) {
+      throw new Error(
+        matches.length === 0
+          ? "The requested root faction catalogue was not found: " + rootCatalogueFile
+          : "The requested root faction catalogue is ambiguous: " + rootCatalogueFile
+      );
+    }
+    rootFile = matches[0];
+    if (roots.length > 1 && !allowSupplementalRoots) {
+      throw new Error("The ZIP archive contains additional root catalogues; supplemental roots were not enabled.");
+    }
+  } else {
+    if (roots.length !== 1) {
+      throw new Error(
+        roots.length === 0
+          ? "The ZIP archive does not contain a root faction catalogue (library=false)."
+          : "The ZIP archive contains more than one root faction catalogue; upload one faction pack at a time."
+      );
+    }
+    rootFile = roots[0];
   }
-  const root = roots[0].parsed;
+  const root = rootFile.parsed;
 
   const parsedGameSystems = gameSystemXmls.map(file => {
     try {
@@ -122,19 +145,23 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     throw new Error("This catalogue pack does not target the supported Warhammer 40,000 11th Edition game system.");
   }
 
-  const libraries = parsedCatalogues.filter(file =>
-    file.parsed.library && file.parsed.gameSystemId === root.gameSystemId
+  const dependencies = parsedCatalogues.filter(file => file !== rootFile);
+  const foreignDependencies = dependencies.filter(file =>
+    file.parsed.gameSystemId !== root.gameSystemId
   );
-  const foreignLibraries = parsedCatalogues.filter(file =>
-    file.parsed.library && file.parsed.gameSystemId !== root.gameSystemId
-  );
-  if (foreignLibraries.length) {
-    throw new Error("The ZIP archive contains library catalogues for a different game system.");
+  if (foreignDependencies.length) {
+    throw new Error("The ZIP archive contains catalogues for a different game system.");
+  }
+  const libraries = dependencies.filter(file => file.parsed.library);
+  const supplementalCatalogues = dependencies.filter(file => !file.parsed.library);
+  if (supplementalCatalogues.length && !allowSupplementalRoots) {
+    throw new Error("The ZIP archive contains additional root catalogues; upload one faction pack at a time.");
   }
 
   const pack = parseCataloguePack({
-    rootXml: roots[0].xml,
+    rootXml: rootFile.xml,
     libraryXmls: libraries.map(file => file.xml),
+    supplementalCatalogueXmls: supplementalCatalogues.map(file => file.xml),
     gameSystemXml: matchingSystems[0].xml
   });
 
@@ -151,13 +178,14 @@ async function loadCataloguePackArchive(buffer, options = {}) {
         name: pack.gameSystem.name,
         revision: pack.gameSystem.revision
       },
-      libraryCount: pack.catalogues.length,
+      libraryCount: libraries.length,
+      supplementalCatalogueCount: supplementalCatalogues.length,
       unitCount: listCatalogueUnitNames(pack.rootCatalogue).length,
       unitNames: listCatalogueUnitNames(pack.rootCatalogue),
       forceEntries: pack.forceEntries.map(entry => ({ id: entry.id, name: entry.name })),
       costTypes: pack.costTypes.map(cost => ({ id: cost.id, name: cost.name })),
       sourceFiles: [
-        roots[0].name,
+        rootFile.name,
         ...libraries.map(file => file.name),
         matchingSystems[0].name
       ]
