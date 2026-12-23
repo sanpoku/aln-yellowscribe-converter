@@ -42,6 +42,7 @@ const UNIT_NESTED_CONFIG_MAP_KEYS = [
   "modelAliases",
   "equipmentAliases",
   "equipmentProfileAliases",
+  "equipmentCountMinimums",
   "unitEquipmentAssignments",
   "modelCompositionAliases",
   "enhancementAliases"
@@ -139,6 +140,9 @@ const BUILTIN_DEATH_GUARD_CONFIG = Object.freeze({
     "Rhino du Chaos": {
       modelAliases: {
         "Rhino du Chaos": "Chaos Rhino"
+      },
+      equipmentCountMinimums: {
+        "Combi-Bolter de la Peste additionnel": 2
       },
       equipmentAliases: {
         "Combi-Bolter de la Peste": "Combi-bolter",
@@ -365,6 +369,7 @@ function getFactionCatalogueConfig(config, faction) {
           "modelAliases",
           "equipmentAliases",
           "equipmentProfileAliases",
+          "equipmentCountMinimums",
           "unitEquipmentAssignments",
           "modelCompositionAliases",
           "enhancementAliases"
