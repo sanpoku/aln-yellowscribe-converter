@@ -1,0 +1,77 @@
+# Candidats de correspondance ALN : Death Guard
+
+## Source de référence
+
+Cette fiche compare la liste publique [Death Guard : Vectorium](https://40k.armylistnetwork.com/liste-2091130-liste_complete_death_guard.html) au catalogue 40kdc-data épinglé par ArmyBridge : commit 3020ada1eab676da822502293880cc0828835bc8, version bsdata-v1.6.2.
+
+La page ALN affiche 1 765 points, 39 figurines et 11 unités. Elle comporte deux cartes préfixées « Meneur : » pour les personnages attachés et une carte « [2X] » pour les deux Myphitic Blight-haulers. Cette liste sert de référence pour les libellés, profils et structures ALN ; elle n'est pas un lot de cinq et ne constitue pas une validation finale.
+
+## Correspondances d'unités candidates
+
+| Libellé ALN | Cible catalogue | Éléments probants | État du mapping |
+|---|---|---|---|
+| Intendant | Tallyman | Profil M 5, T 6, Sv 3+, W 4, LD 6+, OC 1 ; pistolet à plasma avec deux modes et arme de mêlée correspondant au choix composite Tallyman. Le profil seul est partagé par six personnages du catalogue. | Candidat fort ; la combinaison de profils d'armes, et non le profil d'unité seul, doit départager la cible. |
+| Prince Démon de Nurgle | Daemon Prince of Nurgle | Profil M 8, T 12, Sv 2+/4++, W 10, LD 6+, OC 3 ; Canon infernal et Armes infernales correspondent à Infernal cannon et Hellforged weapons. | Candidat fort. |
+| Marines de la Peste (10) | Plague Marines | Profil d'unité commun à Plague Champion et Plague Marine ; la carte nomme un Champion de la Peste dans son bloc d'équipement individuel. | Candidat fort pour l'unité ; composition et quantités d'équipement à contrôler. |
+| Rhino du Chaos | Chaos Rhino | Profil de véhicule M 12, T 9, Sv 3+, W 10, LD 6+, OC 2 ; chenilles, combi-bolters et lanceur Havoc correspondent aux options du Rhino. | Candidat fort ; le choix de deux combi-bolters avec lanceur Havoc existe comme sélection composite. |
+| Terminators du Linceul (3), première carte | Deathshroud Terminators | Profil M 5, T 7, Sv 2+/4++, W 4, LD 6+, OC 1 ; la carte identifie un Champion du Linceul dans son bloc d'équipement individuel. | Candidat fort ; répartir un Champion et deux Terminators. |
+| Meneur : Seigneur de la Contagion | Lord of Contagion | Profil M 5, T 7, Sv 2+/4++, W 6, LD 6+, OC 1 ; les deux profils de la Lame de la Peste correspondent au Manreaper. | Candidat fort ; conserver le marqueur de meneur. |
+| Terminators du Linceul (3), seconde carte | Deathshroud Terminators | Même profil et même composition de catalogue que la première escouade. | Candidat fort ; entrée ALN distincte à conserver. |
+| Terminators Rouillarques (5) | Blightlord Terminators | Profil M 5, T 7, Sv 2+/4++, W 3, LD 6+, OC 1 ; la carte nomme un Champion Rouillarque dans son bloc d'équipement individuel. | Candidat fort ; répartir un Champion et quatre Terminators. |
+| Meneur : Seigneur de la Virulence | Lord of Virulence | Profil M 5, T 7, Sv 2+/4++, W 6, LD 6+, OC 1 ; Gerbe-peste jumelé et Gantelet de la Peste lourd correspondent à Twin plague spewer et Power fist. | Candidat fort ; conserver le marqueur de meneur. |
+| Véroleux (10) | Poxwalkers | Profil M 5, T 4, Sv 7+, W 1, LD 8+, OC 1 ; dix armes improvisées pour dix modèles. | Candidat fort. |
+| Profanateur | Defiler | Profil M 12, T 11, Sv 3+/5++, W 18, LD 6+, OC 5 ; les profils d'armes permettent de distinguer les options catalogue. | Candidat fort ; vérifier les cinq groupes d'équipement et la quantité de deux canons Excruciator. |
+| [2X] Semi-chenillé méphitique | Myphitic Blight-haulers | Profil M 10, T 9, Sv 3+/5++, W 10, LD 6+, OC 3 ; les quatre profils Giclée de bile, Lance-missiles, Multi-fuseur et Gueule grinçante correspondent au choix composite du Myphitic. | Candidat fort ; le marqueur [2X] doit produire deux entrées distinctes. |
+
+Les deux cartes Deathshroud et les deux cartes de meneur expliquent pourquoi le nombre de cartes HTML ne correspond pas directement au nombre d'unités ALN affiché en bas de page. Le convertisseur doit préserver chaque entrée ALN, son rôle de meneur et le nombre de copies, sans fusionner des cartes identiques.
+
+## Correspondances d'équipement candidates
+
+Ces correspondances sont fondées sur les libellés ALN et les profils d'armes comparés aux options du catalogue. Elles constituent des cibles de travail pour le mapping Death Guard ; elles ne sont pas encore une configuration d'export vérifiée.
+
+| Libellé ALN | Cible catalogue candidate | Carte concernée |
+|---|---|---|
+| Pistolet à plasma | Plasma pistol | Intendant |
+| Arme de corps à corps | Close combat weapon | Intendant |
+| Canon infernal | Infernal cannon | Prince Démon |
+| Armes infernales | Hellforged weapons | Prince Démon |
+| Bolter de la Peste | Boltgun | Marines de la Peste |
+| Fusil à plasma | Plasma gun | Marines de la Peste |
+| Gerbe-peste | Plague spewer | Marines de la Peste |
+| Lance-peste | Blight launcher | Marines de la Peste et Terminators Rouillarques |
+| Couteau de la Peste / Couteaux de la Peste | Plague knives | Marines de la Peste |
+| Gantelet énergétique | Power fist | Champion de la Peste |
+| Combi-Bolter de la Peste / Combi-Bolter de la Peste additionnel | Combi-bolter | Rhino du Chaos |
+| Lanceur Havoc | Havoc launcher | Rhino du Chaos |
+| Chenilles blindées | Armoured tracks | Rhino du Chaos |
+| Gantelet Gicle-peste | Plaguespurt gauntlet | Deathshroud Terminators |
+| Faucheuse d'Hommes | Manreaper | Deathshroud Terminators |
+| Lame de la Peste | Manreaper | Seigneur de la Contagion |
+| Combi-Bolter de la Peste | Combi-bolter | Terminators Rouillarques |
+| Autocanon Reaper | Reaper autocannon | Terminators Rouillarques |
+| Lame bubonique | Bubotic blade | Terminators Rouillarques |
+| Gerbe-peste jumelé | Twin plague spewer | Seigneur de la Virulence |
+| Gantelet de la Peste lourd | Power fist | Seigneur de la Virulence |
+| Arme improvisée | Improvised weapon | Véroleux |
+| Canon Excruciateur | Excruciator cannon | Profanateur |
+| Conflagrateur lourd | Heavy baleflamer | Profanateur |
+| Lance-missiles lourd | Heavy missile launcher | Profanateur |
+| Obusier Hades | Hades battle cannon | Profanateur |
+| Pinces cisailleuses | Shearing claws | Profanateur |
+| Giclée de bile | Bile spurt | Semi-chenillé méphitique |
+| Lance-missiles | Missile launcher | Semi-chenillé méphitique |
+| Multi-fuseur | Multi-melta | Semi-chenillé méphitique |
+| Gueule grinçante | Gnashing maw | Semi-chenillé méphitique |
+
+## Points de vigilance avant de déclarer ces correspondances prêtes
+
+1. **Les profils d'unité ne suffisent pas toujours.** Intendant partage son profil avec six entrées du catalogue ; Seigneur de la Contagion et Seigneur de la Virulence partagent aussi leur profil avec d'autres personnages. Le résolveur doit utiliser l'ensemble des profils d'armes ou conserver l'ambiguïté.
+2. **Les escouades ont une composition mixte.** Plague Marines, Deathshroud et Blightlords ont un modèle Champion distinct. Les comptes de modèles, les équipements du Champion et les choix des modèles standards doivent être validés ensemble.
+3. **Les quantités ALN ne doivent pas être interprétées aveuglément.** La carte Plague Marines indique notamment Bolter de la Peste (20), Fusil à plasma (10), Gerbe-peste (10) et Lance-peste (10) pour dix modèles, alors que le catalogue impose des choix par modèle et des limites de sélection. Ces nombres ne doivent pas être convertis en quantités BattleScribe sans démontrer qu'ils respectent les groupes et contraintes du catalogue.
+4. **Les choix composites sont importants.** Le Rhino propose notamment « 2x Combi-bolter, Havoc launcher » ; le Tallyman combine son pistolet à plasma et son arme de mêlée ; le Prince Démon combine ses armes infernales et son canon infernal ; le Seigneur de la Virulence combine Power fist et Twin plague spewer.
+5. **Le Profanateur a plusieurs groupes distincts.** Le choix « 2x Excruciator cannon » appartient à un groupe différent de Heavy baleflamer / Heavy missile launcher et de Shearing claws. Une association par noms isolés ne doit pas casser cette hiérarchie.
+6. **Les marqueurs ALN doivent rester explicites.** Le préfixe « Meneur : » identifie une entrée de meneur et « [2X] » doit être développé en deux entrées distinctes.
+
+## Limite de validation
+
+La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les essais automatisés et l'acceptation manuelle finale restent reportés jusqu'à la fin de la couverture de toutes les factions.
