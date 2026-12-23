@@ -271,8 +271,10 @@ Les 23 unités restantes figurent dans les lots 03 à 07. Leur résolution avec 
 
 ### Lot 07 — fortification et variantes
 
-1. Foetid Bloat-Drone
-2. Miasmic Malignifier
-3. Rotigus
+| Entrée | État manuel | Note |
+|---|---|---|
+| Foetid Bloat-Drone | À vérifier | — |
+| Miasmic Malignifier | À vérifier | — |
+| Rotigus | Validé | Confirmation utilisateur : conversion et import TTS réussis |
 
-Les 36 entrées du périmètre résolvent maintenant vers des modèles dans le catalogue épinglé, et les 23 entrées des lots 03 à 07 passent les contrôles automatisés de valeurs par défaut. La validation Death Guard dans YellowScribe et TTS reste à faire pour ces lots; les profils et équipements visibles de chaque fiche devront être vérifiés avant de déclarer la Death Guard complète.
+Les 36 entrées du périmètre résolvent maintenant vers des modèles dans le catalogue épinglé, et les 23 entrées des lots 03 à 07 passent les contrôles automatisés de valeurs par défaut. Rotigus a également été validé dans YellowScribe et TTS d'après le retour utilisateur. Les autres validations manuelles des lots 03 à 07 restent à faire; les profils et équipements visibles devront être vérifiés avant de déclarer la Death Guard complète.
