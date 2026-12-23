@@ -187,7 +187,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Véroleux": "Poxwalkers",
       "Rejeton du Chaos": "Chaos Spawn",
       "Chenillé Crachepeste": "Plagueburst Crawler",
-      "Drone fétide avec Lance-peste lourd": "Foetid Bloat-Drone with Heavy Blight Launcher"
+      "Drone fétide avec Lance-peste lourd": "Foetid Bloat-Drone with Heavy Blight Launcher",
+      "Délabreur Délétère": "Noxious Blightbringer",
+      "Predator Destructor du Chaos": "Chaos Predator Destructor",
+      "Profanateur": "Defiler",
+      "Semi-chenillé méphitique": "Myphitic Blight-haulers"
     },
     modelAliases: {
       "Seigneur de la Virulence": "Lord of Virulence",
@@ -205,7 +209,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Rejeton du Chaos": "Chaos Spawn",
       "Chenillé Crachepeste": "Plagueburst Crawler",
       "Drone fétide avec Lance-peste lourd": "Foetid Bloat-Drone with Heavy Blight Launcher",
-      "Rhino du Chaos": "Chaos Rhino"
+      "Rhino du Chaos": "Chaos Rhino",
+      "Délabreur Délétère": "Noxious Blightbringer",
+      "Predator Destructor du Chaos": "Chaos Predator Destructor",
+      "Profanateur": "Defiler",
+      "Semi-chenillé méphitique": "Myphitic Blight-hauler"
     },
     equipmentAliases: {
       "Arme improvisée": "Improvised weapon",
@@ -244,7 +252,18 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-missiles": "Missile launcher",
       "Gantelet Gicle-peste supplémentaire": "Plaguespurt gauntlet",
       "Icône du Désespoir (Aura)": "Icon of Despair (Aura)",
-      "Combi-Bolter de la Peste additionnel": "Combi-bolter"
+      "Combi-Bolter de la Peste additionnel": "Combi-bolter",
+      "Cloche de Malepeste": "Cursed plague bell",
+      "Autocanon Predator": "Predator autocannon",
+      "Bolter lourd de la Peste": "Heavy bolter",
+      "Canon Excruciator": "Excruciator cannon",
+      "Conflagrateur lourd": "Heavy baleflamer",
+      "Obusier Hades": "Hades battle cannon",
+      "Pinces cisailleuses": "Shearing claws",
+      "Electrofléau": "Electroscourge"
+    },
+    equipmentProfileAliases: {
+      "Lance-missiles": ["Lance-missiles - Frag", "Lance-missiles - Krak"]
     },
     units: {
       "Marines de la Peste": {
