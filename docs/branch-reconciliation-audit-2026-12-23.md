@@ -339,3 +339,31 @@ This is a source-level correction and updated test expectation only. Automated t
 
 
 The validator also converts child-item quantities back into parent-selection quantities using each linked option's exact min/max amount when available. Thus a single composite parent containing two copies of one item and one of another still occupies one parent selection, while a standalone option selected twice occupies two selections. The mixed-variant splitter now uses the same per-model quantities to derive variant model counts and preserve squad-wide serialized quantities. This prevents a fix for repeated standalone items from miscounting composite bundles such as the Deathshroud Champion's double gauntlets.
+
+
+## Repeated named-model loadouts and mixed composite quantities
+
+The quantity-aware validator received one more static edge-case pass. ALN's named `.figs` blocks describe individual physical models, while the resolver groups identical catalogue model entries together before export. Summing each block's constraint quantity would incorrectly make three models carrying one copy of the same weapon each look like a single model carrying three copies. The resolver now aggregates those constraint quantities by their maximum per-model amount while continuing to sum the full equipment totals for ROSZ serialization.
+
+When repeated same-model blocks assign different quantities of the same catalogue option, the resolver cannot safely represent those variants using one aggregate model record. It now emits an explicit inconsistency warning and blocks the loadout rather than taking the maximum and silently losing the difference.
+
+The focused quantity regression now covers:
+- one Wraithlord with two Missile launchers and two Flamers;
+- over-selection beyond the Wraithlord's max-two groups;
+- three Guardian Defenders each carrying one Shuriken catapult, with total export quantity three but per-model constraint quantity one;
+- three repeated named-model equipment blocks with consistent quantities, and a deliberately inconsistent quantity pattern that must remain blocked;
+- one composite parent containing two Plaguespurt gauntlets and one Manreaper, counted as one parent choice;
+- a mixed three-model Blightlord group split into one double-gauntlet/Manreaper variant and two Combi-bolter/Manreaper variants, while preserving the total quantities;
+- a required default option in a group with min/max two, which must create two default copies.
+
+The change also removes a redundant overwrite in the variant splitter so the per-model quantities calculated for each split record are preserved. The current static inventory remains 213 line-start `test(...)` declarations across 18 files. These new assertions are authored only; no automated tests have been executed.
+
+Additional commits:
+- `d8a1753d`: keep repeated named-model rows from inflating per-model constraint counts; remove the redundant variant-map overwrite.
+- `cb407933`: regression for repeated named-model blocks.
+- `092d3309`: block inconsistent same-model per-model quantities.
+- `583de25d`: regression for inconsistent named-model quantities.
+- `a7a000d7`: mixed composite bundle quantities across a split multi-model group.
+- `2c0c1dbe` and `88336e20`: required defaults with multi-slot group minimums and regression coverage.
+
+The separate `selectedOptionConstraintCounts` map is internal to resolution and is not serialized by `catalogue-roster-xml.js`; serialized item quantities continue to use `selectedOptionCounts`.
