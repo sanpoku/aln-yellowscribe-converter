@@ -1188,29 +1188,56 @@ function collectModelWeaponProfiles(models) {
   return profiles;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null) {
-  const normalizedName = normalizeCatalogueName(name);
-  if (!normalizedName) return null;
-  const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
-    ? topLevelCatalogues
-    : [rootCatalogue];
-  const allLinks = [];
+function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
+  const records = [];
+  function visit(sourceCatalogue, prefixParts = [], ancestors = new Set()) {
+    if (!sourceCatalogue?.id || ancestors.has(sourceCatalogue.id)) return;
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(sourceCatalogue.id);
 
-  for (const sourceCatalogue of roots) {
-    const linkedEntries = sourceCatalogue?.entryLinks || [];
+    const linkedEntries = sourceCatalogue.entryLinks || [];
     const directEntries = [
-      ...(sourceCatalogue?.selectionEntries || []),
-      ...(sourceCatalogue?.sharedSelectionEntries || [])
+      ...(sourceCatalogue.selectionEntries || []),
+      ...(sourceCatalogue.sharedSelectionEntries || [])
     ].map(entry => ({
       id: entry.id,
       name: entry.name,
       targetId: entry.id,
       type: "selectionEntry"
     }));
+
     for (const link of [...linkedEntries, ...directEntries]) {
-      allLinks.push({ sourceCatalogue, link });
+      if (!link.id) continue;
+      records.push({
+        sourceCatalogue,
+        link: {
+          ...link,
+          id: [...prefixParts, link.id].filter(Boolean).join("::")
+        }
+      });
+    }
+
+    for (const catalogueLink of sourceCatalogue.catalogueLinks || []) {
+      if (!catalogueLink.importRootEntries || !catalogueLink.targetId || !catalogueLink.id) continue;
+      const linkedCatalogue = catalogues.find(item => item.id === catalogueLink.targetId);
+      if (!linkedCatalogue) continue;
+      visit(linkedCatalogue, [...prefixParts, catalogueLink.id], nextAncestors);
     }
   }
+
+  visit(rootCatalogue);
+  return records;
+}
+
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null) {
+  const normalizedName = normalizeCatalogueName(name);
+  if (!normalizedName) return null;
+  const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
+    ? topLevelCatalogues
+    : [rootCatalogue];
+  const allLinks = roots.flatMap(root =>
+    collectCatalogueRootLinks(root, catalogues)
+  );
 
   const matches = allLinks.filter(record =>
     normalizeCatalogueName(record.link.name) === normalizedName
@@ -1266,7 +1293,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     const weaponMatches = weapons.filter(weapon =>
       weaponProfiles.some(profile => weaponProfileMatches(weapon, profile))
     ).length;
-    candidates.push({ sourceCatalogue, link, target, weaponMatches, weaponCount: weapons.length });
+    candidates.push({ link, target, weaponMatches, weaponCount: weapons.length });
   }
 
   if (candidates.length === 1) {
