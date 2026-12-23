@@ -71,6 +71,9 @@ test("Custodes ALN roster resolves its nine battlefield units against the pinned
     equipmentAliases,
     equipmentProfileAliases
   });
+  const allarusEntry = resolveTopLevelEntry(pack.rootCatalogue, [pack.rootCatalogue], unitAliases["Custodiens Allarus"], data.units[0]);
+  const allarusModel = resolveModelEntries(allarusEntry.entryId, allarusEntry.target, [pack.rootCatalogue])[0];
+  console.log("ALLARUS_GROUPS", JSON.stringify(allarusModel.selectionGroups));
 
   assert.equal(resolution.reports.length, 10);
   assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
