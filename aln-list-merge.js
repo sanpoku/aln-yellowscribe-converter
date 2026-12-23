@@ -69,12 +69,24 @@ function mergeAlnParserResults(structural, legacy) {
     legacyByName.get(key).push(unit);
   }
 
+  const structuralCounts = new Map();
+  for (const unit of structuralUnits) {
+    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    structuralCounts.set(key, (structuralCounts.get(key) || 0) + 1);
+  }
+
   const usedByName = new Map();
   const mergedUnits = structuralUnits.map(unit => {
     const key = normalizeCatalogueName(unit.sourceName || unit.name);
     const index = usedByName.get(key) || 0;
     usedByName.set(key, index + 1);
-    const fallback = legacyByName.get(key)?.[index] || legacyByName.get(key)?.[0];
+    const legacyMatches = legacyByName.get(key) || [];
+    // Only enrich by occurrence when both parsers agree on the number of
+    // same-name cards. Reusing the first legacy card for extra structural
+    // cards can copy one model's weapons/equipment onto a different instance.
+    const fallback = legacyMatches.length === structuralCounts.get(key)
+      ? legacyMatches[index]
+      : null;
     if (!fallback) {
       const models = Math.max(1, Number(unit.models) || 1);
       return {
