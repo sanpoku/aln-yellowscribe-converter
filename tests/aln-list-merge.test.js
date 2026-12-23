@@ -96,7 +96,12 @@ test("structural ALN data is enriched from legacy fields without losing model br
     points: 0,
     units: [{
       name: "Unité française",
-      sourceName: "Unité française",
+      sourceName: "Meneur : [Seigneur de Guerre] Unité française",
+      roleLabel: "",
+      isLeader: false,
+      isSupport: false,
+      warlordLabel: "",
+      isWarlord: false,
       models: 1,
       points: 100,
       modelBreakdown: [{ name: "Modèle français", count: 1, stats: { M: "6", T: "4" } }],
@@ -110,7 +115,7 @@ test("structural ALN data is enriched from legacy fields without losing model br
     faction: "Space Marines",
     points: 100,
     units: [{
-      name: "Unité française",
+      name: "Meneur : [Seigneur de Guerre] Unité française",
       models: 1,
       points: 100,
       stats: { M: "6", T: "4" },
@@ -126,6 +131,11 @@ test("structural ALN data is enriched from legacy fields without losing model br
   assert.equal(merged.units[0].modelCompositionKnown, true);
   assert.equal(merged.units[0].modelBreakdown[0].name, "Modèle français");
   assert.equal(merged.units[0].weapons[0].name, "Boltgun");
+  assert.equal(merged.units[0].roleLabel, "Meneur");
+  assert.equal(merged.units[0].isLeader, true);
+  assert.equal(merged.units[0].isSupport, false);
+  assert.equal(merged.units[0].warlordLabel, "Seigneur de Guerre");
+  assert.equal(merged.units[0].isWarlord, true);
   assert.deepEqual(merged.units[0].factionKeywords, ["Adeptus Astartes"]);
 });
 
