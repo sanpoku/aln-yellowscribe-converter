@@ -639,20 +639,23 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       continue;
     }
     const sourceRow = sourceRows[0];
-    if (!Number.isInteger(sourceRow.count) || mapping.count > sourceRow.count) {
+    if (!Number.isInteger(sourceRow.count) || (!mapping.additional && mapping.count > sourceRow.count)) {
       result.unresolvedModels.push({
         sourceName:mapping.sourceModelName,
         count:mapping.count,
-        reason:"specialized model count exceeds the remaining ALN source-row count"
+        reason:mapping.additional
+          ? "additional model count is invalid"
+          : "specialized model count exceeds the remaining ALN source-row count"
       });
       continue;
     }
-    sourceRow.count -= mapping.count;
+    if (!mapping.additional) sourceRow.count -= mapping.count;
     breakdown.push({
       name:mapping.modelName,
       count:mapping.count,
       stats:sourceRow.stats || null,
-      compositionSource:mapping.sourceModelName
+      compositionSource:mapping.sourceModelName,
+      additional: mapping.additional === true
     });
   }
 
