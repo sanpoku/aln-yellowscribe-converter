@@ -464,7 +464,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
 
-  function resolveModelName(sourceName, stats = null) {
+  function resolveModelName(sourceName, stats = null, requestedItems = []) {
     const targetName = modelAliases[sourceName] || sourceName;
     const target = normalizeCatalogueName(targetName);
     const exactCandidates = catalogueModels.filter(model =>
@@ -505,6 +505,15 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         unitProfileMatches(stats, model.profiles)
       );
       if (statCandidates.length === 1) return statCandidates[0];
+      if (statCandidates.length > 1 && requestedItems.length) {
+        const equipmentCandidates = statCandidates.filter(model => {
+          const match = matchOptions(model, requestedItems);
+          return match.matches.length > 0 &&
+            match.unmatched.length === 0 &&
+            match.ambiguous.length === 0;
+        });
+        if (equipmentCandidates.length === 1) return equipmentCandidates[0];
+      }
     }
     return null;
   }
@@ -591,7 +600,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const effectiveBreakdown = breakdown.filter(row => row.count > 0);
   if (effectiveBreakdown.length) {
     for (const row of effectiveBreakdown) {
-      const model = resolveModelName(row.name, row.stats);
+      const modelEquipmentItems = (alnUnit?.modelEquipment || [])
+        .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name))
+        .flatMap(line => Array.isArray(line.items) ? line.items : []);
+      const model = resolveModelName(row.name, row.stats, modelEquipmentItems);
       if (!model || !Number.isInteger(row.count) || row.count < 1) {
         result.unresolvedModels.push({
           sourceName:row.name || "",
@@ -651,7 +663,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   for (const line of alnUnit?.modelEquipment || []) {
-    const model = resolveModelName(line.modelName);
+    const modelRow = effectiveBreakdown.find(row =>
+      normalizeCatalogueName(row.name) === normalizeCatalogueName(line.modelName)
+    );
+    const model = resolveModelName(
+      line.modelName,
+      modelRow?.stats || null,
+      Array.isArray(line.items) ? line.items : []
+    );
     if (!model || !perModel.has(model.entryId)) {
       result.unmatchedEquipment.push({
         modelName:line.modelName || "",
