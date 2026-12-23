@@ -130,7 +130,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Epée d'hyperphase": "Hyperphase sword",
       "Bouclier à dispersion": "Dispersion Shield",
       "Arbalète à tachyons": "Tachyon arrow",
-      "Faux du Néant": "Voidscythe",
+      "Faux du Néant": "Overlord's blade",
       "Orbe de résurrection": "Resurrection Orb",
       "Mandibules": "Feeder mandibles",
       "Canon Gauss": "Gauss cannon",
@@ -139,33 +139,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Exterminateur d'hostiles": "Enmitic exterminator",
       "Lance plasmique": "Plasmic lance",
       "Faisceau atomiseur": "Atomiser beam",
-      "Griffes de Réanimateur": "Reanimator's claws"
+      "Griffes de Réanimateur": "Reanimator's claws",
+      "Plasmacyte": "Plasmacyte"
     },
     equipmentProfileAliases: {
       "Bâton du Destroyer": ["Bâton du Destroyer - tir", "Bâton du Destroyer - mêlée"],
       "Lance plasmique": ["Lance plasmique - tir", "Lance plasmique - mêlée"]
-    },
-    units: {
-      "Destroyers Ophydiens": {
-        modelCompositionAliases: {
-          "Plasmacyte": {
-            sourceModelName: "Destroyers Ophydiens",
-            modelName: "Plasmacyte",
-            additional: true,
-            skipEquipment: true
-          }
-        }
-      },
-      "Destroyers Skorpekhs": {
-        modelCompositionAliases: {
-          "Plasmacyte": {
-            sourceModelName: "Destroyers Skorpekhs",
-            modelName: "Plasmacyte",
-            additional: true,
-            skipEquipment: true
-          }
-        }
-      }
     }
   }
 };
