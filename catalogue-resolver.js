@@ -353,12 +353,18 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     const profileKeys = request.items.map(({sourceName}) =>
       normalizeCatalogueName(sourceName)
     );
+    const unresolvedProfileAlias = profileKeys.some(key =>
+      Object.prototype.hasOwnProperty.call(equipmentProfilesByName,key) &&
+      equipmentProfilesByName[key] === null
+    );
     const alnWeapons = profileKeys.flatMap(key => {
       const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
       if (Array.isArray(mapped)) return mapped;
       return mapped ? [mapped] : [];
     });
-    if (alnWeapons.length) {
+    if (unresolvedProfileAlias) {
+      candidates = [];
+    } else if (alnWeapons.length) {
       // An equipment alias may represent several ALN profile rows (for
       // example a spear's ranged and melee profiles). A catalogue option
       // must account for every supplied row, even when its name already
@@ -765,8 +771,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // Only install an explicit item-to-profile alias when every configured
     // ALN weapon row is present and individually unambiguous. Missing or
     // duplicate profile rows leave the item unresolved for this fallback.
+    const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
     if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
-      equipmentProfilesByName[normalizeCatalogueName(sourceEquipmentName)] = sourceProfiles;
+      equipmentProfilesByName[equipmentKey] = sourceProfiles;
+    } else if (!(equipmentKey in equipmentProfilesByName)) {
+      // An explicitly configured profile alias that cannot be constructed
+      // must not silently fall back to a name-only equipment match.
+      equipmentProfilesByName[equipmentKey] = null;
     }
   }
   function matchOptions(model,itemList) {
