@@ -129,3 +129,11 @@ test("a faction pack fails closed when its pinned root file is absent", () => {
     rootFile: "Missing Faction.cat"
   }), /does not contain/);
 });
+
+
+test("French ALN faction labels map to their 11th-edition catalogue roots", () => {
+  assert.equal(resolveFactionCatalogue("Arlequins", []).id, "aeldari");
+  assert.equal(resolveFactionCatalogue("Fortifications et Non Alignés", []).id, "unaligned-forces");
+  assert.equal(resolveFactionCatalogue("[FW] Titan Legions", []).id, "adeptus-titanicus");
+  assert.equal(resolveFactionCatalogue("[FW] Chaos Titan Legions", []).id, "chaos-titanicus");
+});
