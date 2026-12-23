@@ -1424,3 +1424,44 @@ test("multi-model ALN units without a reliable composition are not exported by g
   assert.equal(result.ready, false);
   assert.match(result.warnings[0], /will not be guessed/);
 });
+
+
+test("translated model names can resolve from a unique model-specific weapon profile without stats", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = {
+    id: "english-model",
+    name: "English specialist",
+    profiles: [],
+    directOptions: [],
+    selectionGroups: [{
+      id: "specialist-wargear",
+      name: "Wargear",
+      constraints: [],
+      options: [{
+        name: "Boltgun",
+        entryId: "boltgun-option",
+        from: "group",
+        entryGroupId: "specialist-wargear"
+      }],
+      selectionGroups: []
+    }]
+  };
+  const result = resolveAlnModelLoadout([model], {
+    name: "Unité française",
+    models: 1,
+    modelBreakdown: [{ name: "Spécialiste traduit", count: 1, stats: null }],
+    modelEquipment: [{
+      modelName: "Spécialiste traduit",
+      items: [{ name: "Boltgun", count: 1 }]
+    }],
+    equipmentItems: [],
+    weapons: []
+  });
+  assert.equal(result.ready, true, JSON.stringify({
+    warnings: result.warnings,
+    unresolvedModels: result.unresolvedModels,
+    unmatchedEquipment: result.unmatchedEquipment,
+    ambiguousEquipment: result.ambiguousEquipment
+  }));
+  assert.equal(result.models[0].model.name, "English specialist");
+});
