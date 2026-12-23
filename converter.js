@@ -135,10 +135,10 @@ function extractAlnListJson(html) {
         strippedPrefix = true;
         continue;
       }
-      const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
-      if (leaderMatch) {
-        roleLabel = roleLabel || leaderMatch[1];
-        name = name.slice(leaderMatch[0].length).trim();
+      const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+      if (roleMatch) {
+        roleLabel = roleLabel || roleMatch[1];
+        name = name.slice(roleMatch[0].length).trim();
         strippedPrefix = true;
       }
     }
@@ -149,9 +149,10 @@ function extractAlnListJson(html) {
       name,
       sourceName,
       roleLabel,
-      isLeader: Boolean(leaderMatch),
+      isLeader: /^(Meneur|Leader)$/i.test(roleLabel),
+      isSupport: /^(Appui|Support)$/i.test(roleLabel),
       warlordLabel,
-      isWarlord: Boolean(warlordMatch),
+      isWarlord: Boolean(warlordLabel),
       models: modelCounts.reduce((sum, n) => sum + n, 0),
       modelCounts,
       copies
@@ -527,6 +528,7 @@ function extractAlnListJson(html) {
       sourceName: parsedHeading.sourceName,
       roleLabel: parsedHeading.roleLabel,
       isLeader: parsedHeading.isLeader,
+      isSupport: parsedHeading.isSupport,
       warlordLabel: parsedHeading.warlordLabel,
       isWarlord: parsedHeading.isWarlord,
       models: totalModels,
