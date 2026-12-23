@@ -351,7 +351,7 @@ function parseAlnHtml(html) {
       if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
       if (/^(Equipement|Équipement)\s*:/i.test(line)) { inWeapons = false; equipment.push(line.split(":").slice(1).join(":").trim()); continue; }
       if (/^Aptitudes\s*:/i.test(line)) { inWeapons = false; abilities.push(...line.split(":").slice(1).join(":").split(/,\s*/).map(x => x.trim()).filter(Boolean)); continue; }
-      if (/^Mots-clés de faction\s*:/i.test(line)) { continue; }
+      if (/^Mots-clés de faction\s*:/i.test(line)) { factionKeywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (/^Mots-clés\s*:/i.test(line)) { keywords.push(...line.split(":").slice(1).join(":").split(/[,;]/).map(x => x.trim()).filter(Boolean)); continue; }
       if (inWeapons) {
         const weapon = parseWeapon(line);
