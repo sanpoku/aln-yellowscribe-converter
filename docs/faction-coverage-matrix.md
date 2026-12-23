@@ -1,0 +1,71 @@
+# Warhammer 40,000 faction coverage matrix
+
+## Scope
+
+The pinned 40kdc-data 11th-edition BattleScribe archive exposes 37 root catalogues:
+
+- 34 faction and Space Marine chapter roots.
+- 2 Titanicus auxiliary roots.
+- 1 Unaligned Forces root.
+
+The root catalogue registry is implemented in `catalogue-source.js`. This matrix deliberately distinguishes catalogue availability from completed ALN conversion support. A row is not complete merely because its XML catalogue can be downloaded.
+
+## Faction and catalogue inventory
+
+| Faction / catalogue | Root catalogue file | Automatic root selection | ALN unit/model/equipment mapping | Final YellowScribe/TTS acceptance |
+|---|---|---|---|---|
+| Aeldari | `Aeldari - Craftworlds.cat` | Indexed | In progress | Deferred |
+| Drukhari | `Aeldari - Drukhari.cat` | Indexed | In progress | Deferred |
+| Chaos Daemons | `Chaos - Chaos Daemons.cat` | Indexed | In progress | Deferred |
+| Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | In progress | Deferred |
+| Chaos Space Marines | `Chaos - Chaos Space Marines.cat` | Indexed | In progress | Deferred |
+| Death Guard | `Chaos - Death Guard.cat` | Indexed | In progress | Deferred |
+| Emperor's Children | `Chaos - Emperor's Children.cat` | Indexed | In progress | Deferred |
+| Thousand Sons | `Chaos - Thousand Sons.cat` | Indexed | In progress | Deferred |
+| Chaos Titanicus Traitoris | `Chaos - Titanicus Traitoris.cat` | Indexed | In progress | Deferred |
+| World Eaters | `Chaos - World Eaters.cat` | Indexed | In progress | Deferred |
+| Genestealer Cults | `Genestealer Cults.cat` | Indexed | In progress | Deferred |
+| Adepta Sororitas | `Imperium - Adepta Sororitas.cat` | Indexed | In progress | Deferred |
+| Adeptus Custodes | `Imperium - Adeptus Custodes.cat` | Indexed | In progress | Deferred |
+| Adeptus Mechanicus | `Imperium - Adeptus Mechanicus.cat` | Indexed | In progress | Deferred |
+| Adeptus Titanicus | `Imperium - Adeptus Titanicus.cat` | Indexed | In progress | Deferred |
+| Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | In progress | Deferred |
+| Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | In progress | Deferred |
+| Black Templars | `Imperium - Black Templars.cat` | Indexed | In progress | Deferred |
+| Blood Angels | `Imperium - Blood Angels.cat` | Indexed | In progress | Deferred |
+| Dark Angels | `Imperium - Dark Angels.cat` | Indexed | In progress | Deferred |
+| Deathwatch | `Imperium - Deathwatch.cat` | Indexed | In progress | Deferred |
+| Grey Knights | `Imperium - Grey Knights.cat` | Indexed | In progress | Deferred |
+| Imperial Fists | `Imperium - Imperial Fists.cat` | Indexed | In progress | Deferred |
+| Imperial Knights | `Imperium - Imperial Knights.cat` | Indexed | In progress | Deferred |
+| Iron Hands | `Imperium - Iron Hands.cat` | Indexed | In progress | Deferred |
+| Raven Guard | `Imperium - Raven Guard.cat` | Indexed | In progress | Deferred |
+| Salamanders | `Imperium - Salamanders.cat` | Indexed | In progress | Deferred |
+| Space Marines | `Imperium - Space Marines.cat` | Indexed | In progress | Deferred |
+| Space Wolves | `Imperium - Space Wolves.cat` | Indexed | In progress | Deferred |
+| Ultramarines | `Imperium - Ultramarines.cat` | Indexed | In progress | Deferred |
+| White Scars | `Imperium - White Scars.cat` | Indexed | In progress | Deferred |
+| Leagues of Votann | `Leagues of Votann.cat` | Indexed | In progress | Deferred |
+| Necrons | `Necrons.cat` | Indexed | In progress | Deferred |
+| Orks | `Orks.cat` | Indexed | In progress | Deferred |
+| T'au Empire | `T'au Empire.cat` | Indexed | In progress | Deferred |
+| Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
+| Unaligned Forces | `Unaligned Forces.cat` | Indexed | In progress | Deferred |
+
+## Completion criteria for each faction
+
+A faction can be marked complete only when all of the following are true:
+
+1. Every root entry and linked catalogue dependency is indexed without unresolved target IDs.
+2. Every ALN unit resolves to exactly one catalogue unit, using exact names or a unique stat-profile match.
+3. Every model type and quantity resolves, including mixed squads, specialist models, leaders and attached units.
+4. Every weapon and equipment choice resolves to the correct model and catalogue option, using exact names or a unique weapon-profile match.
+5. Enhancements, upgrades, restrictions, minimum/maximum selections and mutually exclusive options are preserved.
+6. ROSZ serialization preserves the catalogue hierarchy and the ownership of model-specific equipment.
+7. Automated regression coverage is added for the faction's distinctive structures and edge cases.
+
+## Final acceptance phase
+
+Manual YellowScribe and Tabletop Simulator testing is intentionally postponed until all rows have reached technical completion. At that point, the final validation campaign will use ALN lists grouped in batches of five entries, then verify the imported models, model counts, weapons and equipment in the target applications.
+
+Automated tests run during development to prevent regressions; they do not count as final faction acceptance.
