@@ -1582,6 +1582,170 @@ test("Blightlord Wargear 3 totals that do not fit a complete catalogue partition
 });
 
 
+test("Death Guard vehicle loadouts keep Defiler and Plagueburst Crawler wargear groups distinct", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const doubleCount = [
+    { field:"selections", scope:"parent", type:"min", value:2 },
+    { field:"selections", scope:"parent", type:"max", value:2 }
+  ];
+  const makeOption = (groupId,parentId,name,entryId,constraints=minMax)=>({
+    name,
+    entryId,
+    entryGroupId:groupId,
+    parentOptionId:parentId,
+    linkConstraints:constraints
+  });
+  const defiler = {
+    name:"Defiler",
+    entryId:"unit::defiler",
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"defiler::wargear-1",
+        constraints:minMax,
+        options:[
+          makeOption("defiler::wargear-1","defiler::hades-parent","Hades battle cannon","defiler::hades")
+        ]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"defiler::wargear-2",
+        constraints:minMax,
+        options:[
+          makeOption("defiler::wargear-2","defiler::electro-hades","Electroscourge","defiler::electro-hades::electro"),
+          makeOption("defiler::wargear-2","defiler::electro-hades","Hades lascannon","defiler::electro-hades::hades"),
+          makeOption("defiler::wargear-2","defiler::electro-baleflamer","Electroscourge","defiler::electro-baleflamer::electro"),
+          makeOption("defiler::wargear-2","defiler::electro-baleflamer","Heavy baleflamer","defiler::electro-baleflamer::baleflamer"),
+          makeOption("defiler::wargear-2","defiler::electro-missile","Electroscourge","defiler::electro-missile::electro"),
+          makeOption("defiler::wargear-2","defiler::electro-missile","Heavy missile launcher","defiler::electro-missile::missile"),
+          makeOption("defiler::wargear-2","defiler::hades-baleflamer","Hades lascannon","defiler::hades-baleflamer::hades"),
+          makeOption("defiler::wargear-2","defiler::hades-baleflamer","Heavy baleflamer","defiler::hades-baleflamer::baleflamer"),
+          makeOption("defiler::wargear-2","defiler::hades-missile","Hades lascannon","defiler::hades-missile::hades"),
+          makeOption("defiler::wargear-2","defiler::hades-missile","Heavy missile launcher","defiler::hades-missile::missile"),
+          makeOption("defiler::wargear-2","defiler::baleflamer-missile","Heavy baleflamer","defiler::baleflamer-missile::baleflamer"),
+          makeOption("defiler::wargear-2","defiler::baleflamer-missile","Heavy missile launcher","defiler::baleflamer-missile::missile")
+        ]
+      },
+      {
+        name:"Wargear 3",
+        entryGroupId:"defiler::wargear-3",
+        constraints:minMax,
+        options:[
+          makeOption("defiler::wargear-3","defiler::two-excruciator","Excruciator cannon","defiler::two-excruciator::cannon",doubleCount)
+        ]
+      },
+      {
+        name:"Wargear 4",
+        entryGroupId:"defiler::wargear-4",
+        constraints:minMax,
+        options:[
+          makeOption("defiler::wargear-4","defiler::shearing-claws","Shearing claws","defiler::shearing-claws")
+        ]
+      }
+    ]
+  };
+  const defilerLoadout = resolveAlnModelLoadout([defiler],{
+    name:"Profanateur",
+    models:1,
+    modelBreakdown:[{ name:"Profanateur", count:1 }],
+    equipmentItems:[
+      { name:"Canon Excruciateur", count:2 },
+      { name:"Conflagrateur lourd", count:1 },
+      { name:"Lance-missiles lourd", count:1 },
+      { name:"Obusier Hades", count:1 },
+      { name:"Pinces cisailleuses", count:1 }
+    ],
+    modelEquipment:[]
+  },{
+    modelAliases:{ "Profanateur":"Defiler" },
+    equipmentAliases:{
+      "Canon Excruciateur":"Excruciator cannon",
+      "Conflagrateur lourd":"Heavy baleflamer",
+      "Lance-missiles lourd":"Heavy missile launcher",
+      "Obusier Hades":"Hades battle cannon",
+      "Pinces cisailleuses":"Shearing claws"
+    }
+  });
+
+  assert.equal(defilerLoadout.ready,true);
+  assert.deepEqual(defilerLoadout.models[0].selectedOptionCounts,{
+    "defiler::hades":1,
+    "defiler::baleflamer-missile::baleflamer":1,
+    "defiler::baleflamer-missile::missile":1,
+    "defiler::two-excruciator::cannon":2,
+    "defiler::shearing-claws":1
+  });
+
+  const crawler = {
+    name:"Plagueburst Crawler",
+    entryId:"unit::crawler",
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"crawler::wargear-1",
+        constraints:minMax,
+        options:[
+          makeOption("crawler::wargear-1","crawler::tracks-mortar","Armoured tracks","crawler::tracks"),
+          makeOption("crawler::wargear-1","crawler::tracks-mortar","Plagueburst mortar","crawler::mortar")
+        ]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"crawler::wargear-2",
+        constraints:minMax,
+        options:[
+          makeOption("crawler::wargear-2","crawler::double-entropy","Entropy cannon","crawler::double-entropy::cannon",doubleCount),
+          makeOption("crawler::wargear-2","crawler::double-spitter","Plaguespitter","crawler::double-spitter::spitter",doubleCount)
+        ]
+      },
+      {
+        name:"Wargear 3",
+        entryGroupId:"crawler::wargear-3",
+        constraints:minMax,
+        options:[
+          makeOption("crawler::wargear-3","crawler::heavy-slugger","Heavy slugger","crawler::heavy-slugger"),
+          makeOption("crawler::wargear-3","crawler::rothail","Rothail volley gun","crawler::rothail")
+        ]
+      }
+    ]
+  };
+  const crawlerLoadout = resolveAlnModelLoadout([crawler],{
+    name:"Chenillé Crachepeste",
+    models:1,
+    modelBreakdown:[{ name:"Chenillé Crachepeste", count:1 }],
+    equipmentItems:[
+      { name:"Canon Entropie", count:2 },
+      { name:"Mortier Crachepeste", count:1 },
+      { name:"Sulfateuse", count:1 },
+      { name:"Chenilles blindées", count:1 }
+    ],
+    modelEquipment:[]
+  },{
+    modelAliases:{ "Chenillé Crachepeste":"Plagueburst Crawler" },
+    equipmentAliases:{
+      "Canon Entropie":"Entropy cannon",
+      "Mortier Crachepeste":"Plagueburst mortar",
+      "Sulfateuse":"Heavy slugger",
+      "Chenilles blindées":"Armoured tracks"
+    }
+  });
+
+  assert.equal(crawlerLoadout.ready,true);
+  assert.deepEqual(crawlerLoadout.models[0].selectedOptionCounts,{
+    "crawler::double-entropy::cannon":2,
+    "crawler::tracks":1,
+    "crawler::mortar":1,
+    "crawler::heavy-slugger":1
+  });
+});
+
+
 test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unless explicitly assigned", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
