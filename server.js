@@ -56,9 +56,39 @@ async function loadList(value) {
   return parsed;
 }
 
+function normalizeLegacyAlnList(parsed) {
+  const parseEquipmentItems = value => String(value || "").split(/[,;]/).map(part => {
+    const match = part.trim().match(/^(.*?)\\s*\\((\\d+)\\)\\s*$/);
+    const name = (match ? match[1] : part).trim();
+    return name ? { name, count: match ? Number(match[2]) : 1 } : null;
+  }).filter(Boolean);
+
+  parsed.units = (parsed.units || []).map(unit => ({
+    ...unit,
+    sourceName: unit.name,
+    copies: 1,
+    modelCounts: [unit.models || 1],
+    modelBreakdown: [{
+      name: unit.name,
+      count: unit.models || 1,
+      stats: unit.stats || null
+    }],
+    equipmentItems: (unit.equipment || []).flatMap(parseEquipmentItems),
+    modelEquipment: [],
+    enhancements: [],
+    factionKeywords: unit.factionKeywords?.length
+      ? unit.factionKeywords
+      : (parsed.faction && parsed.faction !== "Non spécifiée" ? [parsed.faction] : [])
+  }));
+  return parsed;
+}
+
 async function loadStructuralList(value) {
   const { html, url } = await loadAlnHtml(value);
-  const parsed = extractAlnListJson(html);
+  const structural = extractAlnListJson(html);
+  const parsed = structural.units.length
+    ? structural
+    : normalizeLegacyAlnList(parseAlnHtml(html));
   parsed.sourceUrl = url.href;
   return parsed;
 }
