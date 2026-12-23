@@ -60,7 +60,7 @@ The automatic registry recognizes the current ALN naming variants that do not ex
 - `Fortifications et Non Alignés` selects Unaligned Forces.
 - `[FW] Titan Legions` selects Adeptus Titanicus.
 - `[FW] Chaos Titan Legions` selects Chaos Titanicus Traitoris.
-- Generic Space Marine lists can resolve entries from the chapter catalogue family; chapter-specific lists retain their chapter root and the shared Space Marines root.
+- The generic Space Marines root is selected when no chapter-specific faction keyword is present; chapter-specific lists select their own root and import common entries from the shared Space Marines root.
 
 ## Completion criteria for each faction
 
