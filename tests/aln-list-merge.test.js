@@ -107,13 +107,26 @@ test("structural ALN data is enriched from legacy fields without losing model br
       modelBreakdown: [{ name: "Modèle français", count: 1, stats: { M: "6", T: "4" } }],
       weapons: [],
       factionKeywords: []
+    }, {
+      name: "Unité de soutien",
+      sourceName: "Appui : Unité de soutien",
+      roleLabel: "",
+      isLeader: false,
+      isSupport: false,
+      warlordLabel: "",
+      isWarlord: false,
+      models: 1,
+      points: 55,
+      modelBreakdown: [{ name: "Modèle de soutien", count: 1, stats: { M: "5", T: "4" } }],
+      weapons: [],
+      factionKeywords: []
     }],
     warnings: []
   };
   const legacy = normalizeLegacyAlnList({
     title: "Legacy",
     faction: "Space Marines",
-    points: 100,
+    points: 155,
     units: [{
       name: "Meneur : [Seigneur de Guerre] Unité française",
       models: 1,
@@ -122,6 +135,13 @@ test("structural ALN data is enriched from legacy fields without losing model br
       weapons: [{ name: "Boltgun", Range: '24"', A: "2", BSWS: "3+", S: "4", AP: "0", D: "1" }],
       equipment: ["Boltgun"],
       factionKeywords: ["Adeptus Astartes"]
+    }, {
+      name: "Appui : Unité de soutien",
+      models: 1,
+      points: 55,
+      stats: { M: "5", T: "4" },
+      equipment: [],
+      factionKeywords: []
     }],
     warnings: []
   });
@@ -137,6 +157,9 @@ test("structural ALN data is enriched from legacy fields without losing model br
   assert.equal(merged.units[0].warlordLabel, "Seigneur de Guerre");
   assert.equal(merged.units[0].isWarlord, true);
   assert.deepEqual(merged.units[0].factionKeywords, ["Adeptus Astartes"]);
+  assert.equal(merged.units[1].roleLabel, "Appui");
+  assert.equal(merged.units[1].isSupport, true);
+  assert.equal(merged.units[1].isLeader, false);
 });
 
 test("structural multi-model units remain blocked when only legacy aggregate data exists", () => {
