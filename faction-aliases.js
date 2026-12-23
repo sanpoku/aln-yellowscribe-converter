@@ -174,6 +174,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Archonte": "Archon",
       "Guerriers Kabalites": "Kabalite Warriors",
       "Saccageur": "Raider",
+      "Ravageur": "Ravager",
       "Fléaux avec armes lourdes": "Scourges with Heavy Weapons",
       "Incubes": "Incubi",
       "Mandragores": "Mandrakes",
