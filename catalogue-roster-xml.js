@@ -148,6 +148,15 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
       "Conservée depuis ALN comme note : cette optimisation n'est pas disponible comme sélection dans le catalogue BattleScribe utilisé par ArmyBridge."
     )
   ).join("");
+  const componentProfiles = (alnUnit.modelComponents || []).map(component =>
+    renderAbilityName(
+      "Composant physique ALN : " + component.name,
+      gameSystem,
+      component.description ||
+        "Composant physique associé à " + (component.attachedTo || alnUnit.name) +
+        ". Il ne constitue pas une sélection de modèle indépendante dans le catalogue utilisé par ArmyBridge."
+    )
+  ).join("");
   const profileXml = (entry.profiles || []).map(profile => renderProfile(profile,gameSystem)).join("");
   const costs = renderCost(costType,points);
 
@@ -170,7 +179,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
     });
     const withAbilities = modelXml.replace(
       "</profiles>",
-      abilityProfiles + enhancementProfiles + "</profiles>"
+      abilityProfiles + enhancementProfiles + componentProfiles + "</profiles>"
     );
     // The model selection can contain nested equipment selections. A plain
     // replace("</selection>", ...) would insert unit categories and costs into
@@ -207,7 +216,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   }).join("");
   return '<selection id="' + uid() + '" name="' + esc(entry.name) + '" entryId="' +
     esc(resolvedEntry.entryId) + '" number="1" type="unit" from="entry"><profiles>' +
-    profileXml + abilityProfiles + enhancementProfiles + '</profiles>' +
+    profileXml + abilityProfiles + enhancementProfiles + componentProfiles + '</profiles>' +
     (categories ? '<categories>' + categories + '</categories>' : "") +
     '<selections>' + modelSelections + '</selections>' + costs + '</selection>';
 }

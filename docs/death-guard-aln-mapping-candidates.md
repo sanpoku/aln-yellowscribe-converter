@@ -75,3 +75,14 @@ Ces correspondances sont fondées sur les libellés ALN et les profils d'armes c
 ## Limite de validation
 
 La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les essais automatisés et l'acceptation manuelle finale restent reportés jusqu'à la fin de la couverture de toutes les factions.
+
+
+## Cas complémentaire : Miasmic Malignifier et Pox Furnace
+
+La liste ALN [Death Guard : Test](https://40k.armylistnetwork.com/liste-2122759-test.html) affiche `Miasmic Malignifier (1 + 1)`, le libellé `Pox Furnace` et un total de deux figurines pour une unité. Ce compte décrit les deux éléments physiques de la fortification, pas deux modèles de jeu. La référence 11e édition précise que les deux parties doivent être déployées à proximité l'une de l'autre et sont ensuite traitées comme **un seul modèle** ([profil 11e édition](https://wahapedia.ru/wh40k11ed/factions/death-guard/Miasmic-Malignifier)).
+
+Le catalogue épinglé contient une seule entrée `Miasmic Malignifier`, de type `model`, coûtant 105 points, avec le seul choix `Miasmic gouts`. Ce profil d'arme correspond exactement à la ligne ALN `Puanteur toxique` : 9", 2D6, N/A, Force 3, PA 0, Dégâts 1. Le champ ALN `Noxious stink` est donc un candidat d'alias vers `Miasmic gouts`.
+
+**Traitement ArmyBridge :** une seule sélection catalogue `Miasmic Malignifier` doit être exportée. `Pox Furnace` est conservé comme composant physique associé et comme note, mais ne doit pas augmenter le nombre de sélections de modèles. Le nombre de composants physiques affiché par ALN reste disponible séparément pour le rapport ; il ne remplace pas la quantité de modèle attendue par le catalogue. Le parseur contient maintenant une règle explicite et limitée à ce couple exact d'unité/composant et à la composition ALN `1 + 1`. Une autre unité utilisant un compte `1 + 1` n'est pas affectée par cette exception.
+
+Ce correctif corrige le compte de sélection dans le parseur et préserve l'information sur le Pox Furnace. Il ne valide pas encore l'asset TTS correspondant ni son import visuel dans YellowScribe ; ces contrôles restent reportés à la campagne finale.

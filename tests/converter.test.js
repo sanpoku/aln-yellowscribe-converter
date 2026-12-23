@@ -1267,6 +1267,56 @@ test("ALN div.nom and nested escouade headings parse the real Death Guard markup
 });
 
 
+test("Miasmic Malignifier 1+1 ALN terrain parts resolve as one catalogue model", () => {
+  const { extractAlnListJson } = require("../converter");
+  const html = [
+    "<html><body>",
+    "<table><tr><td>",
+    '<div class="nom">Miasmic Malignifier (1 + 1)</div>',
+    '<div class="cout">105</div>',
+    '<div class="profils">',
+    '<div class="cont-profil type-profil-1"><table class="profil">',
+    "<tr class=\"head\"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>",
+    "<tr class=\"line\"><td>-</td><td>10</td><td>3+</td><td>12</td><td>6+</td><td>0</td><td></td></tr>",
+    "</table></div>",
+    '<div class="cont-profil type-profil-4"><table class="profil">',
+    "<tr class=\"head\"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>",
+    "<tr class=\"line\"><td>Puanteur toxique</td><td>9</td><td>2D6</td><td>N/A</td><td>3</td><td>0</td><td>1</td><td>Ignore Couvert, Torrent</td></tr>",
+    "</table></div>",
+    "</div>",
+    '<div class="options">',
+    "<i>Equipement</i> : Noxious stink<br/>",
+    "<i>Aptitudes</i> : Putrecent Fog (Aura), Ceramite Cover, Fortification, Nurgle's Gift (Aura), Deadly Demise D3<br/>",
+    "<i>Mots-clés</i> : Chaos, Frame, Miasmic Malignifier, Fortification, Smoke, Nurgle<br/>",
+    "<i>Mots-clés de faction</i> : Death Guard + Pox Furnace",
+    "</div>",
+    "</td></tr></table>",
+    "</body></html>"
+  ].join("");
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+  assert.equal(unit.name,"Miasmic Malignifier");
+  assert.equal(unit.models,1);
+  assert.deepEqual(unit.modelCounts,[1]);
+  assert.deepEqual(unit.listedModelCounts,[1,1]);
+  assert.equal(unit.listedPhysicalParts,2);
+  assert.deepEqual(unit.modelBreakdown.map(model=>[model.name,model.count]),[
+    ["Miasmic Malignifier",1]
+  ]);
+  assert.deepEqual(unit.modelComponents,[{
+    name:"Pox Furnace",
+    count:1,
+    kind:"terrain_component",
+    attachedTo:"Miasmic Malignifier",
+    countsAsModel:false,
+    description:"Composant de décor physiquement distinct associé au Miasmic Malignifier. En 11e édition, les deux éléments sont traités comme un seul modèle ; ce composant ne crée donc pas une sélection de modèle indépendante."
+  }]);
+  assert.deepEqual(unit.factionKeywords,["Death Guard"]);
+  assert.equal(unit.weapons[0].name,"Puanteur toxique");
+});
+
+
 test("Death Guard ALN composition aliases split generic Plague Marines into exact specialist model groups", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [

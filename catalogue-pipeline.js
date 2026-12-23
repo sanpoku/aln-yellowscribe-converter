@@ -235,6 +235,12 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       matched: true,
       ready,
       models: modelReport,
+      ...(Array.isArray(alnUnit.modelComponents) && alnUnit.modelComponents.length
+        ? {
+            modelComponents: alnUnit.modelComponents,
+            listedPhysicalParts: alnUnit.listedPhysicalParts
+          }
+        : {}),
       enhancements: {
         importedAsCatalogueSelections: (alnUnit.enhancements || []).length - loadout.unresolvedEnhancements.length,
         preservedAsNotes: loadout.unresolvedEnhancements

@@ -1537,6 +1537,58 @@ test("unmatched ALN enhancements survive ROSZ export as visible note profiles", 
   assert.ok(xml.includes("Conservée depuis ALN comme note"));
 });
 
+test("ALN terrain components are preserved as notes without creating extra catalogue model selections", async () => {
+  const pack = makePack();
+  const data = {
+    title: "Test Miasmic Malignifier",
+    points: 120,
+    units: [{
+      name: "Test Squad",
+      sourceName: "Test Squad",
+      models: 1,
+      points: 120,
+      modelBreakdown: [{
+        name: "Test Trooper",
+        count: 1,
+        stats: { M: "6", T: "4", SV: "3+", W: "2", LD: "6+", OC: "1" }
+      }],
+      equipmentItems: [{ name: "Bolter", count: 1 }],
+      modelEquipment: [],
+      modelComponents: [{
+        name: "Pox Furnace",
+        count: 1,
+        kind: "terrain_component",
+        attachedTo: "Test Squad",
+        countsAsModel: false,
+        description: "Composant physique associé au modèle unique ; ne crée pas une sélection indépendante."
+      }],
+      listedPhysicalParts: 2,
+      weapons: [],
+      abilities: ["Test Ability"],
+      enhancements: [],
+      isWarlord: false
+    }]
+  };
+  const resolution = resolveAlnCatalogueUnits(data,pack);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.issues,null,2));
+  assert.equal(resolution.reports[0].listedPhysicalParts,2);
+  assert.deepEqual(resolution.reports[0].modelComponents.map(item=>item.name),["Pox Furnace"]);
+  assert.deepEqual(resolution.reports[0].models.map(model=>[model.name,model.count]),[
+    ["Test Trooper",1]
+  ]);
+
+  const rosterXml = buildResolvedRosterXml({
+    pack,
+    title:data.title,
+    units:resolution.resolvedUnits
+  });
+  assert.match(rosterXml,/name="Test Trooper"[^>]*number="1"/);
+  assert.match(rosterXml,/name="Composant physique ALN : Pox Furnace"/);
+  assert.match(rosterXml,/ne crée pas une sélection indépendante/);
+  assert.doesNotMatch(rosterXml,/name="Pox Furnace"[^>]*type="model"/);
+});
+
+
 test("catalogue models without Unit profiles use ALN stats and never receive invented characteristics", async () => {
   const pack = makePack();
   const data = extractAlnListJson(makeAlnHtml());

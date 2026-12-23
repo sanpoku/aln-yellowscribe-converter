@@ -54,6 +54,50 @@ function parseUnitHeading(line) {
   return { name, points, copies };
   return { name, points };
 }
+const ALN_NON_MODEL_COMPONENT_RULES = Object.freeze([
+  {
+    unitName: "Miasmic Malignifier",
+    componentName: "Pox Furnace",
+    attachedTo: "Miasmic Malignifier",
+    listedModelCounts: [1, 1],
+    rosterModelCount: 1,
+    kind: "terrain_component",
+    description: "Composant de décor physiquement distinct associé au Miasmic Malignifier. En 11e édition, les deux éléments sont traités comme un seul modèle ; ce composant ne crée donc pas une sélection de modèle indépendante."
+  }
+]);
+
+function normalizeAlnComponentLabel(value) {
+  return String(value || "")
+    .replace(/[œŒ]/g, "oe")
+    .replace(/[æÆ]/g, "ae")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function removeAlnComponentFactionSuffix(factionText, componentName) {
+  const source = String(factionText || "").trim();
+  const index = source.toLowerCase().lastIndexOf(String(componentName || "").toLowerCase());
+  if (index < 0) return source;
+  const prefix = source.slice(0,index).trim();
+  if (!prefix.endsWith("+")) return source;
+  return prefix.slice(0,-1).trim();
+}
+
+function resolveAlnNonModelComponentRule(unitName, modelCounts, factionText) {
+  const normalizedUnit = normalizeAlnComponentLabel(unitName);
+  return ALN_NON_MODEL_COMPONENT_RULES.find(rule => {
+    if (normalizeAlnComponentLabel(rule.unitName) !== normalizedUnit) return false;
+    if (JSON.stringify(rule.listedModelCounts) !== JSON.stringify(modelCounts)) return false;
+    const strippedFaction = removeAlnComponentFactionSuffix(factionText,rule.componentName);
+    return strippedFaction !== String(factionText || "").trim() &&
+      normalizeAlnComponentLabel(strippedFaction).length > 0;
+  }) || null;
+}
+
 function extractAlnListJson(html) {
   const cheerio = require("cheerio");
   const $ = cheerio.load(html);
@@ -166,7 +210,7 @@ function extractAlnListJson(html) {
       ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
         "Mots-clés de faction", "Mots clés de faction", "Faction keywords",
         "Etiquettes", "Étiquettes", "Optimisations", "Enhancements"]);
-    const factionText = labelledValue(optionsText,
+    let factionText = labelledValue(optionsText,
       ["Mots-clés de faction", "Mots clés de faction", "Faction keywords",
         "Etiquettes", "Étiquettes"],
       ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
@@ -202,6 +246,23 @@ function extractAlnListJson(html) {
         });
       }
     });
+
+    const modelPartRule = resolveAlnNonModelComponentRule(
+      parsedHeading.name,
+      parsedHeading.modelCounts,
+      factionText
+    );
+    if (modelPartRule) {
+      factionText = removeAlnComponentFactionSuffix(factionText,modelPartRule.componentName);
+    }
+    const modelComponents = modelPartRule ? [{
+      name: modelPartRule.componentName,
+      count: modelPartRule.listedModelCounts[1],
+      kind: modelPartRule.kind,
+      attachedTo: modelPartRule.attachedTo,
+      countsAsModel: false,
+      description: modelPartRule.description
+    }] : [];
 
     const weapons = [];
     $scope.find(".cont-profil.type-profil-4 table.profil, .type-profil-4 table.profil").each((__, table) => {
@@ -305,7 +366,7 @@ function extractAlnListJson(html) {
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
-    const totalModels = parsedHeading.models;
+    const totalModels = modelPartRule?.rosterModelCount ?? parsedHeading.models;
     const profileByName = new Map();
     for (const profile of statsProfiles) {
       const key = modelKey(profile.modelName);
@@ -441,7 +502,7 @@ function extractAlnListJson(html) {
     if (!statsProfiles.length) unitWarnings.push("Aucun profil de caractéristiques n'a été détecté.");
     if (!weapons.length) unitWarnings.push("Aucun profil d'arme n'a été détecté.");
     if (!equipment) unitWarnings.push("Aucun bloc d'équipement n'a été détecté.");
-    if (!modelCompositionKnown && parsedHeading.models > 1) {
+    if (!modelCompositionKnown && totalModels > 1) {
       unitWarnings.push("La composition exacte des figurines n'a pas pu être déterminée sans ambiguïté.");
     }
 
@@ -452,8 +513,13 @@ function extractAlnListJson(html) {
       isLeader: parsedHeading.isLeader,
       warlordLabel: parsedHeading.warlordLabel,
       isWarlord: parsedHeading.isWarlord,
-      models: parsedHeading.models,
-      modelCounts: parsedHeading.modelCounts,
+      models: totalModels,
+      modelCounts: modelPartRule ? [modelPartRule.rosterModelCount] : parsedHeading.modelCounts,
+      ...(modelPartRule ? {
+        listedModelCounts: parsedHeading.modelCounts,
+        listedPhysicalParts: parsedHeading.models,
+        modelComponents
+      } : {}),
       modelBreakdown,
       modelCompositionKnown,
       copies: parsedHeading.copies,

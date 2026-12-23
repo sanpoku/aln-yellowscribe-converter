@@ -137,3 +137,8 @@ A separate ALN list, [Dgh](https://40k.armylistnetwork.com/liste-2092004-dgh.htm
 
 
 A unit-by-unit candidate ALN-to-catalogue map, including the French weapon aliases and unresolved quantity caveats, is recorded in [docs/death-guard-aln-mapping-candidates.md](death-guard-aln-mapping-candidates.md).
+
+
+## Cas de composition : Miasmic Malignifier (1 + 1)
+
+ALN présente le Miasmic Malignifier avec deux éléments physiques et une seule unité. La source 11e édition confirme que les deux parties de la fortification sont traitées comme un seul modèle après leur déploiement. Le catalogue Death Guard épinglé expose une seule entrée `Miasmic Malignifier`, avec un choix `Miasmic gouts`; le profil de cette arme correspond numériquement à la ligne ALN `Puanteur toxique`. ArmyBridge réduit donc ce cas précis à une seule sélection modèle, conserve `Pox Furnace` comme composant physique associé et ajoute une note dans le ROSZ au lieu de créer une seconde sélection de modèle. Voir [la fiche de mapping ALN](death-guard-aln-mapping-candidates.md#miasmic-malignifier-et-pox-furnace).
