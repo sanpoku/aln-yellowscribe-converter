@@ -530,7 +530,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         normalizeCatalogueName(model.name) === singularTarget
       );
       if (singularCandidates.length === 1 &&
-          (!stats || unitProfileMatches(stats, singularCandidates[0].profiles))) {
+          (!stats || unitProfileMatches(stats, singularCandidates[0].matchingProfiles || singularCandidates[0].profiles))) {
         return singularCandidates[0];
       }
     }
@@ -1377,9 +1377,17 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
     if (!target) continue;
     const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
-    const rowMatches = rows.map(row =>
-      models.filter(model => unitProfileMatches(row.stats, model.matchingProfiles || model.profiles))
-    );
+    const rowMatches = rows.map(row => {
+      const statMatches = models.filter(model =>
+        unitProfileMatches(row.stats, model.matchingProfiles || model.profiles)
+      );
+      // Prefer an exact ALN model label when it is present in the catalogue;
+      // translated labels still fall back to statline and weapon evidence.
+      const exactNameMatches = statMatches.filter(model =>
+        normalizeCatalogueName(model.name) === normalizeCatalogueName(row.name)
+      );
+      return exactNameMatches.length ? exactNameMatches : statMatches;
+    });
     if (rows.length && rowMatches.some(matchesForRow => matchesForRow.length === 0)) continue;
     const hasAmbiguousModelRows = rowMatches.some(matchesForRow => matchesForRow.length > 1);
 
