@@ -18,6 +18,22 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(drukhari.unitAliases["Saccageur"], "Raider");
   assert.equal(drukhari.unitAliases["Ravageur"], "Ravager");
   assert.equal(drukhari.unitAliases["Fléaux avec armes lourdes"], "Scourges with Heavy Weapons");
+  assert.equal(
+    drukhari.units["Guerriers Kabalites"].modelAliases["Guerriers Kabalites"],
+    "Kabalite Warrior"
+  );
+  assert.equal(
+    drukhari.units["Guerriers Kabalites"].unitEquipmentAssignments["Fusil éclateur"],
+    "Kabalite Warrior"
+  );
+  assert.equal(
+    drukhari.units["Fléaux avec armes lourdes"].modelAliases["Fléaux avec armes lourdes"],
+    "Scourge"
+  );
+  assert.equal(
+    drukhari.units["Fléaux avec armes lourdes"].unitEquipmentAssignments["Arme de corps à corps"],
+    "Scourge"
+  );
   assert.equal(drukhari.units["Saccageur"].equipmentAliases["Ailerons acérés"], "Bladevanes and chainsnares");
   assert.equal(drukhari.units["Venom"].equipmentAliases["Ailerons acérés"], "Bladevanes");
   assert.equal(drukhari.units["Ravageur"].equipmentAliases["Ailerons acérés"], "Bladevanes");
