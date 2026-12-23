@@ -23,11 +23,7 @@ function loadCustodesPack() {
   });
 }
 
-function equipmentNames(report) {
-  return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
-}
-
-test("legacy-shaped Custodes ALN page parses and resolves against the pinned 11th-edition catalogue", () => {
+test("legacy-shaped Custodes ALN page parses and routes units but blocks unknown multi-model compositions", () => {
   const parsed = loadLegacyCustodesList();
   assert.equal(parsed.faction, "Adeptus Custodes");
   assert.equal(parsed.units.length, 5);
@@ -36,29 +32,34 @@ test("legacy-shaped Custodes ALN page parses and resolves against the pinned 11t
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadCustodesPack());
   assert.equal(resolution.reports.length, 5);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 5);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 0);
+  assert.deepEqual(
+    resolution.reports.map(report => report.catalogueUnitName).sort(),
+    [
+      "Allarus Custodians",
+      "Custodian Wardens",
+      "Sentinel Guard Sodality",
+      "Vertus Praetors",
+      "Witchseeker Squad"
+    ].sort()
+  );
+  assert.ok(resolution.reports.every(report => !report.ready));
+  assert.ok(resolution.reports.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("reliable per-model breakdown"))
+  )));
 
-  const sentinel = resolution.reports.find(report => report.catalogueUnitName === "Sentinel Guard Sodality");
-  assert.deepEqual(equipmentNames(sentinel), [
-    "Praesidium Shield",
-    "Sentinel blade",
-    "Vexilla"
-  ]);
-
-  const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
-  assert.deepEqual(equipmentNames(allarus), [
-    "Balistus grenade launcher",
-    "Castellan axe",
-    "Vexilla"
-  ]);
-
-  const witchseekers = resolution.reports.find(report => report.catalogueUnitName === "Witchseeker Squad");
-  assert.deepEqual(equipmentNames(witchseekers), ["Flamer", "Gun Stock"]);
-
-  const wardens = resolution.reports.find(report => report.catalogueUnitName === "Custodian Wardens");
-  assert.deepEqual(equipmentNames(wardens), ["Castellan axe", "Vexilla"]);
-
-  const praetors = resolution.reports.find(report => report.catalogueUnitName === "Vertus Praetors");
-  assert.deepEqual(equipmentNames(praetors), ["Hurricane Bolter", "Interceptor lance"]);
+  const sentinel = parsed.units.find(unit => unit.name === "Sodalité de Gardes Sentinelles");
+  assert.ok(sentinel.equipmentItems.some(item => item.name === "Lame de sentinelle" && item.count === 3));
+  assert.ok(sentinel.equipmentItems.some(item => item.name === "Bouclier Praesidium" && item.count === 3));
+  const allarus = parsed.units.find(unit => unit.name === "Custodiens Allarus");
+  assert.ok(allarus.equipmentItems.some(item => item.name === "Lance-grenades Balistus" && item.count === 3));
+  assert.ok(allarus.equipmentItems.some(item => item.name === "Hache de Castellan" && item.count === 3));
+  const witchseekers = parsed.units.find(unit => unit.name === "Escouade de Répurgatrices");
+  assert.ok(witchseekers.equipmentItems.some(item => item.name === "Lance-flammes" && item.count === 5));
+  const wardens = parsed.units.find(unit => unit.name === "Veilleurs Custodiens");
+  assert.ok(wardens.equipmentItems.some(item => item.name === "Hache de Castellan" && item.count === 2));
+  const praetors = parsed.units.find(unit => unit.name === "Praetors Vertus");
+  assert.ok(praetors.equipmentItems.some(item => item.name === "Multibolter Ouragan" && item.count === 2));
 });
