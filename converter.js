@@ -121,12 +121,27 @@ function extractAlnListJson(html) {
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
     const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
     if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
-    const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
-    const warlordLabel = warlordMatch ? warlordMatch[1] : "";
-    if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
-    const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
-    const roleLabel = leaderMatch ? leaderMatch[1] : "";
-    if (leaderMatch) name = name.slice(leaderMatch[0].length).trim();
+    let warlordLabel = "";
+    let roleLabel = "";
+    // ALN may place the Warlord tag before or after an attached-leader prefix.
+    // Strip recognized leading markers until neither form remains.
+    let strippedPrefix = true;
+    while (strippedPrefix) {
+      strippedPrefix = false;
+      const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+      if (warlordMatch) {
+        warlordLabel = warlordLabel || warlordMatch[1];
+        name = name.slice(warlordMatch[0].length).trim();
+        strippedPrefix = true;
+        continue;
+      }
+      const leaderMatch = name.match(/^(Meneur|Leader)\s*:\s*/i);
+      if (leaderMatch) {
+        roleLabel = roleLabel || leaderMatch[1];
+        name = name.slice(leaderMatch[0].length).trim();
+        strippedPrefix = true;
+      }
+    }
     const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
