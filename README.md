@@ -95,7 +95,7 @@ These are structural parsing and resolver tests, not proof that every Death Guar
 
 ### Dependency audit
 
-The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest run passes **69/69 tests**; `npm audit` still reports **5 high-severity dependency advisories**, so the green test check does not mean the dependency audit is clean. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
+The CI pipeline runs the test suite and reports `npm audit` findings on each push and pull request. The latest verified test run passes **99/99 tests**. `npm audit` still reports **5 high-severity advisories** in Cheerio's transitive HTML-parsing stack. A direct `domutils` 4.x override cleared the advisories but broke 28 existing tests, so it was reverted; a compatible dependency-tree upgrade remains open. The project engine range is bounded to Node.js `>=20.19.0 <25.0.0`; Render's current service remains on its previously deployed release.
 
 ### Explicit model-composition aliases
 
