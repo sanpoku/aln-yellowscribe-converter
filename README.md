@@ -46,7 +46,7 @@ This is an engineering prototype only. It is not connected to the public ALN con
 
 An isolated parser, `extractAlnListJson`, now reads the ALN unit-card structure instead of treating the page as one flat text stream. It preserves mixed model counts such as `10 + 1`, separate model characteristic rows, weapon profiles, unit equipment, and add-on platform equipment. A focused regression fixture covers Guardian Defenders with a Heavy Weapon Platform and a multi-model Wraithguard unit.
 
-The public request path still uses the established `parseAlnHtml` parser. The structural extractor has not been selected for production because it still needs validation against a broader set of ALN list layouts and a side-by-side comparison with the current parser.
+The legacy `/api/preview` endpoint still uses the established `parseAlnHtml` parser. The experimental automatic catalogue endpoints prefer `extractAlnListJson` and fall back to a normalized legacy parse when a page uses an older layout. Broad ALN layout coverage remains part of the faction-completion work.
 
 The catalogue resolver also accepts optional catalogue collections to recover profiles attached to linked wargear targets, including equipment chosen on individual models. This is a reusable serialization capability; it does not supply or redistribute faction rules data.
 
@@ -77,7 +77,7 @@ These cases now have regression coverage. They improve data extraction only: the
 A catalogue-independent pipeline is now available as isolated modules:
 
 - `catalogue-xml.js` imports a BattleScribe faction `.cat`, its library `.cat` file(s), and the matching game-system `.gst`. It retains catalogue entry links, nested model and wargear groups, profile values, profile/characteristic IDs, force entries, points cost types and category links.
-- `catalogue-resolver.js` builds NewRecruit-style composite paths, resolves nested model groups and linked equipment profiles, matches ALN French equipment names using explicit aliases, and refuses ambiguous model/equipment assignments.
+- `catalogue-resolver.js` builds NewRecruit-style composite paths, resolves nested model groups and linked equipment profiles, uses exact Unit stat profiles to bridge translated ALN unit/model names, uses weapon profiles to disambiguate model equipment, and refuses ambiguous assignments. Explicit aliases remain available for names or compositions that cannot be identified uniquely.
 - `catalogue-roster-xml.js` builds a generic 11th-edition ROS roster from resolved catalogue selections and packages it as a compressed `.rosz` archive.
 - `death-guard-xml.js` serializes model-owned wargear options with their exact selected quantities, preserving the distinction between an individual model and its parent squad.
 
