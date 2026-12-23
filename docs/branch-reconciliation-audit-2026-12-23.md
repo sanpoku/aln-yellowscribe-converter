@@ -105,3 +105,8 @@ A further source-level comparison of `aln-list-merge.js` and its tests identifie
 These changes were ported into `aln-list-merge.js` and covered by three focused tests in `tests/aln-list-merge.test.js`. The current branch's stricter roster-faction behavior was deliberately retained: `mergeAlnParserResults` continues to return `Non spécifiée` rather than promoting one parser's page-level faction guess to a mixed roster.
 
 Commits: `707dfb2` (merge safety and legacy normalization), `050ee7d` (corrected trailing-count matcher), and `6bcbacb` (regression cases). The source was re-fetched from GitHub and checked for the three intended code paths and test cases. Automated tests remain unexecuted.
+## Resolver comparison: retain the all-factions implementation
+
+A symbol/export comparison of `catalogue-resolver.js` confirms that the current all-factions branch is not a simple older copy of the universal branch. It includes the additional `getConfiguredAlias`, `matchCountedCompositeModelGroup`, and `compareUnitProfile` helpers, and exports `getConfiguredAlias` for normalized alias lookup. The universal branch instead has the older `lookupAlias` helper and does not export the newer alias API.
+
+Decision: do not replace or wholesale port `catalogue-resolver.js` from the universal branch. The current branch's additional resolver behavior is required by its existing pipeline and more recent Death Guard/model-composition regression cases. Future resolver changes must be compared at the individual behavior and test level, preserving the current API and its fail-closed matching.
