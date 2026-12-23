@@ -43,7 +43,7 @@ The current documented source-backed slices include:
 - Aeldari: 14 of 17 roster records resolve; three are deliberately blocked (Storm Guardians ambiguity, Warp Spider token, Wraithlord selection constraints).
 - Adeptus Custodes: several roster fixtures cover 46 records across 20 unit types, but oversized units and an ambiguous Allarus loadout remain blocked in one fixture.
 - Death Guard: 32 of 34 entries resolve across two rosters; two Plague Marine squads are blocked by a catalogue wargear constraint.
-- Necrons: 17 of 18 entries resolve in the larger roster; the Tetrarch's conflicting wargear remains blocked, while a legacy 500-point fixture covers valid variants.
+- Necrons: 17 of 18 entries are expected to resolve in the larger roster; the Tetrarch's conflicting wargear remains blocked. The legacy 500-point case covers metadata and valid single-model Tetrarch variants, while multi-model squads without a reliable breakdown remain blocked.
 
 These are documented fixture outcomes, not a claim that the entire faction is complete.
 
@@ -196,7 +196,7 @@ Added inputs:
 
 The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 211 line-start `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
 
-The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture separately expects valid Tetrarch variants to resolve.
+The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture expects valid single-model Tetrarch variants to resolve, while its multi-model Immortals and Lychguard are deliberately blocked because the older ALN layout supplies no reliable per-model breakdown.
 
 The test files and their fixture inputs were copied from the universal branch at its current PR head. They have not been executed against the current branch. In particular, the newer current-branch parser/resolver may expose expectation differences; those must be reconciled in the final automated validation phase, not assumed away. No YellowScribe/TTS or production deployment validation was performed.
 
@@ -233,3 +233,21 @@ The current test directory contains 18 test files and 211 line-start `test(...)`
 
 
 A final pass over the Necron fixture also showed that the structural parser did not yet recognize the `Appui :` heading prefix used by the Plasmancer card. The parser now recognizes `Appui` and `Support` independently from `Meneur` / `Leader`, exposes `isSupport` on parsed unit records, and retains the original role label. The focused converter regression test now covers the Plasmancer support role alongside both Warlord/leader prefix orders. This closes the parser-level assumption used by the Necron fixture; the full parser and catalogue test suites remain unexecuted.
+
+
+## Legacy Necron layout reconciliation
+
+The 500-point Necron fixture uses the older ALN page layout and contains no structural `.nom` unit-card elements, so it is parsed through `parseAlnHtml` and `normalizeLegacyAlnList`. A further static compatibility pass found that this path did not retain the leading `[Seigneur de Guerre]` marker as metadata and did not collect the `Optimisations` field. The legacy normalizer also left the Warlord marker attached to the unit name, preventing the clean French unit alias from being selected.
+
+Corrections made:
+- `normalizeLegacyAlnList` now strips leading Warlord and role prefixes from the normalized unit name while preserving the original heading as `sourceName`; it restores `warlordLabel`, `isWarlord`, `roleLabel`, `isLeader`, and `isSupport` when those markers are present.
+- The legacy `parseAlnHtml` path now collects `Optimisations` / `Enhancements` lines into the parsed unit's enhancement metadata.
+- The legacy Necron test now distinguishes resolved single-model characters from the two multi-model squads whose composition is not explicitly provided. It expects both Tetrarch variants and the Plasmancer to resolve, but expects Immortals and Lychguard to remain blocked by the existing reliable-model-breakdown safeguard. Their equipment is still asserted as correctly parsed input; it is not exported using guessed model composition.
+- The Tetrarch Warlord flag is checked on the actual `resolvedUnits[].alnUnit` record. It is not incorrectly asserted as an equipment selection; the serializer handles Warlord through the BattleScribe category link.
+
+Commits:
+- `40c9714e`: preserve Warlord and role markers in legacy ALN cards.
+- `0506f3f5`: retain enhancements from legacy ALN cards.
+- `fc237be0`: align the legacy Necron resolver test with fail-closed multi-model behavior.
+
+These are source and assertion corrections only. The legacy parser, catalogue resolution, generated ROSZ, and manual YellowScribe/TTS import have not been executed in this phase.
