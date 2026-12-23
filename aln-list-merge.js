@@ -128,11 +128,6 @@ function mergeAlnParserResults(structural, legacy) {
     };
   });
 
-  const structuralCounts = new Map();
-  for (const unit of structuralUnits) {
-    const key = normalizeCatalogueName(unit.sourceName || unit.name);
-    structuralCounts.set(key, (structuralCounts.get(key) || 0) + 1);
-  }
   const appendedCounts = new Map();
   for (const unit of legacyUnits) {
     const key = normalizeCatalogueName(unit.sourceName || unit.name);
