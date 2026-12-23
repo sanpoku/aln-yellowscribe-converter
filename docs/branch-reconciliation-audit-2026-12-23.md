@@ -296,3 +296,10 @@ The existing merge regression case now checks both a Warlord leader recovered fr
 The ALN Caladius card requests `Coque blindée`, while the pinned Custodes catalogue exposes the linked option as `Armoured hull`. Unlike its two weapon components, the hull has no ALN weapon profile to use for characteristic-based matching, and there was no explicit alias. Added the source-backed mapping `Coque blindée` → `Armoured hull` to the Custodes default equipment aliases and asserted it in `tests/faction-aliases.test.js`. The existing Caladius integration assertion already checks that `Armoured hull` appears in the resolved equipment report.
 
 The two Caladius weapon labels remain handled by exact weapon-profile comparison against the catalogue's `Arachnus Blaze Carronade` and `Twin lastrum bolt cannon`; no fuzzy name matching was introduced. Commit: `f2f4ac75` (alias), `5e1efb71` (alias regression assertion).
+
+
+## Death Guard Lord of Virulence gear verified by model-scoped profiles
+
+A source-label scan found no explicit alias for ALN's `Gantelet de la Peste lourd` or `Gerbe-peste jumelé`. No global alias was added. Inspection of the actual Lord of Virulence model's linked options in the pinned Death Guard library confirms that its own linked `Power fist` profile exactly matches the ALN melee profile (Melee, 5 attacks, 2+, Strength 8, AP -2, Damage 2), and `Twin plague spewer` matches the ALN ranged profile (12", D6, N/A, Strength 5, AP -1, Damage 1). The library also contains generic `Power fist` entries for other model types with different profiles, so relying on the model-scoped profile match is materially safer than adding a global name alias.
+
+The second Death Guard source-roster integration test now asserts that the Lord of Virulence resolves with exactly `Power fist` and `Twin plague spewer`. This remains an authored assertion, not an executed result. No additional code mapping was necessary. Commit: `627fefcf`.
