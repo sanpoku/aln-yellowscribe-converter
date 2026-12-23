@@ -52,15 +52,22 @@ function parseUnitHeading(line) {
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
   if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
 
-  const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
-  const warlordLabel = warlordMatch ? warlordMatch[1] : "";
-  if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
+  let warlordLabel = "";
+  const leadingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+  if (leadingWarlord) {
+    warlordLabel = leadingWarlord[1];
+    name = name.slice(leadingWarlord[0].length).trim();
+  }
 
   const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
   const roleLabel = roleMatch ? roleMatch[1] : "";
   const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
   const isSupport = /^(Appui|Support)$/i.test(roleLabel);
   if (roleMatch) name = name.slice(roleMatch[0].length).trim();
+
+  const trailingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+  if (!warlordLabel && trailingWarlord) warlordLabel = trailingWarlord[1];
+  if (trailingWarlord) name = name.slice(trailingWarlord[0].length).trim();
 
   const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
   const modelCounts = countsMatch ? countsMatch[1].split("+").map(value => Number(value.trim())) : [1];
@@ -107,14 +114,20 @@ function extractAlnListJson(html) {
     const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
     const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
     if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
-    const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
-    const warlordLabel = warlordMatch ? warlordMatch[1] : "";
-    if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
+    let warlordLabel = "";
+    const leadingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+    if (leadingWarlord) {
+      warlordLabel = leadingWarlord[1];
+      name = name.slice(leadingWarlord[0].length).trim();
+    }
     const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
     const roleLabel = roleMatch ? roleMatch[1] : "";
     const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
     const isSupport = /^(Appui|Support)$/i.test(roleLabel);
     if (roleMatch) name = name.slice(roleMatch[0].length).trim();
+    const trailingWarlord = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+    if (!warlordLabel && trailingWarlord) warlordLabel = trailingWarlord[1];
+    if (trailingWarlord) name = name.slice(trailingWarlord[0].length).trim();
     const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
