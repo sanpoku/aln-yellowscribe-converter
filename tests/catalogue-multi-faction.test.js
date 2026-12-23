@@ -856,6 +856,14 @@ test("Death Guard built-in ALN aliases cover verified units and remain isolated 
     deathGuard.unitAliases["Drone fétide avec Lance-peste lourd"],
     "Foetid Bloat-Drone with Heavy Blight Launcher"
   );
+  assert.equal(
+    deathGuard.units["Rejeton du Chaos"].modelAliases["Rejeton du Chaos"],
+    "Chaos Spawn"
+  );
+  assert.equal(
+    deathGuard.units["Drone fétide avec Lance-peste lourd"].modelAliases["Drone fétide avec Lance-peste lourd"],
+    "Foetid Bloat-Drone with Heavy Blight Launcher"
+  );
 
   assert.equal(
     deathGuard.units["Biologus Putréfacteur"].equipmentAliases["Pistolet Injector"],
