@@ -1349,3 +1349,52 @@ test("profile-based unit matching also supports catalogues with direct root sele
   assert.equal(result.ready, true);
   assert.equal(result.reports[0].catalogueUnitName, "English Vehicle");
 });
+
+
+test("Space Marine chapter packs can resolve generic units from the shared Space Marines root", () => {
+  const stats = { M: "6", T: "4", SV: "3+", W: "2", LD: "6+", OC: "2" };
+  const sharedRoot = {
+    id: "space-marines-root",
+    name: "Space Marines",
+    entryLinks: [{
+      id: "intercessor-link",
+      name: "Intercessor Squad",
+      targetId: "intercessor-entry"
+    }]
+  };
+  const pack = {
+    rootCatalogue: {
+      id: "blood-angels-root",
+      name: "Blood Angels",
+      entryLinks: []
+    },
+    topLevelCatalogues: [
+      { id: "blood-angels-root", name: "Blood Angels", entryLinks: [] },
+      sharedRoot
+    ],
+    catalogues: [{
+      sharedSelectionEntries: [{
+        id: "intercessor-entry",
+        name: "Intercessor Squad",
+        type: "model",
+        profiles: [{
+          typeName: "Unit",
+          characteristics: { M: "6", T: "4", Sv: "3+", W: "2", Ld: "6+", OC: "2" }
+        }],
+        selectionEntries: [],
+        selectionEntryGroups: [],
+        entryLinks: []
+      }]
+    }],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+  const unit = makeUnit({
+    name: "Intercessor Squad",
+    sourceName: "Intercessor Squad",
+    modelBreakdown: [{ name: "Intercessor", count: 5, stats }]
+  });
+
+  const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
+  assert.equal(result.ready, true);
+  assert.equal(result.reports[0].catalogueUnitName, "Intercessor Squad");
+});
