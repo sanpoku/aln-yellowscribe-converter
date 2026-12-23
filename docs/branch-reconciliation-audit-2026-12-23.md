@@ -172,3 +172,30 @@ The repository has one open pull request, PR #1, whose head is `feat/universal-c
 These green runs belong to the universal branch's PR head. They do not validate the current `feat/all-factions-resolution-v2` commits or the new tests authored there. The PR description separately claims 147/147 tests passed, but this audit relies only on the observable successful workflow-step conclusions and does not transfer that test count to the current branch.
 
 Decision: keep the current branch's test suite and faction audit deferred as planned; do not treat PR #1's CI as validation of this branch. Before final acceptance, run the workflows against the reconciled branch (normally by opening/updating its pull request) and then perform the five-entry YellowScribe/TTS manual batches.
+
+## Source-backed fixture suites selectively ported
+
+The dedicated fixture suite and its inputs have now been copied into the current branch without replacing the current parser, resolver, routing, or serializer implementation.
+
+Added test files:
+- `tests/aln-custodes-fixture.test.js`
+- `tests/custodes-catalogue.integration.test.js`
+- `tests/custodes-legacy-layout.test.js`
+- `tests/custodes-knight-centura.integration.test.js`
+- `tests/custodes-2000pt-variants.integration.test.js`
+- `tests/custodes-3000pt.integration.test.js`
+- `tests/death-guard-catalogue.integration.test.js` (also contains the source-backed Aeldari integration case)
+- `tests/necrons-parser.test.js`
+
+Added inputs:
+- Five Custodes ALN HTML snapshots, plus the pinned Custodes catalogue and game-system file.
+- One Aeldari ALN HTML snapshot, its pinned root catalogue, minimal linked library, and game-system file.
+- Two Necrons ALN HTML snapshots, plus the pinned Necrons catalogue and game-system file.
+- Two additional Death Guard ALN HTML snapshots, reusing the existing pinned Death Guard catalogue pack.
+- `tests/fixtures/ALN-SOURCES.md` records the original public ALN page URLs; each catalogue folder retains its source attribution note.
+
+The port adds 13 test declarations: one Custodes parser case, five Custodes catalogue integration cases, three Death Guard/Aeldari source-roster cases, and four Necron parser/catalogue cases. A static source scan now finds 210 `test(...)` declarations across the current branch's test files. This is a count of authored test cases only, not a passing test result.
+
+The new cases preserve deliberate negative outcomes as part of the expected behavior: oversized Custodes Guard/Allarus selections, two Death Guard Plague Marine constraint violations, three unresolved Aeldari selections, and the unsupported Necron Tetrarch enhancement/loadout are expected to remain blocked rather than silently altered. The 500-point Necron legacy fixture separately expects valid Tetrarch variants to resolve.
+
+The test files and their fixture inputs were copied from the universal branch at its current PR head. They have not been executed against the current branch. In particular, the newer current-branch parser/resolver may expose expectation differences; those must be reconciled in the final automated validation phase, not assumed away. No YellowScribe/TTS or production deployment validation was performed.
