@@ -104,7 +104,8 @@ test("a faction pack reuses the shared Space Marines catalogue as a linked depen
   const faction = {
     id: "blood-angels",
     name: "Blood Angels",
-    rootFile: "Imperium - Blood Angels.cat"
+    rootFile: "Imperium - Blood Angels.cat",
+    family: "space-marines"
   };
 
   const imported = createFactionPack(sourcePack, faction);
@@ -112,6 +113,8 @@ test("a faction pack reuses the shared Space Marines catalogue as a linked depen
   assert.deepEqual(imported.pack.catalogues.map(item => item.id).sort(), ["shared-library", "space-marines"]);
   assert.equal(imported.summary.libraryCount, 1);
   assert.equal(imported.summary.supplementalCatalogueCount, 1);
+  assert.equal(imported.summary.topLevelCatalogueCount, 2);
+  assert.deepEqual(imported.pack.topLevelCatalogues.map(item => item.id), ["blood-angels", "space-marines"]);
   assert.deepEqual(imported.summary.unitNames, ["Death Company"]);
   assert.ok(imported.summary.sourceFiles.includes("bsdata/xml/Imperium - Space Marines.cat"));
 });
