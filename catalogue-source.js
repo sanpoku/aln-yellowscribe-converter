@@ -99,7 +99,6 @@ function resolveFactionCatalogue(factionName, units = []) {
       [...chapterMatches.values()].map(item => item.name).join(", ") + ".");
   }
 
-  if (direct) return direct;
   if (keywordMatches.size === 1) {
     const id = keywordMatches.keys().next().value;
     return FACTION_CATALOGUES.find(item => item.id === id);
@@ -111,6 +110,7 @@ function resolveFactionCatalogue(factionName, units = []) {
     }
     throw new Error("The ALN list contains several equally plausible faction keywords. Specify the faction explicitly.");
   }
+  if (direct) return direct;
 
   throw new Error(
     'Faction "' + (factionName || "unknown") + '" is not recognized. Supported catalogues: ' +
