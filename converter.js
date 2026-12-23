@@ -45,14 +45,40 @@ function parseUnitCount(name) {
 }
 function parseUnitHeading(line) {
   const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
-  if (!m || !m[1].trim()) return null;
-  const copiesMatch = m[1].match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
+  if (!m) return null;
+  const sourceName = m[1].trim();
+  let name = sourceName;
+  const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
-  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
-  const points = Number(m[2].replace(/[\s,]/g, ""));
-  if (!name || !Number.isFinite(points) || points > 10000 || copies < 1 || copies > 20) return null;
-  return { name, points, copies };
-  return { name, points };
+  if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+
+  const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
+  const warlordLabel = warlordMatch ? warlordMatch[1] : "";
+  if (warlordMatch) name = name.slice(warlordMatch[0].length).trim();
+
+  const roleMatch = name.match(/^(Meneur|Leader|Appui|Support)\s*:\s*/i);
+  const roleLabel = roleMatch ? roleMatch[1] : "";
+  const isLeader = /^(Meneur|Leader)$/i.test(roleLabel);
+  const isSupport = /^(Appui|Support)$/i.test(roleLabel);
+  if (roleMatch) name = name.slice(roleMatch[0].length).trim();
+
+  const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
+  const modelCounts = countsMatch ? countsMatch[1].split("+").map(value => Number(value.trim())) : [1];
+  if (countsMatch) name = name.slice(0, countsMatch.index).trim();
+
+  return {
+    name,
+    sourceName,
+    roleLabel,
+    isLeader,
+    isSupport,
+    warlordLabel,
+    isWarlord: Boolean(warlordMatch),
+    models: modelCounts.reduce((sum, count) => sum + count, 0),
+    modelCounts,
+    points: Number(m[2].replace(/[\s,]/g, "")),
+    copies
+  };
 }
 function extractAlnListJson(html) {
   const cheerio = require("cheerio");
@@ -548,7 +574,7 @@ function parseAlnHtml(html) {
   for (let n = 0; n < starts.length; n++) {
     const s = starts[n], end = starts[n + 1]?.index ?? lines.length;
     const block = lines.slice(s.dataEnd, end);
-    const weapons = [], abilities = [], equipment = [], keywords = [], factionKeywords = [], unitWarnings = [];
+    const weapons = [], abilities = [], equipment = [], keywords = [], factionKeywords = [], enhancements = [], unitWarnings = [];
     let inWeapons = true;
     for (const line of block) {
       if (line.startsWith("Portée") && line.includes("A") && line.includes("C/T") && line.includes("PA")) { continue; }
