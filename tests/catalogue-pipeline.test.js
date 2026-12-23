@@ -1721,3 +1721,81 @@ test("catalogue-local linked wargear retains weapon profiles for ALN profile mat
     "hero-link::hero-entry::bolter-link::root-bolter"
   ]);
 });
+
+
+test("catalogue entry index preserves existing traversal precedence for nested and duplicate IDs", () => {
+  const { buildCatalogueEntryIndex, findCatalogueEntry } = require("../catalogue-resolver");
+  const firstCatalogue = {
+    id:"first-catalogue",
+    sharedSelectionEntries:[{
+      id:"shared-entry",
+      name:"First matching entry",
+      selectionEntryGroups:[{
+        id:"nested-group",
+        selectionEntries:[{id:"nested-entry",name:"Nested entry"}]
+      }]
+    }]
+  };
+  const lastCatalogue = {
+    id:"last-catalogue",
+    sharedSelectionEntries:[{
+      id:"shared-entry",
+      name:"Last matching entry"
+    }]
+  };
+  const catalogues = [firstCatalogue,lastCatalogue];
+  const index = buildCatalogueEntryIndex(catalogues);
+
+  assert.equal(index.get("nested-entry")?.name,"Nested entry");
+  assert.equal(
+    index.get("shared-entry"),
+    findCatalogueEntry(catalogues,"shared-entry")
+  );
+  assert.equal(
+    findCatalogueEntry(catalogues,"shared-entry",index),
+    findCatalogueEntry(catalogues,"shared-entry")
+  );
+  assert.equal(findCatalogueEntry(catalogues,"missing-entry",index),null);
+});
+
+test("indexed catalogue resolver includes faction-root equipment targets", () => {
+  const root = {
+    id:"root-cat",
+    name:"Example Faction",
+    entryLinks:[{id:"hero-link",name:"Example Hero",targetId:"hero-entry"}],
+    sharedSelectionEntries:[{
+      id:"root-bolter",
+      name:"Catalogue Bolter",
+      type:"upgrade",
+      profiles:[{typeName:"Ranged Weapons",characteristics:{
+        Range:'24"',A:"2",BS:"3+",S:"4",AP:"0",D:"1",Keywords:"Rapid Fire 1"
+      }}]
+    }]
+  };
+  const library = {
+    id:"faction-library",
+    sharedSelectionEntries:[{
+      id:"hero-entry",
+      name:"Example Hero",
+      type:"model",
+      profiles:[{typeName:"Unit",characteristics:{
+        M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"
+      }}],
+      entryLinks:[{id:"bolter-link",name:"Catalogue Bolter",targetId:"root-bolter"}]
+    }]
+  };
+  const result = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      weapons:[{name:"Example bolter",Range:'24"',A:"2",BSWS:"3+",S:"4",AP:"0",D:"1"}],
+      equipmentItems:[{name:"Example bolter",count:1}]
+    })]
+  },{
+    rootCatalogue:root,
+    catalogues:[library],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  },{
+    equipmentProfileAliases:{"Example bolter":"Catalogue Bolter"}
+  });
+  assert.equal(result.ready,true,JSON.stringify(result.issues));
+  assert.deepEqual(result.reports[0].models[0].equipment[0].name,"Catalogue Bolter");
+});

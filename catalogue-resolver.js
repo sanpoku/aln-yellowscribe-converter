@@ -34,14 +34,16 @@ function linkedGroupPath(parent, group) {
   return `${prefix}::${group.id}`;
 }
 
-function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = []) {
+function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = [], entryIndex = null) {
   const groupPath = linkedGroupPath(parent,group);
   const groupNamePath = [...parentGroupNames,group.name || ""].filter(Boolean).join("::");
   const options = [];
   for (const option of group.selectionEntries || []) {
     const links = option.entryLinks || [];
     if (links.length) {
-      options.push(...links.map(link => ({
+      options.push(...links.map(link => {
+        const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+        return {
         name:link.name || option.name,
         entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
         entryGroupId:groupPath,
@@ -51,10 +53,11 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         parentOptionId:option.id,
         linkConstraints:link.constraints || [],
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
-        type:findCatalogueEntry(catalogues,link.targetId)?.type || option.type || "upgrade",
-        profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || option.profiles || [],
-        constraints:[...(option.constraints || []), ...(findCatalogueEntry(catalogues,link.targetId)?.constraints || [])]
-      })));
+        type:target?.type || option.type || "upgrade",
+        profiles:target?.profiles || link.profiles || option.profiles || [],
+        constraints:[...(option.constraints || []), ...(target?.constraints || [])]
+      };
+      }));
     } else {
       options.push({
         name:option.name,
@@ -73,6 +76,7 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
   }
   for (const link of group.entryLinks || []) {
     if (link.type === "selectionEntryGroup") continue;
+    const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
     options.push({
       name:link.name,
       entryId:linkedChildEntryPath(parent,{id:link.targetId,link}),
@@ -83,28 +87,28 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
       parentOptionId:link.id,
       linkConstraints:link.constraints || [],
       number:link.defaultAmount ?? 1,
-      type:findCatalogueEntry(catalogues,link.targetId)?.type || "upgrade",
-      profiles:findCatalogueEntry(catalogues,link.targetId)?.profiles || link.profiles || [],
-      constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
+      type:target?.type || "upgrade",
+      profiles:target?.profiles || link.profiles || [],
+      constraints:target?.constraints || []
     });
   }
   return options;
 }
 
-function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = []) {
+function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = [], entryIndex = null) {
   return (groups || []).map(group => {
     const groupPath = linkedGroupPath(parent, group);
     const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
     return {
       ...group,
       entryGroupId: groupPath,
-      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames),
-      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames)
+      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames, entryIndex),
+      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames, entryIndex)
     };
   });
 }
 
-function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
+function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = null) {
   const rootPath = parentPath(rootLink);
   const resolveModel = (entry, path, groupInfo = null) => ({
     name: entry.name,
@@ -113,7 +117,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
     constraints:entry.constraints || [],
-    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues),
+    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues, [], entryIndex),
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
         name: option.name,
@@ -124,15 +128,18 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = []) {
         profiles: option.profiles || [],
         constraints:option.constraints || []
       })),
-      ...(entry.entryLinks || []).map(link => ({
+      ...(entry.entryLinks || []).map(link => {
+        const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+        return {
         name: link.name,
         entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
         from: "entry",
         number: link.defaultAmount ?? 1,
-        type: findCatalogueEntry(catalogues, link.targetId)?.type || "upgrade",
-        profiles: findCatalogueEntry(catalogues, link.targetId)?.profiles || link.profiles || [],
-        constraints:findCatalogueEntry(catalogues,link.targetId)?.constraints || []
-      }))
+        type: target?.type || "upgrade",
+        profiles: target?.profiles || link.profiles || [],
+        constraints:target?.constraints || []
+      };
+      })
     ]
   });
 
@@ -1112,9 +1119,44 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   return result;
 }
 
-function findCatalogueEntry(catalogues, targetId) {
-  if (!Array.isArray(catalogues) || !targetId) return null;
-  const collectionKeys = [
+const CATALOGUE_ENTRY_COLLECTION_KEYS = [
+  "sharedSelectionEntries",
+  "selectionEntries",
+  "entries",
+  "sharedSelectionEntryGroups",
+  "selectionEntryGroups"
+];
+
+function buildCatalogueEntryIndex(catalogues) {
+  const index = new Map();
+  const pending = [...(catalogues || [])];
+  const visited = new Set();
+
+  // Match findCatalogueEntry's existing stack traversal, so duplicate IDs
+  // retain exactly the same precedence as before the index was introduced.
+  while (pending.length) {
+    const current = pending.pop();
+    if (!current || typeof current !== "object" || visited.has(current)) continue;
+    visited.add(current);
+
+    if (Array.isArray(current)) {
+      pending.push(...current);
+      continue;
+    }
+
+    if (current.id && !index.has(current.id)) index.set(current.id,current);
+    for (const key of CATALOGUE_ENTRY_COLLECTION_KEYS) {
+      if (Array.isArray(current[key])) pending.push(...current[key]);
+    }
+  }
+  return index;
+}
+
+function findCatalogueEntry(catalogues, targetId, entryIndex = null) {
+  if (!targetId) return null;
+  if (entryIndex instanceof Map) return entryIndex.get(targetId) || null;
+  if (!Array.isArray(catalogues)) return null;
+  const collectionKeys = CATALOGUE_ENTRY_COLLECTION_KEYS;
     "sharedSelectionEntries",
     "selectionEntries",
     "entries",
@@ -1182,8 +1224,8 @@ function unitProfileMatches(stats, profiles = []) {
   return compared >= 4;
 }
 
-function targetForCatalogueLink(rootCatalogue, catalogues, link) {
-  return findCatalogueEntry(catalogues, link.targetId) ||
+function targetForCatalogueLink(rootCatalogue, catalogues, link, entryIndex = null) {
+  return findCatalogueEntry(catalogues, link.targetId, entryIndex) ||
     (rootCatalogue?.sharedSelectionEntries || []).find(entry => entry.id === link.targetId) ||
     (rootCatalogue?.selectionEntries || []).find(entry => entry.id === link.targetId) ||
     (rootCatalogue?.sharedSelectionEntryGroups || []).find(entry => entry.id === link.targetId) ||
@@ -1260,7 +1302,7 @@ function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
   return records;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null) {
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null, entryIndex = null) {
   const normalizedName = normalizeCatalogueName(name);
   if (!normalizedName) return null;
   const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
@@ -1278,7 +1320,7 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   ));
   if (matches.length === 1 || (matches.length > 1 && matchingTargetIds.size === 1)) {
     const { sourceCatalogue, link } = matches[0];
-    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link);
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link, entryIndex);
     if (!target) return null;
     return {
       name: target.name || link.name,
@@ -1315,9 +1357,9 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   const candidates = [];
   for (const record of links) {
     const { sourceCatalogue, link } = record;
-    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link);
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link, entryIndex);
     if (!target) continue;
-    const models = resolveModelEntries(link, target, catalogues);
+    const models = resolveModelEntries(link, target, catalogues, entryIndex);
     if (!models.length) continue;
     const rowMatches = rows.map(row =>
       models.filter(model => unitProfileMatches(row.stats, model.profiles))
@@ -1371,6 +1413,7 @@ module.exports = {
   linkedGroupPath,
   parentPath,
   findCatalogueEntry,
+  buildCatalogueEntryIndex,
   resolveTopLevelEntry,
   resolveGroupOptions,
   resolveModelEntries,

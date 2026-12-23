@@ -2,7 +2,8 @@ const {
   resolveTopLevelEntry,
   resolveModelEntries,
   resolveAlnModelLoadout,
-  matchModelEquipmentOptions
+  matchModelEquipmentOptions,
+  buildCatalogueEntryIndex
 } = require("./catalogue-resolver");
 
 function plainRecord(value) {
@@ -41,6 +42,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     pack.rootCatalogue,
     ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
   ];
+  const catalogueEntryIndex = buildCatalogueEntryIndex(catalogueContext);
   const unitAliases = plainRecord(settings.unitAliases);
   const scopedUnits = plainRecord(settings.units);
   const resolvedUnits = [];
@@ -60,7 +62,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       catalogueContext,
       catalogueUnitName,
       alnUnit,
-      pack.topLevelCatalogues
+      pack.topLevelCatalogues,
+      catalogueEntryIndex
     );
     if (!resolvedEntry) {
       const issue = {
@@ -78,7 +81,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const models = resolveModelEntries(
       resolvedEntry.entryId,
       resolvedEntry.target,
-      catalogueContext
+      catalogueContext,
+      catalogueEntryIndex
     );
     if (!models.length) {
       const issue = {
