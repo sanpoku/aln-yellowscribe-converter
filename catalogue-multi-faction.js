@@ -7,6 +7,67 @@ const {
 } = require("./catalogue-source");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 
+const FACTION_CONFIG_MAP_KEYS = [
+  "unitAliases",
+  "units",
+  "modelAliases",
+  "equipmentAliases",
+  "equipmentProfileAliases",
+  "unitEquipmentAssignments",
+  "modelCompositionAliases",
+  "enhancementAliases"
+];
+
+function configRecord(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+/**
+ * Merge shared resolver settings with the settings keyed to one stable
+ * catalogue ID. This prevents identical ALN unit names in different factions
+ * from sharing conflicting translations or model/equipment assignments.
+ */
+function getFactionCatalogueConfig(config, faction) {
+  const base = configRecord(config);
+  const factionConfigs = configRecord(base.factions);
+  const local = configRecord(factionConfigs[faction?.id]);
+  const result = { ...base, ...local };
+  delete result.factions;
+
+  for (const key of FACTION_CONFIG_MAP_KEYS) {
+    const sharedMap = configRecord(base[key]);
+    const localMap = configRecord(local[key]);
+    if (key === "units") {
+      const mergedUnits = { ...sharedMap };
+      for (const [unitName, localUnit] of Object.entries(localMap)) {
+        const sharedUnit = configRecord(mergedUnits[unitName]);
+        const scopedUnit = configRecord(localUnit);
+        const mergedUnit = { ...sharedUnit, ...scopedUnit };
+        for (const nestedKey of [
+          "modelAliases",
+          "equipmentAliases",
+          "equipmentProfileAliases",
+          "unitEquipmentAssignments",
+          "modelCompositionAliases",
+          "enhancementAliases"
+        ]) {
+          const sharedNested = configRecord(sharedUnit[nestedKey]);
+          const localNested = configRecord(scopedUnit[nestedKey]);
+          if (Object.keys(sharedNested).length || Object.keys(localNested).length) {
+            mergedUnit[nestedKey] = { ...sharedNested, ...localNested };
+          }
+        }
+        mergedUnits[unitName] = mergedUnit;
+      }
+      result[key] = mergedUnits;
+    } else {
+      result[key] = { ...sharedMap, ...localMap };
+    }
+  }
+
+  return result;
+}
+
 function collectChapterCandidates(units, resolveFactionKeyword) {
   const chapters = new Map();
   for (const unit of Array.isArray(units) ? units : []) {
@@ -129,6 +190,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
   function addToBucket(faction, unit, index, routingMethod, imported = null) {
     const bucket = buckets.get(faction.id) || {
       faction,
+      config: getFactionCatalogueConfig(config,faction),
       units: [],
       indexes: [],
       routingMethods: [],
@@ -189,10 +251,11 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       const imported = await dependencies.loadFactionCataloguePack(
         faction.name,[],{force:true}
       );
+      const factionConfig = getFactionCatalogueConfig(config,faction);
       const resolution = dependencies.resolveAlnCatalogueUnits(
         { ...data,units:unresolvedUnits },
         imported.pack,
-        config
+        factionConfig
       );
       if (!Array.isArray(resolution?.reports) ||
           resolution.reports.length !== unresolvedUnits.length) {
@@ -317,7 +380,7 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       resolution = dependencies.resolveAlnCatalogueUnits(
         { ...data, units: bucket.units },
         imported.pack,
-        config
+        bucket.config
       );
       if (!resolution || !Array.isArray(resolution.reports) ||
           !Array.isArray(resolution.resolvedUnits) ||
@@ -387,9 +450,11 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     ? groups.map(group => ({
         pack: group.imported.pack,
         units: group.resolution.resolvedUnits,
-        forceEntryName: config.forceEntryName,
-        ...(groups.length > 1 ? { forceName: group.faction.name } : {}),
-        costTypeName: config.costTypeName || "pts"
+        forceEntryName: group.config.forceEntryName,
+        ...(groups.length > 1
+          ? { forceName: group.config.forceName || group.faction.name }
+          : (group.config.forceName ? { forceName: group.config.forceName } : {})),
+        costTypeName: group.config.costTypeName || "pts"
       }))
     : [];
 
