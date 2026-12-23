@@ -38,6 +38,271 @@ function mergeConfigMap(sharedValue, localValue) {
   return merged;
 }
 
+const UNIT_NESTED_CONFIG_MAP_KEYS = [
+  "modelAliases",
+  "equipmentAliases",
+  "equipmentProfileAliases",
+  "unitEquipmentAssignments",
+  "modelCompositionAliases",
+  "enhancementAliases"
+];
+
+function mergeUnitConfigMaps(defaultValue, overrideValue) {
+  const merged = { ...configRecord(defaultValue) };
+  for (const [unitName, overrideOptions] of Object.entries(configRecord(overrideValue))) {
+    const normalizedName = normalizeCatalogueName(unitName);
+    const matchingName = Object.keys(merged).find(name =>
+      normalizeCatalogueName(name) === normalizedName
+    );
+    const defaultOptions = configRecord(matchingName ? merged[matchingName] : null);
+    const localOptions = configRecord(overrideOptions);
+    const combined = { ...defaultOptions, ...localOptions };
+
+    for (const key of UNIT_NESTED_CONFIG_MAP_KEYS) {
+      const nested = mergeConfigMap(defaultOptions[key],localOptions[key]);
+      if (Object.keys(nested).length) combined[key] = nested;
+    }
+
+    if (matchingName) delete merged[matchingName];
+    merged[unitName] = combined;
+  }
+  return merged;
+}
+
+const BUILTIN_DEATH_GUARD_CONFIG = Object.freeze({
+  unitAliases: {
+    "Intendant": "Tallyman",
+    "Prince Démon de Nurgle": "Daemon Prince of Nurgle",
+    "Marines de la Peste": "Plague Marines",
+    "Rhino du Chaos": "Chaos Rhino",
+    "Terminators du Linceul": "Deathshroud Terminators",
+    "Seigneur de la Contagion": "Lord of Contagion",
+    "Terminators Rouillarques": "Blightlord Terminators",
+    "Seigneur de la Virulence": "Lord of Virulence",
+    "Véroleux": "Poxwalkers",
+    "Profanateur": "Defiler",
+    "Semi-chenillé méphitique": "Myphitic Blight-haulers",
+    "Biologus Putréfacteur": "Biologus Putrifier",
+    "Essaimeur Répugnant": "Malignant Plaguecaster",
+    "Corrupteur Nidoreux": "Foul Blightspawn",
+    "Porte-icône": "Icon Bearer",
+    "Chenillé Crachepeste": "Plagueburst Crawler",
+    "Rejeton du Chaos": "Chaos Spawn",
+    "Drone fétide avec Lance-peste lourd": "Foetid Bloat-Drone with Heavy Blight Launcher"
+  },
+  units: {
+    "Miasmic Malignifier": {
+      modelAliases: {
+        "Miasmic Malignifier": "Miasmic Malignifier"
+      },
+      equipmentAliases: {
+        "Noxious stink": "Miasmic gouts"
+      }
+    },
+    "Intendant": {
+      modelAliases: {
+        "Intendant": "Tallyman"
+      },
+      equipmentAliases: {
+        "Pistolet à plasma": "Plasma pistol",
+        "Arme de corps à corps": "Close combat weapon"
+      }
+    },
+    "Prince Démon de Nurgle": {
+      modelAliases: {
+        "Prince Démon de Nurgle": "Daemon Prince of Nurgle"
+      },
+      equipmentAliases: {
+        "Canon infernal": "Infernal cannon",
+        "Armes infernales": "Hellforged weapons"
+      }
+    },
+    "Marines de la Peste": {
+      modelAliases: {
+        "Champion de la Peste": "Plague Champion",
+        "Marines de la Peste": "Plague Marine"
+      },
+      equipmentAliases: {
+        "Bolter de la Peste": "Boltgun",
+        "Couteau de la Peste": "Plague knives",
+        "Couteaux de la Peste": "Plague knives",
+        "Fusil à plasma": "Plasma gun",
+        "Pistolet à plasma": "Plasma pistol",
+        "Fuseur": "Meltagun",
+        "Lance-peste": "Blight launcher",
+        "Gerbe-peste": "Plague spewer",
+        "Arme lourde de la Peste": "Heavy plague weapon",
+        "Armes buboniques": "Bubotic weapons",
+        "Gantelet énergétique": "Power fist"
+      }
+    },
+    "Rhino du Chaos": {
+      modelAliases: {
+        "Rhino du Chaos": "Chaos Rhino"
+      },
+      equipmentAliases: {
+        "Combi-Bolter de la Peste": "Combi-bolter",
+        "Combi-Bolter de la Peste additionnel": "Combi-bolter",
+        "Lanceur Havoc": "Havoc launcher",
+        "Chenilles blindées": "Armoured tracks"
+      }
+    },
+    "Terminators du Linceul": {
+      modelAliases: {
+        "Champion du Linceul": "Deathshroud Champion",
+        "Terminators du Linceul": "Deathshroud Terminator"
+      },
+      equipmentAliases: {
+        "Gantelet Gicle-peste": "Plaguespurt gauntlet",
+        "Gantelet Gicle-peste supplémentaire": "Plaguespurt gauntlet",
+        "Faucheuse d'Hommes": "Manreaper",
+        "Icône du Désespoir (Aura)": "Icon of Despair (Aura)"
+      }
+    },
+    "Seigneur de la Contagion": {
+      modelAliases: {
+        "Seigneur de la Contagion": "Lord of Contagion"
+      },
+      equipmentAliases: {
+        "Lame de la Peste": "Manreaper"
+      }
+    },
+    "Terminators Rouillarques": {
+      modelAliases: {
+        "Champion Rouillarque": "Blightlord Champion",
+        "Terminators Rouillarques": "Blightlord Terminator"
+      },
+      equipmentAliases: {
+        "Combi-Bolter de la Peste": "Combi-bolter",
+        "Lame bubonique": "Bubotic blade",
+        "Gerbe-peste": "Plague spewer",
+        "Autocanon Reaper": "Reaper autocannon",
+        "Arme de corps à corps": "Close combat weapon"
+      }
+    },
+    "Seigneur de la Virulence": {
+      modelAliases: {
+        "Seigneur de la Virulence": "Lord of Virulence"
+      },
+      equipmentAliases: {
+        "Gerbe-peste jumelé": "Twin plague spewer",
+        "Gantelet de la Peste lourd": "Power fist"
+      }
+    },
+    "Véroleux": {
+      modelAliases: {
+        "Véroleux": "Poxwalker"
+      },
+      equipmentAliases: {
+        "Arme improvisée": "Improvised weapon"
+      }
+    },
+    "Profanateur": {
+      modelAliases: {
+        "Profanateur": "Defiler"
+      },
+      equipmentAliases: {
+        "Canon Excruciateur": "Excruciator cannon",
+        "Conflagrateur lourd": "Heavy baleflamer",
+        "Lance-missiles lourd": "Heavy missile launcher",
+        "Obusier Hades": "Hades battle cannon",
+        "Pinces cisailleuses": "Shearing claws"
+      }
+    },
+    "Semi-chenillé méphitique": {
+      modelAliases: {
+        "Semi-chenillé méphitique": "Myphitic Blight-hauler"
+      },
+      equipmentAliases: {
+        "Giclée de bile": "Bile spurt",
+        "Lance-missiles": "Missile launcher",
+        "Multi-fuseur": "Multi-melta",
+        "Gueule grinçante": "Gnashing maw"
+      }
+    },
+    "Biologus Putréfacteur": {
+      modelAliases: {
+        "Biologus Putréfacteur": "Biologus Putrifier"
+      },
+      equipmentAliases: {
+        "Hyper grenades buboniques": "Hyper blight grenades",
+        "Pistolet Injector": "Injector pistol",
+        "Couteaux de la Peste": "Plague knives"
+      }
+    },
+    "Essaimeur Répugnant": {
+      modelAliases: {
+        "Essaimeur Répugnant": "Malignant Plaguecaster"
+      },
+      equipmentAliases: {
+        "Pistolet bolter de la Peste": "Bolt pistol",
+        "Pistolet bolter": "Bolt pistol",
+        "Vent de la Peste": "Plague Wind",
+        "Bâton corrompu": "Corrupted staff"
+      }
+    },
+    "Corrupteur Nidoreux": {
+      modelAliases: {
+        "Corrupteur Nidoreux": "Foul Blightspawn"
+      },
+      equipmentAliases: {
+        "Lance à Peste": "Plague sprayer",
+        "Arme de corps à corps": "Close combat weapon"
+      }
+    },
+    "Porte-icône": {
+      modelAliases: {
+        "Porte-icône": "Icon Bearer"
+      },
+      equipmentAliases: {
+        "Bolter de la Peste": "Boltgun",
+        "Couteau de la Peste": "Plague knife"
+      }
+    },
+    "Chenillé Crachepeste": {
+      modelAliases: {
+        "Chenillé Crachepeste": "Plagueburst Crawler"
+      },
+      equipmentAliases: {
+        "Canon Entropie": "Entropy cannon",
+        "Mortier Crachepeste": "Plagueburst mortar",
+        "Sulfateuse": "Heavy slugger",
+        "Chenilles blindées": "Armoured tracks"
+      }
+    },
+    "Rejeton du Chaos": {
+      modelAliases: {
+        "Rejeton du Chaos": "Chaos Spawn"
+      },
+      equipmentAliases: {
+        "Hideuses Mutations": "Hideous mutations"
+      }
+    },
+    "Drone fétide avec Lance-peste lourd": {
+      modelAliases: {
+        "Drone fétide avec Lance-peste lourd": "Foetid Bloat-Drone with Heavy Blight Launcher"
+      },
+      equipmentAliases: {
+        "Lance-peste lourd": "Heavy blight launcher",
+        "Sonde de la Peste": "Plague probe"
+      }
+    },
+    "Typhus": {
+      equipmentAliases: {
+        "Faucheuse d'homme de maître": "Lakrimae"
+      }
+    },
+    "Mortarion": {
+      equipmentAliases: {
+        "Lanterne": "Lantern",
+        "Vent de Pourriture": "Rotwind",
+        "Silence": "Silence"
+      }
+    }
+  }
+});
+
+
 /**
  * Merge shared resolver settings with the settings keyed to one stable
  * catalogue ID. This prevents identical ALN unit names in different factions
@@ -118,26 +383,17 @@ function getFactionCatalogueConfig(config, faction) {
     }
   }
 
-  // Built-in ALN aliases are applied after shared and faction-scoped settings.
+  // Built-in ALN mappings are applied after shared and faction-scoped settings.
   // User-provided entries win on normalized-key collisions.
   if (faction?.id === "death-guard") {
-    const currentUnits = configRecord(result.units);
-    const matchingUnit = Object.entries(currentUnits).find(([name]) =>
-      normalizeCatalogueName(name) === normalizeCatalogueName("Miasmic Malignifier")
+    result.unitAliases = mergeConfigMap(
+      BUILTIN_DEATH_GUARD_CONFIG.unitAliases,
+      result.unitAliases
     );
-    const currentUnit = configRecord(matchingUnit?.[1]);
-    const equipmentAliases = mergeConfigMap(
-      { "Noxious stink": "Miasmic gouts" },
-      currentUnit.equipmentAliases
+    result.units = mergeUnitConfigMaps(
+      BUILTIN_DEATH_GUARD_CONFIG.units,
+      result.units
     );
-    if (matchingUnit) delete currentUnits[matchingUnit[0]];
-    result.units = {
-      ...currentUnits,
-      "Miasmic Malignifier": {
-        ...currentUnit,
-        equipmentAliases
-      }
-    };
   }
 
   return result;
