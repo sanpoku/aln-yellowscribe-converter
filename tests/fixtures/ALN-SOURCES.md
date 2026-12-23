@@ -1,0 +1,18 @@
+# Public ALN source fixtures
+
+The HTML files in this directory are snapshots of publicly accessible user-created Army List Network lists. Their original pages are listed below so that fixture provenance can be checked. The captured HTML is retained as test input; it is not presented as ArmyBridge-authored army content.
+
+| Fixture | Original public ALN page | Author shown by source page |
+|---|---|---|
+| `aln-custodes-list.html` | https://40k.armylistnetwork.com/liste-2081080-liste_jouable.html | Not reliably exposed in captured metadata |
+| `aln-custodes-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2059270-v11.html | Not reliably exposed in captured metadata |
+| `aln-custodes-3000pt.html` | https://40k.armylistnetwork.com/liste-2093499-v11.html | Konbanwa |
+| `aln-custodes-knight-centura.html` | https://40k.armylistnetwork.com/liste-2090460-cu_2000_pts_v11_elus_garde_ost.html | D4rky |
+| `aln-custodes-v11-1.html` | https://40k.armylistnetwork.com/liste-2095657-v11_1.html | Not reliably exposed in captured metadata |
+| `aln-aeldari-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2052887-aeldari_v11_l_02.html | Dopeulien |
+| `aln-necrons-2026-v11.html` | https://40k.armylistnetwork.com/liste-2061548-2026_v11.html | Bigbess |
+| `aln-necrons-500pt-legacy.html` | https://40k.armylistnetwork.com/liste-2026757-necron_v11.html | Champêtre |
+| `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
+| `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
+
+Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
