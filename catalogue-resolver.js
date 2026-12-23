@@ -1377,11 +1377,25 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const selectedIds = new Set(modelRecord.selectedOptionIds);
     const messages = [];
     function check(group) {
-      const directSelected = new Set(
-        (group.options || [])
-          .filter(option => selectedIds.has(option.entryId))
-          .map(option => option.parentOptionId || option.entryId)
-      ).size;
+      // Repeated copies of one option still occupy multiple catalogue
+      // selections (for example, two Missile launchers on a Wraithlord).
+      // Composite parent options can expose several linked child entries,
+      // however, so count the maximum quantity per parent rather than adding
+      // every linked child's copy count together.
+      const directCountsByParent = new Map();
+      for (const option of group.options || []) {
+        if (!selectedIds.has(option.entryId)) continue;
+        const parentId = option.parentOptionId || option.entryId;
+        const rawCount = modelRecord.selectedOptionCounts[option.entryId] ?? option.number ?? 1;
+        const parsedCount = Number(rawCount);
+        const count = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 1;
+        directCountsByParent.set(
+          parentId,
+          Math.max(directCountsByParent.get(parentId) || 0,count)
+        );
+      }
+      const directSelected = [...directCountsByParent.values()]
+        .reduce((sum,count)=>sum+count,0);
       const childResults = (group.selectionGroups || []).map(check);
       const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
       for (const constraint of group.constraints || []) {
