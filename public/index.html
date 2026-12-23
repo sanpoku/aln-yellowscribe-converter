@@ -41,8 +41,8 @@
         <label for="catalogue-file">Pack de catalogue personnalisé (.zip, facultatif)</label>
         <input id="catalogue-file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
         <label for="catalogue-config">Correspondances manuelles (facultatif, JSON)</label>
-        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
-        <p class="hint">Utilise ces correspondances uniquement lorsque les noms français d’ALN diffèrent de ceux du catalogue. Les équipements ambigus ou non reconnus bloquent l’export.</p>
+        <textarea id="catalogue-config" rows="5" spellcheck="false" placeholder='{"faction":"Death Guard","unitAliases":{"Nom ALN":"Catalogue Unit Name"},"forceEntryName":"Matched Play","costTypeName":"pts"}'></textarea>
+        <p class="hint">Utilise « faction » uniquement si la détection ALN est ambiguë ; les autres correspondances servent aux noms français ou aux compositions particulières. Les équipements ambigus ou non reconnus bloquent l’export.</p>
         <div class="catalogue-actions">
           <button id="catalogue-inspect-btn" type="button" class="button-secondary">Inspecter le pack ZIP</button>
           <button id="catalogue-preview-btn" type="button" class="button-secondary">Relancer l’analyse avec ces réglages</button>
