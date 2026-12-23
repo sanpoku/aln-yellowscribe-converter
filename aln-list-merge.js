@@ -140,11 +140,27 @@ function mergeAlnParserResults(structural, legacy) {
     const structuralFactionKeywords = Array.isArray(unit.factionKeywords) ? unit.factionKeywords : [];
     const fallbackFactionKeywords = Array.isArray(fallback.factionKeywords) ? fallback.factionKeywords : [];
     const factionKeywords = [...new Set([...fallbackFactionKeywords, ...structuralFactionKeywords])];
+    // Prefer non-empty structural labels, but allow legacy metadata to enrich
+    // headings whose structural card parser did not expose a role/Warlord tag.
+    const roleLabel = String(unit.roleLabel || fallback.roleLabel || "").trim();
+    const isLeader = roleLabel
+      ? /^(Meneur|Leader)$/i.test(roleLabel)
+      : unit.isLeader === true || fallback.isLeader === true;
+    const isSupport = roleLabel
+      ? /^(Appui|Support)$/i.test(roleLabel)
+      : unit.isSupport === true || fallback.isSupport === true;
+    const warlordLabel = String(unit.warlordLabel || fallback.warlordLabel || "").trim();
+    const isWarlord = Boolean(warlordLabel) || unit.isWarlord === true || fallback.isWarlord === true;
 
     return {
       ...fallback,
       ...unit,
       sourceName: unit.sourceName || fallback.sourceName || unit.name,
+      roleLabel,
+      isLeader,
+      isSupport,
+      warlordLabel,
+      isWarlord,
       points: Number(unit.points) > 0 ? unit.points : Number(fallback.points) || 0,
       models,
       stats: unit.stats && Object.keys(unit.stats).length ? unit.stats : fallback.stats,
