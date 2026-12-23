@@ -2110,6 +2110,32 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.ok(overSelected.warnings.some(warning =>
     warning.includes("max 2") && warning.includes("Wargear 3") && warning.includes("3 selections")
   ));
+
+  const squadModel = [{
+    name:"Guardian Defender",
+    entryId:"unit::guardian",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[{name:"Shuriken catapult",entryId:"unit::guardian::catapult"}],
+      selectionGroups:[]
+    }]
+  }];
+  const squad = resolveAlnModelLoadout(squadModel,{
+    name:"Guardian Defenders",
+    models:3,
+    modelBreakdown:[{name:"Guardian Defender",count:3}],
+    equipmentItems:[{name:"Shuriken catapult",count:3}],
+    modelEquipment:[]
+  });
+  assert.equal(squad.ready,true,JSON.stringify(squad.warnings,null,2));
+  assert.equal(squad.models[0].number,3);
+  assert.equal(squad.models[0].selectedOptionCounts["unit::guardian::catapult"],3);
+  assert.equal(squad.models[0].selectedOptionConstraintCounts["unit::guardian::catapult"],1);
 });
 
 
