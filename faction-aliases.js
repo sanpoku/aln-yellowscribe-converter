@@ -52,6 +52,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
     },
     equipmentAliases: {
+      "Coque blindée": "Armoured hull",
       "Arme de corps à corps": "Gun Stock",
       "[FW] Venatari lance": "Verutum Lance",
       "Lance-grenades Balistus": "Balistus grenade launcher",
