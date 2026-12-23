@@ -3,7 +3,8 @@ const {
   resolveModelEntries,
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
-  buildCatalogueEntryIndex
+  buildCatalogueEntryIndex,
+  normalizeCatalogueName
 } = require("./catalogue-resolver");
 
 function plainRecord(value) {
@@ -12,6 +13,21 @@ function plainRecord(value) {
 
 function mergeRecords(...values) {
   return Object.assign({}, ...values.map(plainRecord));
+}
+
+// Alias keys are user-facing ALN labels, so differences in accents, case,
+// apostrophes and punctuation must not silently disable an otherwise valid map.
+function lookupAlias(record, sourceName) {
+  const aliases = plainRecord(record);
+  if (Object.prototype.hasOwnProperty.call(aliases, sourceName)) return aliases[sourceName];
+  const key = normalizeCatalogueName(sourceName);
+  if (!key) return undefined;
+  const matches = Object.entries(aliases).filter(([alias]) => normalizeCatalogueName(alias) === key);
+  const targets = new Set(matches.map(([, value]) => normalizeCatalogueName(value)));
+  if (targets.size > 1) {
+    throw new Error('Ambiguous alias configuration for "' + sourceName + '". Multiple normalized aliases point to different catalogue entries.');
+  }
+  return matches.length ? matches[0][1] : undefined;
 }
 
 function collectOptionNames(model) {
@@ -53,7 +69,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const sourceName = String(alnUnit.sourceName || alnUnit.name || "").trim();
     const unitName = String(alnUnit.name || sourceName).trim();
     const catalogueUnitName = String(
-      unitAliases[sourceName] || unitAliases[unitName] || unitName
+      lookupAlias(unitAliases, sourceName) || lookupAlias(unitAliases, unitName) || unitName
     ).trim();
     const scoped = plainRecord(scopedUnits[sourceName] || scopedUnits[unitName]);
 
