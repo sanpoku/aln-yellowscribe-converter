@@ -38,7 +38,7 @@ function normalizeLegacyAlnList(parsed) {
     // Legacy ALN headings may include a trailing model-count annotation.
     // Keep the exact original heading in sourceName for diagnostics and aliases.
     const name = String(unit.name || sourceName)
-      .replace(/\\s*\\(\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s*\\)\\s*$/, "")
+      .replace(/\s*\(\s*\d+(?:\s*\+\s*\d+)*\s*\)\s*$/, "")
       .trim();
     const modelBreakdown = modelCount === 1 && unit.stats && Object.keys(unit.stats).length
       ? [{ name, count: 1, stats: unit.stats }]
