@@ -578,7 +578,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const specialComposition = new Map();
 
   // An ALN equipment count can identify a model type when an explicit
-  // composition alias states which generic row it replaces. This is not
+  // composition alias states which generic row it replaces, or identifies
+  // an additional model that the ALN heading counts separately. This is not
   // inferred from a weapon name: the caller must provide both catalogue
   // model and ALN source-row names.
   for (const item of alnUnit?.equipmentItems || []) {
@@ -589,6 +590,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       ? (mapping.modelName || mapping.targetModelName)
       : null;
     const count = Number(item.count);
+    const additional = typeof mapping === "object" && mapping.additional === true;
+    const skipEquipment = typeof mapping === "object" && mapping.skipEquipment === true;
     if (!sourceModelName || !targetModelName || !Number.isInteger(count) || count < 1) {
       result.unresolvedModels.push({
         sourceName:item.name,
@@ -611,9 +614,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       sourceModelName,
       modelName:targetModelName,
       count,
-      equipmentName:item.name
+      equipmentName:item.name,
+      additional,
+      skipEquipment
     });
-    if (!lookupAlias(unitEquipmentAssignments, item.name)) {
+    if (!skipEquipment && !lookupAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
     }
   }
@@ -691,8 +696,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const totalResolved = [...modelCounts.values()].reduce((sum, item) => sum + item.count, 0);
-  if (Number.isInteger(alnUnit?.models) && totalResolved !== alnUnit.models) {
-    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total.");
+  const additionalModelCount = [...specialComposition.values()]
+    .filter(mapping => mapping.additional)
+    .reduce((sum, mapping) => sum + mapping.count, 0);
+  const expectedModelTotal = Number(alnUnit?.models || 0) + additionalModelCount;
+  if (Number.isInteger(alnUnit?.models) && totalResolved !== expectedModelTotal) {
+    result.warnings.push("The resolved catalogue model counts do not equal the ALN unit total plus explicitly configured additional models.");
   }
 
   const perModel = new Map();
