@@ -1143,6 +1143,7 @@ function findCatalogueEntry(catalogues, targetId) {
 function normalizeStatValue(value, key) {
   let normalized = String(value ?? "").replace(/\s+/g, "").replace(/"/g, "").toLowerCase();
   if (key === "SV" && normalized.includes("/")) normalized = normalized.split("/")[0];
+  if (key === "InvSv") normalized = normalized.replace(/\+{2}$/, "+");
   return normalized;
 }
 
