@@ -2189,6 +2189,39 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   });
   assert.equal(composite.ready,true,JSON.stringify(composite.warnings,null,2));
   assert.equal(composite.models[0].selectedOptionIds.length,2);
+
+  const defaultModel = [{
+    name:"Wraithlord",
+    entryId:"unit::wraithlord-default",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 3",
+      defaultSelectionEntryId:"none-choice",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:2},
+        {field:"selections",scope:"parent",type:"max",value:2}
+      ],
+      options:[{
+        name:"None",
+        entryId:"unit::wraithlord-default::none",
+        parentOptionId:"none-choice",
+        linkConstraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ]
+      }],
+      selectionGroups:[]
+    }]
+  }];
+  const defaultLoadout = resolveAlnModelLoadout(defaultModel,{
+    name:"Wraithlord",
+    models:1,
+    modelBreakdown:[{name:"Wraithlord",count:1}],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(defaultLoadout.ready,true,JSON.stringify(defaultLoadout.warnings,null,2));
+  assert.equal(defaultLoadout.models[0].selectedOptionCounts["unit::wraithlord-default::none"],2);
 });
 
 
