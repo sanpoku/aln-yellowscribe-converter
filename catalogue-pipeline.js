@@ -53,7 +53,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       pack.rootCatalogue,
       pack.catalogues,
       catalogueUnitName,
-      alnUnit
+      alnUnit,
+      pack.topLevelCatalogues
     );
     if (!resolvedEntry) {
       const issue = {
