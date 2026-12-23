@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
+const { resolveFactionCatalogue } = require("../catalogue-source");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
@@ -27,7 +28,8 @@ function equipmentNames(report) {
 
 test("3000-point Custodes ALN roster resolves Shield-Captain, Blade Champion, Guard, Aquilon and Achillus", () => {
   const parsed = loadList();
-  assert.equal(parsed.faction, "Adeptus Custodes");
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "adeptus-custodes");
   assert.equal(parsed.units.length, 12);
   assert.equal(parsed.points, 3000);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 21);
