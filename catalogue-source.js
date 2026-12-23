@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
+const { loadCataloguePackArchive, listCatalogueUnitNames } = require("./catalogue-pack-archive");
 
 const SOURCE = Object.freeze({
   name: "40kdc-data",
@@ -126,6 +126,7 @@ function resolveFactionCatalogue(factionName, units = [], options = {}) {
 }
 
 let sourceArchivePromise = null;
+let sourcePackPromise = null;
 const factionPackPromises = new Map();
 
 async function getSourceArchive() {
@@ -163,14 +164,73 @@ async function getSourceArchive() {
   return sourceArchivePromise;
 }
 
+async function getSourcePack() {
+  if (!sourcePackPromise) {
+    sourcePackPromise = getSourceArchive().then(archive =>
+      loadCataloguePackArchive(archive, {
+        rootCatalogueFile: "Imperium - Space Marines.cat",
+        allowSupplementalRoots: true
+      })
+    ).catch(error => {
+      sourcePackPromise = null;
+      throw error;
+    });
+  }
+  return sourcePackPromise;
+}
+
+function createFactionPack(sourcePack, faction) {
+  const allCatalogues = [
+    sourcePack.pack.rootCatalogue,
+    ...sourcePack.pack.catalogues
+  ];
+  const expectedFile = faction.rootFile.toLowerCase();
+  const rootCatalogue = allCatalogues.find(catalogue =>
+    String(catalogue.sourceFile || "").replace(/\\\\/g, "/").split("/").pop().toLowerCase() === expectedFile
+  );
+  if (!rootCatalogue) {
+    throw new Error("The pinned 40kdc-data archive does not contain " + faction.rootFile + ".");
+  }
+
+  const dependencies = allCatalogues.filter(catalogue => catalogue !== rootCatalogue);
+  const libraries = dependencies.filter(catalogue => catalogue.library);
+  const supplementalCatalogues = dependencies.filter(catalogue => !catalogue.library);
+  const pack = {
+    ...sourcePack.pack,
+    rootCatalogue,
+    catalogues: dependencies,
+    libraryCatalogues: libraries,
+    supplementalCatalogues
+  };
+  const unitNames = listCatalogueUnitNames(rootCatalogue);
+  const sourceFiles = [
+    ...allCatalogues.map(catalogue => catalogue.sourceFile).filter(Boolean),
+    sourcePack.pack.gameSystem?.sourceFile
+  ].filter(Boolean);
+
+  return {
+    pack,
+    summary: {
+      ...sourcePack.summary,
+      catalogue: {
+        id: rootCatalogue.id,
+        name: rootCatalogue.name,
+        revision: rootCatalogue.revision
+      },
+      libraryCount: libraries.length,
+      supplementalCatalogueCount: supplementalCatalogues.length,
+      unitCount: unitNames.length,
+      unitNames,
+      sourceFiles
+    }
+  };
+}
+
 async function loadFactionCataloguePack(factionName, units = [], options = {}) {
   const faction = resolveFactionCatalogue(factionName, units, options);
   if (!factionPackPromises.has(faction.id)) {
-    const promise = getSourceArchive().then(archive =>
-      loadCataloguePackArchive(archive, {
-        rootCatalogueFile: faction.rootFile,
-        allowSupplementalRoots: true
-      })
+    const promise = getSourcePack().then(sourcePack =>
+      createFactionPack(sourcePack, faction)
     ).catch(error => {
       factionPackPromises.delete(faction.id);
       throw error;
@@ -214,6 +274,7 @@ module.exports = {
   normalizeFactionName,
   resolveFactionCatalogue,
   loadFactionCataloguePack,
+  createFactionPack,
   getSupportedFactions,
   getCatalogueSourceInfo
 };
