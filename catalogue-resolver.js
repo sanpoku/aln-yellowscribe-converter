@@ -1417,13 +1417,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
                     constraint.scope === "parent" && constraint.type === "min" &&
                     Number.isFinite(constraint.value))
                   .map(constraint => Number(constraint.value)));
-                const defaultCount = Math.max(
-                  Number(option.number || 1),
-                  (groupMinimum || 1) * optionAmountPerParentSelection(option)
-                );
+                const defaultCount =
+                  Math.max(1,groupMinimum) * optionAmountPerParentSelection(option);
                 modelRecord.selectedOptionCounts[option.entryId] = defaultCount;
-                modelRecord.selectedOptionConstraintCounts[option.entryId] =
-                  (groupMinimum || 1) * optionAmountPerParentSelection(option);
+                modelRecord.selectedOptionConstraintCounts[option.entryId] = defaultCount;
                 selectedIds.add(option.entryId);
               }
             }
