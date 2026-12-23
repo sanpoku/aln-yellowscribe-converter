@@ -247,7 +247,7 @@ test("Custodes ALN fixture preserves the attached leader and all nine battlefiel
   assert.deepEqual(parsed.units[7].enhancements, [
     "[Puissance des Moritoi] Memento Moritoi (Amélioration)"
   ]);
-  assert.deepEqual(parsed.units[8].enhancements, [
+  assert.deepEqual(parsed.units[9].enhancements, [
     "[Puissance des Moritoi] Augure en liaison montante (Amélioration)"
   ]);
   assert.ok(parsed.units.every(unit => unit.modelCompositionKnown));
