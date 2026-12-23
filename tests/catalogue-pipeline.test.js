@@ -1160,3 +1160,86 @@ test("Blightlord Terminators resolve ALN Plague combi-bolter and Bubotique blade
     "blightlord::standard-combi":2
   });
 });
+
+
+test("generic ALN pipeline resolves a translated unit name from a unique catalogue stat profile", () => {
+  const stats = { M: "6", T: "4", SV: "3+", W: "5", LD: "6+", OC: "1" };
+  const pack = {
+    rootCatalogue: {
+      id: "root-cat",
+      name: "Example Faction",
+      entryLinks: [{
+        id: "hero-link",
+        name: "English Catalogue Hero",
+        targetId: "hero-entry"
+      }]
+    },
+    catalogues: [{
+      sharedSelectionEntries: [{
+        id: "hero-entry",
+        name: "English Catalogue Hero",
+        type: "model",
+        profiles: [{
+          id: "hero-profile",
+          name: "English Catalogue Hero",
+          typeName: "Unit",
+          characteristics: { M: "6", T: "4", Sv: "3+", W: "5", Ld: "6+", OC: "1" }
+        }],
+        selectionEntries: [],
+        selectionEntryGroups: [],
+        entryLinks: []
+      }]
+    }],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+  const unit = makeUnit({
+    name: "Héros traduit",
+    sourceName: "Héros traduit",
+    modelBreakdown: [{ name: "Modèle traduit", count: 1, stats }]
+  });
+
+  const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
+  assert.equal(result.ready, true);
+  assert.equal(result.issues.length, 0);
+  assert.equal(result.reports[0].catalogueUnitName, "English Catalogue Hero");
+  assert.deepEqual(result.resolvedUnits[0].loadout.models.map(model => model.name), ["English Catalogue Hero"]);
+});
+
+test("profile-based unit resolution refuses two catalogue units with identical stat profiles", () => {
+  const stats = { M: "6", T: "4", SV: "3+", W: "5", LD: "6+", OC: "1" };
+  const makeEntry = id => ({
+    id,
+    name: id,
+    type: "model",
+    profiles: [{
+      id: id + "-profile",
+      name: id,
+      typeName: "Unit",
+      characteristics: { M: "6", T: "4", Sv: "3+", W: "5", Ld: "6+", OC: "1" }
+    }],
+    selectionEntries: [],
+    selectionEntryGroups: [],
+    entryLinks: []
+  });
+  const pack = {
+    rootCatalogue: {
+      id: "root-cat",
+      name: "Example Faction",
+      entryLinks: [
+        { id: "link-a", name: "English Hero A", targetId: "hero-a" },
+        { id: "link-b", name: "English Hero B", targetId: "hero-b" }
+      ]
+    },
+    catalogues: [{ sharedSelectionEntries: [makeEntry("hero-a"), makeEntry("hero-b")] }],
+    gameSystem: { id: "sys-352e-adc2-7639-d610" }
+  };
+  const unit = makeUnit({
+    name: "Héros traduit",
+    sourceName: "Héros traduit",
+    modelBreakdown: [{ name: "Modèle traduit", count: 1, stats }]
+  });
+
+  const result = resolveAlnCatalogueUnits({ units: [unit] }, pack);
+  assert.equal(result.ready, false);
+  assert.equal(result.issues[0].code, "unit_not_found");
+});
