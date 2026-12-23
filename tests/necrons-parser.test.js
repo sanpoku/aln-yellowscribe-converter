@@ -75,17 +75,20 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.reports.filter(report => report.ready).length, 18);
-  assert.equal(resolution.resolvedUnits.length, 18);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
+  assert.equal(resolution.resolvedUnits.length, 17);
 
-  // The ordinary Overlord loadout resolves. The unsupported detachment
-  // enhancement is retained as a note rather than falsely selected.
+  // The ordinary Overlord wargear resolves, but the unsupported detachment
+  // enhancement is preserved as a note and blocks this one roster entry.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
-  assert.equal(tetrarch.ready, true);
+  assert.equal(tetrarch.ready, false);
   assert.ok(equipmentNames(tetrarch).includes("Tachyon arrow"));
   assert.ok(equipmentNames(tetrarch).includes("Voidscythe"));
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
+  assert.ok(tetrarch.issues.some(issue =>
+    issue.code === "unmatched_enhancement" && issue.enhancement.includes("Ankh de Destroyer")
+  ));
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
   assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
@@ -147,7 +150,7 @@ test("valid Necron ALN Tetrarch variants resolve through the legacy parser and p
   assert.equal(regular.ready, true);
   assert.ok(equipmentNames(regular).includes("Tachyon arrow"));
   assert.ok(equipmentNames(regular).includes("Overlord's blade"));
-  assert.ok(equipmentNames(regular).includes("Unflinching Will"));
+  assert.ok(regular.enhancements.preservedAsNotes.some(note => note.includes("Volonté inflexible")));
 
   const shroud = resolution.reports.find(report =>
     report.unit === "Tétrarque avec linceul de translocalisation"
