@@ -52,6 +52,16 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
 | Unaligned Forces | `Unaligned Forces.cat` | Indexed | In progress | Deferred |
 
+## ALN faction-label normalization
+
+The automatic registry recognizes the current ALN naming variants that do not exactly match the catalogue root names:
+
+- `Asuryani`, `Arlequins`, `Harlequins` and `Ynnari` select the Aeldari catalogue.
+- `Fortifications et Non Alignés` selects Unaligned Forces.
+- `[FW] Titan Legions` selects Adeptus Titanicus.
+- `[FW] Chaos Titan Legions` selects Chaos Titanicus Traitoris.
+- Generic Space Marine lists can resolve entries from the chapter catalogue family; chapter-specific lists retain their chapter root and the shared Space Marines root.
+
 ## Completion criteria for each faction
 
 A faction can be marked complete only when all of the following are true:
