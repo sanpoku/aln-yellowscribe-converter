@@ -32,49 +32,69 @@ const unitAliases = {
   "Dreadnought Lourd Telemon": "Telemon Heavy Dreadnought"
 };
 
-test("Custodes ALN roster headings resolve to the pinned 11th-edition catalogue", () => {
+const modelAliases = {
+  "Custodiens Allarus": "Allarus Custodians",
+  "Escouade de Prosecutors": "Prosecutors",
+  "Escouade de Répurgatrices": "Witchseekers",
+  "Venatari avec lances verutum": "Venatari"
+};
+
+const equipmentAliases = {
+  "Lance-grenades Balistus": "Balistus grenade launcher",
+  "Lance de gardien": "Guardian spear",
+  "Cri d'Aigle": "Eagle's Scream",
+  "Hache du Guetteur": "Watcher's Axe",
+  "Bolter": "Boltgun",
+  "Crosse": "Gun Stock",
+  "Lance-flammes": "Flamer",
+  "Lance Verutum": "Verutum Lance",
+  "Lame guerrière": "Warblade",
+  "Projecteur à Cascade de Neutronium Jumelé": "Twin Neutronium Cascade Projectors",
+  "Lanceur de Bolts Spiculus": "Spiculus bolt launcher",
+  "Paire de Cestes": "Dual Caestus Fists"
+};
+
+const equipmentProfileAliases = {
+  "Lance de gardien": ["Lance de gardien - Tir", "Lance de gardien - Mêlée"],
+  "Lance Verutum": ["Lance Verutum - Tir", "Lance Verutum - Mêlée"],
+  "Lame guerrière": ["Lame guerrière - Mêlée", "Lame guerrière - Tir"]
+};
+
+test("Custodes ALN roster resolves its nine battlefield units against the pinned 11th-edition catalogue", () => {
   const data = loadCustodesAlnList();
   const pack = loadCustodesPack();
-  const catalogues = [pack.rootCatalogue, ...pack.catalogues];
-  const entryIndex = buildCatalogueEntryIndex(catalogues);
-  const discovered = data.units.map(unit => {
-    const catalogueName = unitAliases[unit.name] || unit.name;
-    const entry = resolveTopLevelEntry(pack.rootCatalogue, catalogues, catalogueName, unit, null, entryIndex);
-    const models = entry ? resolveModelEntries(entry.entryId, entry.target, catalogues, entryIndex) : [];
-    function collectOptions(model) {
-      const result = [...(model.directOptions || []).map(option => option.name)];
-      function visit(groups) {
-        for (const group of groups || []) {
-          result.push(...(group.options || []).map(option => option.name));
-          visit(group.selectionGroups || []);
-        }
-      }
-      visit(model.selectionGroups);
-      return result;
-    }
-    return { unit: unit.name, catalogueName, models: models.map(model => ({
-      name: model.name,
-      options: collectOptions(model)
-    })) };
+  const resolution = resolveAlnCatalogueUnits(data, pack, {
+    unitAliases,
+    modelAliases,
+    equipmentAliases,
+    equipmentProfileAliases
   });
-  console.log("CUSTODES_OPTION_DISCOVERY", JSON.stringify(discovered));
-
-  const resolution = resolveAlnCatalogueUnits(data, pack, { unitAliases });
 
   assert.equal(resolution.reports.length, 10);
-  assert.ok(
-    resolution.reports.every(report => report.matched),
-    JSON.stringify(resolution.reports, null, 2)
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.deepEqual(
+    [...new Set(resolution.reports.map(report => report.catalogueUnitName))].sort(),
+    [
+      "Allarus Custodians",
+      "Caladius Annihilator Grav-Tank",
+      "Contemptor-Galatus Dreadnought",
+      "Prosecutor Squad",
+      "Telemon Heavy Dreadnought",
+      "Trajann Valoris",
+      "Venatari with Verutum Lances",
+      "Witchseeker Squad"
+    ].sort()
   );
 
-  console.log("CUSTODES_MODEL_DISCOVERY", JSON.stringify(resolution.reports.map(report => ({
-    unit: report.unit,
-    catalogueUnitName: report.catalogueUnitName,
-    models: report.models?.map(model => ({
-      name: model.name,
-      count: model.count,
-      equipment: model.equipment.map(item => item.name)
-    })),
-    issues: report.issues
-  }))));
+  const galatusReports = resolution.reports.filter(report =>
+    report.catalogueUnitName === "Contemptor-Galatus Dreadnought"
+  );
+  assert.equal(galatusReports.length, 2);
+  assert.ok(galatusReports[0].enhancements.preservedAsNotes.includes(
+    "[Puissance des Moritoi] Memento Moritoi (Amélioration)"
+  ));
+  assert.ok(resolution.reports.every(report =>
+    report.models.reduce((sum, model) => sum + model.count, 0) > 0
+  ));
 });
