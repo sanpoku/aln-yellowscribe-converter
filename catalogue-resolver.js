@@ -523,6 +523,25 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
  * of the model count across composite parents; incomplete or ambiguous data
  * is left to the regular matcher, which fails closed.
  */
+function exactParentSelectionAmount(option) {
+  const constraints = (option.linkConstraints || []).filter(constraint =>
+    constraint.field === "selections" &&
+    constraint.scope === "parent" &&
+    ["min","max"].includes(constraint.type) &&
+    Number.isFinite(constraint.value)
+  );
+  if (constraints.length) {
+    const minimums = [...new Set(constraints.filter(item => item.type === "min").map(item => item.value))];
+    const maximums = [...new Set(constraints.filter(item => item.type === "max").map(item => item.value))];
+    if (minimums.length !== 1 || maximums.length !== 1 || minimums[0] !== maximums[0]) {
+      return null;
+    }
+    return minimums[0];
+  }
+  const amount = Number(option.number ?? 1);
+  return Number.isInteger(amount) && amount > 0 ? amount : null;
+}
+
 function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}) {
   if (!Number.isInteger(modelCount) || modelCount < 2) return null;
 
@@ -562,20 +581,7 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
   };
 
   function exactOptionAmount(option) {
-    const constraints = (option.linkConstraints || []).filter(constraint =>
-      constraint.field === "selections" &&
-      constraint.scope === "parent" &&
-      ["min","max"].includes(constraint.type) &&
-      Number.isFinite(constraint.value)
-    );
-    const minimum = constraints.find(constraint => constraint.type === "min");
-    const maximum = constraints.find(constraint => constraint.type === "max");
-    if (constraints.length) {
-      if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
-      return null;
-    }
-    const amount = Number(option.number ?? 1);
-    return Number.isInteger(amount) && amount > 0 ? amount : null;
+    return exactParentSelectionAmount(option);
   }
 
   const groups = [];
@@ -1460,17 +1466,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   // in that slot, preserve the catalogue's declared default rather than
   // leaving a required min-1 group empty.
   function optionAmountPerParentSelection(option) {
-    const constraints = (option.linkConstraints || []).filter(constraint =>
-      constraint.field === "selections" &&
-      constraint.scope === "parent" &&
-      ["min","max"].includes(constraint.type) &&
-      Number.isFinite(constraint.value)
-    );
-    const minimum = constraints.find(constraint => constraint.type === "min");
-    const maximum = constraints.find(constraint => constraint.type === "max");
-    if (minimum && maximum && minimum.value === maximum.value) return minimum.value;
-    const fallback = Number(option.number ?? 1);
-    return Number.isInteger(fallback) && fallback > 0 ? fallback : 1;
+    return exactParentSelectionAmount(option);
   }
 
   function applyDefaultSelections(modelRecord) {
@@ -1486,14 +1482,21 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
             );
             for (const option of defaults) {
               if (!selectedIds.has(option.entryId)) {
+                const amountPerParent = optionAmountPerParentSelection(option);
+                if (amountPerParent === null) {
+                  result.warnings.push(
+                    "Catalogue equipment constraint quantity for default " + option.name +
+                    " cannot be inferred safely."
+                  );
+                  continue;
+                }
                 modelRecord.selectedOptionIds.push(option.entryId);
                 const groupMinimum = Math.max(0,...(group.constraints || [])
                   .filter(constraint => constraint.field === "selections" &&
                     constraint.scope === "parent" && constraint.type === "min" &&
                     Number.isFinite(constraint.value))
                   .map(constraint => Number(constraint.value)));
-                const defaultCount =
-                  Math.max(1,groupMinimum) * optionAmountPerParentSelection(option);
+                const defaultCount = Math.max(1,groupMinimum) * amountPerParent;
                 modelRecord.selectedOptionCounts[option.entryId] = defaultCount;
                 modelRecord.selectedOptionConstraintCounts[option.entryId] = defaultCount;
                 selectedIds.add(option.entryId);
