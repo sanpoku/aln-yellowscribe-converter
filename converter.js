@@ -232,11 +232,11 @@ function extractAlnListJson(html) {
     // A named model in an ALN .figs block is a distinct loadout owner. If
     // ALN exposes only one shared stat row, preserve the named model separately
     // and leave the remaining model count on the ordinary squad entry.
-    if (statsProfiles.length === 1 && modelEquipment.length > 0 && parsedHeading.models > 1) {
+    if (statsProfiles.length <= 1 && modelEquipment.length > 0 && parsedHeading.models > 1) {
       const namedModels = [...new Set(modelEquipment.map(item => item.modelName).filter(Boolean))];
       if (namedModels.length > 0 && namedModels.length < parsedHeading.models) {
         modelBreakdown = [
-          ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0].stats })),
+          ...namedModels.map(name => ({ name, count:1, stats:statsProfiles[0]?.stats || null })),
           { name:parsedHeading.name, count:parsedHeading.models - namedModels.length, stats:statsProfiles[0].stats }
         ];
       }
