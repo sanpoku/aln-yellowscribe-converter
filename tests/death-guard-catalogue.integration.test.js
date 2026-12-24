@@ -178,10 +178,10 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
   assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    12,
+    13,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 13);
 
   const spiritseers = resolution.reports.filter(report => report.catalogueUnitName === "Spiritseer");
   assert.equal(spiritseers.length,2);
@@ -195,15 +195,15 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
   assert.equal(stormGuardians.ready, true);
 
   const guardianDefenders = resolution.reports.find(report => report.catalogueUnitName === "Guardian Defenders");
-  assert.equal(guardianDefenders.ready,false);
-  assert.ok(guardianDefenders.issues.some(issue =>
-    issue.code === "ambiguous_equipment" &&
-    issue.details.some(detail =>
-      detail.name === "Arme de corps à corps" &&
-      detail.candidateModelNames.includes("Guardian Defender") &&
-      detail.candidateModelNames.includes("Heavy Weapon Platform")
-    )
+  assert.equal(guardianDefenders.ready,true);
+  const guardianInfantry = guardianDefenders.models.find(model => model.name === "Guardian Defender");
+  const guardianPlatform = guardianDefenders.models.find(model => model.name === "Heavy Weapon Platform");
+  assert.equal(guardianInfantry?.count,10);
+  assert.equal(guardianPlatform?.count,1);
+  assert.ok(guardianInfantry.equipment.some(item =>
+    item.name === "Close combat weapon" && item.count === 10
   ));
+  assert.ok(!guardianPlatform.equipment.some(item => item.name === "Close combat weapon"));
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
   assert.equal(warpSpiders.ready, false);
