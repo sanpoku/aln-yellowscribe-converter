@@ -656,3 +656,9 @@ Resolved equipment options now retain the provenance of constraints attached to 
 
 The existing squad-equipment allocation regression now contains a small Champion/Reaver catalogue with the same shared Cluster caltrops target on both model types. One copy on the Champion remains valid; one on each model must fail the max-one unit constraint. This is authored regression coverage only; no automated test has been executed.
 
+## Ten-model Wracks expectation corrected for unit-wide catalogue maxima
+
+The new unit-scope validator exposed that the public ten-model Wracks ALN entry lists two Hexrifles, two Liquifier guns and two Ossefactors, but the pinned Drukhari XML marks each corresponding composite parent option with `scope="unit" type="max" value="1"`. The mandatory Torturer's tool sibling inference remains useful for reconstructing the exact composite children, but it does not make those ALN quantities legal under the pinned catalogue.
+
+The ten-model Wracks regression has therefore been corrected: it still asserts the expected one-Acothyst + nine-Wrack composition and all inferred equipment totals in the resolution report, but now expects the unit to be unready and checks for unit-scope max-one warnings. The five-model Wracks expectation remains separate and uses one each of the three special weapon composites, within the catalogue's limits. No test has been executed.
+
