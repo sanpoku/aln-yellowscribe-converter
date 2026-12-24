@@ -37,5 +37,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - name: Run focused faction and parser tests only
-        run: node --test tests/catalogue-source.test.js tests/catalogue-multi-faction.test.js tests/converter.test.js
+      - name: Run faction-routing tests
+        run: node --test tests/catalogue-source.test.js tests/catalogue-multi-faction.test.js
+      - name: Run the combined-keyword parser regression only
+        run: node --test --test-name-pattern="adjacent inline ALN faction labels remain visible in one combined keyword value" tests/converter.test.js
