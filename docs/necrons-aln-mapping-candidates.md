@@ -57,6 +57,6 @@ These are deliberately retained as fail-closed cases. The tests validate the exa
 
 ## Verification
 
-The full branch test suite includes the Necron parser/resolver tests. The latest verified run is [GitHub Actions #51665718853](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51665718853), on test commit `7598c8bc5173878bab1b62fa419b2c1fa299e536`: **246 tests passed, 0 failed**.
+The full branch test suite includes the Necron parser/resolver tests. The latest verified run is [GitHub Actions #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on test commit `972aaf4c14fb271495a8804cd62bd63fa1c4d2f3`: **248 tests passed, 0 failed**.
 
 Necrons remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide catalogue coverage and manual YellowScribe / Tabletop Simulator acceptance remain open.
