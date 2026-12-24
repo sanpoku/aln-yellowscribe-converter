@@ -14,10 +14,10 @@ function xmlPack(systemId = SYSTEM_ID) {
   };
 }
 
-async function makeZip(files) {
+async function makeZip(files, compression = "DEFLATE") {
   const zip = new JSZip();
-  for (const [name, content] of Object.entries(files)) zip.file(name, content, { compression: "DEFLATE" });
-  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  for (const [name, content] of Object.entries(files)) zip.file(name, content, { compression });
+  return zip.generateAsync({ type: "nodebuffer", compression });
 }
 
 
@@ -169,7 +169,7 @@ test("catalogue ZIP loader imports one root, its library and the matching 11th-e
     "Faction/library.cat": files.library,
     "Warhammer 40,000.gst": files.gameSystem,
     "readme.txt": "ignored metadata"
-  });
+  }, "STORE");
 
   const result = await loadCataloguePackArchive(archive);
   assert.equal(result.pack.rootCatalogue.id, "root-cat");
