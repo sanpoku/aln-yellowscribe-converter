@@ -9,6 +9,7 @@ on:
       - "catalogue-multi-faction.js"
       - "catalogue-pipeline.js"
       - "catalogue-resolver.js"
+      - "tests/catalogue-pipeline.test.js"
       - "converter.js"
       - "aln-list-merge.js"
       - "aln-html-safety.js"
@@ -51,6 +52,7 @@ jobs:
         run: >-
           node --test
           tests/aln-custodes-fixture.test.js
+          tests/catalogue-pipeline.test.js
           tests/custodes-2000pt-variants.integration.test.js
           tests/custodes-3000pt.integration.test.js
           tests/custodes-catalogue.integration.test.js
