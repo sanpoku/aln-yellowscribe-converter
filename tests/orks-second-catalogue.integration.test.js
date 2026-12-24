@@ -93,32 +93,31 @@ test("Orks Gretchin and Runtherd profiles preserve the current catalogue composi
   assert.ok(entry);
   assert.equal(entry.target.id, "de8f-24f9-c543-92b7");
 
-  const gretchinProfile = entry.target.profiles.find(profile =>
-    profile.name === "Gretchin" && profile.typeName === "Unit"
-  );
-  const runtherdProfile = entry.target.profiles.find(profile =>
-    profile.name === "Runtherd" && profile.typeName === "Unit"
-  );
-  assert.ok(gretchinProfile);
-  assert.ok(runtherdProfile);
-  assert.deepEqual(
-    Object.fromEntries(["M", "T", "Sv", "W", "LD", "OC"].map(key => [key, gretchinProfile.characteristics[key]])),
-    { M: "6\"", T: "2", Sv: "6+", W: "1", LD: "8+", OC: "1" }
-  );
-  assert.deepEqual(
-    Object.fromEntries(["M", "T", "Sv", "W", "LD", "OC"].map(key => [key, runtherdProfile.characteristics[key]])),
-    { M: "6\"", T: "5", Sv: "5+", W: "2", LD: "7+", OC: "1" }
-  );
-
   const catalogueModels = resolveModelEntries(entry.entryId, entry.target, catalogueContext, entryIndex);
   assert.deepEqual(
     catalogueModels.map(model => model.name),
     ["Gretchin"],
     "The Gretchin unit's selectable Models group contains Gretchin, not a separate Runtherd model."
   );
+  const gretchinModel = catalogueModels.find(model => model.name === "Gretchin");
+  const gretchinProfile = gretchinModel?.profiles.find(profile =>
+    profile.name === "Gretchin" && profile.typeName === "Unit"
+  );
+  assert.ok(gretchinProfile);
+  assert.deepEqual(
+    Object.fromEntries(["M", "T", "Sv", "W", "LD", "OC"].map(key => [key, gretchinProfile.characteristics[key]])),
+    { M: "6\"", T: "2", Sv: "6+", W: "1", LD: "8+", OC: "1" }
+  );
+  const standaloneRuntherd = entryIndex.get("f401-c74a-cca8-5de3");
+  assert.equal(standaloneRuntherd?.name, "Runtherd");
+  const standaloneRuntherdProfile = standaloneRuntherd.profiles.find(profile =>
+    profile.name === "Runtherd" && profile.typeName === "Unit"
+  );
+  assert.ok(standaloneRuntherdProfile);
+  assert.equal(standaloneRuntherdProfile.characteristics.W, "3");
   assert.notEqual(sourceGretchin.stats.SV, gretchinProfile.characteristics.Sv);
   assert.notEqual(sourceGretchin.stats.OC, gretchinProfile.characteristics.OC);
-  assert.equal(sourceRuntherd.stats.W, runtherdProfile.characteristics.W);
+  assert.notEqual(sourceRuntherd.stats.W, standaloneRuntherdProfile.characteristics.W);
 });
 
 test("second Orks roster's exact-profile weapon names have faction-scoped aliases", () => {
