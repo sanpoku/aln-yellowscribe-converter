@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 function loadList() {
@@ -340,7 +341,8 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
     "utf8"
   );
   const parsed = extractAlnListJson(html);
-  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed,pack);
   assert.equal(resolution.reports.length,7);
   assert.ok(resolution.reports.every(report=>report.matched));
   assert.equal(resolution.ready,false);
@@ -373,6 +375,42 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
     [championKnifeProfile.Range,championKnifeProfile.A,championKnifeProfile.BSWS,championKnifeProfile.S,championKnifeProfile.AP,championKnifeProfile.D],
     ["Mêlée","4","3+","5","-1","1"]
   );
+
+  const catalogueEntryIndex = buildCatalogueEntryIndex([
+    pack.rootCatalogue,
+    ...(pack.catalogues || [])
+  ]);
+  const championEntry = catalogueEntryIndex.get("093b-1db9-4498-1db1");
+  assert.equal(championEntry?.name,"Plague Champion");
+  const championMeleeGroup = championEntry.selectionEntryGroups.find(group =>
+    group.name === "Wargear 2"
+  );
+  assert.ok(championMeleeGroup);
+  const championPlagueKnivesChoice = championMeleeGroup.selectionEntries.find(entry =>
+    entry.name === "Plague knives"
+  );
+  assert.ok(championPlagueKnivesChoice);
+  const championPlagueKnivesLink = championPlagueKnivesChoice.entryLinks.find(link =>
+    link.targetId === "b272-376b-ffa0-5453"
+  );
+  assert.ok(championPlagueKnivesLink);
+  const selectableChampionKnives = catalogueEntryIndex.get(championPlagueKnivesLink.targetId);
+  const selectableChampionKnivesProfile = selectableChampionKnives.profiles.find(profile =>
+    profile.name === "Plague knives" && profile.typeName === "Melee Weapons"
+  );
+  assert.ok(selectableChampionKnivesProfile);
+  assert.equal(selectableChampionKnivesProfile.characteristics.A,"3");
+
+  const separateSingularKnife = catalogueEntryIndex.get("a43a-3d7b-715e-62ce");
+  assert.equal(separateSingularKnife?.name,"Plague knife");
+  const separateSingularKnifeProfile = separateSingularKnife.profiles.find(profile =>
+    profile.name === "Plague knife" && profile.typeName === "Melee Weapons"
+  );
+  assert.ok(separateSingularKnifeProfile);
+  assert.equal(separateSingularKnifeProfile.characteristics.A,"4");
+  assert.equal(championKnifeProfile.A,separateSingularKnifeProfile.characteristics.A);
+  assert.notEqual(championKnifeProfile.A,selectableChampionKnivesProfile.characteristics.A);
+
 
   const plagueMarines=resolution.reports.find(report=>report.catalogueUnitName==="Plague Marines");
   assert.equal(plagueMarines.ready,false);
