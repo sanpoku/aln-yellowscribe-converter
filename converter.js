@@ -178,6 +178,21 @@ function extractAlnListJson(html) {
       $(row).find("td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
     ).filter(cells => cells.length);
   }
+  function precedingHeadingAnnotations($heading) {
+    const siblings = $heading.parent().contents().toArray();
+    const index = siblings.indexOf($heading[0]);
+    if (index <= 0) return {};
+    const precedingText = clean(siblings.slice(0,index).map(node =>
+      node.type === "text" ? node.data : $(node).text()
+    ).join(" "));
+    const warlord = precedingText.match(/\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*$/i);
+    const role = precedingText.match(/\b(Meneur|Leader|Appui|Support)\s*:\s*$/i);
+    return {
+      ...(warlord ? {warlordLabel:warlord[1]} : {}),
+      ...(role ? {roleLabel:role[1]} : {})
+    };
+  }
+
   function findCardScope($heading) {
     const ancestors = $heading.parents().toArray().map(node => $(node));
     const valid = ancestors.filter($candidate =>
@@ -238,6 +253,16 @@ function extractAlnListJson(html) {
     const $scope = findCardScope($heading);
     const parsedHeading = parseHeading($heading.text());
     if (!parsedHeading.name) return;
+    const precedingAnnotations = precedingHeadingAnnotations($heading);
+    if (!parsedHeading.warlordLabel && precedingAnnotations.warlordLabel) {
+      parsedHeading.warlordLabel = precedingAnnotations.warlordLabel;
+      parsedHeading.isWarlord = true;
+    }
+    if (!parsedHeading.roleLabel && precedingAnnotations.roleLabel) {
+      parsedHeading.roleLabel = precedingAnnotations.roleLabel;
+      parsedHeading.isLeader = /^(Meneur|Leader)$/i.test(precedingAnnotations.roleLabel);
+      parsedHeading.isSupport = /^(Appui|Support)$/i.test(precedingAnnotations.roleLabel);
+    }
 
     const pointsText = clean($scope.find(".cout").first().text());
     const pointsMatch = pointsText.match(/\d[\d\s]*/);
