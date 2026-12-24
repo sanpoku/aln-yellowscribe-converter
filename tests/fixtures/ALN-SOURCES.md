@@ -18,6 +18,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-vulkan48-v11.html` | https://40k.armylistnetwork.com/liste-2121227-liste_2000_point.html | Vulkan48 |
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
+| `aln-tyranids-areath-v11.html` | https://40k.armylistnetwork.com/liste-2067572-tyranides_v11_2000pts.html | Areath |
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
