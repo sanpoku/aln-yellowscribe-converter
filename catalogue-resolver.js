@@ -618,7 +618,7 @@ function getConfiguredAlias(aliases, sourceName) {
 function normalizeWeaponValue(value) {
   return String(value ?? "")
     .replace(/[’‘]/g,"'")
-    .replace(/mêlée/gi,"melee")
+    .replace(/m[éeê]l[ée]e/gi,"melee")
     .replace(/["”]/g,"")
     .replace(/\s+/g,"")
     .toLowerCase();
@@ -642,7 +642,7 @@ function normalizeWeaponHitValue(value) {
 function weaponProfileMatches(alnWeapon, catalogueProfile) {
   if (!alnWeapon || !catalogueProfile?.characteristics) return false;
   const range = alnWeapon.Range || "";
-  const melee = /mêlée|melee/i.test(range);
+  const melee = /m[éeê]l[ée]e/i.test(range);
   const expectedType = melee ? "Melee Weapons" : "Ranged Weapons";
   if (catalogueProfile.typeName && catalogueProfile.typeName !== expectedType) return false;
   const actual = catalogueProfile.characteristics;
