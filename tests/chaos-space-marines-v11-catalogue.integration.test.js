@@ -63,6 +63,20 @@ test("public Wulfrik_pastis CSM V11 roster preserves its thirteen cards, 45 mode
     unit.factionKeywords.includes("Hereticus Astartes")
   ));
 
+  const maelstrom = parsed.units.find(unit => unit.name === "Maitres du Maelstrom");
+  assert.ok(maelstrom);
+  assert.equal(maelstrom.modelCompositionKnown, true);
+  assert.deepEqual(
+    maelstrom.modelBreakdown.map(model => [model.name, model.count]),
+    [
+      ["Capitaine Sargotta", 1],
+      ["Garlon Souleater", 1],
+      ["Garreon le Maître des Cadavres", 1],
+      ["Katar Garrix", 1],
+      ["L'Exécutrice", 1]
+    ]
+  );
+
   const legionaries = parsed.units.filter(unit => unit.name === "Légionnaires");
   assert.equal(legionaries.length, 2);
   assert.deepEqual(legionaries.map(unit => unit.models).sort((a,b) => a-b), [5,10]);

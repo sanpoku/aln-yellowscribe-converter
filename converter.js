@@ -563,9 +563,23 @@ function extractAlnListJson(html) {
       const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
       const unassignedProfiles = [...profileByName.keys()].filter(key=>!explicitCounts.has(key));
       const remaining = totalModels - explicitTotal;
+      // Some ALN multi-model cards add one aggregate Unit profile labelled
+      // with the roster unit plus "(SMC)" beside the individual model rows.
+      // Ignore that row only when named .figs equipment accounts for every
+      // model and all remaining profiles map to those explicit model labels.
+      const unitNameKey = modelKey(parsedHeading.name);
+      const aggregateProfile = unassignedProfiles.length === 1
+        ? profileByName.get(unassignedProfiles[0])
+        : null;
+      const hasFullyCoveredAggregateSmcProfile =
+        Boolean(aggregateProfile) &&
+        remaining === 0 &&
+        modelKey(aggregateProfile.modelName).startsWith(unitNameKey + " ") &&
+        /\(\s*SMC\s*\)$/i.test(aggregateProfile.modelName);
       if (modelCompositionKnown && remaining >= 0 &&
           ((unassignedProfiles.length === 0 && remaining === 0) ||
-           (unassignedProfiles.length === 1 && remaining > 0))) {
+           (unassignedProfiles.length === 1 && remaining > 0) ||
+           hasFullyCoveredAggregateSmcProfile)) {
         // Preserve the model row order used by ALN's characteristic table.
         // Explicit .figs counts override the arithmetic remainder for that
         // model type; the sole unassigned profile receives the remainder.
