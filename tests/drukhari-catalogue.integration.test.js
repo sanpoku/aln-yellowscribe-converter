@@ -159,6 +159,30 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
         weapon("Canon désintégrateur", "36", "3", "3+", "6", "-3", "2"),
         weapon("Ailerons acérés", "Mêlée", "3", "4+", "6", "-1", "1")
       ]
+    ),
+    makeUnit(
+      "Succube",
+      "Succube",
+      { M:"8", T:"3", SV:"6+/4++", W:"4", LD:"7+", OC:"1", InvSv:"4++" },
+      [{ name:"Vouge d’Archite et Neurocide" }],
+      [weapon("Vouge d’Archite et Neurocide","Mêlée","7","2+","3","-2","1")]
+    ),
+    makeUnit(
+      "Lelith Hesperax",
+      "Lelith Hesperax",
+      { M:"8", T:"3", SV:"6+/4++", W:"4", LD:"6+", OC:"1", InvSv:"4++" },
+      [{ name:"Lames de Lelith" }],
+      [weapon("Lames de Lelith","Mêlée","8","2+","3","-2","1")]
+    ),
+    makeUnit(
+      "Hémoncule",
+      "Hémoncule",
+      { M:"7", T:"4", SV:"5+/6++", W:"6", LD:"7+", OC:"1", InvSv:"6++" },
+      [{ name:"Pistolet hypodermique" },{ name:"Outils et sécateur d’Hémoncule" }],
+      [
+        weapon("Pistolet hypodermique","12","1","2+","2","-1","D3"),
+        weapon("Outils et sécateur d’Hémoncule","Mêlée","5","2+","3","-1","D3")
+      ]
     )
   ];
 
@@ -176,6 +200,16 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     "Huskblade",
     "Shadowfield",
     "Splinter pistol"
+  ]);
+  assert.deepEqual(equipmentNames(findReport(result,"Succube")),[
+    "Archite glaive and agoniser"
+  ]);
+  assert.deepEqual(equipmentNames(findReport(result,"Lelith Hesperax")),[
+    "Lelith's blades"
+  ]);
+  assert.deepEqual(equipmentNames(findReport(result,"Hémoncule")),[
+    "Haemonculus tools and scissorhand",
+    "Hypodermic pistol"
   ]);
   assert.deepEqual(equipmentNames(findReport(result, "Saccageur")), [
     "Bladevanes and chainsnares",
