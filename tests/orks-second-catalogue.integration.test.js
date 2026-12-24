@@ -50,7 +50,7 @@ test("second public Orks V11 roster preserves list totals, copies and model coun
   assert.ok(runtherdProfile);
   assert.equal(grotProfile.stats.SV, "7+");
   assert.equal(grotProfile.stats.CO, "2");
-  assert.equal(runtherdProfile.stats.PV, "2");
+  assert.equal(runtherdProfile.stats.W, "2");
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });
