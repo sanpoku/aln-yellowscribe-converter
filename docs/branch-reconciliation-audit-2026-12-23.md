@@ -642,3 +642,9 @@ The existing Drukhari integration test now includes a source-shaped Hellion vari
 
 The required-sibling regression also covers a linked child whose exact parent amount is two: selecting two copies of that child infers one copy of its mandatory companion, rather than copying the child quantity blindly. The authored case checks serialized counts and per-model constraint counts separately. It remains unexecuted.
 
+## Drukhari Reaver special-gear ownership remains blocked without model evidence
+
+The Grioshka ALN Reavers line lists `Lance de feu` and `Chapelets de caltrops`, while the named Arena Champion block identifies only Splinter rifle, Splinter pistol and Bladevanes. The pinned catalogue exposes Heat lance and Cluster caltrops as choices on both Arena Champion and regular Reaver model entries, with a unit-wide maximum of one for each special choice. The ALN aggregate line does not identify which model owns either selection.
+
+The Drukhari defaults now include scoped name aliases for those two labels, but no unitEquipmentAssignments are invented. The existing Drukhari structured regression now feeds the source aggregate counts and expects the report to remain blocked with both items listed as ambiguous between Arena Champion and Reaver. This keeps the known model-specific Champion loadout distinct from the unit-wide unknown special-gear owner. The raw public ALN HTML is still not stored as a repository fixture, and this new expectation is unexecuted.
+
