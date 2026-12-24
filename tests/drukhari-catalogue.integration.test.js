@@ -163,6 +163,40 @@ test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and He
   assert.equal(reavers.models, 3);
   assert.ok(reavers.modelBreakdown.some(model => model.name === "Champion de l'Arène" && model.count === 1));
   assert.ok(reavers.modelEquipment.some(item => item.modelName === "Champion de l'Arène"));
+  assert.deepEqual(
+    reavers.equipmentItems
+      .filter(item => ["Lance de feu", "Chapelets de caltrops"].includes(item.name))
+      .map(item => [item.name, item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [["Chapelets de caltrops", 1], ["Lance de feu", 1]]
+  );
+  const reaverChampionBlock = reavers.modelEquipment.find(item =>
+    item.modelName === "Champion de l'Arène"
+  );
+  assert.ok(reaverChampionBlock);
+  assert.ok(reaverChampionBlock.items.every(item =>
+    !["Lance de feu", "Chapelets de caltrops"].includes(item.name)
+  ));
+
+  const cataloguePack = makeDrukhariPack();
+  const catalogueIndex = buildCatalogueEntryIndex([
+    cataloguePack.rootCatalogue,
+    ...(cataloguePack.catalogues || [])
+  ]);
+  const arenaChampionEntry = catalogueIndex.get("1158-a512-ebd1-f7c9");
+  const regularReaverEntry = catalogueIndex.get("0287-e3fd-38d5-c34d");
+  assert.equal(arenaChampionEntry?.name, "Arena Champion");
+  assert.equal(regularReaverEntry?.name, "Reaver");
+  for (const [modelName, modelEntry] of [
+    ["Arena Champion", arenaChampionEntry],
+    ["Reaver", regularReaverEntry]
+  ]) {
+    const selectableOptions = (modelEntry.selectionEntryGroups || [])
+      .flatMap(group => group.selectionEntries || [])
+      .map(entry => entry.name);
+    assert.ok(selectableOptions.includes("Heat lance"), modelName + " must expose Heat lance.");
+    assert.ok(selectableOptions.includes("Cluster caltrops"), modelName + " must expose Cluster caltrops.");
+  }
 
   const hellions = parsed.units.filter(unit => unit.name === "Hellions");
   assert.equal(hellions.length, 2);
