@@ -861,9 +861,9 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
     ...(cataloguePack.catalogues || [])
   ]);
   const sybariteModel = catalogueIndex.get("e0c8-7993-c663-5c43");
-  const sybaritePowerWeaponChoice = sybariteModel?.selectionEntries.find(entry =>
-    entry.name === "Power weapon"
-  );
+  const sybaritePowerWeaponChoice = sybariteModel?.selectionEntryGroups
+    .find(group => group.name === "Wargear 5")
+    ?.selectionEntries.find(entry => entry.name === "Power weapon");
   assert.ok(sybaritePowerWeaponChoice, "Power weapon must be an actual Sybarite option.");
   const sybaritePowerWeaponLink = sybaritePowerWeaponChoice.entryLinks.find(link =>
     link.targetId === "5c0d-6701-70bb-3a38"
