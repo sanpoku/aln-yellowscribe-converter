@@ -200,6 +200,38 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   }];
   units.push(wyches);
 
+  const wracks=makeUnit(
+    "Gorgones",
+    "Gorgones",
+    {M:"7",T:"4",SV:"5+/6++",W:"2",LD:"7+",OC:"2",InvSv:"6++"},
+    [
+      {name:"Fusil vitrificateur",count:1},
+      {name:"Liquefactor",count:1},
+      {name:"Ossefactor",count:1},
+      {name:"Outils de torture jumelés",count:1},
+      {name:"Outil de torture",count:3}
+    ],
+    [
+      weapon("Fusil vitrificateur","36","1","3+","8","-2","3"),
+      weapon("Liquefactor","12","D6","N/A","4","-1","1"),
+      weapon("Ossefactor","24","1","3+","2","-2","2"),
+      weapon("Outils de torture jumelés","Mêlée","2","3+","4","-1","1"),
+      weapon("Outil de torture","Mêlée","2","3+","4","-1","1"),
+      weapon("Pistolet hypodermique","12","1","3+","2","0","1"),
+      weapon("Arme énergétique","Mêlée","3","3+","5","-2","1")
+    ],
+    5
+  );
+  wracks.modelEquipment=[{
+    modelName:"Acothyst",
+    equipment:"Pistolet hypodermique, Arme énergétique",
+    items:[
+      {name:"Pistolet hypodermique",count:1},
+      {name:"Arme énergétique",count:1}
+    ]
+  }];
+  units.push(wracks);
+
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
   assert.equal(result.resolvedUnits.length, units.length);
@@ -233,6 +265,29 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   ]);
   assert.deepEqual(regularWyches.equipment.map(item=>item.name).sort(),[
     "Hekatarii blade","Splinter pistol"
+  ]);
+
+  const wracksReport=findReport(result,"Gorgones");
+  assert.deepEqual(wracksReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),[
+    ["Acothyst",1],
+    ["Wrack",1],
+    ["Wrack",1],
+    ["Wrack",1],
+    ["Wrack",1]
+  ]);
+  assert.deepEqual(
+    wracksReport.models.find(model=>model.name==="Acothyst").equipment.map(item=>item.name).sort(),
+    ["Power weapon","Stinger pistol"]
+  );
+  const wrackLoadouts=wracksReport.models
+    .filter(model=>model.name==="Wrack")
+    .map(model=>model.equipment.map(item=>item.name).sort())
+    .sort((a,b)=>a.join("|").localeCompare(b.join("|")));
+  assert.deepEqual(wrackLoadouts,[
+    ["Hexrifle","Torturer's tool"],
+    ["Liquifier gun","Torturer's tool"],
+    ["Ossefactor","Torturer's tool"],
+    ["Twin torturer's tools"]
   ]);
 
   // The public ALN list shows W6 for Haemonculus while the pinned catalogue
