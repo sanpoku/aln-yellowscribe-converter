@@ -1856,7 +1856,23 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
           {field:"selections",scope:"parent",type:"min",value:1},
           {field:"selections",scope:"parent",type:"max",value:1}
         ],
-        options:[noneOption("Arena Champion"),caltropsOption("Arena Champion")],
+        options:[
+          noneOption("Arena Champion"),
+          caltropsOption("Arena Champion"),
+          {
+            name:"Optional unselected upgrade",
+            entryId:"arena-champion::optional-upgrade",
+            entryGroupId:"arena-champion::wargear",
+            parentOptionName:"Optional unselected upgrade",
+            parentOptionId:"arena-champion::optional-upgrade-parent",
+            parentSelectionConstraints:[{
+              field:"selections",
+              scope:"unit",
+              type:"min",
+              value:1
+            }]
+          }
+        ],
         selectionGroups:[]
       }]
     },
