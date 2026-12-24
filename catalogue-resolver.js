@@ -626,6 +626,10 @@ function normalizeWeaponValue(value) {
 
 function normalizeWeaponHitValue(value) {
   const normalized = normalizeWeaponValue(value);
+  // ALN's French weapon tables commonly omit the trailing "+" for a melee
+  // hit value (for example 4), while the same BattleScribe WS characteristic
+  // is encoded as 4+. Limit this normalization to BS/WS only.
+  if (/^\d+$/.test(normalized)) return `${normalized}+`;
   // ALN exports "-" for weapons that do not roll a hit test, while
   // BattleScribe catalogues encode the same non-applicable characteristic as
   // "N/A". This equivalence is limited to BS/WS and never masks stat changes.
