@@ -74,6 +74,31 @@ test("source-backed Orks V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const scopedProbe = resolveAlnCatalogueUnits(parsed, pack, {
+    units: {
+      "Gros Mek avec Kanon Shokk": {
+        equipmentAliases: { "Outils de Gros Mek": "Big Mek's Toolz" }
+      },
+      "Meneur : Gros Mek avec Kanon Shokk": {
+        equipmentAliases: { "Outils de Gros Mek": "Big Mek's Toolz" }
+      },
+      "Mek": {
+        equipmentAliases: { "Outils de Gros Mek": "Mek's Toolz" }
+      },
+      "Appui : Mek": {
+        equipmentAliases: { "Outils de Gros Mek": "Mek's Toolz" }
+      }
+    }
+  });
+  console.log("ORKS_SCOPED_ALIAS_PROBE", JSON.stringify(
+    scopedProbe.reports.filter(report =>
+      ["Gros Mek avec Kanon Shokk", "Mek"].includes(report.unit)
+    ).map(report => ({
+      unit: report.unit,
+      ready: report.ready,
+      issues: report.issues
+    }))
+  ));
   const debugUnits = parsed.units.filter(unit =>
     ["Gros Mek avec Kanon Shokk", "Mek"].includes(unit.name)
   );
