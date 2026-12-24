@@ -352,20 +352,24 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
     })
   ];
 
-  function resolveUnitGroups(groups,parent,ancestors = []) {
+  function resolveUnitGroups(groups,parent,ancestors = [],ancestorGroupIds = new Set()) {
     const resolved = [];
     for (const group of groups || []) {
+      if (!group?.id || ancestorGroupIds.has(group.id)) continue;
       const groupOptions = resolveGroupOptions(parent,group,catalogues,ancestors,entryIndex);
       // The Models group owns the child models. Its options and descendants
       // belong to those model selections, not to the unit-level upgrade list.
       if (groupOptions.some(option => option.type === "model")) continue;
       const groupPath = linkedGroupPath(parent,group);
       const groupNamePath = [...ancestors,group.name || ""].filter(Boolean);
+      const nextAncestors = new Set(ancestorGroupIds);
+      nextAncestors.add(group.id);
       const selectionGroups = [
         ...resolveUnitGroups(
           group.selectionEntryGroups || [],
           groupPath,
-          groupNamePath
+          groupNamePath,
+          nextAncestors
         ),
         ...resolveLinkedSelectionGroups(
           groupPath,
@@ -373,7 +377,7 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
           catalogues,
           groupNamePath,
           entryIndex,
-          new Set(),
+          nextAncestors,
           true
         )
       ];
@@ -400,7 +404,8 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
       ...resolveUnitGroups(
         unitEntry.selectionEntryGroups || [],
         rootPath,
-        []
+        [],
+        new Set(unitEntry.id ? [unitEntry.id] : [])
       ),
       ...resolveLinkedSelectionGroups(
         rootPath,
