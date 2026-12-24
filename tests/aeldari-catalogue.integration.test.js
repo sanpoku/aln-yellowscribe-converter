@@ -34,14 +34,51 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   const result = resolveAlnCatalogueUnits({ units: parsed.units }, pack);
   assert.equal(result.reports.length, parsed.units.length);
 
-  console.log("AELDARI_ROSTER_RESOLUTION", JSON.stringify({
-    points: parsed.points,
-    ready: result.reports.filter(report => report.ready).length,
-    reports: result.reports.map(report => ({
-      unit: report.unit,
-      ready: report.ready,
-      models: (report.models || []).map(model => [model.name, model.count]),
-      issues: report.issues || []
-    }))
-  }));
+  assert.equal(parsed.points, 1915);
+  assert.equal(result.reports.filter(report => report.ready).length, 12);
+
+  const blocked = result.reports.filter(report => !report.ready);
+  assert.deepEqual(
+    blocked.map(report => report.unit).sort(),
+    ["Araignées Spectrales", "Coureurs Mirages", "Gardes Défenseurs", "Spirite", "Spirite"].sort()
+  );
+
+  const spiritseers = result.reports.filter(report => report.unit === "Spirite");
+  assert.equal(spiritseers.length, 2);
+  assert.ok(spiritseers.every(report =>
+    report.issues.some(issue => issue.code === "unmatched_enhancement") &&
+    report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.modelName === "Spiritseer" && detail.name === "Pistolet shuriken")
+    )
+  ), "Spiritseer options absent from the pinned catalogue must remain blocked.");
+
+  const guardians = result.reports.find(report => report.unit === "Gardes Défenseurs");
+  assert.ok(guardians && !guardians.ready);
+  assert.ok(guardians.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Arme de corps à corps" &&
+      detail.candidateModelNames.includes("Guardian Defender") &&
+      detail.candidateModelNames.includes("Heavy Weapon Platform")
+    )
+  ), "The Guardian Defender melee equipment owner must not be guessed from an aggregate count.");
+
+  const spiders = result.reports.find(report => report.unit === "Araignées Spectrales");
+  assert.ok(spiders && !spiders.ready);
+  assert.ok(spiders.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pion de Temple Aspect")
+  ));
+
+  const shroudRunners = result.reports.find(report => report.unit === "Coureurs Mirages");
+  assert.ok(shroudRunners && !shroudRunners.ready);
+  assert.ok(shroudRunners.issues.some(issue => issue.code === "ambiguous_enhancement"));
+  assert.ok(shroudRunners.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pistolet shuriken")
+  ));
+
+  assert.ok(result.reports.find(report => report.unit === "Gardiens de Choc")?.ready);
+  assert.ok(result.reports.find(report => report.unit === "Seigneur Fantôme")?.ready);
 });
