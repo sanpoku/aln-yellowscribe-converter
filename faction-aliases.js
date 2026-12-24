@@ -599,6 +599,66 @@ const DEFAULT_FACTION_ALIASES = {
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   },
+  "chaos chaos daemons": {
+    unitAliases: {
+      "Buveur de Sang": "Bloodthirster",
+      "Portepestes": "Plaguebearers",
+      "Porte-Vérole": "Poxbringer",
+      "Comique Tripier": "Sloppity Bilepiper",
+      "Sanguinaires": "Bloodletters",
+      "Maître du Sang": "Bloodmaster",
+      "Bêtes de Nurgle": "Beasts of Nurgle",
+      "Molosses de Khorne": "Flesh Hounds",
+      "Canon à Crânes": "Skull Cannon",
+      "Equarrisseurs": "Bloodcrushers",
+      "Maître des Crânes": "Skullmaster"
+    },
+    modelAliases: {
+      "Buveur de Sang": "Bloodthirster",
+      "Nurglings": "Nurgling Swarm",
+      "Portepestes": "Plaguebearer",
+      "Pouacre": "Plagueridden",
+      "Porte-Vérole": "Poxbringer",
+      "Comique Tripier": "Sloppity Bilepiper",
+      "Sanguinaires": "Bloodletter",
+      "Maître du Sang": "Bloodmaster",
+      "Bêtes de Nurgle": "Beast of Nurgle",
+      "Molosse de Sang": "Gore Hound",
+      "Molosses de Khorne": "Flesh Hound",
+      "Canon à Crânes": "Skull Cannon",
+      "Equarrisseurs": "Bloodcrusher",
+      "Maître des Crânes": "Skullmaster"
+    },
+    equipmentAliases: {
+      "Souffle de feu d'Enfer": "Hellfire breath",
+      "Grande hache de Khorne": "Great axe of Khorne",
+      "Griffes et dents infectées": "Diseased claws and teeth",
+      "Epée de la peste": "Plaguesword",
+      "Pestelame infecte": "Foul balesword",
+      "Marotte morbide": "Marotter",
+      "Lame Infernale": "Hellblade",
+      "Lame de Sang": "Blade of blood",
+      "Appendices putrides": "Putrid appendages",
+      "Rugissement Brûlant": "Burning roar",
+      "Crocs ensanglantés": "Gore-drenched fangs",
+      "Collier de Khorne": "Collar of Khorne",
+      "Canon à Crânes": "Skull cannon",
+      "Gueule Mordante": "Biting maw",
+      "Lames Infernales de Servants": "Attendants' hellblades",
+      "Corne ferrée": "Juggernaut's bladed horn",
+      "Icône Démoniaque": "Daemonic Icon",
+      "Instrument du Chaos": "Instrument of Chaos"
+    },
+    equipmentProfileAliases: {
+      "Grande hache de Khorne": [
+        "➤ Great axe of Khorne - Strike",
+        "➤ Great axe of Khorne - Sweep"
+      ],
+      "Canon à Crânes": [
+        "Canon à Crânes de Khorne"
+      ]
+    }
+  },
   "chaos death guard": {
     unitAliases: {
       "Seigneur de la Virulence": "Lord of Virulence",

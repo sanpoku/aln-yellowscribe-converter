@@ -1,0 +1,110 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson, resolveFactionCatalogue } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const DAEMONS = path.join(FIXTURES, "chaos-daemons-11e");
+
+function readFixture(folder, name) {
+  return fs.readFileSync(path.join(folder, name), "utf8");
+}
+
+function makeChaosDaemonsPack() {
+  return parseCataloguePack({
+    rootXml: readFixture(DAEMONS, "Chaos - Chaos Daemons.cat"),
+    libraryXmls: [
+      readFixture(DAEMONS, "Chaos - Chaos Daemons Library.cat")
+    ],
+    gameSystemXml: readFixture(DAEMONS, "Warhammer 40,000.gst")
+  });
+}
+
+function reportSummary(report) {
+  return {
+    unit: report.unit,
+    catalogueUnitName: report.catalogueUnitName,
+    matched: report.matched,
+    ready: report.ready,
+    models: (report.models || []).map(model => ({
+      name: model.name,
+      count: model.count,
+      equipment: (model.equipment || []).map(item => [item.name, item.count])
+    })),
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      names: (issue.details || []).map(detail =>
+        typeof detail === "string" ? detail : detail.name || detail.modelName || detail.reason
+      )
+    }))
+  };
+}
+
+test("public Chaos Daemons 2000-point ALN roster preserves cards, leaders and model figures", () => {
+  const html = readFixture(FIXTURES, "aln-chaos-daemons-2000pt.html");
+  const parsed = extractAlnListJson(html);
+
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "chaos-daemons");
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.length, 21);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 76);
+  assert.equal(parsed.units.filter(unit => unit.isLeader).length, 6);
+  assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Legiones Daemonica")));
+
+  const named = name => parsed.units.filter(unit => unit.name === name);
+  assert.equal(named("Nurglings").length, 2);
+  assert.ok(named("Nurglings").every(unit => unit.models === 3));
+  assert.equal(named("Portepestes").length, 2);
+  assert.ok(named("Portepestes").every(unit =>
+    unit.modelCompositionKnown &&
+    unit.modelBreakdown.some(model => model.name === "Pouacre" && model.count === 1) &&
+    unit.modelBreakdown.some(model => model.name === "Portepestes" && model.count === 9) &&
+    unit.modelEquipment.some(item => item.modelName === "Pouacre")
+  ));
+  assert.equal(named("Sanguinaires").length, 3);
+  assert.ok(named("Sanguinaires").every(unit => unit.models === 10));
+  assert.equal(named("Bêtes de Nurgle").length, 3);
+  assert.equal(named("Canon à Crânes").length, 2);
+  assert.equal(named("Equarrisseurs").length, 1);
+  assert.equal(named("Molosses de Khorne").length, 1);
+  const hounds = named("Molosses de Khorne")[0];
+  assert.ok(hounds.modelCompositionKnown);
+  assert.deepEqual(
+    hounds.modelBreakdown.map(model => [model.name, model.count]),
+    [["Molosse de Sang", 1], ["Molosses de Khorne", 4]]
+  );
+  assert.ok(hounds.modelEquipment.some(item =>
+    item.modelName === "Molosse de Sang" &&
+    item.items.some(equipment => equipment.name === "Rugissement Brûlant")
+  ));
+});
+
+test("source-backed Chaos Daemons roster routes every card and validates exact catalogue allocations", () => {
+  const parsed = extractAlnListJson(readFixture(FIXTURES, "aln-chaos-daemons-2000pt.html"));
+  const pack = makeChaosDaemonsPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(pack.rootCatalogue.name, "Chaos - Chaos Daemons");
+  assert.equal(resolution.reports.length, 21);
+  assert.ok(
+    resolution.reports.every(report => report.matched),
+    JSON.stringify(resolution.reports.filter(report => !report.matched).map(reportSummary), null, 2)
+  );
+
+  console.log("CHAOS_DAEMONS_RESOLUTION=" + JSON.stringify(
+    resolution.reports.map(reportSummary),
+    null,
+    2
+  ));
+
+  const skullCannons = resolution.reports.filter(report => report.unit === "Canon à Crânes");
+  assert.equal(skullCannons.length, 2);
+  const nurglings = resolution.reports.filter(report => report.unit === "Nurglings");
+  assert.equal(nurglings.length, 2);
+  const bloodletters = resolution.reports.filter(report => report.unit === "Sanguinaires");
+  assert.equal(bloodletters.length, 3);
+});
