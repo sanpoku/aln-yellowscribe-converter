@@ -678,18 +678,6 @@ const DEFAULT_FACTION_ALIASES = {
           "Estropieur Londaxien": "Londaxi maimer",
           "Gantelet Bionique": "Bionic gauntlet"
         },
-        equipmentProfileAliases: {
-          "Pistolet laser": ["Laspistol"],
-          "Sabre énergétique": ["Power sabre"],
-          "Clé Mentale": ["Mind Wrench"],
-          "Sceptre de Force": ["Force stave"],
-          "Pistolet Bolter Absolvor": ["Absolvor bolt pistol"],
-          "Panoplie Reductor": ["Reductor array"],
-          "Pistolet bolter": ["Bolt pistol"],
-          "Hache Finale": ["Axe of Ending"],
-          "Estropieur Londaxien": ["Londaxi maimer"],
-          "Gantelet Bionique": ["Bionic gauntlet"]
-        }
       },
       "Légionnaires": {
         equipmentAliases: {
@@ -709,9 +697,9 @@ const DEFAULT_FACTION_ALIASES = {
         },
         equipmentProfileAliases: {
           "Canons métallodermiques": [
-            "➤ Fleshmetal guns - Focused malice",
-            "➤ Fleshmetal guns - Ruinous salvo",
-            "➤ Fleshmetal guns - Warp hail"
+            "Malice Focalisée",
+            "Salve Ruineuse",
+            "Grêle du Warp"
           ]
         }
       },
@@ -721,9 +709,9 @@ const DEFAULT_FACTION_ALIASES = {
         },
         equipmentProfileAliases: {
           "Armes métallodermiques": [
-            "➤ Fleshmetal weapons - clawed sweeps",
-            "➤ Fleshmetal weapons - rending strikes",
-            "➤ Fleshmetal weapons - thunderous blows"
+            "Armes métallodermiques - Balayages griffus",
+            "Armes métallodermiques - Frappes déchirantes",
+            "Armes métallodermiques - Coups tonitruants"
           ]
         }
       },

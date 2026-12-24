@@ -389,7 +389,13 @@ function extractAlnListJson(html) {
           const equipmentMatch = segment.match(/^\s*(?:Equipement|Équipement)\s*:\s*([\s\S]*)$/i);
           if (!equipmentMatch) continue;
           const modelName = clean($(label.node).text()).replace(/^\+\s*/, "");
-          const equipmentText = clean(equipmentMatch[1]);
+          const rawEquipmentText = clean(equipmentMatch[1]);
+          const metadataIndex = rawEquipmentText.search(
+            /\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\s*:/i
+          );
+          const equipmentText = clean(
+            metadataIndex >= 0 ? rawEquipmentText.slice(0,metadataIndex) : rawEquipmentText
+          );
           if (!modelName || !equipmentText) continue;
           modelEquipment.push({
             modelName,
