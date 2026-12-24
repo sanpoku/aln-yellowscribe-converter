@@ -294,6 +294,33 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   }];
   units.push(reavers);
 
+  const reaversWithSourceGear={
+    ...reavers,
+    equipmentItems:[
+      {name:"Fusil éclateur",count:2},
+      {name:"Pistolet éclateur",count:2},
+      {name:"Lance de feu",count:1},
+      {name:"Ailerons acérés",count:2},
+      {name:"Chapelets de caltrops",count:1}
+    ]
+  };
+  const reaverGearResult=resolveAlnCatalogueUnits({
+    units:[reaversWithSourceGear]
+  },pack);
+  assert.equal(reaverGearResult.ready,false);
+  const reaverGearReport=findReport(reaverGearResult,"Ecumeurs");
+  assert.equal(reaverGearReport.ready,false);
+  for(const name of ["Lance de feu","Chapelets de caltrops"]){
+    assert.ok(reaverGearReport.issues.some(issue =>
+      issue.code==="ambiguous_equipment" &&
+      issue.details.some(detail =>
+        detail.name===name &&
+        detail.candidateModelNames?.includes("Arena Champion") &&
+        detail.candidateModelNames?.includes("Reaver")
+      )
+    ),"Expected unresolved model ownership for "+name);
+  }
+
   const hellions=makeUnit(
     "Hellions",
     "Hellions",
