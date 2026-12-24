@@ -80,7 +80,9 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, true);
+  assert.equal(resolution.ready, true, JSON.stringify(
+    resolution.reports.filter(report => !report.ready),null,2
+  ));
   assert.equal(resolution.reports.filter(report => report.ready).length, 18);
   assert.equal(resolution.resolvedUnits.length, 18);
 
