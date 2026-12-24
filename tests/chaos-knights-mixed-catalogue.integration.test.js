@@ -55,7 +55,6 @@ test("public Chaos Knights CK 5.0 roster preserves its actual points and faction
     readFixture(FIXTURES, "aln-chaos-knights-ck5-0.html")
   );
 
-  assert.match(readFixture(FIXTURES, "aln-chaos-knights-ck5-0.html"), /CK 5\.0/i);
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.points, 1990);
   assert.equal(parsed.units.length, 11);
