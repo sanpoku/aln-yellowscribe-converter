@@ -19,6 +19,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
 | `aln-death-guard-1000pt.html` | https://40k.armylistnetwork.com/liste-2118956-1000_dg.html | Degamador |
+| `aln-death-guard-mortar-ions.html` | https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html | Bishop777 |
 | `aln-sororitas-avoir-v11.html` | https://40k.armylistnetwork.com/liste-2019903-2000_v11_soeur.html | AVOIR |
 | `aln-admech-ebarse-v11.html` | https://40k.armylistnetwork.com/liste-2067370-admech_2000_thulia_v11.html | Ebarse |
 | `aln-tyranids-areath-v11.html` | https://40k.armylistnetwork.com/liste-2067572-tyranides_v11_2000pts.html | Areath |
