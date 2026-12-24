@@ -369,6 +369,40 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
   );
 }
 
+function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
+  const equipmentProfilesByName = Object.create(null);
+  for (const weapon of alnUnit?.weapons || []) {
+    const key = normalizeCatalogueName(weapon.name);
+    if (!key) continue;
+    if (equipmentProfilesByName[key] &&
+        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
+      equipmentProfilesByName[key] = null;
+    } else if (!(key in equipmentProfilesByName)) {
+      equipmentProfilesByName[key] = weapon;
+    }
+  }
+  for (const sourceEquipmentName of Object.keys(equipmentProfileAliases || {})) {
+    const configuredNames = getConfiguredAlias(equipmentProfileAliases,sourceEquipmentName);
+    const profileNames = Array.isArray(configuredNames)
+      ? configuredNames
+      : [configuredNames];
+    if (!profileNames.length || profileNames.some(name => typeof name !== "string" || !name.trim())) continue;
+    const sourceProfiles = profileNames.map(name =>
+      equipmentProfilesByName[normalizeCatalogueName(name)]
+    );
+    // Only install an explicit item-to-profile alias when every configured
+    // ALN weapon row is present and individually unambiguous. Missing or
+    // duplicate profile rows are retained as an explicit fail-closed marker.
+    const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
+    if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
+      equipmentProfilesByName[equipmentKey] = sourceProfiles;
+    } else if (!(equipmentKey in equipmentProfilesByName)) {
+      equipmentProfilesByName[equipmentKey] = null;
+    }
+  }
+  return equipmentProfilesByName;
+}
+
 function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipmentProfilesByName = {}) {
   const available = [];
   function visitGroups(groups) {
@@ -830,38 +864,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return result;
   }
 
-  const equipmentProfilesByName = {};
-  for (const weapon of alnUnit?.weapons || []) {
-    const key = normalizeCatalogueName(weapon.name);
-    if (!key) continue;
-    if (equipmentProfilesByName[key] &&
-        JSON.stringify(equipmentProfilesByName[key]) !== JSON.stringify(weapon)) {
-      equipmentProfilesByName[key] = null;
-    } else if (!(key in equipmentProfilesByName)) {
-      equipmentProfilesByName[key] = weapon;
-    }
-  }
-  for (const sourceEquipmentName of Object.keys(equipmentProfileAliases)) {
-    const configuredNames = getConfiguredAlias(equipmentProfileAliases,sourceEquipmentName);
-    const profileNames = Array.isArray(configuredNames)
-      ? configuredNames
-      : [configuredNames];
-    if (!profileNames.length || profileNames.some(name => typeof name !== "string" || !name.trim())) continue;
-    const sourceProfiles = profileNames.map(name =>
-      equipmentProfilesByName[normalizeCatalogueName(name)]
-    );
-    // Only install an explicit item-to-profile alias when every configured
-    // ALN weapon row is present and individually unambiguous. Missing or
-    // duplicate profile rows leave the item unresolved for this fallback.
-    const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
-    if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
-      equipmentProfilesByName[equipmentKey] = sourceProfiles;
-    } else if (!(equipmentKey in equipmentProfilesByName)) {
-      // An explicitly configured profile alias that cannot be constructed
-      // must not silently fall back to a name-only equipment match.
-      equipmentProfilesByName[equipmentKey] = null;
-    }
-  }
+  const equipmentProfilesByName = buildEquipmentProfilesByName(
+    alnUnit,
+    equipmentProfileAliases
+  );
   function matchOptions(model,itemList) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
@@ -2187,6 +2193,7 @@ module.exports = {
   resolveGroupOptions,
   resolveModelEntries,
   resolveUnitSelectionOptions,
+  buildEquipmentProfilesByName,
   normalizeCatalogueName,
   unitProfileMatches,
   modelRowMatchesCatalogueModel,
