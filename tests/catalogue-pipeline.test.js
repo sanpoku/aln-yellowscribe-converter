@@ -430,19 +430,33 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     },
     catalogues:unitPack.catalogues.map(catalogue => ({
       ...catalogue,
-      sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
-        entry.id !== "unit-entry" ? entry : {
-          ...entry,
+      sharedSelectionEntries:[
+        ...(catalogue.sharedSelectionEntries || []).map(entry =>
+          entry.id !== "unit-entry" ? entry : {
+            ...entry,
+            selectionEntries:[],
+            selectionEntryGroups:[],
+            entryLinks:[{
+              id:"linked-models-link",
+              name:"Models",
+              targetId:"linked-models-group",
+              type:"selectionEntryGroup"
+            }]
+          }
+        ),
+        {
+          id:"linked-unit-model",
+          name:"Example Hero",
+          type:"model",
+          profiles:[{
+            typeName:"Unit",
+            characteristics:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+          }],
           selectionEntries:[],
           selectionEntryGroups:[],
-          entryLinks:[{
-            id:"linked-models-link",
-            name:"Models",
-            targetId:"linked-models-group",
-            type:"selectionEntryGroup"
-          }]
+          entryLinks:[]
         }
-      ),
+      ],
       sharedSelectionEntryGroups:[
         ...(catalogue.sharedSelectionEntryGroups || []),
         {
