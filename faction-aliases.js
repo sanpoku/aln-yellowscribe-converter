@@ -658,6 +658,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Lame de la Peste": "Manreaper",
       "Lame bubonique": "Bubotic blade",
       "Armes infernales": "Hellforged weapons",
+      "Bolter de la Peste": "Boltgun",
       "Couteaux de la Peste": "Plague knives",
       "Couteau de la Peste": "Plague knives",
       "Fusil à plasma": "Plasma gun",
@@ -703,7 +704,9 @@ const DEFAULT_FACTION_ALIASES = {
     units: {
       "Marines de la Peste": {
         unitEquipmentAssignments: {
-          "Armes buboniques": "Plague Marine"
+          "Armes buboniques": "Plague Marine",
+          "Bolter de la Peste": "Plague Marine",
+          "Couteau de la Peste": "Plague Marine"
         }
       }
     }
