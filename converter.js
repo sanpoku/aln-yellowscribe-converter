@@ -196,11 +196,41 @@ function extractAlnListJson(html) {
       .sort(bySize);
     if (withModelEquipment.length) return withModelEquipment[0];
     if (valid.length) return valid.sort(bySize)[0];
+
     const $row = $heading.closest("tr");
-    if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
+    if ($row.length &&
+        $row.find(".nom").length === 1 &&
+        $row.find(".cout").length === 1 &&
+        $row.find(".options").length > 0) {
       return $row;
     }
-    return $heading.parent();
+
+    // Some public ALN snapshots omit <table>/<tbody> wrappers around <tr>/<td>.
+    // HTML5 parsing then moves the card fields into one shared parent, so
+    // parent().find(".cout") returns the first points block for every unit.
+    // Reconstruct a local, detached scope from this heading and its following
+    // siblings, stopping before the next unit heading.
+    const $parent = $heading.parent();
+    const siblings = $parent.contents().toArray();
+    const start = siblings.indexOf($heading[0]);
+    if (start >= 0) {
+      let end = siblings.length;
+      for (let index = start + 1; index < siblings.length; index++) {
+        const $sibling = $(siblings[index]);
+        if ($sibling.hasClass("nom") || $sibling.find(".nom").length > 0) {
+          end = index;
+          break;
+        }
+      }
+      const $scope = $("<div></div>");
+      for (const node of siblings.slice(start,end)) {
+        $scope.append($(node).clone());
+      }
+      if ($scope.find(".cout").length === 1 && $scope.find(".options").length > 0) {
+        return $scope;
+      }
+    }
+    return $parent;
   }
 
   $(".nom").each((_, headingNode) => {
