@@ -86,12 +86,4 @@ test("public Adeptus Mechanicus V11 roster is inspected against its pinned catal
     ),
     "The source's conflicting Wargear 2 selections must remain blocked."
   );
-  console.log("ADMECH_COVERAGE", JSON.stringify({
-    ready: readyReports.length,
-    total: resolution.reports.length,
-    blocked: blockedReports.map(report => ({
-      unit: report.unit,
-      issues: (report.issues || []).map(issue => issue.code)
-    }))
-  }));
 });

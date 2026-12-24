@@ -69,7 +69,6 @@ test("public Tyranids V11 roster is inspected against its pinned catalogue pack"
       issues: (report.issues || []).map(issue => issue.code)
     }))
   };
-  console.log("TYRANIDS_COVERAGE", JSON.stringify(tyranidsCoverage));
   assert.equal(tyranidsCoverage.ready, 18);
   assert.deepEqual(
     tyranidsCoverage.blocked.map(report => report.unit),
