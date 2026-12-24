@@ -17,7 +17,7 @@ function xmlPack(systemId = SYSTEM_ID) {
 
 async function makeZip(files) {
   const zip = new JSZip();
-  for (const [name, content] of Object.entries(files)) zip.file(name, content);
+  for (const [name, content] of Object.entries(files)) zip.file(name, content, { compression: "DEFLATE" });
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
 
