@@ -100,6 +100,47 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
   );
 });
 
+test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and Hellion leaders", () => {
+  const { extractAlnListJson } = require("../converter");
+  const parsed = extractAlnListJson(readFixture(FIXTURES, "aln-drukhari-grioshka-2000pt-v11.html"));
+
+  assert.match(parsed.title, /Drukhari\s*:\s*2000\s*v11/i);
+  assert.equal(parsed.units.length, 23);
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 91);
+  assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Drukhari")));
+
+  const wyches = parsed.units.filter(unit => unit.name === "Cérastes");
+  assert.equal(wyches.length, 3);
+  assert.ok(wyches.every(unit => unit.models === 10));
+  assert.ok(wyches.every(unit =>
+    unit.modelBreakdown.some(model => model.name === "Hekatrix" && model.count === 1) &&
+    unit.modelBreakdown.some(model => model.name === "Cérastes" && model.count === 9) &&
+    unit.modelEquipment.some(item => item.modelName === "Hekatrix")
+  ));
+
+  const wracks = parsed.units.filter(unit => unit.name === "Gorgones");
+  assert.deepEqual(wracks.map(unit => unit.models).sort((a,b) => a-b), [5,5,10]);
+  assert.ok(wracks.every(unit =>
+    unit.modelBreakdown.some(model => model.name === "Acothyste" && model.count === 1) &&
+    unit.modelEquipment.some(item => item.modelName === "Acothyste")
+  ));
+
+  const reavers = parsed.units.find(unit => unit.name === "Ecumeurs");
+  assert.ok(reavers);
+  assert.equal(reavers.models, 3);
+  assert.ok(reavers.modelBreakdown.some(model => model.name === "Champion de l'Arène" && model.count === 1));
+  assert.ok(reavers.modelEquipment.some(item => item.modelName === "Champion de l'Arène"));
+
+  const hellions = parsed.units.filter(unit => unit.name === "Hellions");
+  assert.equal(hellions.length, 2);
+  assert.ok(hellions.every(unit =>
+    unit.models === 5 &&
+    unit.modelBreakdown.some(model => model.name === "Helliarch" && model.count === 1) &&
+    unit.modelEquipment.some(item => item.modelName === "Helliarch")
+  ));
+});
+
 test("source-backed Drukhari entries resolve supported units and block ambiguous Hellion wargear", () => {
   const pack = makeDrukhariPack();
 
