@@ -975,7 +975,7 @@ function exactParentSelectionAmount(option) {
     constraint.field === "selections" &&
     constraint.scope === "parent" &&
     ["min","max"].includes(constraint.type) &&
-    Number.isFinite(constraint.value)
+    Number.isFinite(constraint.value) && Number(constraint.value) >= 0
   );
   if (constraints.length) {
     const minimums = [...new Set(constraints.filter(item => item.type === "min").map(item => item.value))];
@@ -1073,7 +1073,7 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
     for (const constraint of constraints || []) {
       const value = Number(constraint.value);
       if (constraint.field !== "selections" || constraint.scope !== "unit" ||
-          !["min","max"].includes(constraint.type) || !Number.isFinite(value)) continue;
+          !["min","max"].includes(constraint.type) || !Number.isFinite(value) || value < 0) continue;
 
       const selected = (record.selectedOptionIds || []).includes(option.entryId);
       // A unit-scoped minimum on an option constrains that option once chosen;
