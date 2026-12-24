@@ -501,3 +501,10 @@ The resolver now follows linked selection-entry-group targets for both model ent
 
 The existing pipeline enhancement regression now uses a shared linked group rather than an inline selection entry and checks the linked option path. The same test declaration also covers a unit-level shared upgrade group and confirms that the resulting option is reported separately from model equipment. These are authored static assertions only; no automated test has been executed.
 
+## Raw equipment-name profiles cannot bypass an incomplete explicit profile alias
+
+A follow-up check found a narrow fallback path in the equipment-profile index: when an explicit multi-profile alias was incomplete, the unresolved marker was only written if no raw weapon row existed under the equipment label. A raw row with that label could therefore mask a missing configured mode and allow the option to pass on partial profile evidence.
+
+The resolver now installs the unresolved marker even when a raw row with the equipment label is present. A valid explicit profile set still takes precedence; an invalid or ambiguous configured set blocks name-only fallback. The existing profile-alias regression now includes a raw row named exactly like the equipment label while omitting its configured melee row, and expects the option to remain unresolved.
+
+Source and assertion changes only; no automated tests have been executed.
