@@ -118,3 +118,145 @@ test("five-model Death Guard ALN card keeps its named Champion and four standard
     ]
   }]);
 });
+
+
+test("parsed five-model ALN Plague Marine card resolves its Champion and all four standard loadouts", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const modelLimit = [
+    { field:"selections", scope:"parent", type:"min", value:5 },
+    { field:"selections", scope:"parent", type:"max", value:10 }
+  ];
+  const models = [
+    {
+      name:"Plague Champion",
+      entryId:"unit::champion",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:modelLimit,
+      selectionGroups:[
+        {
+          name:"Wargear 1",
+          entryGroupId:"champion::wargear-1",
+          constraints:minMax,
+          options:[{
+            name:"Plasma gun",
+            entryId:"champion::plasma-gun",
+            entryGroupId:"champion::wargear-1",
+            parentOptionId:"champion::plasma-gun-parent"
+          }]
+        },
+        {
+          name:"Wargear 2",
+          entryGroupId:"champion::wargear-2",
+          constraints:minMax,
+          options:[{
+            name:"Power fist",
+            entryId:"champion::power-fist",
+            entryGroupId:"champion::wargear-2",
+            parentOptionId:"champion::power-fist-parent"
+          }]
+        }
+      ],
+      directOptions:[]
+    },
+    {
+      name:"Plague Marine",
+      entryId:"unit::marine",
+      entryGroupId:"unit::models",
+      entryGroupConstraints:modelLimit,
+      selectionGroups:[
+        {
+          name:"Wargear 3",
+          entryGroupId:"marine::wargear-3",
+          constraints:minMax,
+          options:[
+            {
+              name:"Boltgun",
+              entryId:"marine::boltgun",
+              entryGroupId:"marine::wargear-3",
+              parentOptionId:"marine::boltgun-parent"
+            },
+            {
+              name:"Blight launcher",
+              entryId:"marine::blight-launcher",
+              entryGroupId:"marine::wargear-3",
+              parentOptionId:"marine::blight-launcher-parent"
+            }
+          ]
+        },
+        {
+          name:"Wargear 4",
+          entryGroupId:"marine::wargear-4",
+          constraints:minMax,
+          options:[{
+            name:"Plague knives",
+            entryId:"marine::plague-knives",
+            entryGroupId:"marine::wargear-4",
+            parentOptionId:"marine::plague-knives-parent"
+          }]
+        }
+      ],
+      directOptions:[]
+    }
+  ];
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <div class="nom"><span class="escouade">Marines de la Peste (5)</span></div>
+        <div class="profils">
+          <div class="cont-profil type-profil-1"><table class="profil">
+            <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
+            <tr class="line"><td>5</td><td>6</td><td>3+</td><td>2</td><td>6+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+        </div>
+        <div class="options">
+          <i>Equipement</i> : Bolter de la Peste (3), Lance-peste, Couteau de la Peste (4)
+          <br/><i>Aptitudes</i> : Imprégné des Bienfaits de Nurgle
+          <br/><i>Mots-clés de faction</i> : Death Guard
+          <div class="figs">
+            <span class="libelle">Champion de la Peste</span>
+            <i>Equipement</i> : Fusil à plasma, Gantelet énergétique
+          </div>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length,1);
+  const unit = parsed.units[0];
+
+  const loadout = resolveAlnModelLoadout(models,unit,{
+    modelAliases:{
+      "Champion de la Peste":"Plague Champion",
+      "Marines de la Peste":"Plague Marine"
+    },
+    equipmentAliases:{
+      "Bolter de la Peste":"Boltgun",
+      "Lance-peste":"Blight launcher",
+      "Couteau de la Peste":"Plague knives",
+      "Fusil à plasma":"Plasma gun",
+      "Gantelet énergétique":"Power fist"
+    }
+  });
+
+  assert.equal(loadout.ready,true,JSON.stringify(loadout.issues));
+  assert.deepEqual(loadout.models.map(item=>[item.model.name,item.number]),[
+    ["Plague Champion",1],
+    ["Plague Marine",3],
+    ["Plague Marine",1]
+  ]);
+  assert.deepEqual(loadout.models[0].selectedOptionCounts,{
+    "champion::plasma-gun":1,
+    "champion::power-fist":1
+  });
+  assert.deepEqual(loadout.models[1].selectedOptionCounts,{
+    "marine::boltgun":3,
+    "marine::plague-knives":3
+  });
+  assert.deepEqual(loadout.models[2].selectedOptionCounts,{
+    "marine::blight-launcher":1,
+    "marine::plague-knives":1
+  });
+});
