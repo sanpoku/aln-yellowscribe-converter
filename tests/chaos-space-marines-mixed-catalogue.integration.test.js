@@ -247,4 +247,89 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   );
   const abaddonReport = result.reports.find(report => report.unit === "Abaddon le Fléau");
   assert.ok(abaddonReport.issues.some(issue => issue.code === "unresolved_models"));
+
+  const profileAudits = [
+    ["Haarken Worldclaimer", "Haarken Worldclaimer", { T:"4" }, { T:"5" }],
+    ["Huron Blackheart", "Huron Blackheart", { T:"4" }, { T:"6" }],
+    ["Maître de la Possession", "Master of Possession", { T:"4" }, { T:"5" }],
+    ["Techmancien", "Warpsmith", { T:"4" }, { T:"5" }],
+    ["Légionnaires", "Legionaries", { T:"4" }, { T:"5" }],
+    ["Escouade Terminator du Chaos", "Chaos Terminator Squad", { T:"5" }, { T:"6" }],
+    ["Rapaces", "Raptors", { T:"4" }, { T:"5" }],
+    ["Predator Annihilator du Chaos", "Chaos Predator Annihilator", { OC:"4" }, { OC:"3" }],
+    ["Profanateur", "Defiler", { T:"10", W:"14" }, { T:"11", W:"18" }]
+  ];
+
+  for (const [unitName, catalogueName, sourceExpected, catalogueExpected] of profileAudits) {
+    const sourceUnit = parsed.units.find(unit => unit.name === unitName);
+    assert.ok(sourceUnit, `Missing ALN source card: ${unitName}`);
+    const entry = resolveTopLevelEntry(
+      csmPack.rootCatalogue,
+      catalogueContext,
+      catalogueName,
+      sourceUnit,
+      csmPack.topLevelCatalogues,
+      entryIndex
+    );
+    assert.ok(entry, `Missing catalogue entry: ${catalogueName}`);
+    const models = resolveModelEntries(
+      entry.entryId,
+      entry.target,
+      catalogueContext,
+      entryIndex
+    );
+    const profiles = models.flatMap(model =>
+      model.matchingProfiles || model.profiles || []
+    ).filter(profile => profile.typeName === "Unit");
+    assert.ok(profiles.length > 0, `Missing Unit profiles for ${catalogueName}`);
+
+    for (const [characteristic, value] of Object.entries(sourceExpected)) {
+      assert.ok(sourceUnit.modelBreakdown.every(model =>
+        model.stats?.[characteristic] === value
+      ), `Unexpected ALN ${characteristic} for ${unitName}`);
+    }
+    for (const [characteristic, value] of Object.entries(catalogueExpected)) {
+      assert.ok(profiles.every(profile =>
+        profile.characteristics[characteristic] === value
+      ), `Unexpected catalogue ${characteristic} for ${catalogueName}`);
+    }
+    assert.ok(sourceUnit.modelBreakdown.every(model =>
+      !unitProfileMatches(model.stats, profiles)
+    ), `The mismatched ${unitName} profile must remain rejected`);
+
+    const report = result.reports.find(item => item.unit === unitName);
+    assert.ok(report);
+    assert.equal(report.ready, false);
+    assert.ok(report.issues.some(issue => issue.code === "unresolved_models"));
+  }
+
+  // The Lord Discordant's translated Bolt Pistol is not a name-only alias:
+  // ALN has S4/AP0 while the linked 11e catalogue option has S5/AP-1.
+  const discordantSource = parsed.units.find(unit =>
+    unit.name === "Seigneur de la Discorde sur Métarôdeur"
+  );
+  const sourceBoltPistol = discordantSource.weapons.find(weapon =>
+    weapon.name === "Pistolet bolter"
+  );
+  assert.equal(sourceBoltPistol.S, "4");
+  assert.equal(sourceBoltPistol.AP, "0");
+
+  const csmLibrary = readFixture(CSM, "Chaos - Chaos Space Marines Library.cat");
+  const boltPistolEntry = csmLibrary.match(
+    /<selectionEntry name="Bolt Pistol" id="804a-d2f5-6e4c-7b74">([\\s\\S]*?)<\\/selectionEntry>/
+  );
+  assert.ok(boltPistolEntry);
+  const boltPistolProfile = boltPistolEntry[1].match(
+    /<profile name="Bolt Pistol"[^>]*>([\\s\\S]*?)<\\/profile>/
+  );
+  assert.ok(boltPistolProfile);
+  const boltPistolStats = Object.fromEntries([
+    ...boltPistolProfile[1].matchAll(
+      /<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g
+    )
+  ].map(match => [match[1], match[2].replace(/<[^>]*>/g, "").trim()]));
+  assert.equal(boltPistolStats.S, "5");
+  assert.equal(boltPistolStats.AP, "-1");
+  assert.ok(discordant.issues.some(issue => issue.code === "unmatched_equipment"));
+
 });
