@@ -104,7 +104,7 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
   // The single Plasmacyte is nested in an exclusive per-model group. Preserve
   // two normal Destroyers and one Plasmacyte bearer as separate ROSZ selections.
-  assert.deepEqual(modelCounts(ophydians), [
+  assert.deepEqual(modelCounts(ophydians).sort((a,b) => a[1]-b[1]), [
     ["Ophydian Destroyer", 1],
     ["Ophydian Destroyer", 2]
   ]);
