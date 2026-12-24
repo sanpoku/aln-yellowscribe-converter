@@ -205,13 +205,13 @@ function resolveNestedSelectionGroups(
 
 function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = null) {
   const rootPath = parentPath(rootLink);
-  const resolveModel = (entry, path, groupInfo = null) => ({
+  const resolveModel = (entry,path,groupInfo = null,linkConstraints = []) => ({
     name: entry.name,
     entryId: path,
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group, entryGroupConstraints:groupInfo.constraints || [] } : { from: "entry" }),
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
-    constraints:entry.constraints || [],
+    constraints:[...(entry.constraints || []),...linkConstraints],
     selectionGroups: [
       ...resolveNestedSelectionGroups(
         path,
@@ -271,7 +271,9 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
       if (target?.type !== "model") return [];
       return [resolveModel(
         target,
-        linkedChildEntryPath(rootPath,{id:target.id,link})
+        linkedChildEntryPath(rootPath,{id:target.id,link}),
+        null,
+        link.constraints || []
       )];
     })
   ];
@@ -297,7 +299,8 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
       groupedModels.push(resolveModel(
         target,
         linkedChildEntryPath(groupPath,{id:target.id,link}),
-        groupInfo
+        groupInfo,
+        link.constraints || []
       ));
     }
   }
