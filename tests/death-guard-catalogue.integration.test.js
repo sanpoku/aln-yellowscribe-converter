@@ -30,7 +30,14 @@ function equipmentNames(report) {
   return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
 }
 
-test("source-backed Death Guard V11 ALN roster resolves valid units and blocks illegal Plague Champion wargear", () => {
+function unmatchedEquipmentNames(report) {
+  return (report.issues || [])
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || [])
+    .map(detail => detail.name);
+}
+
+test("source-backed Death Guard V11 ALN roster resolves compatible units and refuses stale weapon profiles", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "death-guard");
@@ -43,22 +50,43 @@ test("source-backed Death Guard V11 ALN roster resolves valid units and blocks i
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    16,
+    12,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 16);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+
+  const blockedBiologus = resolution.reports.filter(report =>
+    report.unit === "Biologus Putréfacteur"
+  );
+  assert.equal(blockedBiologus.length,2);
+  assert.ok(blockedBiologus.every(report => !report.ready));
+  assert.ok(blockedBiologus.every(report =>
+    unmatchedEquipmentNames(report).includes("Couteaux de la Peste")
+  ));
 
   const blockedMarines = resolution.reports.filter(report =>
     report.unit === "Marines de la Peste"
   );
   assert.equal(blockedMarines.length, 2);
   assert.ok(blockedMarines.every(report => !report.ready));
-  assert.ok(blockedMarines.every(report => report.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail => detail.includes("Wargear 2") && detail.includes("2 selections"))
-  )));
+  assert.ok(blockedMarines.every(report =>
+    unmatchedEquipmentNames(report).includes("Couteaux de la Peste")
+  ));
+
+  const blightspawn = resolution.reports.find(report =>
+    report.catalogueUnitName === "Foul Blightspawn"
+  );
+  assert.equal(blightspawn.ready,false);
+  assert.ok(unmatchedEquipmentNames(blightspawn).includes("Arme de corps à corps"));
+
+  const chaosSpawn = resolution.reports.find(report =>
+    report.catalogueUnitName === "Chaos Spawn"
+  );
+  assert.equal(chaosSpawn.ready,false);
+  assert.ok(unmatchedEquipmentNames(chaosSpawn).includes("Hideuses Mutations"));
 
   const rhinos = resolution.reports.filter(report => report.catalogueUnitName === "Chaos Rhino");
   assert.equal(rhinos.length, 2);
@@ -78,7 +106,7 @@ test("source-backed Death Guard V11 ALN roster resolves valid units and blocks i
     model.equipment.some(item => item.name === "Icon of Despair (Aura)")
   )));
 
-  for (const name of ["Poxwalkers", "Chaos Spawn", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
+  for (const name of ["Poxwalkers", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
     const report = resolution.reports.find(item => item.catalogueUnitName === name);
     assert.ok(report, name + " should be present in the report");
     assert.equal(report.ready, true, name + " should resolve");
