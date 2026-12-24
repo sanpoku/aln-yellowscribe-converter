@@ -355,7 +355,7 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   const hellionGearResult=resolveAlnCatalogueUnits({
     units:[hellionsWithSourceGear]
   },pack);
-  assert.equal(hellionGearResult.ready,true,JSON.stringify(hellionGearResult.issues,null,2));
+  assert.equal(hellionGearResult.ready,true,JSON.stringify(hellionGearResult.reports,null,2));
   const hellionGearReport=findReport(hellionGearResult,"Hellions");
   assert.deepEqual(
     hellionGearReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
