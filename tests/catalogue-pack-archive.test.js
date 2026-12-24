@@ -76,14 +76,24 @@ async function withObservedEntryStreams(entryNames, action) {
     for (const name of entryNames) {
       const file = zip.files[name];
       if (!file) continue;
-      const originalNodeStream = file.nodeStream.bind(file);
-      file.nodeStream = function (type) {
-        const stream = originalNodeStream(type);
-        const observation = { stream, bytesProduced: 0 };
-        const originalPush = stream.push;
-        stream.push = function (chunk, ...pushArgs) {
-          if (chunk !== null) observation.bytesProduced += chunk.length;
-          return originalPush.call(this, chunk, ...pushArgs);
+      const originalInternalStream = file.internalStream.bind(file);
+      file.internalStream = function (type) {
+        const stream = originalInternalStream(type);
+        const observation = { stream, bytesProduced: 0, paused: false };
+        const originalOn = stream.on.bind(stream);
+        const originalPause = stream.pause.bind(stream);
+        stream.on = function (event, listener) {
+          if (event === "data") {
+            return originalOn(event, (chunk, ...args) => {
+              observation.bytesProduced += chunk.length;
+              listener(chunk, ...args);
+            });
+          }
+          return originalOn(event, listener);
+        };
+        stream.pause = function () {
+          observation.paused = true;
+          return originalPause();
         };
         observations.set(name, observation);
         return stream;
@@ -119,7 +129,7 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
     );
     const entry = observed.get("root.cat");
     assert.ok(entry, "the loader must consume the catalogue through its Node stream");
-    assert.equal(entry.stream.destroyed, true);
+    assert.equal(entry.paused, true);
     assert.ok(entry.bytesProduced < Buffer.byteLength(rootXml));
   });
 });
@@ -144,7 +154,7 @@ test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed
     );
     const libraryEntry = observed.get("library.cat");
     assert.ok(libraryEntry, "the oversized second catalogue must be read through its Node stream");
-    assert.equal(libraryEntry.stream.destroyed, true);
+    assert.equal(libraryEntry.paused, true);
     assert.ok(libraryEntry.bytesProduced < Buffer.byteLength(libraryXml));
   });
 });
