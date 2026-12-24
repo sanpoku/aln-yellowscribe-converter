@@ -1,0 +1,47 @@
+name: Full branch test suite
+
+on:
+  push:
+    branches:
+      - feat/all-factions-resolution-v2
+    paths:
+      - "**/*.js"
+      - "**/*.json"
+      - "**/*.html"
+      - "**/*.cat"
+      - "**/*.gst"
+      - "**/*.xml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "package-lock.json"
+      - ".github/workflows/full-branch-test-suite.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "**/*.js"
+      - "**/*.json"
+      - "**/*.html"
+      - "**/*.cat"
+      - "**/*.gst"
+      - "**/*.xml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "package-lock.json"
+      - ".github/workflows/full-branch-test-suite.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run complete branch test suite and syntax checks
+        run: npm test
