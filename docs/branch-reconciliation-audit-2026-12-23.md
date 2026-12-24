@@ -592,7 +592,7 @@ This is a source-level safeguard and an additional assertion inside an existing 
 
 The model-composition walker previously traversed direct `selectionEntryGroups` beneath a unit but did not follow `entryLinks` whose type was `selectionEntryGroup`. Other resolver paths already supported shared group links for unit-level and model-level equipment, so a catalogue that stored its Models group as a shared linked group could expose its options without exposing any model records to the unit resolver.
 
-Model discovery now follows nested groups, linked shared groups and direct model entry links recursively. Linked group IDs and target group IDs are both retained in the composite selection path, and the linked group's own constraints plus the link's constraints are attached to the discovered model records. Direct model links also retain the link/target composite path. An ancestor-ID guard prevents recursive catalogue group references from looping. The existing unit-level pipeline test now adds a unit whose only model composition is a linked shared Models group and asserts its resolved model path and count.
+Model discovery now follows nested groups, linked shared groups and direct model entry links recursively. Linked group IDs and target group IDs are both retained in the composite selection path, and the linked group's own constraints plus the link's constraints are attached to the discovered model records. Direct model links also retain the link/target composite path, and link-level model quantity constraints are merged with target-entry constraints before validation. An ancestor-ID guard prevents recursive catalogue group references from looping. The existing unit-level pipeline test now adds a unit whose only model composition is a linked shared Models group and asserts its resolved model path and count.
 
 This is source and regression-assertion work only. No automated test was executed.
 
@@ -601,6 +601,14 @@ This is source and regression-assertion work only. No automated test was execute
 A static pass over the resolved model record shape found that entry-level `constraints` were retained by `resolveModelEntries` and `resolveUnitSelectionOptions`, but the final quantity validator only checked the containing model-group constraints and the nested wargear-group constraints. A minimum or maximum attached directly to a model/unit selection entry could therefore be omitted from readiness checks.
 
 The resolver now aggregates model records by their exact composite entry path and checks each entry's parent-scoped `selections` min/max constraints against that aggregate quantity. Aggregating before validation is important because one catalogue model entry can be emitted as multiple split loadout records while still representing the same selected catalogue entry. New assertions inside the existing unit-level pipeline test cover both a model entry requiring two selections when ALN supplies one, and a unit entry with the same mismatch.
+
+This is source and regression-assertion work only. Tests have not been executed.
+
+## Model-link constraints are preserved for direct and shared-linked models
+
+The expanded model-discovery path also needed to preserve constraints declared on the `entryLink` itself. The target model entry can be valid while the specific link that exposes it imposes a stricter selection minimum or maximum. The model record now combines target-entry constraints with the link's constraints for both unit-level direct model links and model links nested inside shared selection groups.
+
+The existing linked-model regression now covers a valid shared group link, then a linked model whose link-level minimum is two while ALN selects one. It separately covers a direct model entry link with the same mismatch. Both malformed selections must be blocked by the model-entry quantity validator.
 
 This is source and regression-assertion work only. Tests have not been executed.
 
