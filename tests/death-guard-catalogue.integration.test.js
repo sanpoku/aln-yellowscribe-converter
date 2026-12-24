@@ -49,6 +49,14 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.ok(parsed.units.some(unit => unit.name.includes("Chenillé Crachepeste")));
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  console.log("DEATH_GUARD_BLOCKED_DEBUG", JSON.stringify(
+    resolution.reports.filter(report => !report.ready).map(report => ({
+      unit: report.unit,
+      catalogueUnitName: report.catalogueUnitName,
+      models: report.models,
+      issues: report.issues
+    }))
+  ));
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.ready,false);
   assert.equal(
