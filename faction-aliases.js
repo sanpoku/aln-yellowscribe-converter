@@ -606,7 +606,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Tourmenteurs": "Tormentors",
       "Rhino du Chaos": "Chaos Rhino",
       "Marines du Vacarme": "Noise Marines",
-      "Terminators du Chaos": "Chaos Terminator Squad",
+      "Terminators du Chaos": "Chaos Terminators",
       "Seigneur Kakophoniste": "Lord Kakophonist",
       "Ferrocerberus": "Maulerfiend"
     },
@@ -619,6 +619,19 @@ const DEFAULT_FACTION_ALIASES = {
       "Champion Terminator": "Terminator Champion",
       "Terminators du Chaos": "Chaos Terminator",
       "Ferrocerberus": "Maulerfiend"
+    },
+    units: {
+      "Rhino du Chaos": {
+        equipmentAliases: {
+          "Combi-Bolter": "Combi-bolter"
+        }
+      },
+      "Ferrocerberus": {
+        equipmentAliases: {
+          "Découpeurs à magma": "Magma cutters",
+          "Poings de Ferrocerberus": "Maulerfiend fists"
+        }
+      }
     }
   },
 "chaos chaos space marines": {
