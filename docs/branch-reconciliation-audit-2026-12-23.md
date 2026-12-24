@@ -682,3 +682,25 @@ Verified focused run: [GitHub Actions 51544821666](https://github.com/sanpoku/al
 
 The current static test inventory is 217 top-level `test(...)` declarations across 19 test files. Earlier 213- and 215-test figures in this audit are historical snapshots from preceding development points.
 
+## Combined chapter keyword routing verification (2026-12-24)
+
+The follow-up review of the ALN parser and faction router identified a specific ambiguity that was not represented by the existing single-result API: adjacent inline ALN faction labels can be flattened into one value such as `Adeptus Astartes Dark Angels Blood Angels`. The previous resolver returned `null` when more than one chapter alias appeared inside that value, which allowed callers to treat the value as an ordinary unknown keyword and consider a generic Space Marines fallback.
+
+The correction is implemented on `feat/all-factions-resolution-v2`:
+
+- `catalogue-source.js` adds `resolveFactionKeywordCandidates(value)`. Exact aliases still return one faction, complete embedded chapter aliases return all distinct chapter candidates, and non-chapter values retain the existing unique longest-leading-prefix rule. The original `resolveFactionKeyword(value)` remains a compatibility wrapper that returns a faction only for exactly one candidate.
+- `resolveFactionForUnit()` and `resolveFactionCatalogue()` now aggregate all candidates. Multiple chapter identities in one raw unit keyword remain explicitly ambiguous before roster fallback can apply.
+- `catalogue-multi-faction.js` uses the candidate API during roster chapter inference. Generic Astartes units in multi-chapter rosters continue through the complete standalone-catalogue signature scan rather than defaulting to the shared Space Marines root.
+- The multi-faction group assembly now derives force settings from the faction-scoped configuration at serialization time. The cross-catalogue scan also reuses an imported pack when that faction already has a tagged bucket, and failed catalogue metadata retains the expected `id` and `name` fields.
+
+The targeted workflow was narrowed to the exact routing scope: the complete source and multi-faction routing files, followed by the single structural parser regression selected by its test name. This avoids conflating the chapter-routing check with unrelated model-loadout assertions in the large converter test file.
+
+**Verified GitHub Actions run:** [Focused faction-routing tests #2](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51572468285), on workflow/code commit `3e0bbe9b250880e66541134340183ca6e8b37894`.
+
+- `tests/catalogue-source.test.js` and `tests/catalogue-multi-faction.test.js`: 49 tests passed, 0 failed.
+- Structural parser regression in `tests/converter.test.js`: 1 test passed, 0 failed.
+- Focused total: **50 passed, 0 failed**.
+
+A broader attempt on commit `e1d57248108b11390c33dc93a5f72a4739775cf7` ran all of `converter.test.js` and produced 105/107 passing tests. Two loadout cases remain open: the Deathshroud Champion double-gauntlet allocation and the ambiguous squad-equipment allocation case. They are outside the chapter keyword routing files and are deliberately not counted as green by the focused workflow. Their status must be resolved separately before the project-wide test campaign can be called green.
+
+A fresh static inventory at branch head `70182cc43d5994127750de5cc8f07d83be2a920a` finds **220 top-level `test(...)` declarations across 19 test files**. This is an authored-test count, not a pass count. The complete `npm test`, faction-wide catalogue audit, live ALN conversions, Render deployment, YellowScribe import and Tabletop Simulator campaign remain unrun in this scoped phase. No 40K Auto Models workflow was used.
