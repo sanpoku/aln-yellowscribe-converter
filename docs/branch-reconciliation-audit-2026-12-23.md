@@ -634,3 +634,9 @@ The same Drukhari fixture now keeps the 10-model Cérastes source totals unresol
 
 The current README inventory remains 215 authored test declarations across 19 test files. All new assertions are unexecuted. No test, catalogue audit command, live ALN conversion, deployment, YellowScribe import or TTS generation has been run in this phase.
 
+## Drukhari Hellion and Helliarch source equipment mappings added
+
+The Grioshka ALN source records four regular Hellions with `Modules éclateurs` and `Vouge infernal`, and a named Helliarch equipment block with `Modules éclateurs`, `Griffe étourdissante` and `Lance-grenades phantasme`. The built-in Drukhari per-unit aliases now map those labels to `Splinter pods`, `Hellglaive`, `Stunclaw` and `Phantasm Grenade Launcher`; the two squad-level equipment rows are explicitly assigned to regular `Hellion` models.
+
+The existing Drukhari integration test now includes a source-shaped Hellion variant with one Helliarch and four regular Hellions. Its expected result asserts the four regular models' Hellglaive + Splinter pods bundle, and the Helliarch's Stunclaw composite plus Splinter pods and Phantasm Grenade Launcher. Required Hellglaive and Splinter pistol sibling links are expected to follow the selected Stunclaw parent. These assertions are not yet executed.
+
