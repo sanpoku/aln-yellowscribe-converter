@@ -203,6 +203,82 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
 }
 
 
+/**
+ * Resolve options attached directly to a unit entry, separately from model
+ * selections. A unit's Models group is deliberately excluded: those model
+ * entries are handled by resolveModelEntries and must not be serialized twice.
+ */
+function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entryIndex = null) {
+  if (unitEntry?.type !== "unit") return null;
+  const rootPath = parentPath(unitPath);
+  const directOptions = [
+    ...(unitEntry.selectionEntries || [])
+      .filter(option => option.type !== "model")
+      .map(option => ({
+        name:option.name,
+        entryId:linkedChildEntryPath(rootPath,option),
+        from:"entry",
+        number:option.defaultAmount ?? 1,
+        type:option.type || "upgrade",
+        profiles:option.profiles || [],
+        constraints:option.constraints || []
+      })),
+    ...(unitEntry.entryLinks || []).flatMap(link => {
+      const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+      if (target?.type === "model" || link.type === "selectionEntryGroup") return [];
+      return [{
+        name:link.name || target?.name || "",
+        entryId:linkedChildEntryPath(rootPath,{id:link.targetId,link}),
+        from:"entry",
+        number:link.defaultAmount ?? 1,
+        type:target?.type || "upgrade",
+        profiles:target?.profiles || link.profiles || [],
+        constraints:target?.constraints || []
+      }];
+    })
+  ];
+
+  function resolveUnitGroups(groups,parent,ancestors = []) {
+    const resolved = [];
+    for (const group of groups || []) {
+      const groupOptions = resolveGroupOptions(parent,group,catalogues,ancestors,entryIndex);
+      // The Models group owns the child models. Its options and descendants
+      // belong to those model selections, not to the unit-level upgrade list.
+      if (groupOptions.some(option => option.type === "model")) continue;
+      const groupPath = linkedGroupPath(parent,group);
+      const groupNamePath = [...ancestors,group.name || ""].filter(Boolean);
+      const selectionGroups = resolveUnitGroups(
+        group.selectionEntryGroups || [],
+        groupPath,
+        groupNamePath
+      );
+      if (!groupOptions.length && !selectionGroups.length) continue;
+      resolved.push({
+        ...group,
+        entryGroupId:groupPath,
+        options:groupOptions,
+        selectionGroups
+      });
+    }
+    return resolved;
+  }
+
+  return {
+    name:unitEntry.name || "Unit selections",
+    entryId:rootPath,
+    from:"entry",
+    profiles:[],
+    categoryLinks:[],
+    constraints:unitEntry.constraints || [],
+    directOptions,
+    selectionGroups:resolveUnitGroups(
+      unitEntry.selectionEntryGroups || [],
+      rootPath,
+      []
+    )
+  };
+}
+
 function normalizeCatalogueName(value) {
   return String(value || "")
     .replace(/[œŒ]/g, "oe")
