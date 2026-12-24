@@ -599,7 +599,29 @@ const DEFAULT_FACTION_ALIASES = {
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   },
-    "chaos chaos space marines": {
+      "chaos emperor's children": {
+    unitAliases: {
+      "Infracteurs": "Infractors",
+      "Seigneur Exultant": "Lord Exultant",
+      "Tourmenteurs": "Tormentors",
+      "Rhino du Chaos": "Chaos Rhino",
+      "Marines du Vacarme": "Noise Marines",
+      "Terminators du Chaos": "Chaos Terminator Squad",
+      "Seigneur Kakophoniste": "Lord Kakophonist",
+      "Ferrocerberus": "Maulerfiend"
+    },
+    modelAliases: {
+      "Obsessif": "Obsessionist",
+      "Infracteurs": "Infractor",
+      "Tourmenteurs": "Tormentor",
+      "Discordant": "Disharmonist",
+      "Marines du Vacarme": "Noise Marine",
+      "Champion Terminator": "Terminator Champion",
+      "Terminators du Chaos": "Chaos Terminator",
+      "Ferrocerberus": "Maulerfiend"
+    }
+  },
+"chaos chaos space marines": {
     unitAliases: {
       "Abaddon le Fléau": "Abaddon the Despoiler",
       "Haarken Worldclaimer": "Haarken Worldclaimer",

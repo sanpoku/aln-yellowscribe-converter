@@ -1,0 +1,111 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const EC = path.join(FIXTURES, "emperors-children-11e");
+const CSM = path.join(FIXTURES, "chaos-space-marines-11e");
+const DAEMONS = path.join(FIXTURES, "chaos-daemons-11e");
+
+function readFixture(folder, name) {
+  return fs.readFileSync(path.join(folder, name), "utf8");
+}
+
+function makePack() {
+  const pack = parseCataloguePack({
+    rootXml: readFixture(EC, "Chaos - Emperor's Children.cat"),
+    libraryXmls: [
+      readFixture(EC, "Chaos - Emperor's Children Library.cat"),
+      readFixture(CSM, "Chaos - Chaos Space Marines Library.cat")
+    ],
+    supplementalCatalogueXmls: [
+      readFixture(CSM, "Chaos - Chaos Space Marines.cat")
+    ],
+    gameSystemXml: readFixture(DAEMONS, "Warhammer 40,000.gst")
+  });
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  return pack;
+}
+
+function readRoster() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-emperors-children-980pt.html")
+  );
+}
+
+function summarize(report) {
+  return {
+    unit: report.unit,
+    catalogueUnitName: report.catalogueUnitName,
+    matched: report.matched,
+    ready: report.ready,
+    models: (report.models || []).map(model => ({
+      name: model.name,
+      count: model.count,
+      equipment: (model.equipment || []).map(item => [item.name, item.count])
+    })),
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      details: issue.details || []
+    }))
+  };
+}
+
+test("Hardal Emperor's Children roster preserves nine cards, 30 models and exact 980-point footer", () => {
+  const parsed = readRoster();
+  assert.equal(parsed.points, 980);
+  assert.equal(parsed.units.length, 9);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 30);
+  assert.ok(parsed.units.every(unit =>
+    unit.factionKeywords.includes("Emperor's Children")
+  ));
+
+  const count = name => parsed.units.filter(unit => unit.name === name).length;
+  assert.equal(count("Infracteurs"), 1);
+  assert.equal(count("Seigneur Exultant"), 1);
+  assert.equal(count("Tourmenteurs"), 2);
+  assert.equal(count("Rhino du Chaos"), 1);
+  assert.equal(count("Marines du Vacarme"), 1);
+  assert.equal(count("Terminators du Chaos"), 1);
+  assert.equal(count("Seigneur Kakophoniste"), 1);
+  assert.equal(count("Ferrocerberus"), 1);
+
+  const infiltrators = parsed.units.find(unit => unit.name === "Infracteurs");
+  assert.equal(infiltrators.models, 5);
+  assert.ok(infiltrators.modelCompositionKnown);
+  assert.ok(infiltrators.modelBreakdown.some(model =>
+    model.name === "Obsessif" && model.count === 1
+  ));
+
+  const noise = parsed.units.find(unit => unit.name === "Marines du Vacarme");
+  assert.equal(noise.models, 6);
+  assert.ok(noise.modelCompositionKnown);
+  assert.ok(noise.modelBreakdown.some(model =>
+    model.name === "Discordant" && model.count === 1
+  ));
+
+  const terminators = parsed.units.find(unit => unit.name === "Terminators du Chaos");
+  assert.equal(terminators.models, 5);
+  assert.ok(terminators.modelCompositionKnown);
+  assert.ok(terminators.modelBreakdown.some(model =>
+    model.name === "Champion Terminator" && model.count === 1
+  ));
+});
+
+test("Hardal Emperor's Children roster resolves against the pinned Emperor's Children catalogue", () => {
+  const parsed = readRoster();
+  const pack = makePack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(pack.rootCatalogue.name, "Chaos - Emperor's Children");
+  assert.equal(resolution.reports.length, 9);
+  console.log("EC_RESOLUTION=" + JSON.stringify(
+    resolution.reports.map(summarize),
+    null,
+    2
+  ));
+});
