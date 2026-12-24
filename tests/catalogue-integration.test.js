@@ -126,7 +126,8 @@ function makeAlnHtml() {
 test("complete ALN-to-catalogue pipeline resolves a real-shaped squad and generates a readable ROSZ archive", async () => {
   const pack = makePack();
   const data = extractAlnListJson(makeAlnHtml());
-  assert.equal(data.faction, "Test Faction");
+  assert.equal(data.faction, "Non spécifiée");
+  assert.deepEqual(data.units[0].factionKeywords, ["Test Faction"]);
   assert.equal(data.points, 120);
   assert.equal(data.units.length, 1);
   assert.deepEqual(data.units[0].modelBreakdown.map(row => [row.name, row.count]), [
@@ -365,7 +366,8 @@ test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Dro
   const pack = makeBloatDronePack();
   const data = extractAlnListJson(makeBloatDroneAlnHtml());
 
-  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.faction,"Non spécifiée");
+  assert.deepEqual(data.units[0].factionKeywords,["Death Guard"]);
   assert.equal(data.points,125);
   assert.equal(data.units.length,1);
   assert.equal(data.units[0].name,"Drone fétide avec Lance-peste lourd");
@@ -716,7 +718,8 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
   const pack = makePlagueburstCrawlerPack();
   const data = extractAlnListJson(makePlagueburstCrawlerAlnHtml());
 
-  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.faction,"Non spécifiée");
+  assert.deepEqual(data.units[0].factionKeywords,["Death Guard"]);
   assert.equal(data.points,185);
   assert.equal(data.units.length,1);
   assert.equal(data.units[0].name,"Chenillé Crachepeste");
@@ -969,7 +972,8 @@ test("complete ALN-to-catalogue pipeline resolves a ten-model Poxwalker squad an
   const pack = makePoxwalkerPack();
   const data = extractAlnListJson(makePoxwalkerAlnHtml());
 
-  assert.equal(data.faction,"Death Guard");
+  assert.equal(data.faction,"Non spécifiée");
+  assert.deepEqual(data.units[0].factionKeywords,["Death Guard"]);
   assert.equal(data.points,65);
   assert.equal(data.units.length,1);
   assert.equal(data.units[0].name,"Véroleux");
