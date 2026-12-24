@@ -524,3 +524,11 @@ A final enhancement-scope check found that a unique catalogue option on a model 
 The pipeline now treats a model-level enhancement as ambiguous when its resolved model record represents more than one physical model. It is preserved as an ALN note rather than being serialized against the aggregate. Unit-level enhancement groups remain eligible because their separate unit selection is a single parent record. The existing enhancement pipeline test now covers the aggregated two-model case and expects the enhancement to remain a note.
 
 This is source and assertion work only; no automated test was executed.
+
+## Explicit enhancements replace automatically inserted default options in the same group
+
+The shared enhancement regression now includes a linked `Enhancements` group whose catalogue default is `None` and whose selection limit is one. The loadout resolver inserts `None` while processing defaults, before the pipeline maps ALN enhancement labels. Without retaining default provenance, the later enhancement step would add the real enhancement beside `None` and falsely fail the group's max-one rule.
+
+Model records now retain the IDs of options inserted automatically as catalogue defaults. When a uniquely mapped ALN enhancement targets that same group, the pipeline removes only those automatic default children and their counts before adding the enhancement, then reruns the group validator. Explicitly selected ALN equipment is not marked as an automatic default and is never silently removed. The existing enhancement regression now exercises this replacement path by requiring the default `None` before the enhancement is processed.
+
+The change affects source and regression assertions only; no automated tests have been executed.
