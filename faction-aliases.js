@@ -253,6 +253,9 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Incubes": {
+        modelAliases: {
+          "Incubes": "Incubi"
+        },
         unitEquipmentAssignments: {
           "Klaive": "Incubi"
         },
