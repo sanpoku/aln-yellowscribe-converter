@@ -340,6 +340,107 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     { A: "D3+3", S: "12", AP: "-4", D: "D6+1" }
   );
 
+  const kopterUnits = parsed.units.filter(unit => unit.name === "Kopters d'la Mort");
+  assert.equal(kopterUnits.length, 2);
+  const kopter = kopterUnits[0];
+  const kalibr = kopter.weapons.find(weapon => weapon.name === "Kalibr'");
+  const kopterRokkits = kopter.weapons.find(weapon => weapon.name === "Rokettes de kopter");
+  const kopterMega = kopter.weapons.find(weapon => weapon.name === "Méga-klateur kustom");
+  const spinningBlades = kopter.weapons.find(weapon => weapon.name === "Lames kitourn'");
+  assert.ok(kalibr && kopterRokkits && kopterMega && spinningBlades);
+  const sluggaProfile = profileByName(
+    selectionEntryById("752e-cd9b-4721-f0b0"),
+    "Slugga",
+    "Ranged Weapons"
+  );
+  assert.deepEqual(
+    { A: kalibr.A, BS: kalibr.BSWS, S: kalibr.S, AP: kalibr.AP, D: kalibr.D },
+    { A: sluggaProfile.A, BS: sluggaProfile.BS, S: sluggaProfile.S, AP: sluggaProfile.AP, D: sluggaProfile.D }
+  );
+  const kopterBundleMega = selectionEntryById("7eea-591c-e7b5-d63e");
+  const kopterBundleRokkit = selectionEntryById("b717-9405-8461-ff03");
+  assert.match(kopterBundleMega, /targetId="752e-cd9b-4721-f0b0"/);
+  assert.match(kopterBundleRokkit, /targetId="752e-cd9b-4721-f0b0"/);
+  const catalogueKopterRokkit = profileByName(
+    selectionEntryById("80bc-5c89-4125-2253"),
+    "➤ Rokkit launcha - Busta",
+    "Ranged Weapons"
+  );
+  assert.equal(kopterRokkits.A, "D3");
+  assert.equal(catalogueKopterRokkit.A, "2");
+  assert.equal(kopterRokkits.S, "9");
+  assert.equal(catalogueKopterRokkit.S, "10");
+  const catalogueKopterMega = profileByName(
+    selectionEntryById("7242-bca9-a3c7-ba6a"),
+    "Kustom Mega-blasta",
+    "Ranged Weapons"
+  );
+  assert.equal(kopterMega.D, "D6");
+  assert.equal(catalogueKopterMega.D, "3");
+  const catalogueSpinningBlades = profileByName(
+    selectionEntryById("2575-9440-a8cf-1c50"),
+    "Spinnin' Blades",
+    "Melee Weapons"
+  );
+  assert.deepEqual(
+    { A: spinningBlades.A, WS: spinningBlades.BSWS, S: spinningBlades.S, AP: spinningBlades.AP, D: spinningBlades.D },
+    { A: "6", WS: "3+", S: "5", AP: "0", D: "1" }
+  );
+  assert.deepEqual(
+    { A: catalogueSpinningBlades.A, WS: catalogueSpinningBlades.WS, S: catalogueSpinningBlades.S, AP: catalogueSpinningBlades.AP, D: catalogueSpinningBlades.D },
+    { A: "4", WS: "3+", S: "5", AP: "-1", D: "1" }
+  );
+
+  const deffDread = parsed.units.find(unit => unit.name === "Dred eud' la Mort");
+  assert.ok(deffDread);
+  assert.equal(deffDread.stats.T, "9");
+  assert.equal(deffDread.stats.W, "8");
+  const catalogueDeffDread = selectionEntryById("1594-b986-e77e-d89d");
+  const catalogueDeffDreadProfile = profileByName(catalogueDeffDread, "Deff Dread");
+  assert.equal(catalogueDeffDreadProfile.T, "9");
+  assert.equal(catalogueDeffDreadProfile.W, "8");
+  const dreadBigShoota = deffDread.weapons.find(weapon => weapon.name === "Gros fling'");
+  assert.ok(dreadBigShoota);
+  const catalogueBigShoota = profileByName(
+    selectionEntryById("c52f-6f89-0a9c-ba93"),
+    "Big shoota",
+    "Ranged Weapons"
+  );
+  assert.deepEqual(
+    { A: dreadBigShoota.A, BS: dreadBigShoota.BSWS, S: dreadBigShoota.S, AP: dreadBigShoota.AP, D: dreadBigShoota.D },
+    { A: catalogueBigShoota.A, BS: catalogueBigShoota.BS, S: catalogueBigShoota.S, AP: catalogueBigShoota.AP, D: catalogueBigShoota.D }
+  );
+  const dreadRokkits = deffDread.weapons.find(weapon => weapon.name === "Lance-rokettes");
+  assert.ok(dreadRokkits);
+  const catalogueDreadRokkit = profileByName(
+    selectionEntryById("1b1e-49f1-439e-4023"),
+    "➤ Rokkit launcha - Busta",
+    "Ranged Weapons"
+  );
+  assert.equal(dreadRokkits.A, "D3");
+  assert.equal(catalogueDreadRokkit.A, "2");
+  assert.equal(dreadRokkits.S, "9");
+  assert.equal(catalogueDreadRokkit.S, "10");
+  const dreadMega = deffDread.weapons.find(weapon => weapon.name === "Méga-klateur kustom");
+  assert.ok(dreadMega);
+  const catalogueDreadMega = profileByName(
+    selectionEntryById("8d77-426d-1953-21ef"),
+    "Kustom Mega-blasta",
+    "Ranged Weapons"
+  );
+  assert.equal(dreadMega.D, "D6");
+  assert.equal(catalogueDreadMega.D, "3");
+  const dreadPincer = deffDread.weapons.find(weapon => weapon.name === "Pince de dread");
+  const dreadFeet = deffDread.weapons.find(weapon => weapon.name === "Pieds kikraz’");
+  assert.ok(dreadPincer && dreadFeet);
+  assert.equal(dreadPincer.A, "4");
+  assert.equal(profileByName(selectionEntryById("7cfa-bba3-f906-b473"), "Dread Klaws", "Melee Weapons").A, "5");
+  assert.equal(profileByName(selectionEntryById("af8e-8f8c-d088-e4a6"), "Extra Klaw", "Melee Weapons").A, "1");
+  assert.deepEqual(
+    { A: dreadFeet.A, WS: dreadFeet.BSWS, S: dreadFeet.S, AP: dreadFeet.AP, D: dreadFeet.D },
+    { A: "4", WS: "3+", S: "5", AP: "0", D: "1" }
+  );
+
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   for (const name of [
     "Mozrog Skragbad",
@@ -348,7 +449,9 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     "Boyz",
     "Gretchins avec Fouettard",
     "Boyz sur Squigliers",
-    "Boit'kitu"
+    "Boit'kitu",
+    "Kopters d'la Mort",
+    "Dred eud' la Mort"
   ]) {
     const report = resolution.reports.find(item => item.unit === name);
     assert.ok(report, "Missing resolver report for " + name);
