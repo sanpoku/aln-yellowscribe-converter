@@ -664,3 +664,5 @@ The ten-model Wracks regression has therefore been corrected: it still asserts t
 
 A small additional assertion covers a unit-scoped maximum attached directly to the model entry rather than to an equipment option. A one-model selection violates a model-entry unit maximum of zero and must remain unready. The unit-entry selection path also now preserves parent, target and link constraint provenance so the same validator can inspect direct unit upgrades.
 
+The existing unit-level upgrade pipeline fixture now also exercises an actual unit catalogue entry carrying a `scope="unit"` maximum. With one unit selected against a maximum of zero, the separate unit-selection loadout must be marked unready and return a unit-level constraint issue. This confirms that the new shared unit-scope validator is reached through the independent unit-upgrade selection path, not only model wargear.
+
