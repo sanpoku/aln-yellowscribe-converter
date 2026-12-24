@@ -82,7 +82,7 @@ test("public Adeptus Mechanicus V11 roster is inspected against its pinned catal
   assert.ok(
     blockedReports[0].issues.some(issue =>
       issue.code === "catalogue_constraints_or_warnings" &&
-      (issue.details || []).some(detail => /Wargear 2.*max 1/i.test(detail))
+      (issue.details || []).some(detail => /max 1.*Wargear 2/i.test(detail))
     ),
     "The source's conflicting Wargear 2 selections must remain blocked."
   );
