@@ -53,10 +53,10 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    12,
+    13,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 13);
 
   const blockedBiologus = resolution.reports.filter(report =>
     report.unit === "Biologus Putréfacteur"
@@ -82,12 +82,6 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.equal(blightspawn.ready,false);
   assert.ok(unmatchedEquipmentNames(blightspawn).includes("Arme de corps à corps"));
 
-  const chaosSpawn = resolution.reports.find(report =>
-    report.catalogueUnitName === "Chaos Spawn"
-  );
-  assert.equal(chaosSpawn.ready,false);
-  assert.ok(unmatchedEquipmentNames(chaosSpawn).includes("Hideuses Mutations"));
-
   const rhinos = resolution.reports.filter(report => report.catalogueUnitName === "Chaos Rhino");
   assert.equal(rhinos.length, 2);
   assert.ok(rhinos.every(report => report.ready));
@@ -106,7 +100,7 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
     model.equipment.some(item => item.name === "Icon of Despair (Aura)")
   )));
 
-  for (const name of ["Poxwalkers", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
+  for (const name of ["Poxwalkers", "Chaos Spawn", "Plagueburst Crawler", "Foetid Bloat-Drone with Heavy Blight Launcher"]) {
     const report = resolution.reports.find(item => item.catalogueUnitName === name);
     assert.ok(report, name + " should be present in the report");
     assert.equal(report.ready, true, name + " should resolve");
