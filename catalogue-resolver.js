@@ -662,10 +662,13 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
     const sourceProfiles = profileNames.map(name =>
       equipmentProfilesByName[normalizeCatalogueName(name)]
     );
-    // Only install an explicit item-to-profile alias when every configured
-    // ALN weapon row is present and individually unambiguous. Missing or
-    // duplicate profile rows are retained as an explicit fail-closed marker.
     const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
+    // If ALN supplied no weapon rows at all for this equipment, there is no
+    // profile evidence to compare. Keep the explicit name alias usable rather
+    // than manufacturing a profile-mismatch marker from absent source data.
+    // Once any configured profile row is present, however, require every
+    // configured row to be present and unambiguous or fail closed.
+    if (sourceProfiles.every(profile => profile === undefined)) continue;
     if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
       equipmentProfilesByName[equipmentKey] = sourceProfiles;
     } else {
