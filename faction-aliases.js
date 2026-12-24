@@ -543,6 +543,85 @@ const DEFAULT_FACTION_ALIASES = {
         }
       }
     }
+  },
+  "xenos t au empire": {
+    unitAliases: {
+      "Équipe d'attaque": "Strike Team",
+      "Équipe de Brècheurs": "Breacher Team",
+      "Équipe de Cibleurs": "Pathfinder Team",
+      "Exo-armures Crisis Sunforge": "Crisis Sunforge Battlesuits",
+      "Exo-armures Crisis Fireknife": "Crisis Fireknife Battlesuits",
+      "Exo-armures Broadside": "Broadside Battlesuits"
+    },
+    modelAliases: {
+      "Shas'ui Guerrier de Feu": "Fire Warrior Shas'ui",
+      "Équipe d'attaque": "Fire Warrior",
+      "Shas'ui guerrier de feu Brècheur": "Breacher Fire Warrior Shas'ui",
+      "Équipe de Brècheurs": "Breacher Fire Warrior",
+      "Shas'ui Cibleur": "Pathfinder Shas'ui",
+      "Équipe de Cibleurs": "Pathfinder",
+      "Shas'vre Stealth": "Stealth Shas'vre",
+      "Exo-armures Stealth": "Stealth Shas'ui",
+      "Ka'Bri'Dan Vespide": "Vespid Strain Leader",
+      "Frelons Vespides": "Vespid Stingwing",
+      "1ère Shas’ui Broadside": "Broadside Shas'ui",
+      "2ème Shas’ui Broadside": "Broadside Shas'ui",
+      "Shas’vre Broadside": "Broadside Shas'vre"
+    },
+    equipmentAliases: {
+      "Coque blindée": "Armoured hull",
+      "Arme de corps à corps": "Close combat weapon",
+      "Carabine à impulsions jumelée": "Twin pulse carbine",
+      "Carabine à impulsion": "Pulse carbine",
+      "Fusil à impulsion": "Pulse rifle",
+      "Pistolet à impulsions": "Pulse pistol",
+      "Éclateur à impulsion": "Pulse blaster",
+      "Fusil-rail": "Rail rifle",
+      "Missile Seeker": "Seeker missile",
+      "Fusil à plasma froid": "Plasma rifle",
+      "Fusil à plasma froid additionnel": "Plasma rifle",
+      "Fusil à plasma froid à haute intensité": "High-intensity plasma rifle",
+      "Lame de l'Aube": "Dawn Blade",
+      "Drone Armé": "Gun Drone",
+      "Drone Bouclier": "Shield Drone",
+      "Drone de Marquage": "Marker Drone",
+      "Drone Gardien": "Guardian Drone",
+      "Drone Lance-Missiles": "Missile Drone",
+      "Drone Impulseur": "Pulse Accelerator Drone",
+      "Drone Inhibiteur": "Grav-inhibitor Drone",
+      "Canon à induction": "Burst cannon",
+      "Canon à induction Acceleré": "Accelerator burst cannon",
+      "Éclateur à fusion": "Fusion blaster",
+      "Éclateur à fusion jumelé": "Twin fusion blaster",
+      "Poings d'exo-armure": "Battlesuit fists",
+      "Poings d’exo-armure": "Battlesuit fists",
+      "Système d’Appui d’Exo-armure": "Battlesuit Support System",
+      "Système d’Appui d’Arme": "Weapon Support System",
+      "Système de missiles de tourelle d’appui": "DS8 Support Turret",
+      "Éclateur à neutrons": "Neutron blaster",
+      "Griffe de Frelon": "Stingwing claws",
+      "Fusil-rail lourd": "Heavy rail rifle"
+    },
+    equipmentProfileAliases: {
+      "Lame de l'Aube": [
+        "➤ Dawn Blade - Strike",
+        "➤ Dawn Blade - Sweep"
+      ]
+    },
+    units: {
+      "Exo-armures Crisis Sunforge": {
+        modelAliases: {
+          "Crisis Shas'vre": "Crisis Sunforge Shas'vre",
+          "Exo-armures Crisis Sunforge": "Crisis Sunforge Shas'ui"
+        }
+      },
+      "Exo-armures Crisis Fireknife": {
+        modelAliases: {
+          "Crisis Shas'vre": "Crisis Fireknife Shas'vre",
+          "Exo-armures Crisis Fireknife": "Crisis Fireknife Shas'ui"
+        }
+      }
+    }
   }
 };
 
