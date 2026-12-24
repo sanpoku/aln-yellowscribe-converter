@@ -624,6 +624,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Champion Rapace": "Raptor Champion",
       "Escouade Terminator du Chaos": "Chaos Terminator",
       "Possédés": "Possessed"
+    equipmentAliases: {
+      "Pistolet bolter": "Bolt Pistol",
+      "Pistolet à plasma": "Plasma pistol"
     },
     units: {
       "Bande de Cultistes": {

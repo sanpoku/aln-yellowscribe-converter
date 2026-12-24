@@ -160,12 +160,15 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   );
 
   const readyReports = result.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 4);
+  assert.equal(readyReports.length, 6);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Bande de Cultistes", "Bande de Cultistes", "Dogue Brigand", "Possédés"].sort()
+    [
+      "Bande de Cultistes", "Bande de Cultistes", "Dogue Brigand", "Possédés",
+      "Seigneur de la Discorde sur Métarôdeur", "Seigneur du Chaos"
+    ].sort()
   );
-  assert.equal(result.reports.filter(report => !report.ready).length, 11);
+  assert.equal(result.reports.filter(report => !report.ready).length, 9);
   assert.equal(result.ready, false);
   assert.deepEqual(result.forces, []);
 
@@ -184,6 +187,15 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
       item.name === "Brutal assault weapon" && item.count === 9
     ));
   }
+
+  assert.equal(
+    result.reports.find(report => report.unit === "Seigneur de la Discorde sur Métarôdeur").ready,
+    true
+  );
+  assert.equal(
+    result.reports.find(report => report.unit === "Seigneur du Chaos").ready,
+    true
+  );
 
   const brigand = result.reports.find(report => report.unit === "Dogue Brigand");
   assert.equal(brigand.factionId, "chaos-knights");
