@@ -47,12 +47,30 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   const spiritseers = result.reports.filter(report => report.unit === "Spirite");
   assert.equal(spiritseers.length, 2);
   assert.ok(spiritseers.every(report =>
-    report.issues.some(issue => issue.code === "unmatched_enhancement") &&
     report.issues.some(issue =>
       issue.code === "unmatched_equipment" &&
       issue.details.some(detail => detail.modelName === "Spiritseer" && detail.name === "Pistolet shuriken")
     )
-  ), "The Spiritseer shuriken pistol profile conflict and unmatched enhancement must remain blocked.");
+  ), "The Spiritseer shuriken pistol profile conflict must remain blocked.");
+
+  const spiritseerWithStave = parsed.units.find(unit =>
+    unit.enhancements.includes("[Conclave Spectral] Sceptre de Kurnos")
+  );
+  const spiritseerWithRune = parsed.units.find(unit =>
+    unit.enhancements.includes("[Conclave Spectral] Rune de Brumes")
+  );
+  assert.ok(spiritseerWithStave && spiritseerWithRune);
+  const staveReport = result.reports[parsed.units.indexOf(spiritseerWithStave)];
+  const runeReport = result.reports[parsed.units.indexOf(spiritseerWithRune)];
+  assert.ok(staveReport && runeReport);
+  assert.ok(
+    !staveReport.issues.some(issue => issue.code === "unmatched_enhancement"),
+    "Sceptre de Kurnos must resolve through the Spiritseer-only Stave of Kurnous selection."
+  );
+  assert.ok(
+    runeReport.issues.some(issue => issue.code === "unmatched_enhancement"),
+    "Rune de Brumes must remain unresolved because its nearest catalogue candidate is Shadowseer-only and from another detachment."
+  );
 
   const spiritseerSource = parsed.units.find(unit => unit.name === "Spirite");
   const sourceShurikenPistol = spiritseerSource.weapons.find(weapon =>
