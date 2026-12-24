@@ -229,11 +229,17 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         );
         if (match.matches.length === 1 && !match.unmatched.length && !match.ambiguous.length) {
           matchedModels.push({ ...target, option:match.matches[0].option });
-        } else if (match.ambiguous.length) {
+        } else if (
+          match.ambiguous.length ||
+          (target.scope === "model" && Number(target.record.number) > 1)
+        ) {
+          const label = target.scope === "unit"
+            ? "Unit selection: " + target.record.model.name
+            : target.record.model.name;
           ambiguousModels.push(
-            target.scope === "unit"
-              ? "Unit selection: " + target.record.model.name
-              : target.record.model.name
+            target.scope === "model" && Number(target.record.number) > 1
+              ? label + " (x" + target.record.number + ", physical owner not identified)"
+              : label
           );
         }
       }
