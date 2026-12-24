@@ -95,17 +95,112 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
   return options;
 }
 
-function resolveNestedSelectionGroups(parent, groups, catalogues = [], parentGroupNames = [], entryIndex = null) {
-  return (groups || []).map(group => {
-    const groupPath = linkedGroupPath(parent, group);
-    const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
-    return {
-      ...group,
-      entryGroupId: groupPath,
-      options: resolveGroupOptions(parent, group, catalogues, parentGroupNames, entryIndex),
-      selectionGroups: resolveNestedSelectionGroups(groupPath, group.selectionEntryGroups || [], catalogues, groupNames, entryIndex)
+function resolveLinkedSelectionGroups(
+  parent,
+  links,
+  catalogues = [],
+  parentGroupNames = [],
+  entryIndex = null,
+  ancestorGroupIds = new Set(),
+  excludeModelGroups = false
+) {
+  const resolved = [];
+  for (const link of links || []) {
+    if (link.type !== "selectionEntryGroup" || !link.id || !link.targetId) continue;
+    const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+    if (!target?.id || ancestorGroupIds.has(target.id)) continue;
+
+    const linkedParent = parentPath(parent) + "::" + link.id;
+    const group = {
+      ...target,
+      name:link.name || target.name || "",
+      constraints:[...(target.constraints || []),...(link.constraints || [])],
+      defaultSelectionEntryId:link.defaultSelectionEntryId || target.defaultSelectionEntryId
     };
-  });
+    const groupPath = linkedGroupPath(linkedParent,group);
+    const options = resolveGroupOptions(linkedParent,group,catalogues,parentGroupNames,entryIndex);
+    // A unit's Models group belongs to resolveModelEntries, not the
+    // independent unit-level upgrade selection. Never serialize it twice.
+    if (excludeModelGroups && options.some(option => option.type === "model")) continue;
+
+    const nextAncestors = new Set(ancestorGroupIds);
+    nextAncestors.add(target.id);
+    const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
+    resolved.push({
+      ...group,
+      entryGroupId:groupPath,
+      options,
+      selectionGroups:[
+        ...resolveNestedSelectionGroups(
+          groupPath,
+          target.selectionEntryGroups || [],
+          catalogues,
+          groupNames,
+          entryIndex,
+          nextAncestors,
+          excludeModelGroups
+        ),
+        ...resolveLinkedSelectionGroups(
+          groupPath,
+          target.entryLinks || [],
+          catalogues,
+          groupNames,
+          entryIndex,
+          nextAncestors,
+          excludeModelGroups
+        )
+      ]
+    });
+  }
+  return resolved;
+}
+
+function resolveNestedSelectionGroups(
+  parent,
+  groups,
+  catalogues = [],
+  parentGroupNames = [],
+  entryIndex = null,
+  ancestorGroupIds = new Set(),
+  excludeModelGroups = false
+) {
+  const resolved = [];
+  for (const group of groups || []) {
+    if (!group?.id || ancestorGroupIds.has(group.id)) continue;
+    const groupPath = linkedGroupPath(parent,group);
+    const groupNames = [...parentGroupNames,group.name || ""].filter(Boolean);
+    const options = resolveGroupOptions(parent,group,catalogues,parentGroupNames,entryIndex);
+    if (excludeModelGroups && options.some(option => option.type === "model")) continue;
+
+    const nextAncestors = new Set(ancestorGroupIds);
+    nextAncestors.add(group.id);
+    resolved.push({
+      ...group,
+      entryGroupId:groupPath,
+      options,
+      selectionGroups:[
+        ...resolveNestedSelectionGroups(
+          groupPath,
+          group.selectionEntryGroups || [],
+          catalogues,
+          groupNames,
+          entryIndex,
+          nextAncestors,
+          excludeModelGroups
+        ),
+        ...resolveLinkedSelectionGroups(
+          groupPath,
+          group.entryLinks || [],
+          catalogues,
+          groupNames,
+          entryIndex,
+          nextAncestors,
+          excludeModelGroups
+        )
+      ]
+    });
+  }
+  return resolved;
 }
 
 function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = null) {
@@ -117,7 +212,24 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
     constraints:entry.constraints || [],
-    selectionGroups: resolveNestedSelectionGroups(path, entry.selectionEntryGroups || [], catalogues, [], entryIndex),
+    selectionGroups: [
+      ...resolveNestedSelectionGroups(
+        path,
+        entry.selectionEntryGroups || [],
+        catalogues,
+        [],
+        entryIndex,
+        new Set(entry.id ? [entry.id] : [])
+      ),
+      ...resolveLinkedSelectionGroups(
+        path,
+        entry.entryLinks || [],
+        catalogues,
+        [],
+        entryIndex,
+        new Set(entry.id ? [entry.id] : [])
+      )
+    ],
     directOptions: [
       ...(entry.selectionEntries || []).map(option => ({
         name: option.name,
@@ -128,18 +240,20 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
         profiles: option.profiles || [],
         constraints:option.constraints || []
       })),
-      ...(entry.entryLinks || []).map(link => {
-        const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
-        return {
-        name: link.name,
-        entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
-        from: "entry",
-        number: link.defaultAmount ?? 1,
-        type: target?.type || "upgrade",
-        profiles: target?.profiles || link.profiles || [],
-        constraints:target?.constraints || []
-      };
-      })
+      ...(entry.entryLinks || [])
+        .filter(link => link.type !== "selectionEntryGroup")
+        .map(link => {
+          const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+          return {
+            name: link.name,
+            entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
+            from: "entry",
+            number: link.defaultAmount ?? 1,
+            type: target?.type || "upgrade",
+            profiles: target?.profiles || link.profiles || [],
+            constraints:target?.constraints || []
+          };
+        })
     ]
   });
 
@@ -247,11 +361,22 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
       if (groupOptions.some(option => option.type === "model")) continue;
       const groupPath = linkedGroupPath(parent,group);
       const groupNamePath = [...ancestors,group.name || ""].filter(Boolean);
-      const selectionGroups = resolveUnitGroups(
-        group.selectionEntryGroups || [],
-        groupPath,
-        groupNamePath
-      );
+      const selectionGroups = [
+        ...resolveUnitGroups(
+          group.selectionEntryGroups || [],
+          groupPath,
+          groupNamePath
+        ),
+        ...resolveLinkedSelectionGroups(
+          groupPath,
+          group.entryLinks || [],
+          catalogues,
+          groupNamePath,
+          entryIndex,
+          new Set(),
+          true
+        )
+      ];
       if (!groupOptions.length && !selectionGroups.length) continue;
       resolved.push({
         ...group,
@@ -271,11 +396,22 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
     categoryLinks:[],
     constraints:unitEntry.constraints || [],
     directOptions,
-    selectionGroups:resolveUnitGroups(
-      unitEntry.selectionEntryGroups || [],
-      rootPath,
-      []
-    )
+    selectionGroups:[
+      ...resolveUnitGroups(
+        unitEntry.selectionEntryGroups || [],
+        rootPath,
+        []
+      ),
+      ...resolveLinkedSelectionGroups(
+        rootPath,
+        unitEntry.entryLinks || [],
+        catalogues,
+        [],
+        entryIndex,
+        new Set(unitEntry.id ? [unitEntry.id] : []),
+        true
+      )
+    ]
   };
 }
 
