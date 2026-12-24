@@ -85,7 +85,7 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 | Gros Mek avec Kanon Shokk | 1 | The ALN Kanon Shokk weapon profile differs from the pinned Shokk Attack Gun profile (notably its attacks and Strength), so the equipment name cannot override the profile contradiction. |
 | Boyz | 3 | The special Boss Nob row does not match the pinned Nob profile. Without that model, the resolver cannot satisfy the catalogue's ten-model minimum; the older Rokkit Launcha / Choppa profiles also do not match the current options. |
 | Kamion | 3 | The source `Gros fling'` profile is A3 / BS5+ / S5 / AP0 / D1, while the catalogue `Dual Big Shoota` profile is A6 / BS5+ / S5 / AP0 / D1 (two guns aggregated by the catalogue choice). The source `Roues kloutées` is A3 / WS4+ / S6 / AP0 / D1, while `Spiked Ram` is A3 / WS3+ / S6 / AP0 / D1. The source rows therefore do not prove either catalogue selection; all three Kamion entries remain blocked. |
-| Gretchins avec Fouettard | 2 | The ALN Gretchin profile states SV 7+ and OC 2, whereas the pinned Gretchin model has SV 6+ and OC 1. The source also contains a separate Fouettard profile, but the selected Gretchin model group has no separate Runtherd model entry to receive it. |
+| Gretchins avec Fouettard | 2 | The ALN Gretchin profile is SV 7+ / OC 2, versus the catalogue Gretchin model at SV 6+ / OC 1. The ALN Fouettard profile matches the Gretchin unit's separate Runtherd Unit profile (including W2), but the selectable Models group contains only Gretchin. The catalogue's standalone Runtherd model is a separate W3 / 32mm entry and is not linked into this unit's composition. |
 | Boyz sur Squigliers | 3 | The ALN unit/model profiles conflict with the pinned Squighog Boy and Nob on Smasha Squig profiles; several weapon labels and the Squig-bomb allocation also remain unresolved. |
 | Boit'kitu | 1 | The source Toughness value conflicts with the pinned Killa Kan model profile. Weapon name candidates do not override the statline contradiction. |
 | Dred eud' la Mort | 1 | The Deff Dread unit/model route is recognized, but the older Rokkit Launcha, Mega-klateur, dread-claw and feet profiles do not map one-to-one to current options; Gros fling' also has more than one candidate parent. |
@@ -96,6 +96,14 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 The Cocotier62 roster reports three identical Kamion selections. The ALN `Gros fling'` row has A3, BS5+, Strength 5, AP0 and Damage 1; the pinned catalogue's `Dual Big Shoota` is a composite entry with A6, BS5+, Strength 5, AP0 and Damage 1. The catalogue profile aggregates two Big Shootas, while ALN reports the per-gun profile, so the current resolver does not scale or infer this relationship.
 
 The ALN `Roues kloutées` row has A3, WS4+, Strength 6, AP0 and Damage 1. The catalogue `Spiked Ram` has A3, WS3+, Strength 6, AP0 and Damage 1, plus the catalogue keyword `Cleave 1`. The WS mismatch is a direct contradiction. A regression test compares these exact source and catalogue profiles and confirms that all three Kamion records remain blocked with `unmatched_equipment`.
+
+### Gretchins avec Fouettard: unit profile versus selectable composition
+
+The 11-model ALN card explicitly separates ten Gretchins from one Fouettard. Its Gretchin profile is M6 / T2 / Sv7+ / W1 / LD8+ / OC2; the pinned catalogue's selectable Gretchin model is M6 / T2 / Sv6+ / W1 / LD8+ / OC1. This is a direct characteristic contradiction, not an alias issue.
+
+The Fouettard profile itself matches the `Runtherd` Unit profile stored on the catalogue Gretchin unit (M6 / T5 / Sv5+ / W2 / LD7+ / OC1). However, the unit's selectable Models group contains only Gretchin. The separate root `Runtherd` model entry has W3 and a 32mm base, and is not a selectable child of this Gretchin unit. The resolver must therefore keep the mixed composition blocked rather than silently substitute a separate model entry or treat a unit-level profile as a selected model.
+
+The integration regression compares both ALN profiles against the pinned catalogue profiles and confirms the exact selectable model list. It keeps both Gretchins avec Fouettard roster records blocked until the source/catalogue composition can be represented without inventing a model selection.
 
 ### Profile-verified equipment aliases
 
