@@ -666,3 +666,5 @@ A small additional assertion covers a unit-scoped maximum attached directly to t
 
 The existing unit-level upgrade pipeline fixture now also exercises an actual unit catalogue entry carrying a `scope="unit"` maximum. With one unit selected against a maximum of zero, the separate unit-selection loadout must be marked unready and return a unit-level constraint issue. This confirms that the new shared unit-scope validator is reached through the independent unit-upgrade selection path, not only model wargear.
 
+For option-attached unit-scope minimum constraints, validation is conditional on the option being selected: the minimum constrains a chosen option but does not make every available optional option mandatory. Unit-scope maxima are still checked with a zero count when the option is absent. The shared unit-limit regression now includes an unselected optional entry with a unit minimum and expects the otherwise-valid one-Caltrops loadout to remain ready.
+
