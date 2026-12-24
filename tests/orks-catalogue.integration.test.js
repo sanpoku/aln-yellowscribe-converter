@@ -61,28 +61,23 @@ test("source-backed Orks V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  assert.equal(resolution.reports.length, parsed.units.length);
+  assert.equal(resolution.reports.length, 15);
   assert.ok(resolution.reports.every(report => report.unit));
 
-  console.log("ORKS_ROSTER_RESOLUTION", JSON.stringify({
-    points: parsed.points,
-    parsedSelections: parsed.units.length,
-    models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
-    ready: resolution.reports.filter(report => report.ready).length,
-    total: resolution.reports.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      ready: report.ready,
-      models: (report.models || []).map(model => ({
-        name: model.name,
-        count: model.count,
-        equipment: (model.equipment || []).map(item => ({ name: item.name, count: item.count }))
-      })),
-      issues: (report.issues || []).map(issue => ({
-        code: issue.code,
-        details: issue.details
-      }))
-    }))
-  }));
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 13);
+
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.deepEqual(
+    blockedReports.map(report => report.unit).sort(),
+    ["Gros Mek avec Kanon Shokk", "Mek"].sort()
+  );
+  for (const report of blockedReports) {
+    assert.ok(report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Outils de Gros Mek")
+    ));
+  }
+
+
 });
