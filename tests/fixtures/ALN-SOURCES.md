@@ -18,6 +18,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-vulkan48-v11.html` | https://40k.armylistnetwork.com/liste-2121227-liste_2000_point.html | Vulkan48 |
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
+| `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-daemons-2000pt.html` | https://40k.armylistnetwork.com/liste-2100042-2000.html | Partie15 |
 | `aln-death-guard-1000pt.html` | https://40k.armylistnetwork.com/liste-2118956-1000_dg.html | Degamador |
 | `aln-death-guard-mortar-ions.html` | https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html | Bishop777 |
@@ -35,3 +36,5 @@ The Grioshka Drukhari snapshot retains the army-list table only. The source page
 The five-model Plague Marine regression in `tests/aln-flattened-figures.test.js` uses a minimal structural excerpt based on [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html), by Fergus32. The source page displays ALN's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0); the test retains only the relevant card structure and equipment labels, not the complete list HTML.
 
 The Chaos Daemons snapshot retains the public army-list table only. The source page identifies Partie15 as the author and carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0); the fixture is retained for parser regression testing with that attribution and licence.
+
+The CK 5.0 HTML snapshot preserves the mixed-roster ALN table. Its page title claims 2,000 points, but the explicit card costs and footer total are 1,990 points; tests preserve the measured 1,990-point roster total rather than the title label. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).

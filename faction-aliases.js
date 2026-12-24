@@ -599,6 +599,45 @@ const DEFAULT_FACTION_ALIASES = {
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   },
+  "chaos chaos knights": {
+    unitAliases: {
+      "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
+      "Chevalier Pillard": "Knight Despoiler",
+      "Dogue Chasseur": "War Dog Huntsman",
+      "Dogue Karnivore": "War Dog Karnivore",
+      "Dogue Rabatteur": "War Dog Stalker"
+    },
+    modelAliases: {
+      "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
+      "Chevalier Pillard": "Knight Despoiler",
+      "Dogue Chasseur": "War Dog Huntsman",
+      "Dogue Karnivore": "War Dog Karnivore",
+      "Dogue Rabatteur": "War Dog Stalker"
+    },
+    equipmentAliases: {
+      "Fuseur Souffle du Démon": "Daemonbreath meltagun",
+      "Lance Souffle du Démon": "Daemonbreath spear",
+      "Serre-tronçonneuse Reaper": "Reaper chaintalon",
+      "Multi-lanceur Havoc": "Havoc multi-launcher",
+      "Griffe massacreuse": "Slaughterclaw",
+      "Canon rotatif Avenger": "Avenger chaincannon",
+      "Canon gatling Pillard": "Despoiler gatling cannon",
+      "Lance-sombreflammes lourd": "Heavy darkflamer",
+      "Nacelle de roquettes Lanceruine": "Ruinspear rocket pod",
+      "Pieds titanesques": "Titanic feet",
+      "Tempest warblade": "Tempest warblade"
+    },
+    equipmentProfileAliases: {
+      "Serre-tronçonneuse Reaper": [
+        "➤ Reaper chaintalon - Strike",
+        "➤ Reaper chaintalon - Sweep"
+      ],
+      "Tempest warblade": [
+        "➤ Tempest warblade - strike",
+        "➤ Tempest warblade - sweep"
+      ]
+    }
+  },
   "chaos chaos daemons": {
     unitAliases: {
       "Buveur de Sang": "Bloodthirster",
