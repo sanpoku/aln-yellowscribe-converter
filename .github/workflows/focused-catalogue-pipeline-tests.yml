@@ -1,0 +1,41 @@
+name: Focused catalogue pipeline tests
+
+on:
+  push:
+    branches:
+      - feat/all-factions-resolution-v2
+    paths:
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "catalogue-source.js"
+      - "catalogue-xml.js"
+      - "faction-aliases.js"
+      - "tests/catalogue-pipeline.test.js"
+      - ".github/workflows/focused-catalogue-pipeline-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "catalogue-source.js"
+      - "catalogue-xml.js"
+      - "faction-aliases.js"
+      - "tests/catalogue-pipeline.test.js"
+      - ".github/workflows/focused-catalogue-pipeline-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run complete catalogue pipeline regression suite
+        run: node --test tests/catalogue-pipeline.test.js
