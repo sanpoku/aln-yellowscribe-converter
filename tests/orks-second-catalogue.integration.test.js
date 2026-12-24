@@ -43,6 +43,15 @@ test("second public Orks V11 roster preserves list totals, copies and model coun
   assert.equal(grotRows.length, 2);
   assert.deepEqual(grotRows.map(unit => unit.models).sort((a,b) => a-b), [11,22]);
 
+  const standardGrot = grotRows.find(unit => unit.models === 11);
+  const grotProfile = standardGrot.modelBreakdown.find(model => model.name === "Gretchins");
+  const runtherdProfile = standardGrot.modelBreakdown.find(model => model.name === "Fouettard");
+  assert.ok(grotProfile);
+  assert.ok(runtherdProfile);
+  assert.equal(grotProfile.stats.SV, "7+");
+  assert.equal(grotProfile.stats.CO, "2");
+  assert.equal(runtherdProfile.stats.PV, "2");
+
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });
 
@@ -54,35 +63,30 @@ test("second public Orks V11 roster is inspected against the pinned catalogue wi
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  const gretchinProbe = resolveAlnCatalogueUnits(parsed, pack, {
-    modelAliases: { "Gretchins": "Gretchin" },
-    equipmentAliases: {
-      "Pétoire": "Grot Blasta",
-      "Arme de corps à corps": "Scavenged Shivs"
-    }
-  });
-  const gretchinReports = gretchinProbe.reports.filter(report =>
-    report.unit === "Gretchins avec Fouettard"
-  );
-  console.log("ORKS_GRETCHIN_ALIAS_PROBE", JSON.stringify(gretchinReports.map(report => ({
-    unit: report.unit,
-    ready: report.ready,
-    issues: report.issues
-  }))));
   assert.equal(resolution.reports.length, 21);
   assert.ok(resolution.reports.every(report => report.unit));
+  assert.equal(resolution.reports.filter(report => report.ready).length, 1);
+  assert.deepEqual(
+    resolution.reports.filter(report => report.ready).map(report => report.unit),
+    ["Zodgrod Wortsnagga"]
+  );
+  assert.equal(
+    resolution.reports.filter(report => report.issues.some(issue => issue.code === "unit_not_found")).length,
+    0,
+    "All 21 ALN units should route to a catalogue unit even where model/equipment details remain blocked."
+  );
 
-  console.log("ORKS_SECOND_ROSTER_RESOLUTION", JSON.stringify({
-    points: parsed.points,
-    parsedSelections: parsed.units.length,
-    models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
-    ready: resolution.reports.filter(report => report.ready).length,
-    total: resolution.reports.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      ready: report.ready,
-      issues: report.issues
-    }))
-  }));
+  const gretchinReports = resolution.reports.filter(report => report.unit === "Gretchins avec Fouettard");
+  assert.equal(gretchinReports.length, 2);
+  assert.ok(gretchinReports.every(report => report.issues.some(issue => issue.code === "unresolved_models")));
+  const squighogReports = resolution.reports.filter(report => report.unit === "Boyz sur Squigliers");
+  assert.equal(squighogReports.length, 3);
+  assert.ok(squighogReports.every(report => report.issues.some(issue => issue.code === "unresolved_models")));
+  const warbossReports = resolution.reports.filter(report => report.unit === "Boss de Guerre");
+  assert.equal(warbossReports.length, 3);
+  assert.ok(warbossReports.every(report => report.issues.some(issue => issue.code === "unresolved_models")));
+  const zodgrod = resolution.reports.find(report => report.unit === "Zodgrod Wortsnagga");
+  assert.deepEqual(zodgrod.issues, []);
+
+
 });

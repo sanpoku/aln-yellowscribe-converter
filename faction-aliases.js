@@ -590,15 +590,6 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     },
     units: {
-      "Gretchins avec Fouettard": {
-        modelAliases: {
-          "Gretchins": "Gretchin"
-        },
-        equipmentAliases: {
-          "Pétoire": "Grot Blasta",
-          "Arme de corps à corps": "Scavenged Shivs"
-        }
-      }
     }
   },
   "xenos t au empire": {
