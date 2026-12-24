@@ -164,25 +164,15 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
       "Succube",
       "Succube",
       { M:"8", T:"3", SV:"6+/4++", W:"4", LD:"7+", OC:"1", InvSv:"4++" },
-      [{ name:"Vouge d’Archite et Neurocide" }],
-      [weapon("Vouge d’Archite et Neurocide","Mêlée","7","2+","3","-2","1")]
+      [],
+      []
     ),
     makeUnit(
       "Lelith Hesperax",
       "Lelith Hesperax",
       { M:"8", T:"3", SV:"6+/4++", W:"4", LD:"6+", OC:"1", InvSv:"4++" },
-      [{ name:"Lames de Lelith" }],
-      [weapon("Lames de Lelith","Mêlée","8","2+","3","-2","1")]
-    ),
-    makeUnit(
-      "Hémoncule",
-      "Hémoncule",
-      { M:"7", T:"4", SV:"5+/6++", W:"6", LD:"7+", OC:"1", InvSv:"6++" },
-      [{ name:"Pistolet hypodermique" },{ name:"Outils et sécateur d’Hémoncule" }],
-      [
-        weapon("Pistolet hypodermique","12","1","2+","2","-1","D3"),
-        weapon("Outils et sécateur d’Hémoncule","Mêlée","5","2+","3","-1","D3")
-      ]
+      [],
+      []
     )
   ];
 
@@ -207,10 +197,25 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   assert.deepEqual(equipmentNames(findReport(result,"Lelith Hesperax")),[
     "Lelith's blades"
   ]);
-  assert.deepEqual(equipmentNames(findReport(result,"Hémoncule")),[
-    "Haemonculus tools and scissorhand",
-    "Hypodermic pistol"
-  ]);
+
+  // The public ALN list shows W6 for Haemonculus while the pinned catalogue
+  // has W5. The translated name alone must not override that contradiction.
+  const haemonculusMismatch=resolveAlnCatalogueUnits({
+    units:[makeUnit(
+      "Hémoncule",
+      "Hémoncule",
+      { M:"7",T:"4",SV:"5+/6++",W:"6",LD:"7+",OC:"1",InvSv:"6++" },
+      [{name:"Pistolet hypodermique"},{name:"Outils et sécateur d’Hémoncule"}],
+      [
+        weapon("Pistolet hypodermique","12","1","2+","2","-1","D3"),
+        weapon("Outils et sécateur d’Hémoncule","Mêlée","5","2+","3","-1","D3")
+      ]
+    )]
+  },pack);
+  assert.equal(haemonculusMismatch.ready,false);
+  assert.ok(haemonculusMismatch.reports[0].issues.some(issue =>
+    issue.code==="unresolved_models"
+  ));
   assert.deepEqual(equipmentNames(findReport(result, "Saccageur")), [
     "Bladevanes and chainsnares",
     "Dark lance"
