@@ -51,6 +51,9 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         group:groupNamePath,
         parentOptionName:option.name,
         parentOptionId:option.id,
+        targetEntryId:link.targetId,
+        parentSelectionConstraints:option.constraints || [],
+        targetConstraints:target?.constraints || [],
         linkConstraints:link.constraints || [],
         number:link.defaultAmount ?? option.defaultAmount ?? 1,
         type:target?.type || option.type || "upgrade",
@@ -67,6 +70,9 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
         group:groupNamePath,
         parentOptionName:option.name,
         parentOptionId:option.id,
+        targetEntryId:option.id,
+        parentSelectionConstraints:option.constraints || [],
+        targetConstraints:[],
         number:option.defaultAmount ?? 1,
         type:option.type || "upgrade",
         profiles:option.profiles || [],
@@ -85,6 +91,9 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
       group:groupNamePath,
       parentOptionName:link.name,
       parentOptionId:link.id,
+      targetEntryId:link.targetId,
+      parentSelectionConstraints:link.constraints || [],
+      targetConstraints:target?.constraints || [],
       linkConstraints:link.constraints || [],
       number:link.defaultAmount ?? 1,
       type:target?.type || "upgrade",
@@ -235,6 +244,11 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
         name: option.name,
         entryId: linkedChildEntryPath(path, option),
         from: "entry",
+        parentOptionName:option.name,
+        parentOptionId:option.id,
+        targetEntryId:option.id,
+        parentSelectionConstraints:option.constraints || [],
+        targetConstraints:[],
         number: option.defaultAmount ?? 1,
         type: option.type || "upgrade",
         profiles: option.profiles || [],
@@ -248,6 +262,12 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
             name: link.name,
             entryId: linkedChildEntryPath(path, { id: link.targetId, link }),
             from: "entry",
+            parentOptionName:link.name,
+            parentOptionId:link.id,
+            targetEntryId:link.targetId,
+            parentSelectionConstraints:link.constraints || [],
+            targetConstraints:target?.constraints || [],
+            linkConstraints:link.constraints || [],
             number: link.defaultAmount ?? 1,
             type: target?.type || "upgrade",
             profiles: target?.profiles || link.profiles || [],
@@ -1005,6 +1025,124 @@ function validateResolvedModelEquipmentGroups(modelRecord) {
     return { selectedCount };
   }
   for (const group of modelRecord.model?.selectionGroups || []) check(group);
+  return messages;
+}
+
+function validateUnitScopedEquipmentConstraints(modelRecords) {
+  const buckets = new Map();
+  const messages = [];
+
+  function collectOptions(model) {
+    const options = [...(model?.directOptions || [])];
+    function visit(groups) {
+      for (const group of groups || []) {
+        options.push(...(group.options || []));
+        visit(group.selectionGroups || []);
+      }
+    }
+    visit(model?.selectionGroups || []);
+    return options;
+  }
+
+  function register(record, recordIndex, option, constraints, kind) {
+    for (const constraint of constraints || []) {
+      const value = Number(constraint.value);
+      if (constraint.field !== "selections" || constraint.scope !== "unit" ||
+          !["min","max"].includes(constraint.type) || !Number.isFinite(value)) continue;
+
+      const logicalTarget = kind === "target"
+        ? String(option.targetEntryId || normalizeCatalogueName(option.name))
+        : normalizeCatalogueName(option.parentOptionName || option.name);
+      const signature = [
+        constraint.field,
+        constraint.scope,
+        constraint.type,
+        value,
+        Boolean(constraint.includeChildSelections)
+      ].join("|");
+      const bucketKey = kind + "::" + logicalTarget + "::" + signature;
+      const bucket = buckets.get(bucketKey) || {
+        name:option.parentOptionName || option.name || logicalTarget,
+        type:constraint.type,
+        value,
+        parentCounts:new Map()
+      };
+      const selected = (record.selectedOptionIds || []).includes(option.entryId);
+      let selectionCount = 0;
+      if (selected) {
+        const totalCount = Number(record.selectedOptionCounts?.[option.entryId] ?? 1);
+        if (!Number.isInteger(totalCount) || totalCount < 1) {
+          messages.push(
+            "Catalogue equipment constraint quantity for " + option.name +
+            " cannot be checked at unit scope."
+          );
+          continue;
+        }
+        if (kind === "parent") {
+          const amount = exactParentSelectionAmount(option);
+          if (amount === null || totalCount % amount !== 0) {
+            messages.push(
+              "Catalogue equipment constraint quantity for " + option.name +
+              " cannot be distributed across an exact parent selection at unit scope."
+            );
+            continue;
+          }
+          selectionCount = totalCount / amount;
+        } else {
+          selectionCount = totalCount;
+        }
+      }
+
+      // Multiple linked children can repeat the same parent-level unit
+      // restriction. Count that parent once within one resolved model record,
+      // then sum the distinct model records across the whole ALN unit.
+      const localParentKey = [
+        recordIndex,
+        record.model?.entryId || record.model?.name || "",
+        option.entryGroupId || "",
+        option.parentOptionId || option.entryId
+      ].join("::");
+      const previous = bucket.parentCounts.get(localParentKey);
+      if (previous !== undefined && previous !== selectionCount &&
+          previous > 0 && selectionCount > 0) {
+        messages.push(
+          "Catalogue equipment constraint quantities are inconsistent across linked children for " +
+          bucket.name + " at unit scope."
+        );
+      }
+      bucket.parentCounts.set(localParentKey,Math.max(previous || 0,selectionCount));
+      buckets.set(bucketKey,bucket);
+    }
+  }
+
+  (modelRecords || []).forEach((record,recordIndex) => {
+    for (const option of collectOptions(record.model)) {
+      register(
+        record,
+        recordIndex,
+        option,
+        option.parentSelectionConstraints ?? option.constraints ?? [],
+        "parent"
+      );
+      register(record,recordIndex,option,option.targetConstraints || [],"target");
+      register(record,recordIndex,option,option.linkConstraints || [],"target");
+    }
+  });
+
+  for (const bucket of buckets.values()) {
+    const selectedCount = [...bucket.parentCounts.values()]
+      .reduce((sum,count)=>sum+count,0);
+    const failed = bucket.type === "min"
+      ? selectedCount < bucket.value
+      : selectedCount > bucket.value;
+    if (failed) {
+      messages.push(
+        "Catalogue unit equipment constraint " + bucket.type + " " + bucket.value +
+        " failed for " + bucket.name + ": " + selectedCount + " selections."
+      );
+    }
+  }
+
   return messages;
 }
 
@@ -2157,6 +2295,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   for (const record of resolvedModelRecords) {
     result.warnings.push(...validateResolvedModelEquipmentGroups(record));
   }
+  result.warnings.push(...validateUnitScopedEquipmentConstraints(resolvedModelRecords));
 
   // Constraints attached directly to a model/unit entry govern how many
   // copies of that entry are selected by its parent. Aggregate split loadout
