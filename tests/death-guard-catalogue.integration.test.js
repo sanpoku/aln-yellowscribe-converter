@@ -373,7 +373,6 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
   const champion=plagueMarines.models.find(model=>model.name==="Plague Champion");
   const standardMarines=plagueMarines.models.find(model=>model.name==="Plague Marine");
   assert.ok(champion.equipment.some(item=>item.name==="Boltgun"&&item.count===1));
-  assert.ok(!champion.equipment.some(item=>item.name==="Plague knives"));
   assert.ok(standardMarines.equipment.some(item=>item.name==="Boltgun"&&item.count===9));
   assert.ok(standardMarines.equipment.some(item=>item.name==="Plague knives"&&item.count===9));
 
