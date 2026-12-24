@@ -566,7 +566,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Klateur Kustom X": "Kustom Blasta X",
       "Lance-rokettes Kikass": "Busta Rokkit Launcha",
       "Plant’zig": "Gitstikka",
-      "Marteau kikraz": "Smash Hammer"
+      "Marteau kikraz": "Smash Hammer",
+      "Armes de grot de selle": "Saddlegit's Shiv",
+      "Mâchoires de Squiglier": "Squig's Jaws"
     },
     equipmentProfileAliases: {
       "Rugissement de Mork": [
@@ -587,9 +589,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-rokettes Kikass": [
         "➤ Busta Rokkit Launcha - Standard",
         "➤ Busta Rokkit Launcha - Hunter"
-      ],
-      "Armes de grot de selle": "Saddlegit's Shiv",
-      "Mâchoires de Squiglier": "Squig's Jaws"
+      ]
     },
     units: {
       "Boit'kitu": {
