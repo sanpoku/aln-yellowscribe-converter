@@ -410,20 +410,14 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
             {field:"selections",scope:"parent",type:"min",value:1},
             {field:"selections",scope:"parent",type:"max",value:1}
           ],
-          selectionEntries:[{
-            id:"linked-unit-model",
-            name:"Example Hero",
-            type:"model",
-            profiles:[{
-              typeName:"Unit",
-              characteristics:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
-            }],
-            selectionEntries:[],
-            selectionEntryGroups:[],
-            entryLinks:[]
-          }],
+          selectionEntries:[],
           selectionEntryGroups:[],
-          entryLinks:[]
+          entryLinks:[{
+            id:"linked-model-entry-link",
+            name:"Example Hero",
+            targetId:"linked-unit-model",
+            type:"selectionEntry"
+          }]
         }
       ]
     }))
@@ -448,7 +442,68 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   ]),[["Example Hero",1]]);
   assert.equal(
     linkedModelResult.resolvedUnits[0].loadout.models[0].model.entryId,
-    "unit-link::unit-entry::linked-models-link::linked-models-group::linked-unit-model"
+    "unit-link::unit-entry::linked-models-link::linked-models-group::linked-model-entry-link::linked-unit-model"
+  );
+
+  const directLinkedModelPack = {
+    ...unitPack,
+    rootCatalogue:{
+      ...unitPack.rootCatalogue,
+      entryLinks:[{
+        id:"unit-link",
+        name:"Example Unit",
+        targetId:"unit-entry",
+        type:"selectionEntry"
+      }]
+    },
+    catalogues:unitPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntries:[
+        ...(catalogue.sharedSelectionEntries || []).map(entry =>
+          entry.id !== "unit-entry" ? entry : {
+            ...entry,
+            selectionEntries:[],
+            selectionEntryGroups:[],
+            entryLinks:[{
+              id:"direct-model-link",
+              name:"Example Hero",
+              targetId:"direct-linked-model",
+              type:"selectionEntry"
+            }]
+          }
+        ),
+        {
+          id:"direct-linked-model",
+          name:"Example Hero",
+          type:"model",
+          profiles:[{
+            typeName:"Unit",
+            characteristics:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+          }],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }
+      ]
+    }))
+  };
+  const directLinkedModelResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[],
+      enhancements:[]
+    })]
+  },directLinkedModelPack);
+  assert.equal(directLinkedModelResult.ready,true,JSON.stringify(directLinkedModelResult.issues));
+  assert.equal(
+    directLinkedModelResult.resolvedUnits[0].loadout.models[0].model.entryId,
+    "unit-link::unit-entry::direct-model-link::direct-linked-model"
   );
 });
 
