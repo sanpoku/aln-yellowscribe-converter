@@ -43,6 +43,6 @@ The tests compare these source and catalogue characteristics directly. No alias 
 
 The dedicated tests are in `tests/emperors-children-catalogue.integration.test.js`. They protect the 9-card / 30-model / 980-point parsing totals, normalized faction alias lookup, all nine catalogue routes, the two ready selections, the Tormentor allocation blockers, the Rhino weapon-profile mismatch, and the four Unit-profile mismatches above.
 
-The full branch suite completed **260/260 tests passing** across 32 test files in [GitHub Actions run #51684187687](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51684187687), on code/test commit [`0e2a6ac`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/0e2a6acf5daa2e6ea70712042a4d231cbef950d9).
+The full branch suite completed **260/260 tests passing** across 32 test files in [GitHub Actions run #51685588555](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51685588555), on code/test commit [`0e2a6ac`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f51bc512197b769e9e24bbe729825166434a9894).
 
 Emperor's Children remains **In progress**. This 980-point roster is one source-backed sample, not exhaustive coverage of every unit, weapon and enhancement in the faction. Final YellowScribe and Tabletop Simulator acceptance remains deferred until the wider faction-mapping campaign is complete.

@@ -45,6 +45,6 @@ The resolver deliberately leaves these three cards blocked. No alias is used to 
 
 The dedicated tests are in `tests/chaos-space-marines-v11-catalogue.integration.test.js`. They cover the 13-card / 45-model parser totals, the five named Maelstrom models, both Legionaries squad sizes, and the complete 10-ready / 3-blocked resolver result, including the three exact weapon blockers above.
 
-The full branch suite reports **259/259 tests passing** across 32 test files in [GitHub Actions run #51679600037](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51679600037), on code/test commit [`7907d91`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/7907d91d3902b5fbf1e391e9e169538b31f0d26c).
+The full branch suite reports **260/260 tests passing** across 32 test files in [GitHub Actions run #51685588555](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51685588555), on code/test commit [`7907d91`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f51bc512197b769e9e24bbe729825166434a9894).
 
 Chaos Space Marines remains **In progress**. This V11 roster is a second source-backed sample alongside the earlier Fandolita mixed-faction roster; it does not establish exhaustive coverage of every CSM unit, equipment option or detachment. YellowScribe and Tabletop Simulator acceptance remains deferred until the wider faction-mapping work is complete.
