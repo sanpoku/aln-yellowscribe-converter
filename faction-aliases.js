@@ -635,7 +635,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Possédés": "Possessed",
       "Rapaces": "Raptors",
       "Predator Annihilator du Chaos": "Chaos Predator Annihilator",
-      "Profanateur": "Defiler"
+      "Profanateur": "Defiler",
+      "Maitres du Maelstrom": "Masters of the Maelstrom",
+      "Pillards Red Corsairs": "Red Corsairs Raiders"
     },
     modelAliases: {
       "Bande de Cultistes": "Chaos Cultist",
@@ -645,7 +647,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Rapaces": "Raptor",
       "Champion Rapace": "Raptor Champion",
       "Escouade Terminator du Chaos": "Chaos Terminator",
-      "Possédés": "Possessed"
+      "Possédés": "Possessed",
+      "Capitaine Sargotta": "Captain Sargotta",
+      "Garreon le Maître des Cadavres": "Garreon the Corpsemaster",
+      "L'Exécutrice": "The Enforcer",
+      "Champion Pillard Red Corsair": "Red Corsairs Raider Champion",
+      "Pillards Red Corsairs": "Red Corsairs Raider"
     },
     units: {
       "Bande de Cultistes": {
@@ -656,6 +663,94 @@ const DEFAULT_FACTION_ALIASES = {
         unitEquipmentAssignments: {
           "Pistolet-mitrailleur": "Chaos Cultist",
           "Arme d'assaut brutale": "Chaos Cultist"
+        }
+      },
+      "Maitres du Maelstrom": {
+        equipmentAliases: {
+          "Pistolet laser": "Laspistol",
+          "Sabre énergétique": "Power sabre",
+          "Clé Mentale": "Mind Wrench",
+          "Sceptre de Force": "Force stave",
+          "Pistolet Bolter Absolvor": "Absolvor bolt pistol",
+          "Panoplie Reductor": "Reductor array",
+          "Pistolet bolter": "Bolt pistol",
+          "Hache Finale": "Axe of Ending",
+          "Estropieur Londaxien": "Londaxi maimer",
+          "Gantelet Bionique": "Bionic gauntlet"
+        },
+        equipmentProfileAliases: {
+          "Pistolet laser": ["Laspistol"],
+          "Sabre énergétique": ["Power sabre"],
+          "Clé Mentale": ["Mind Wrench"],
+          "Sceptre de Force": ["Force stave"],
+          "Pistolet Bolter Absolvor": ["Absolvor bolt pistol"],
+          "Panoplie Reductor": ["Reductor array"],
+          "Pistolet bolter": ["Bolt pistol"],
+          "Hache Finale": ["Axe of Ending"],
+          "Estropieur Londaxien": ["Londaxi maimer"],
+          "Gantelet Bionique": ["Bionic gauntlet"]
+        }
+      },
+      "Légionnaires": {
+        equipmentAliases: {
+          "Bolter": "Boltgun",
+          "Pistolet bolter": "Bolt pistol",
+          "Arme de corps à corps": "Close combat weapon"
+        },
+        unitEquipmentAssignments: {
+          "Bolter": "Legionary",
+          "Pistolet bolter": "Legionary",
+          "Arme de corps à corps": "Legionary"
+        }
+      },
+      "Obliterators": {
+        equipmentAliases: {
+          "Canons métallodermiques": "Fleshmetal guns"
+        },
+        equipmentProfileAliases: {
+          "Canons métallodermiques": [
+            "➤ Fleshmetal guns - Focused malice",
+            "➤ Fleshmetal guns - Ruinous salvo",
+            "➤ Fleshmetal guns - Warp hail"
+          ]
+        }
+      },
+      "Mutilators": {
+        equipmentAliases: {
+          "Armes métallodermiques": "Fleshmetal weapons"
+        },
+        equipmentProfileAliases: {
+          "Armes métallodermiques": [
+            "➤ Fleshmetal weapons - clawed sweeps",
+            "➤ Fleshmetal weapons - rending strikes",
+            "➤ Fleshmetal weapons - thunderous blows"
+          ]
+        }
+      },
+      "Pillards Red Corsairs": {
+        equipmentAliases: {
+          "Bolter": "Boltgun",
+          "Pistolet bolter": "Bolt pistol",
+          "Lame d’écumeur": "Reaver's blade"
+        },
+        unitEquipmentAssignments: {
+          "Bolter": "Red Corsairs Raider",
+          "Pistolet bolter": "Red Corsairs Raider",
+          "Lame d’écumeur": "Red Corsairs Raider"
+        }
+      },
+      "Profanateur": {
+        equipmentAliases: {
+          "Lance-missile lourd": "Heavy missile launcher",
+          "Obusier Hades": "Defiler cannon",
+          "Canon laser Hades": "Hades lascannon",
+          "Découpeur à magma": "Magma cutters"
+        },
+        equipmentProfileAliases: {
+          "Lance-missile lourd": [
+            "➤ Heavy missile launcher - krak",
+            "➤ Heavy missile launcher - frag"
+          ]
         }
       }
     }
