@@ -493,3 +493,11 @@ Added `resolveUnitSelectionOptions` to build a separate selectable-options tree 
 
 The Drukhari integration regression now covers one Incubi Shrine Token, the double-token option with count two, and default `None` when no token is listed. It also checks the Klaivex Demiklaives against the two ALN weapon modes and explicitly assigns the four Klaives to the four ordinary Incubi. The ROSZ string assertions verify the unit-level token appears before child model selections and is not attached to any model. These cases are authored only; no test has been executed.
 
+## Shared linked selection-entry groups are now resolved on unit and model entries
+
+A structural scan of the pinned faction catalogues found shared enhancement groups referenced by \`entryLink type="selectionEntryGroup"\` on unit/model entries. The pinned Custodes, Necrons, Death Guard and Aeldari catalogues contain 19, 18, 18 and 25 such links respectively. Before this correction, a model-level group link was incorrectly represented as a single direct equipment option named after the group (for example, "Enhancements"), while unit-level group links were excluded from the unit selection tree. The actual choices inside the shared group were therefore unavailable to the resolver.
+
+The resolver now follows linked selection-entry-group targets for both model entries and unit entries, recursively includes nested inline or shared groups, preserves the entry-link and target-group path in \`entryGroupId\`, and keeps child selection paths under the linked parent. Model-level groups remain attached to their model selection; unit-level groups are resolved separately and serialized on the parent unit. The unit resolver continues to exclude the Models group so child models are not serialized twice. A per-recursion ancestry set prevents cyclic shared-group references from recursing indefinitely.
+
+The existing pipeline enhancement regression now uses a shared linked group rather than an inline selection entry and checks the linked option path. The same test declaration also covers a unit-level shared upgrade group and confirms that the resulting option is reported separately from model equipment. These are authored static assertions only; no automated test has been executed.
+
