@@ -373,10 +373,19 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
   // the ALN per-model line does not identify that choice, so keep it blocked.
 
   const result = resolveAlnCatalogueUnits({ units }, pack);
-  assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
-  assert.equal(result.resolvedUnits.length, units.length);
+  assert.equal(result.ready, false, JSON.stringify(result.reports.filter(report => !report.ready),null,2));
+  assert.equal(result.resolvedUnits.length, units.length - 1);
   assert.equal(result.reports.length, units.length);
-  assert.ok(result.reports.every(report => report.ready));
+  const blockedReavers = findReport(result,"Ecumeurs");
+  assert.equal(blockedReavers.ready,false);
+  assert.ok(blockedReavers.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail =>
+      detail.modelName === "Arena Champion" &&
+      detail.name === "Ailerons acérés"
+    )
+  ));
+  assert.ok(result.reports.filter(report => report.unit !== "Ecumeurs").every(report => report.ready));
 
   assert.deepEqual(equipmentNames(findReport(result, "Dame Malys")), [
     "Lady's Blade",
@@ -755,7 +764,7 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
     }
   }
   assert.equal(scourgeTotals.get("Dark lance"), 4);
-  assert.equal(scourgeTotals.get("Close combat weapon"), 4);
+  assert.equal(scourgeTotals.get("Close combat weapon"), 5);
   assert.equal(scourgeTotals.get("Blast pistol"), 1);
   assert.equal(scourgeTotals.get("Power weapon"), 1);
 
