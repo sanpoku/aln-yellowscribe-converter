@@ -5,6 +5,7 @@ const {
   buildEquipmentProfilesByName,
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
+  validateResolvedModelEquipmentGroups,
   buildCatalogueEntryIndex,
   getConfiguredAlias
 } = require("./catalogue-resolver");
@@ -202,67 +203,99 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       });
     }
 
-    // Enhancements are selected through the catalogue too. Resolve each named
-    // enhancement against the actual model options and accept it only when one
-    // and only one model in the ALN unit can own that selection.
+    // Enhancements may be linked from either a child model or the unit
+    // entry. Resolve them across both scopes so a shared unit-level group is
+    // not silently treated as an unmatched model enhancement.
     const enhancementAliases = mergeRecords(settings.enhancementAliases, scoped.enhancementAliases);
     const enhancementWarnings = [];
     const unresolvedEnhancements = [];
+    const changedModelRecords = new Set();
+    const changedUnitRecords = new Set();
+    const enhancementTargets = [
+      ...loadout.models.map(record => ({ record, scope:"model" })),
+      ...(unitSelectionLoadout?.models || []).map(record => ({ record, scope:"unit" }))
+    ];
     for (const rawEnhancement of alnUnit.enhancements || []) {
       const enhancementName = String(rawEnhancement || "").trim();
       if (!enhancementName) continue;
 
       const matchedModels = [];
       const ambiguousModels = [];
-      for (const record of loadout.models) {
+      for (const target of enhancementTargets) {
         const match = matchModelEquipmentOptions(
-          record.model,
-          [{ name: enhancementName, count: 1 }],
+          target.record.model,
+          [{ name:enhancementName, count:1 }],
           enhancementAliases
         );
         if (match.matches.length === 1 && !match.unmatched.length && !match.ambiguous.length) {
-          matchedModels.push({ record, option: match.matches[0].option });
+          matchedModels.push({ ...target, option:match.matches[0].option });
         } else if (match.ambiguous.length) {
-          ambiguousModels.push(record.model.name);
+          ambiguousModels.push(
+            target.scope === "unit"
+              ? "Unit selection: " + target.record.model.name
+              : target.record.model.name
+          );
         }
       }
 
       if (matchedModels.length === 1 && ambiguousModels.length === 0) {
-        const { record, option } = matchedModels[0];
+        const { record, option, scope } = matchedModels[0];
         if (!record.selectedOptionIds.includes(option.entryId)) {
           record.selectedOptionIds.push(option.entryId);
           record.selectedOptionCounts[option.entryId] =
             (record.selectedOptionCounts[option.entryId] || 0) + 1;
+          record.selectedOptionConstraintCounts[option.entryId] =
+            (record.selectedOptionConstraintCounts[option.entryId] || 0) + 1;
+          (scope === "unit" ? changedUnitRecords : changedModelRecords).add(record);
         } else {
           enhancementWarnings.push({
-            code: "duplicate_enhancement",
-            unit: unitName,
-            enhancement: enhancementName,
-            model: record.model.name,
-            message: "The enhancement is already selected through another ALN equipment field."
+            code:"duplicate_enhancement",
+            unit:unitName,
+            enhancement:enhancementName,
+            model:scope === "unit" ? "Unit selection: " + record.model.name : record.model.name,
+            message:"The enhancement is already selected through another ALN equipment field."
           });
         }
       } else if (matchedModels.length > 1 || ambiguousModels.length > 0) {
         unresolvedEnhancements.push(enhancementName);
         enhancementWarnings.push({
-          code: "ambiguous_enhancement",
-          unit: unitName,
-          enhancement: enhancementName,
-          candidateModels: [
-            ...matchedModels.map(item => item.record.model.name),
+          code:"ambiguous_enhancement",
+          unit:unitName,
+          enhancement:enhancementName,
+          candidateModels:[
+            ...matchedModels.map(item =>
+              item.scope === "unit"
+                ? "Unit selection: " + item.record.model.name
+                : item.record.model.name
+            ),
             ...ambiguousModels
           ],
-          message: "The enhancement matches more than one possible model or catalogue option."
+          message:"The enhancement matches more than one possible model or catalogue option."
         });
       } else {
         unresolvedEnhancements.push(enhancementName);
         enhancementWarnings.push({
-          code: "unmatched_enhancement",
-          unit: unitName,
-          enhancement: enhancementName,
-          message: "No model in this unit exposes a matching catalogue enhancement option."
+          code:"unmatched_enhancement",
+          unit:unitName,
+          enhancement:enhancementName,
+          message:"No model or unit-level catalogue selection exposes a matching enhancement option."
         });
       }
+    }
+
+    for (const record of changedModelRecords) {
+      const warnings = validateResolvedModelEquipmentGroups(record);
+      for (const warning of warnings) {
+        if (!loadout.warnings.includes(warning)) loadout.warnings.push(warning);
+      }
+      if (warnings.length) loadout.ready = false;
+    }
+    for (const record of changedUnitRecords) {
+      const warnings = validateResolvedModelEquipmentGroups(record);
+      for (const warning of warnings) {
+        if (!unitSelectionLoadout.warnings.includes(warning)) unitSelectionLoadout.warnings.push(warning);
+      }
+      if (warnings.length) unitSelectionLoadout.ready = false;
     }
 
     loadout.unresolvedEnhancements = [...new Set(unresolvedEnhancements)];
