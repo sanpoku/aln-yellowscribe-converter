@@ -60,6 +60,6 @@ The initial attempt to map the support-turret phrase to `DS8 Support Turret` was
 
 ## Status and next work
 
-T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The branch-wide test suite passed **244/244 tests across 27 test files** in [GitHub Actions run #51663424667](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51663424667), on the code/test commit recorded in the branch history.
+T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The branch-wide test suite passed **246/246 tests across 27 test files** in [GitHub Actions run #51665174193](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51665174193), on the code/test commit recorded in the branch history.
 
 The next T'au work should use another public roster to exercise unit families and equipment options absent from this sample, then add narrow regressions for any newly evidenced mappings. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` is part of this verification.
