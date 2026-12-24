@@ -546,7 +546,13 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "xenos orks": {
     unitAliases: {
-      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun"
+      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
+      "Boss de Guerre": "Warboss",
+      "Kamion": "Trukk",
+      "Gretchins avec Fouettard": "Gretchin",
+      "Boyz sur Squigliers": "Squighog Boyz",
+      "Boit'kitu": "Killa Kans",
+      "Kopters d'la Mort": "Deffkoptas"
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun"
