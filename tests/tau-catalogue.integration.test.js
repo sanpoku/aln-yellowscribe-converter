@@ -43,8 +43,8 @@ test("public T'au V11 ALN roster preserves the expanded list structure and model
   assert.ok(broadsides);
   assert.equal(broadsides.models, 3);
   assert.equal(broadsides.modelBreakdown.length, 3);
-  assert.ok(broadsides.modelEquipment.some(item => /Shas'ui Broadside/.test(item.modelName)));
-  assert.ok(broadsides.modelEquipment.some(item => /Shas'vre Broadside/.test(item.modelName)));
+  assert.ok(broadsides.modelEquipment.some(item => /Shas’ui Broadside/.test(item.modelName)));
+  assert.ok(broadsides.modelEquipment.some(item => /Shas’vre Broadside/.test(item.modelName)));
 
   const sunforge = parsed.units.find(unit => unit.name === "Exo-armures Crisis Sunforge");
   assert.ok(sunforge);
@@ -62,6 +62,24 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
+    ready: resolution.reports.filter(report => report.ready).length,
+    total: resolution.reports.length,
+    reports: resolution.reports.map(report => ({
+      unit: report.unit,
+      catalogueUnitName: report.catalogueUnitName,
+      ready: report.ready,
+      models: (report.models || []).map(model => ({
+        name: model.name,
+        count: model.count,
+        equipment: (model.equipment || []).map(item => ({ name: item.name, count: item.count }))
+      })),
+      issues: (report.issues || []).map(issue => ({
+        code: issue.code,
+        details: issue.details
+      }))
+    }))
+  }));
   assert.equal(resolution.reports.length, 21);
   assert.equal(
     resolution.reports.reduce((sum, report) => sum + report.models.reduce((count, model) => count + model.count, 0), 0),
