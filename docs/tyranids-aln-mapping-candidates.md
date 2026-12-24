@@ -87,7 +87,7 @@ This is intentional fail-closed behavior: a translated name is insufficient when
 
 - `tests/tyranids-catalogue.integration.test.js` validates the source totals, duplicate Lictor cards, pinned root catalogue and all 19 routes.
 - `tests/faction-aliases.test.js` covers the new normalized Tyranids alias defaults and the three-profile Norn mapping.
-- The full branch suite passes **246/246 tests across 27 test files** in GitHub Actions [run #51665718853](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51665718853), on commit `7598c8bc5173878bab1b62fa419b2c1fa299e536`.
+- The full branch suite passes **248/248 tests across 27 test files** in GitHub Actions [run #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on commit `972aaf4c14fb271495a8804cd62bd63fa1c4d2f3`.
 - The focused catalogue pipeline suite passes **47/47** in [run #51634531651](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51634531651).
 
 Tyranids remains **In progress** because this report covers one public roster, not the full faction option space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed; the manual acceptance campaign remains deferred until the end of the project.
