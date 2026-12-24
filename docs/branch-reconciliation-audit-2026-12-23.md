@@ -648,3 +648,11 @@ The Grioshka ALN Reavers line lists `Lance de feu` and `Chapelets de caltrops`, 
 
 The Drukhari defaults now include scoped name aliases for those two labels, but no unitEquipmentAssignments are invented. The existing Drukhari structured regression now feeds the source aggregate counts and expects the report to remain blocked with both items listed as ambiguous between Arena Champion and Reaver. This keeps the known model-specific Champion loadout distinct from the unit-wide unknown special-gear owner. The raw public ALN HTML is still not stored as a repository fixture, and this new expectation is unexecuted.
 
+## Unit-scoped equipment limits are aggregated across model types
+
+The catalogue audit of Drukhari Reavers exposed selection-option constraints with `scope="unit"` and `includeChildSelections="true"`, including one-per-unit restrictions for Cluster caltrops, Grav-talon, Blaster and Heat lance. The previous validator checked parent-scoped equipment groups but did not aggregate these unit-scoped limits. A roster could therefore select the same restricted option once on an Arena Champion and again on a regular Reaver without the loadout validator noticing the unit-wide maximum.
+
+Resolved equipment options now retain the provenance of constraints attached to the parent selection entry, linked target entry and link itself. The resolver aggregates unit-scoped selection quantities across every resolved model record, deduplicating repeated sibling links within one composite parent while summing distinct models. Parent-level limits are counted as parent selections; target/link limits count the selected target quantities. Violated min/max constraints create an equipment-constraint warning and block readiness.
+
+The existing squad-equipment allocation regression now contains a small Champion/Reaver catalogue with the same shared Cluster caltrops target on both model types. One copy on the Champion remains valid; one on each model must fail the max-one unit constraint. This is authored regression coverage only; no automated test has been executed.
+
