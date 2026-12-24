@@ -298,6 +298,7 @@ const DEFAULT_FACTION_ALIASES = {
       "File-mort": "Death spinner",
       "Panoplie de Lames énergétiques": "Powerblade array",
       "Épées Spectrales": "Ghostswords",
+      "Pion de Temple Aspect": "Aspect Shrine Token",
       "Canon Fantôme": "Wraithcannon",
       "Hache Spectrale": "Ghostaxe",
       "Bouclier de force": "Forceshield",
