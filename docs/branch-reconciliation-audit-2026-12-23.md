@@ -571,3 +571,11 @@ The structured integration regression now constructs the three-model aggregate A
 The second public ALN list includes five Hellions, with a named Helliarch equipment block. The pinned catalogue's Models group requires one Helliarch and at least four ordinary Hellions, so a five-model aggregate row has one unique integer composition: one Helliarch plus four Hellions. The existing unique catalogue-constraint composition inference is used; no model-specific equipment inference is involved in this case.
 
 The existing Drukhari integration regression now adds a five-model Hellions aggregate row and asserts the exact Helliarch/Hellion split. It also checks the Reavers default loadouts for the two standard models after inferring one Arena Champion plus two Reavers. The Helliarch's Stunclaw / Phantasm Grenade Launcher selections and the Reavers squad-level weapon distribution remain open. The structured test is authored but unexecuted.
+
+## Aggregate plural labels are checked before weak singular model fallback
+
+The new Hellions regression exposed an ordering trap in the composition resolver. `resolveModelName` can turn an ALN row such as `Hellions` into the singular catalogue model `Hellion`. Because the composition fallback previously ran only when name/stat/equipment resolution returned no model, the weak singularized match could assign all five models to the ordinary Hellion entry and bypass the catalogue's required Helliarch.
+
+The composition inference gate now distinguishes exact model-name evidence from a plural-to-singular fallback. An exact ALN model label remains authoritative, but an aggregate row without an exact model label is checked against the unique catalogue group composition before any weak singular fallback can flatten the group. The existing Hellions regression asserts one Helliarch plus four Hellions from the five-model aggregate row. If constraints permit several splits, the resolver still refuses to infer one.
+
+This is a source-level safeguard and an authored assertion; no automated test has been executed.
