@@ -50,5 +50,5 @@ Use the candidate helper in unit-level routing and roster-level inference. Expor
 - A source-level regression proves a combined two-chapter value is ambiguous even with a generic Space Marines fallback.
 - A parser-shape regression proves adjacent inline faction labels are preserved as one combined raw keyword value.
 - A multi-faction regression proves the roster collects multiple chapter candidates and sends generic Astartes units through the catalogue signature scan instead of the shared-root fallback.
-- A dedicated GitHub Actions workflow runs only `tests/catalogue-source.test.js`, `tests/catalogue-multi-faction.test.js`, and `tests/converter.test.js`.
+- A dedicated GitHub Actions workflow runs the complete `tests/catalogue-source.test.js` and `tests/catalogue-multi-faction.test.js` files, then runs only the named structural parser regression from `tests/converter.test.js` via `--test-name-pattern`.
 - The full project test suite and final manual acceptance campaign remain deferred.
