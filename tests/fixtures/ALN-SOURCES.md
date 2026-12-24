@@ -14,6 +14,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-drukhari-grioshka-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2101131-2000_v11.html | Grioshka |
 | `aln-necrons-2026-v11.html` | https://40k.armylistnetwork.com/liste-2061548-2026_v11.html | Bigbess |
 | `aln-necrons-500pt-legacy.html` | https://40k.armylistnetwork.com/liste-2026757-necron_v11.html | Champêtre |
+| `aln-tau-cadre-v11.html` | https://40k.armylistnetwork.com/liste-2086298-cadre_v11.html | Minuit |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
 
