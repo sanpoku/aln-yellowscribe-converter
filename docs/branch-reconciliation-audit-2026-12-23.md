@@ -485,3 +485,11 @@ The existing Drukhari integration test file now contains a second top-level test
 
 Built-in per-unit settings now include the two model-name aliases and explicit assignments required by those structures. The test markup is synthetic and source-shaped; the raw ALN public-page HTML has not been saved as a fixture. The remaining Drukhari mixed squad cases include the Incubi Klaivex and Mandrake Nightfiend. The current static test declaration inventory is now 215 declarations across 19 test files. All remain unexecuted.
 
+## Unit-level selection groups now resolve and serialize separately from model wargear
+
+The Incubi catalogue exposes `Wargear 3` directly on the unit entry, not on the Klaivex or ordinary Incubi model entries. It offers a default `None`, one Incubi Shrine Token, or a linked 2x Incubi Shrine Token option. Before this change, the shared resolver only accepted equipment against model entries, and the ROSZ serializer only wrote child model selections. The unit-level choice was therefore omitted from the conversion path.
+
+Added `resolveUnitSelectionOptions` to build a separate selectable-options tree from a unit entry while excluding its Models group. The pipeline now identifies unit-only ALN equipment labels, rejects labels that also match model-level options, resolves the unit options using the same quantity and default constraints as model gear, exposes the selections in the resolution report, and passes the separate unit selection loadout to the serializer. The serializer now exports a reusable `serializeResolvedOptions` routine so the selected unit options are written directly under the unit selection in ROSZ, alongside but outside the child model selections.
+
+The Drukhari integration regression now covers one Incubi Shrine Token, the double-token option with count two, and default `None` when no token is listed. It also checks the Klaivex Demiklaives against the two ALN weapon modes and explicitly assigns the four Klaives to the four ordinary Incubi. The ROSZ string assertions verify the unit-level token appears before child model selections and is not attached to any model. These cases are authored only; no test has been executed.
+
