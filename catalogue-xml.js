@@ -65,6 +65,48 @@ function parseConstraints($node, $) {
   });
 }
 
+function parseCondition(node, $) {
+  const $condition = $(node);
+  return {
+    childId:attr($condition,"childId"),
+    field:attr($condition,"field"),
+    scope:attr($condition,"scope"),
+    type:attr($condition,"type"),
+    value:numberAttr($condition,"value"),
+    includeChildSelections:attr($condition,"includeChildSelections") === "true",
+    includeChildForces:attr($condition,"includeChildForces") === "true",
+    shared:attr($condition,"shared") === "true"
+  };
+}
+
+function parseConditionGroup(node, $) {
+  const $group = $(node);
+  return {
+    type:attr($group,"type") || "and",
+    conditions:$group.children("conditions").first().children("condition").toArray()
+      .map(child => parseCondition(child,$)),
+    conditionGroups:$group.children("conditionGroups").first().children("conditionGroup").toArray()
+      .map(child => parseConditionGroup(child,$))
+  };
+}
+
+function parseModifiers($node, $) {
+  return $node.children("modifiers").first().children("modifier").toArray().map(node => {
+    const $modifier = $(node);
+    const rawValue = attr($modifier,"value");
+    const numericValue = numberAttr($modifier,"value");
+    return {
+      field:attr($modifier,"field"),
+      type:attr($modifier,"type"),
+      value:numericValue === undefined ? rawValue : numericValue,
+      conditions:$modifier.children("conditions").first().children("condition").toArray()
+        .map(child => parseCondition(child,$)),
+      conditionGroups:$modifier.children("conditionGroups").first().children("conditionGroup").toArray()
+        .map(child => parseConditionGroup(child,$))
+    };
+  });
+}
+
 function parseEntryLink(node, $) {
   const $link = $(node);
   const link = {
@@ -76,6 +118,7 @@ function parseEntryLink(node, $) {
   const amount = numberAttr($link, "defaultAmount");
   if (amount !== undefined) link.defaultAmount = amount;
   link.constraints = parseConstraints($link, $);
+  link.modifiers = parseModifiers($link, $);
   return link;
 }
 
@@ -129,7 +172,8 @@ function parseEntry(node, $) {
     selectionEntryGroups: parseCollection($entry, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
     entryLinks: parseCollection($entry, "entryLinks", "entryLink", parseEntryLink, $),
     categoryLinks: parseCollection($entry, "categoryLinks", "categoryLink", parseCategoryLink, $),
-    constraints:parseConstraints($entry,$)
+    constraints:parseConstraints($entry,$),
+    modifiers:parseModifiers($entry,$)
   };
   const amount = numberAttr($entry, "defaultAmount");
   if (amount !== undefined) result.defaultAmount = amount;
@@ -144,7 +188,8 @@ function parseGroup(node, $) {
     selectionEntries: parseCollection($group, "selectionEntries", "selectionEntry", parseEntry, $),
     selectionEntryGroups: parseCollection($group, "selectionEntryGroups", "selectionEntryGroup", parseGroup, $),
     entryLinks: parseCollection($group, "entryLinks", "entryLink", parseEntryLink, $),
-    constraints:parseConstraints($group,$)
+    constraints:parseConstraints($group,$),
+    modifiers:parseModifiers($group,$)
   };
   const defaultSelectionEntryId = attr($group, "defaultSelectionEntryId");
   if (defaultSelectionEntryId) result.defaultSelectionEntryId = defaultSelectionEntryId;
