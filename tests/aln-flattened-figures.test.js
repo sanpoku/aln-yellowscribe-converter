@@ -206,10 +206,17 @@ test("parsed five-model ALN Plague Marine card resolves its Champion and all fou
     <html><body>
       <table><tr><td>
         <div class="nom"><span class="escouade">Marines de la Peste (5)</span></div>
+        <div class="cout">95</div>
         <div class="profils">
           <div class="cont-profil type-profil-1"><table class="profil">
             <tr class="head"><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>
             <tr class="line"><td>5</td><td>6</td><td>3+</td><td>2</td><td>6+</td><td>2</td><td class="libelle"></td></tr>
+          </table></div>
+          <div class="cont-profil type-profil-4"><table class="profil">
+            <tr class="head"><td></td><td>Portée</td><td>A</td><td>C/T</td><td>F</td><td>PA</td><td>D</td><td>Capacités</td></tr>
+            <tr class="line"><td class="libelle">Bolter de la Peste</td><td>24</td><td>2</td><td>3+</td><td>4</td><td>0</td><td>1</td><td>Touches Fatales</td></tr>
+            <tr class="line"><td class="libelle">Lance-peste</td><td>24</td><td>D3</td><td>3+</td><td>6</td><td>-1</td><td>2</td><td>Touches Fatales, Déflagration</td></tr>
+            <tr class="line"><td class="libelle">Couteau de la Peste</td><td>Mêlée</td><td>3</td><td>3+</td><td>4</td><td>0</td><td>1</td><td>Touches Fatales</td></tr>
           </table></div>
         </div>
         <div class="options">
