@@ -636,11 +636,11 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
   );
   assert.equal(
     wargear3.constraints.find(constraint => constraint.type === "min")?.value,
-    "1"
+    1
   );
   assert.equal(
     wargear3.constraints.find(constraint => constraint.type === "max")?.value,
-    "1"
+    1
   );
   // The source requires two standard-model Wargear 3 selections. Its two
   // Combi-bolters can only come from two "Bubotic blade, Combi-bolter"
