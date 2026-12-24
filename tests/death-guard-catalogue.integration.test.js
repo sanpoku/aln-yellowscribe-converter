@@ -264,3 +264,73 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
     item.name === "Flamer" && item.count === 2
   ));
 });
+
+test("public Death Guard 1000-point roster preserves seven cards and separate Champion loadouts", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname,"fixtures","aln-death-guard-1000pt.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction,parsed.units).id,"death-guard");
+  assert.equal(parsed.units.length,7);
+  assert.deepEqual(parsed.units.map(unit=>unit.name),[
+    "Biologus Putréfacteur",
+    "Essaimeur Répugnant",
+    "Prince Démon de Nurgle",
+    "Seigneur de la Virulence",
+    "Marines de la Peste",
+    "Terminators Rouillarques",
+    "Chenillé Crachepeste"
+  ]);
+
+  const plagueMarines=parsed.units.find(unit=>unit.name==="Marines de la Peste");
+  assert.equal(plagueMarines.models,10);
+  assert.equal(plagueMarines.modelCompositionKnown,true);
+  assert.deepEqual(
+    plagueMarines.modelBreakdown.map(model=>[model.name,model.count]),
+    [
+      ["Champion de la Peste",1],
+      ["Marines de la Peste",9]
+    ]
+  );
+  assert.deepEqual(plagueMarines.equipmentItems,[
+    {name:"Bolter de la Peste",count:9},
+    {name:"Couteau de la Peste",count:9}
+  ]);
+  assert.equal(plagueMarines.modelEquipment.length,1);
+  assert.equal(plagueMarines.modelEquipment[0].modelName,"Champion de la Peste");
+  assert.deepEqual(
+    plagueMarines.modelEquipment[0].items.map(item=>item.name),
+    ["Bolter de la Peste","Couteaux de la Peste"]
+  );
+
+  const blightlords=parsed.units.find(unit=>unit.name==="Terminators Rouillarques");
+  assert.equal(blightlords.models,5);
+  assert.equal(blightlords.modelCompositionKnown,true);
+  assert.deepEqual(
+    blightlords.modelBreakdown.map(model=>[model.name,model.count]),
+    [
+      ["Champion Rouillarque",1],
+      ["Terminators Rouillarques",4]
+    ]
+  );
+  assert.deepEqual(blightlords.equipmentItems,[
+    {name:"Combi-Bolter de la Peste",count:4},
+    {name:"Lame bubonique",count:4}
+  ]);
+  assert.equal(blightlords.modelEquipment[0].modelName,"Champion Rouillarque");
+
+  const crawler=parsed.units.find(unit=>unit.name==="Chenillé Crachepeste");
+  assert.equal(crawler.models,1);
+  assert.deepEqual(
+    crawler.equipmentItems.map(item=>[item.name,item.count]),
+    [
+      ["Canon Entropie",2],
+      ["Mortier Crachepeste",1],
+      ["Sulfateuse",1],
+      ["Chenilles blindées",1]
+    ]
+  );
+});
+
