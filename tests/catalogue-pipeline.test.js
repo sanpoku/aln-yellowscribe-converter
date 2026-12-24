@@ -2788,6 +2788,118 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
   assert.deepEqual(incompleteProfiles.unmatchedEquipment.map(item => item.name), ["Lance de gardien"]);
 });
 
+test("non-applicable ALN hit values match catalogue N/A without relaxing other weapon stats", () => {
+  const { matchModelEquipmentOptions } = require("../catalogue-resolver");
+  const model = {
+    name:"Witchseekers",
+    directOptions:[{
+      name:"Flamer",
+      entryId:"flamer",
+      profiles:[{
+        typeName:"Ranged Weapons",
+        characteristics:{
+          Range:"12",
+          A:"3",
+          BS:"N/A",
+          S:"4",
+          AP:"-1",
+          D:"1"
+        }
+      }]
+    }],
+    selectionGroups:[]
+  };
+  const weaponsByName = {
+    "lance flammes":{
+      name:"Lance-flammes",
+      Range:"12",
+      A:"3",
+      BSWS:"-",
+      S:"4",
+      AP:"-1",
+      D:"1"
+    }
+  };
+  const matched = matchModelEquipmentOptions(
+    model,
+    [{name:"Lance-flammes",count:1}],
+    {"Lance-flammes":"Flamer"},
+    weaponsByName
+  );
+  assert.equal(matched.matches.length,1);
+  assert.deepEqual(matched.unmatched,[]);
+  assert.deepEqual(matched.ambiguous,[]);
+
+  const changedDamage = matchModelEquipmentOptions(
+    model,
+    [{name:"Lance-flammes",count:1}],
+    {"Lance-flammes":"Flamer"},
+    {"lance flammes":{...weaponsByName["lance flammes"],D:"2"}}
+  );
+  assert.equal(changedDamage.matches.length,0);
+  assert.deepEqual(changedDamage.unmatched,["Lance-flammes"]);
+});
+
+test("negative max selection sentinels do not invalidate otherwise legal equipment", () => {
+  const {
+    resolveAlnModelLoadout,
+    validateResolvedModelEquipmentGroups
+  } = require("../catalogue-resolver");
+
+  const model = {
+    name:"Example model",
+    entryId:"example-model",
+    directOptions:[{
+      name:"Unlimited upgrade",
+      entryId:"unlimited-upgrade",
+      number:1,
+      linkConstraints:[{
+        field:"selections",
+        scope:"unit",
+        type:"max",
+        value:-1
+      }]
+    }],
+    selectionGroups:[{
+      name:"Unlimited wargear",
+      entryGroupId:"unlimited-wargear",
+      constraints:[{
+        field:"selections",
+        scope:"parent",
+        type:"max",
+        value:-1
+      }],
+      options:[{
+        name:"Unlimited group option",
+        entryId:"unlimited-group-option",
+        number:1
+      }],
+      selectionGroups:[]
+    }],
+    constraints:[]
+  };
+
+  const groupWarnings = validateResolvedModelEquipmentGroups({
+    model,
+    selectedOptionIds:["unlimited-group-option"],
+    selectedOptionCounts:{"unlimited-group-option":1},
+    selectedOptionConstraintCounts:{"unlimited-group-option":1}
+  });
+  assert.deepEqual(groupWarnings,[]);
+
+  const loadout = resolveAlnModelLoadout([model],{
+    name:"Example unit",
+    models:1,
+    modelBreakdown:[{name:"Example model",count:1}],
+    equipmentItems:[{name:"Option française",count:1}]
+  },{
+    equipmentAliases:{"Option française":"Unlimited upgrade"}
+  });
+  assert.equal(loadout.ready,true,JSON.stringify(loadout,null,2));
+  assert.deepEqual(loadout.unmatchedEquipment,[]);
+  assert.deepEqual(loadout.warnings,[]);
+});
+
 test("additional-model aliases add Plasmacytes without reducing the Destroyer count", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const models = [
