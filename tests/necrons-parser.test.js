@@ -102,9 +102,21 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   ));
 
   const ophydians = resolution.reports.find(report => report.catalogueUnitName === "Ophydian Destroyers");
-  assert.deepEqual(modelCounts(ophydians), [["Ophydian Destroyer", 3]]);
+  // The single Plasmacyte is nested in an exclusive per-model group. Preserve
+  // two normal Destroyers and one Plasmacyte bearer as separate ROSZ selections.
+  assert.deepEqual(modelCounts(ophydians), [
+    ["Ophydian Destroyer", 1],
+    ["Ophydian Destroyer", 2]
+  ]);
+  assert.equal(ophydians.models.reduce((sum,model) => sum + model.count,0),3);
   assert.ok(equipmentNames(ophydians).includes("Ophydian hyperphase weapons"));
-  assert.ok(equipmentCounts(ophydians).some(([name,count]) => name === "Plasmacyte" && count === 1));
+  assert.deepEqual(
+    ophydians.models.map(model => [
+      model.count,
+      model.equipment.some(item => item.name === "Plasmacyte")
+    ]).sort((a,b) => a[0]-b[0]),
+    [[1,true],[2,false]]
+  );
 
   const skorpekhReports = resolution.reports.filter(report => report.catalogueUnitName === "Skorpekh Destroyers");
   assert.equal(skorpekhReports.length, 2);
@@ -190,9 +202,9 @@ test("legacy Necron Tetrarch variants resolve while unknown multi-model composit
   assert.equal(shroud.enhancements.importedAsCatalogueSelections,1);
   assert.deepEqual(shroud.enhancements.preservedAsNotes,[]);
 
-  const immortals = parsed.units.find(unit => unit.name === "Immortals");
+  const immortals = parsed.units.find(unit => unit.name === "Immortels");
   assert.deepEqual(immortals.equipmentItems, [{ name: "Carabine Tesla", count: 10 }]);
-  const lychguard = parsed.units.find(unit => unit.name === "Lychguard");
+  const lychguard = parsed.units.find(unit => unit.name === "Factionnaires");
   assert.deepEqual(lychguard.equipmentItems, [{ name: "Fauchard", count: 5 }]);
   const plasmancer = resolution.reports.find(report => report.catalogueUnitName === "Plasmancer");
   assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
