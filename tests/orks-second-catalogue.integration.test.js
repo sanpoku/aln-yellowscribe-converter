@@ -6,6 +6,7 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -53,6 +54,23 @@ test("second public Orks V11 roster preserves list totals, copies and model coun
   assert.equal(runtherdProfile.stats.W, "2");
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
+});
+
+test("second Orks roster's exact-profile weapon names have faction-scoped aliases", () => {
+  const aliases = getDefaultFactionAliases("Xenos - Orks");
+  assert.equal(aliases.equipmentAliases["Armes de grot de selle"], "Saddlegit's Shiv");
+  assert.equal(aliases.equipmentAliases["Mâchoires de Squiglier"], "Squig's Jaws");
+  assert.equal(aliases.units["Boit'kitu"].equipmentAliases["Pince de Boit'"], "Kan klaw");
+
+  const parsed = loadList();
+  const kans = parsed.units.find(unit => unit.name === "Boit'kitu");
+  assert.ok(kans);
+  const pincer = kans.weapons.find(weapon => weapon.name === "Pince de Boit'");
+  assert.ok(pincer);
+  assert.deepEqual(
+    { A: pincer.A, BSWS: pincer.BSWS, S: pincer.S, AP: pincer.AP, D: pincer.D },
+    { A: "3", BSWS: "4+", S: "8", AP: "-2", D: "3" }
+  );
 });
 
 test("second public Orks V11 roster is inspected against the pinned catalogue without forced mappings", () => {

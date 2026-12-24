@@ -587,9 +587,16 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-rokettes Kikass": [
         "➤ Busta Rokkit Launcha - Standard",
         "➤ Busta Rokkit Launcha - Hunter"
-      ]
+      ],
+      "Armes de grot de selle": "Saddlegit's Shiv",
+      "Mâchoires de Squiglier": "Squig's Jaws"
     },
     units: {
+      "Boit'kitu": {
+        equipmentAliases: {
+          "Pince de Boit'": "Kan klaw"
+        }
+      }
     }
   },
   "xenos t au empire": {
