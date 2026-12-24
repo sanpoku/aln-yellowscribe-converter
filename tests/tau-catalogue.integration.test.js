@@ -28,7 +28,7 @@ test("public T'au V11 ALN roster preserves the expanded list structure and model
 
   assert.match(parsed.title, /T'au Empire\s*:\s*Cadre v11/i);
   assert.equal(parsed.points, 2000);
-  assert.equal(parsed.units.length, 18);
+  assert.equal(parsed.units.length, 21, "Three [2X] rows expand the 18 source rows into 21 distinct selections.");
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 81);
   assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("T'au Empire")));
 
@@ -62,7 +62,7 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.reports.length, 21);
   assert.equal(
     resolution.reports.reduce((sum, report) => sum + report.models.reduce((count, model) => count + model.count, 0), 0),
     81
