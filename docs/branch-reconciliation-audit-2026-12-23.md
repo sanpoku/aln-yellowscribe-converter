@@ -588,3 +588,11 @@ The unit-group resolver now retains empty groups that declare a required selecti
 
 This is a source-level safeguard and an additional assertion inside an existing test declaration. Automated tests remain deferred.
 
+## Model discovery follows shared linked selection-entry groups
+
+The model-composition walker previously traversed direct `selectionEntryGroups` beneath a unit but did not follow `entryLinks` whose type was `selectionEntryGroup`. Other resolver paths already supported shared group links for unit-level and model-level equipment, so a catalogue that stored its Models group as a shared linked group could expose its options without exposing any model records to the unit resolver.
+
+Model discovery now follows both nested groups and linked shared groups recursively. Linked group IDs and target group IDs are both retained in the composite selection path, and the linked group's own constraints plus the link's constraints are attached to the discovered model records. An ancestor-ID guard prevents recursive catalogue group references from looping. The existing unit-level pipeline test now adds a unit whose only model composition is a linked shared Models group and asserts its resolved model path and count.
+
+This is source and regression-assertion work only. No automated test was executed.
+
