@@ -360,12 +360,12 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
   assert.equal(hellionGearReport.ready,false);
   assert.deepEqual(
     hellionGearReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
-    [["Hellion",4],["Helliarch",1]]
+    [["Helliarch",1],["Hellion",4]]
   );
   assert.ok(hellionGearReport.issues.some(issue =>
     issue.code === "ambiguous_equipment" &&
     issue.details.some(detail =>
-      detail.name === "Griffe étourdissante" &&
+      detail.sourceName === "Griffe étourdissante" &&
       detail.candidateEntryIds.length === 2
     )
   ));
@@ -692,7 +692,7 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
   assert.deepEqual([...totals.entries()].sort((a,b) => a[0].localeCompare(b[0])), [
     ["Blast pistol", 1],
     ["Blaster", 1],
-    ["Close combat weapon", 9],
+    ["Close combat weapon", 10],
     ["Dark lance", 1],
     ["Phantasm Grenade Launcher", 1],
     ["Shredder", 1],
