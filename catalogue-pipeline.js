@@ -32,6 +32,41 @@ function collectOptionNames(model) {
   return names;
 }
 
+function removeAutomaticDefaultForOption(record, selectedOption) {
+  if (!record || !selectedOption?.entryGroupId) return [];
+  const automaticDefaults = new Set(record.defaultSelectedOptionIds || []);
+  if (!automaticDefaults.size) return [];
+
+  const removed = [];
+  function visit(groups) {
+    for (const group of groups || []) {
+      if (group.entryGroupId === selectedOption.entryGroupId &&
+          group.defaultSelectionEntryId) {
+        const defaultParentId = group.defaultSelectionEntryId;
+        for (const option of group.options || []) {
+          if (option.parentOptionId !== defaultParentId ||
+              !automaticDefaults.has(option.entryId)) continue;
+          removed.push(option.entryId);
+        }
+      }
+      visit(group.selectionGroups || []);
+    }
+  }
+  visit(record.model?.selectionGroups || []);
+
+  if (removed.length) {
+    const removedIds = new Set(removed);
+    record.selectedOptionIds = record.selectedOptionIds.filter(id => !removedIds.has(id));
+    for (const id of removed) {
+      delete record.selectedOptionCounts[id];
+      delete record.selectedOptionConstraintCounts[id];
+    }
+    record.defaultSelectedOptionIds = (record.defaultSelectedOptionIds || [])
+      .filter(id => !removedIds.has(id));
+  }
+  return removed;
+}
+
 function resolveAlnCatalogueUnits(data, pack, config = {}) {
   if (!data || !Array.isArray(data.units) || data.units.length === 0) {
     throw new Error("The ALN list does not contain any units to resolve.");
@@ -247,6 +282,10 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       if (matchedModels.length === 1 && ambiguousModels.length === 0) {
         const { record, option, scope } = matchedModels[0];
         if (!record.selectedOptionIds.includes(option.entryId)) {
+          // A catalogue default (often "None") is only a placeholder for an
+          // unspecified slot. A real ALN enhancement in that same group
+          // replaces the automatically inserted default selection.
+          removeAutomaticDefaultForOption(record,option);
           record.selectedOptionIds.push(option.entryId);
           record.selectedOptionCounts[option.entryId] =
             (record.selectedOptionCounts[option.entryId] || 0) + 1;
