@@ -375,6 +375,48 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     issue.details.some(warning => warning.includes("Required unit upgrade"))
   ));
 
+  const unitEntryScopePack = {
+    ...unitPack,
+    catalogues:unitPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
+        entry.id !== "unit-entry" ? entry : {
+          ...entry,
+          constraints:[{
+            field:"selections",
+            scope:"unit",
+            type:"max",
+            value:0
+          }]
+        }
+      )
+    }))
+  };
+  const unitEntryScopeResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[{name:"Option française",count:1}],
+      enhancements:["Amélioration unité"]
+    })]
+  },unitEntryScopePack,{
+    equipmentAliases:{"Option française":"Unit Upgrade"},
+    enhancementAliases:{"Amélioration unité":"Unit Enhancement"}
+  });
+  assert.equal(unitEntryScopeResult.ready,false);
+  assert.ok(unitEntryScopeResult.issues.some(issue =>
+    issue.code === "unit_level_catalogue_constraints_or_warnings" &&
+    issue.details.some(warning =>
+      warning.includes("unit equipment constraint max 0") &&
+      warning.includes("Example Unit")
+    )
+  ));
+
   const linkedModelPack = {
     ...unitPack,
     rootCatalogue:{
