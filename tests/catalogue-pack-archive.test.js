@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const JSZip = require("jszip");
-const zlib = require("node:zlib");
+const zlib = require("zlib");
 const { loadCataloguePackArchive } = require("../catalogue-pack-archive");
 const { parseCatalogueXml } = require("../catalogue-xml");
 
