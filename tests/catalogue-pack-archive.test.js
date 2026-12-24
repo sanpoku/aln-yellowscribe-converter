@@ -20,6 +20,139 @@ async function makeZip(files) {
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
 
+
+function underReportUncompressedSizes(archive, entryNames, declaredSize = 1) {
+  const targets = new Set(entryNames);
+  const localHeader = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+  const centralHeader = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+  const patchedLocal = new Set();
+  const patchedCentral = new Set();
+
+  let offset = archive.indexOf(localHeader);
+  while (offset !== -1) {
+    const nameLength = archive.readUInt16LE(offset + 26);
+    const extraLength = archive.readUInt16LE(offset + 28);
+    const name = archive.toString("utf8", offset + 30, offset + 30 + nameLength);
+    if (targets.has(name)) {
+      archive.writeUInt32LE(declaredSize, offset + 22);
+      patchedLocal.add(name);
+    }
+    offset = archive.indexOf(localHeader, offset + 30 + nameLength + extraLength);
+  }
+
+  offset = archive.indexOf(centralHeader);
+  while (offset !== -1) {
+    const nameLength = archive.readUInt16LE(offset + 28);
+    const extraLength = archive.readUInt16LE(offset + 30);
+    const commentLength = archive.readUInt16LE(offset + 32);
+    const name = archive.toString("utf8", offset + 46, offset + 46 + nameLength);
+    if (targets.has(name)) {
+      archive.writeUInt32LE(declaredSize, offset + 24);
+      patchedCentral.add(name);
+    }
+    offset = archive.indexOf(
+      centralHeader,
+      offset + 46 + nameLength + extraLength + commentLength
+    );
+  }
+
+  assert.deepEqual([...patchedLocal].sort(), [...targets].sort());
+  assert.deepEqual([...patchedCentral].sort(), [...targets].sort());
+  return archive;
+}
+
+function addLargeXmlComment(xml, marker, bytes) {
+  const comment = "<!--" + marker.repeat(bytes) + "-->";
+  assert.match(xml, /<\/catalogue>$/);
+  return xml.replace("</catalogue>", comment + "</catalogue>");
+}
+
+async function withObservedEntryStreams(entryNames, action) {
+  const originalLoadAsync = JSZip.loadAsync;
+  const observations = new Map();
+
+  JSZip.loadAsync = async function (...args) {
+    const zip = await originalLoadAsync.apply(this, args);
+    for (const name of entryNames) {
+      const file = zip.files[name];
+      if (!file) continue;
+      const originalNodeStream = file.nodeStream.bind(file);
+      file.nodeStream = function (type) {
+        const stream = originalNodeStream(type);
+        const observation = { stream, bytesProduced: 0 };
+        const originalPush = stream.push;
+        stream.push = function (chunk, ...pushArgs) {
+          if (chunk !== null) observation.bytesProduced += chunk.length;
+          return originalPush.call(this, chunk, ...pushArgs);
+        };
+        observations.set(name, observation);
+        return stream;
+      };
+    }
+    return zip;
+  };
+
+  try {
+    return await action(observations);
+  } finally {
+    JSZip.loadAsync = originalLoadAsync;
+  }
+}
+
+
+test("catalogue ZIP loader stops a single XML entry when actual decompressed size exceeds its limit", async () => {
+  const files = xmlPack();
+  const rootXml = addLargeXmlComment(files.root, "x", 256 * 1024);
+  const archive = underReportUncompressedSizes(await makeZip({
+    "root.cat": rootXml,
+    "library.cat": files.library,
+    "game-system.gst": files.gameSystem
+  }), ["root.cat"]);
+
+  await withObservedEntryStreams(["root.cat"], async observed => {
+    await assert.rejects(
+      loadCataloguePackArchive(archive, {
+        maxXmlFileBytes: 64 * 1024,
+        maxTotalXmlBytes: 512 * 1024
+      }),
+      /Catalogue XML file is too large: root\.cat/
+    );
+    const entry = observed.get("root.cat");
+    assert.ok(entry, "the loader must consume the catalogue through its Node stream");
+    assert.equal(entry.stream.destroyed, true);
+    assert.ok(entry.bytesProduced < Buffer.byteLength(rootXml));
+  });
+});
+
+test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed size exceeds its limit", async () => {
+  const files = xmlPack();
+  const rootXml = addLargeXmlComment(files.root, "r", 40 * 1024);
+  const libraryXml = addLargeXmlComment(files.library, "l", 256 * 1024);
+  const archive = underReportUncompressedSizes(await makeZip({
+    "root.cat": rootXml,
+    "library.cat": libraryXml,
+    "game-system.gst": files.gameSystem
+  }), ["root.cat", "library.cat"]);
+
+  await withObservedEntryStreams(["root.cat", "library.cat"], async observed => {
+    await assert.rejects(
+      loadCataloguePackArchive(archive, {
+        maxXmlFileBytes: 300 * 1024,
+        maxTotalXmlBytes: 100 * 1024
+      }),
+      /uncompressed catalogue XML exceeds/
+    );
+    const rootEntry = observed.get("root.cat");
+    const libraryEntry = observed.get("library.cat");
+    assert.ok(rootEntry, "the first catalogue must be read");
+    assert.ok(libraryEntry, "the second catalogue must be read through its Node stream");
+    assert.equal(rootEntry.stream.destroyed, true);
+    assert.equal(libraryEntry.stream.destroyed, true);
+    assert.equal(rootEntry.bytesProduced, Buffer.byteLength(rootXml));
+    assert.ok(libraryEntry.bytesProduced < Buffer.byteLength(libraryXml));
+  });
+});
+
 test("catalogue ZIP loader imports one root, its library and the matching 11th-edition game system", async () => {
   const files = xmlPack();
   const archive = await makeZip({
