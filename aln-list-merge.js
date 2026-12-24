@@ -97,12 +97,16 @@ function normalizeLegacyAlnList(parsed) {
   return { ...parsed, units };
 }
 
+function getCanonicalUnitMergeKey(unit) {
+  return normalizeCatalogueName(unit?.name || unit?.sourceName);
+}
+
 function mergeAlnParserResults(structural, legacy) {
   const structuralUnits = Array.isArray(structural?.units) ? structural.units : [];
   const legacyUnits = Array.isArray(legacy?.units) ? legacy.units : [];
   const legacyByName = new Map();
   for (const unit of legacyUnits) {
-    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    const key = getCanonicalUnitMergeKey(unit);
     if (!key) continue;
     if (!legacyByName.has(key)) legacyByName.set(key, []);
     legacyByName.get(key).push(unit);
@@ -110,13 +114,13 @@ function mergeAlnParserResults(structural, legacy) {
 
   const structuralCounts = new Map();
   for (const unit of structuralUnits) {
-    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    const key = getCanonicalUnitMergeKey(unit);
     structuralCounts.set(key, (structuralCounts.get(key) || 0) + 1);
   }
 
   const usedByName = new Map();
   const mergedUnits = structuralUnits.map(unit => {
-    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    const key = getCanonicalUnitMergeKey(unit);
     const index = usedByName.get(key) || 0;
     usedByName.set(key, index + 1);
     const legacyMatches = legacyByName.get(key) || [];
@@ -184,7 +188,7 @@ function mergeAlnParserResults(structural, legacy) {
 
   const appendedCounts = new Map();
   for (const unit of legacyUnits) {
-    const key = normalizeCatalogueName(unit.sourceName || unit.name);
+    const key = getCanonicalUnitMergeKey(unit);
     const index = appendedCounts.get(key) || 0;
     appendedCounts.set(key, index + 1);
     if (index >= (structuralCounts.get(key) || 0)) mergedUnits.push(unit);
