@@ -1062,6 +1062,12 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
       if (constraint.field !== "selections" || constraint.scope !== "unit" ||
           !["min","max"].includes(constraint.type) || !Number.isFinite(value)) continue;
 
+      const selected = (record.selectedOptionIds || []).includes(option.entryId);
+      // A unit-scoped minimum on an option constrains that option once chosen;
+      // it does not turn every available optional entry into a mandatory item.
+      // Unit-scoped maxima are still checked when the option is absent (count 0).
+      if (constraint.type === "min" && !selected) continue;
+
       const logicalTarget = kind === "target"
         ? String(option.targetEntryId || normalizeCatalogueName(option.name))
         : normalizeCatalogueName(option.parentOptionName || option.name);
@@ -1079,7 +1085,6 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
         value,
         parentCounts:new Map()
       };
-      const selected = (record.selectedOptionIds || []).includes(option.entryId);
       let selectionCount = 0;
       if (selected) {
         const totalCount = Number(record.selectedOptionCounts?.[option.entryId] ?? 1);
