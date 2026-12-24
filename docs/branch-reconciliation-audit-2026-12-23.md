@@ -618,3 +618,11 @@ The public Grioshka ALN list reports the ten-model Cérastes unit as one Hekatri
 
 The existing Drukhari structured integration test now includes the source quantities and explicit candidate aliases/ownership to the regular Wych model, then asserts that the unit remains unready. The simpler default-only composition case remains separately covered; it is not presented as a complete import of the public roster's Wych equipment. The public ALN page was checked directly, and the pinned XML group structure was inspected. No automated test was executed.
 
+## Required sibling links are serialized when a composite catalogue choice is selected
+
+The ten-model Drukhari Wracks source lists two Hexrifles, two Liquifier guns, two Ossefactors and three Twin torturer's tools, while the pinned catalogue stores each special weapon + Torturer's tool as one composite parent option. The ALN equipment text does not repeat the mandatory Torturer's tool child for each special weapon. The matcher previously selected only the child explicitly named by ALN, which could serialize an incomplete version of the chosen catalogue parent.
+
+The matcher now expands a uniquely selected composite parent to include sibling links only when each sibling itself has explicit, exact parent-scoped min/max constraints with a positive amount. The expected squad total and per-model constraint quantity are derived separately from the already matched child. Optional links and variable/contradictory link quantities are not inferred. If a sibling was explicitly selected with a conflicting quantity, the result remains ambiguous.
+
+Regression coverage was added inside existing tests: the common converter test proves a required sibling is included while an optional sibling remains absent; the Drukhari integration test covers the public ten-model Wracks loadout and expects the required six Torturer's tools to accompany the six special weapons. These assertions are authored only; no automated test was executed.
+
