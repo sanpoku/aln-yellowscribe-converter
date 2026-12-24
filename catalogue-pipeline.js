@@ -262,12 +262,16 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           [{ name:enhancementName, count:1 }],
           enhancementAliases
         );
-        if (match.matches.length === 1 && !match.unmatched.length && !match.ambiguous.length) {
-          matchedModels.push({ ...target, option:match.matches[0].option });
-        } else if (
-          match.ambiguous.length ||
-          (target.scope === "model" && Number(target.record.number) > 1)
+        const physicalOwnerUnknown =
+          target.scope === "model" && Number(target.record.number) > 1;
+        if (
+          !physicalOwnerUnknown &&
+          match.matches.length === 1 &&
+          !match.unmatched.length &&
+          !match.ambiguous.length
         ) {
+          matchedModels.push({ ...target, option:match.matches[0].option });
+        } else if (match.ambiguous.length || physicalOwnerUnknown) {
           const label = target.scope === "unit"
             ? "Unit selection: " + target.record.model.name
             : target.record.model.name;
