@@ -360,6 +360,20 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
   const prince=resolution.reports.find(report=>report.catalogueUnitName==="Daemon Prince of Nurgle");
   assert.equal(prince.ready,true);
 
+  const parsedPlagueMarines=parsed.units.find(unit=>unit.name==="Marines de la Peste");
+  const standardKnifeProfile=parsedPlagueMarines.weapons.find(weapon=>weapon.name==="Couteau de la Peste");
+  const championKnifeProfile=parsedPlagueMarines.weapons.find(weapon=>weapon.name==="Couteaux de la Peste");
+  assert.ok(standardKnifeProfile);
+  assert.ok(championKnifeProfile);
+  assert.deepEqual(
+    [standardKnifeProfile.Range,standardKnifeProfile.A,standardKnifeProfile.BSWS,standardKnifeProfile.S,standardKnifeProfile.AP,standardKnifeProfile.D],
+    ["Mêlée","3","3+","5","-1","1"]
+  );
+  assert.deepEqual(
+    [championKnifeProfile.Range,championKnifeProfile.A,championKnifeProfile.BSWS,championKnifeProfile.S,championKnifeProfile.AP,championKnifeProfile.D],
+    ["Mêlée","4","3+","5","-1","1"]
+  );
+
   const plagueMarines=resolution.reports.find(report=>report.catalogueUnitName==="Plague Marines");
   assert.equal(plagueMarines.ready,false);
   assert.deepEqual(unmatchedEquipmentNames(plagueMarines),["Couteaux de la Peste"]);
