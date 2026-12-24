@@ -61,6 +61,24 @@ test("source-backed Orks V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const debugUnits = parsed.units.filter(unit =>
+    ["Gros Mek avec Kanon Shokk", "Mek"].includes(unit.name)
+  );
+  console.log("ORKS_BLOCKER_SOURCE", JSON.stringify(debugUnits.map(unit => ({
+    name: unit.name,
+    sourceName: unit.sourceName,
+    equipment: unit.equipment,
+    equipmentItems: unit.equipmentItems,
+    modelEquipment: unit.modelEquipment,
+    weapons: (unit.weapons || []).map(weapon => ({
+      name: weapon.name,
+      A: weapon.A ?? weapon.attacks,
+      WS: weapon.WS ?? weapon.skill,
+      S: weapon.S ?? weapon.strength,
+      AP: weapon.AP ?? weapon.ap,
+      D: weapon.D ?? weapon.damage
+    }))
+  }))));
   assert.equal(resolution.reports.length, 15);
   assert.ok(resolution.reports.every(report => report.unit));
 
