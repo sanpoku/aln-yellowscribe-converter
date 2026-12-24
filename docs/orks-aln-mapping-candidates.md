@@ -84,12 +84,18 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 | Boss de Guerre | 3 | The ALN Boss de Guerre statline conflicts with the pinned Warboss model profile; its Kustom Shoota / Kustom Choppa equipment therefore cannot be safely assigned to that model. |
 | Gros Mek avec Kanon Shokk | 1 | The ALN Kanon Shokk weapon profile differs from the pinned Shokk Attack Gun profile (notably its attacks and Strength), so the equipment name cannot override the profile contradiction. |
 | Boyz | 3 | The special Boss Nob row does not match the pinned Nob profile. Without that model, the resolver cannot satisfy the catalogue's ten-model minimum; the older Rokkit Launcha / Choppa profiles also do not match the current options. |
-| Kamion | 3 | The source Gros fling' and Roues kloutées lines do not uniquely match the pinned Trukk equipment options and profiles. |
+| Kamion | 3 | The source `Gros fling'` profile is A3 / BS5+ / S5 / AP0 / D1, while the catalogue `Dual Big Shoota` profile is A6 / BS5+ / S5 / AP0 / D1 (two guns aggregated by the catalogue choice). The source `Roues kloutées` is A3 / WS4+ / S6 / AP0 / D1, while `Spiked Ram` is A3 / WS3+ / S6 / AP0 / D1. The source rows therefore do not prove either catalogue selection; all three Kamion entries remain blocked. |
 | Gretchins avec Fouettard | 2 | The ALN Gretchin profile states SV 7+ and OC 2, whereas the pinned Gretchin model has SV 6+ and OC 1. The source also contains a separate Fouettard profile, but the selected Gretchin model group has no separate Runtherd model entry to receive it. |
 | Boyz sur Squigliers | 3 | The ALN unit/model profiles conflict with the pinned Squighog Boy and Nob on Smasha Squig profiles; several weapon labels and the Squig-bomb allocation also remain unresolved. |
 | Boit'kitu | 1 | The source Toughness value conflicts with the pinned Killa Kan model profile. Weapon name candidates do not override the statline contradiction. |
 | Dred eud' la Mort | 1 | The Deff Dread unit/model route is recognized, but the older Rokkit Launcha, Mega-klateur, dread-claw and feet profiles do not map one-to-one to current options; Gros fling' also has more than one candidate parent. |
 | Kopters d'la Mort | 2 | Kalibr' remains ambiguous between parent bundles, while the rokkit, mega-klateur and spinning-blade profiles differ from the pinned options. |
+
+### Kamion: exact weapon-profile blockers
+
+The Cocotier62 roster reports three identical Kamion selections. The ALN `Gros fling'` row has A3, BS5+, Strength 5, AP0 and Damage 1; the pinned catalogue's `Dual Big Shoota` is a composite entry with A6, BS5+, Strength 5, AP0 and Damage 1. The catalogue profile aggregates two Big Shootas, while ALN reports the per-gun profile, so the current resolver does not scale or infer this relationship.
+
+The ALN `Roues kloutées` row has A3, WS4+, Strength 6, AP0 and Damage 1. The catalogue `Spiked Ram` has A3, WS3+, Strength 6, AP0 and Damage 1, plus the catalogue keyword `Cleave 1`. The WS mismatch is a direct contradiction. A regression test compares these exact source and catalogue profiles and confirms that all three Kamion records remain blocked with `unmatched_equipment`.
 
 ### Profile-verified equipment aliases
 
