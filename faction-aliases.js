@@ -279,7 +279,15 @@ const DEFAULT_FACTION_ALIASES = {
         },
         equipmentAliases: {
           "Pistolet disloqueur": "Blast pistol",
-          "Arme énergétique": "Power weapon"
+          "Arme énergétique": "Power weapon",
+          "Pistolet éclateur": "Splinter pistol",
+          "Lame d'Hekatarii": "Hekatarii blade",
+          "Lame de Gladiatrice": "Gladiatorial weapons"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet éclateur": "Wych",
+          "Lame d'Hekatarii": "Wych",
+          "Lame de Gladiatrice": "Wych"
         }
       },
       "Ecumeurs": {
