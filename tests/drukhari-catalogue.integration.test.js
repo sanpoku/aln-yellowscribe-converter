@@ -59,7 +59,7 @@ function findReport(result, unitName) {
   return report;
 }
 
-test("source-backed Drukhari entries resolve through the pinned catalogue and preserve partial Cronos wargear", () => {
+test("source-backed Drukhari entries resolve supported units and block ambiguous Hellion wargear", () => {
   const pack = makeDrukhariPack();
 
   assert.equal(pack.rootCatalogue.name, "Xenos - Drukhari");
@@ -355,28 +355,22 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   const hellionGearResult=resolveAlnCatalogueUnits({
     units:[hellionsWithSourceGear]
   },pack);
-  assert.equal(hellionGearResult.ready,true,JSON.stringify(hellionGearResult.reports,null,2));
+  assert.equal(hellionGearResult.ready,false);
   const hellionGearReport=findReport(hellionGearResult,"Hellions");
+  assert.equal(hellionGearReport.ready,false);
   assert.deepEqual(
     hellionGearReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
     [["Hellion",4],["Helliarch",1]]
   );
-  assert.deepEqual(
-    hellionGearReport.models.find(model=>model.name==="Helliarch").equipment
-      .map(item=>item.name).sort(),
-    [
-      "Hellglaive",
-      "Phantasm Grenade Launcher",
-      "Splinter pistol",
-      "Splinter pods",
-      "Stunclaw"
-    ]
-  );
-  assert.deepEqual(
-    hellionGearReport.models.find(model=>model.name==="Hellion").equipment
-      .map(item=>[item.name,item.count]).sort((a,b)=>a[0].localeCompare(b[0])),
-    [["Hellglaive",4],["Splinter pods",4]]
-  );
+  assert.ok(hellionGearReport.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Griffe étourdissante" &&
+      detail.candidateEntryIds.length === 2
+    )
+  ));
+  // The two candidate parents differ by whether the Helliarch also takes a Hellglaive;
+  // the ALN per-model line does not identify that choice, so keep it blocked.
 
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
@@ -619,7 +613,7 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   ));
 });
 
-test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the remaining rifle default", () => {
+test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatched Sybarite weapon profile", () => {
   const { extractAlnListJson } = require("../converter");
   const html = `
     <html><body>
@@ -678,10 +672,16 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
   ]);
 
   const result = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
-  assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
+  assert.equal(result.ready, false, JSON.stringify(result.reports, null, 2));
   const report = findReport(result, "Guerriers Kabalites");
-  assert.equal(report.ready, true);
+  assert.equal(report.ready, false);
   assert.equal(report.models.reduce((sum, model) => sum + model.count, 0), 10);
+  assert.ok(report.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail =>
+      detail.modelName === "Sybarite" && detail.name === "Arme énergétique"
+    )
+  ));
 
   const totals = new Map();
   for (const model of report.models) {
@@ -695,7 +695,6 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
     ["Close combat weapon", 9],
     ["Dark lance", 1],
     ["Phantasm Grenade Launcher", 1],
-    ["Power weapon", 1],
     ["Shredder", 1],
     ["Splinter cannon", 1],
     ["Splinter rifle", 5]
