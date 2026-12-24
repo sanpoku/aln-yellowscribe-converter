@@ -153,13 +153,15 @@ test("Orks Big Mek and Mek Toolz retain distinct source-versus-catalogue profile
     const sourceWeapon = sourceUnit.weapons.find(weapon =>
       weapon.name === "Outils de Gros Mek"
     );
-    assert.notEqual(sourceWeapon.A, catalogueProfile.A,
-      `${item.unit} Toolz Attacks must remain profile-incompatible`);
     if (item.unit === "Gros Mek avec Kanon Shokk") {
+      assert.notEqual(sourceWeapon.A, catalogueProfile.A);
+      assert.equal(sourceWeapon.A, "3");
+      assert.equal(catalogueProfile.A, "4");
       assert.equal(sourceWeapon.BSWS, "4+");
       assert.equal(catalogueProfile.WS, "3+");
       assert.equal(sourceWeapon.S, catalogueProfile.S);
     } else {
+      assert.equal(sourceWeapon.A, catalogueProfile.A);
       assert.equal(sourceWeapon.BSWS, catalogueProfile.WS);
       assert.equal(sourceWeapon.S, "4");
       assert.equal(catalogueProfile.S, "5");
