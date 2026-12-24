@@ -6,6 +6,11 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -53,7 +58,7 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });
 
-test("Orks Big Mek and Mek Toolz keep mismatched ALN weapon profiles explicit", () => {
+test("Orks Big Mek and Mek Toolz retain distinct source-versus-catalogue profile conflicts", () => {
   const parsed = loadList();
   const cases = [
     {
@@ -74,6 +79,99 @@ test("Orks Big Mek and Mek Toolz keep mismatched ALN weapon profiles explicit", 
       { A: weapon.A, BSWS: weapon.BSWS, S: weapon.S, AP: weapon.AP, D: weapon.D },
       item.expected
     );
+  }
+
+  const pack = loadPack();
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue =>
+      catalogue.id !== pack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const optionProfiles = (model, optionName) => {
+    const options = [...(model.directOptions || [])];
+    function collect(groups) {
+      for (const group of groups || []) {
+        options.push(...(group.options || []));
+        collect(group.selectionGroups || []);
+      }
+    }
+    collect(model.selectionGroups || []);
+    const matches = options.filter(option => option.name === optionName);
+    assert.equal(matches.length, 1, `Expected one ${optionName} catalogue option on ${model.name}`);
+    const profiles = matches[0].profiles || [];
+    const melee = profiles.find(profile =>
+      String(profile.typeName).toLowerCase() === "melee weapons"
+    );
+    assert.ok(melee, `Expected a melee profile for ${optionName}`);
+    return melee.characteristics;
+  };
+
+  const catalogueCases = [
+    {
+      unit: "Gros Mek avec Kanon Shokk",
+      catalogueUnit: "Big Mek with Shokk Attack Gun",
+      option: "Big Mek's Toolz",
+      expectedCatalogue: { A: "4", WS: "3+", S: "5", AP: "0", D: "1" }
+    },
+    {
+      unit: "Mek",
+      catalogueUnit: "Mek",
+      option: "Mek's Toolz",
+      expectedCatalogue: { A: "3", WS: "3+", S: "5", AP: "0", D: "1" }
+    }
+  ];
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  for (const item of catalogueCases) {
+    const sourceUnit = parsed.units.find(unit => unit.name === item.unit);
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue,
+      catalogueContext,
+      item.catalogueUnit,
+      sourceUnit,
+      [pack.rootCatalogue],
+      entryIndex
+    );
+    assert.ok(entry, `Expected catalogue unit ${item.catalogueUnit}`);
+    const models = resolveModelEntries(
+      entry.entryId,
+      entry.target,
+      catalogueContext,
+      entryIndex
+    );
+    assert.ok(models.length > 0);
+    const model = models.find(candidate =>
+      candidate.name === item.catalogueUnit
+    ) || models[0];
+    const catalogueProfile = optionProfiles(model, item.option);
+    assert.deepEqual(
+      Object.fromEntries(["A","WS","S","AP","D"].map(key => [key, catalogueProfile[key]])),
+      item.expectedCatalogue
+    );
+
+    const sourceWeapon = sourceUnit.weapons.find(weapon =>
+      weapon.name === "Outils de Gros Mek"
+    );
+    assert.notEqual(sourceWeapon.A, catalogueProfile.A,
+      `${item.unit} Toolz Attacks must remain profile-incompatible`);
+    if (item.unit === "Gros Mek avec Kanon Shokk") {
+      assert.equal(sourceWeapon.BSWS, "4+");
+      assert.equal(catalogueProfile.WS, "3+");
+      assert.equal(sourceWeapon.S, catalogueProfile.S);
+    } else {
+      assert.equal(sourceWeapon.BSWS, catalogueProfile.WS);
+      assert.equal(sourceWeapon.S, "4");
+      assert.equal(catalogueProfile.S, "5");
+    }
+
+    const report = resolution.reports.find(candidate => candidate.unit === item.unit);
+    assert.ok(report);
+    assert.equal(report.ready, false);
+    assert.ok(report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Outils de Gros Mek")
+    ));
   }
 });
 
