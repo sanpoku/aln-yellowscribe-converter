@@ -374,6 +374,82 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     issue.code === "unit_level_catalogue_constraints_or_warnings" &&
     issue.details.some(warning => warning.includes("Required unit upgrade"))
   ));
+
+  const linkedModelPack = {
+    ...unitPack,
+    rootCatalogue:{
+      ...unitPack.rootCatalogue,
+      entryLinks:[{
+        id:"unit-link",
+        name:"Example Unit",
+        targetId:"unit-entry",
+        type:"selectionEntry"
+      }]
+    },
+    catalogues:unitPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
+        entry.id !== "unit-entry" ? entry : {
+          ...entry,
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[{
+            id:"linked-models-link",
+            name:"Models",
+            targetId:"linked-models-group",
+            type:"selectionEntryGroup"
+          }]
+        }
+      ),
+      sharedSelectionEntryGroups:[
+        ...(catalogue.sharedSelectionEntryGroups || []),
+        {
+          id:"linked-models-group",
+          name:"Models",
+          constraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ],
+          selectionEntries:[{
+            id:"linked-unit-model",
+            name:"Example Hero",
+            type:"model",
+            profiles:[{
+              typeName:"Unit",
+              characteristics:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+            }],
+            selectionEntries:[],
+            selectionEntryGroups:[],
+            entryLinks:[]
+          }],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }
+      ]
+    }))
+  };
+  const linkedModelResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[],
+      enhancements:[]
+    })]
+  },linkedModelPack);
+  assert.equal(linkedModelResult.ready,true,JSON.stringify(linkedModelResult.issues));
+  assert.deepEqual(linkedModelResult.reports[0].models.map(model=>[
+    model.name,
+    model.count
+  ]),[["Example Hero",1]]);
+  assert.equal(
+    linkedModelResult.resolvedUnits[0].loadout.models[0].model.entryId,
+    "unit-link::unit-entry::linked-models-link::linked-models-group::linked-unit-model"
+  );
 });
 
 test("generic ALN pipeline preserves an enhancement absent from the model catalogue as a note", () => {
