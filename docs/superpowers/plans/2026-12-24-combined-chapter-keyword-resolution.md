@@ -92,7 +92,7 @@
 
 - [ ] **Step 5: Run the focused workflow to verify GREEN**
 
-  All three targeted test files must pass. Confirm the existing tests for a single embedded chapter, Plague Legions fallback, mixed factions, ambiguous chapter rosters, catalogue signature routing and incomplete catalogue scans remain green. Do not run `npm test`.
+  The complete source and multi-faction routing files, plus the named structural parser regression, must pass. Confirm the existing tests for a single embedded chapter, Plague Legions fallback, mixed factions, ambiguous chapter rosters, catalogue signature routing and incomplete catalogue scans remain green. The other converter loadout cases are outside this routing task and remain separately tracked. Do not run `npm test`.
 
 ### Task 3: Documentation and branch audit
 
