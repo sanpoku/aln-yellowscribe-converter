@@ -161,7 +161,7 @@ test("second source-backed Death Guard V11 roster expands repeated Poxwalkers an
   assert.ok(defiler.models[0].equipment.some(item => item.name === "Excruciator cannon" && item.count === 2));
 });
 
-test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, leaders and vehicles", () => {
+test("source-backed Aeldari V11 ALN roster resolves supported units and refuses stale or ambiguous selections", () => {
   const html = fs.readFileSync(
     path.join(__dirname, "fixtures", "aln-aeldari-2000pt-v11.html"),
     "utf8"
@@ -181,22 +181,48 @@ test("source-backed Aeldari V11 ALN roster resolves mixed infantry, platforms, l
   });
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 17);
+  assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    15,
+    12,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 15);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+
+  const spiritseers = resolution.reports.filter(report => report.catalogueUnitName === "Spiritseer");
+  assert.equal(spiritseers.length,2);
+  assert.ok(spiritseers.every(report => !report.ready));
+  assert.ok(spiritseers.every(report =>
+    report.issues.some(issue => issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Pistolet shuriken"))
+  ));
 
   const stormGuardians = resolution.reports.find(report => report.catalogueUnitName === "Storm Guardians");
-  assert.equal(stormGuardians.ready, false);
-  assert.ok(stormGuardians.issues.some(issue => issue.code === "ambiguous_equipment"));
+  assert.equal(stormGuardians.ready, true);
+
+  const guardianDefenders = resolution.reports.find(report => report.catalogueUnitName === "Guardian Defenders");
+  assert.equal(guardianDefenders.ready,false);
+  assert.ok(guardianDefenders.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Arme de corps à corps" &&
+      detail.candidateModelNames.includes("Guardian Defender") &&
+      detail.candidateModelNames.includes("Heavy Weapon Platform")
+    )
+  ));
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
   assert.equal(warpSpiders.ready, false);
   assert.ok(warpSpiders.issues.some(issue =>
     issue.code === "unmatched_equipment" &&
     issue.details.some(detail => detail.name === "Pion de Temple Aspect")
+  ));
+
+  const shroudRunners = resolution.reports.find(report => report.catalogueUnitName === "Shroud Runners");
+  assert.equal(shroudRunners.ready,false);
+  assert.ok(shroudRunners.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pistolet shuriken")
   ));
 
   const wraithlord = resolution.reports.find(report => report.catalogueUnitName === "Wraithlord");
