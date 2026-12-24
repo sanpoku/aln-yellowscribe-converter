@@ -98,7 +98,7 @@ The resolver correctly reports a catalogue-constraint failure: two Wargear 2 cho
 
 - `tests/admech-catalogue.integration.test.js` validates the source totals, two separate Ranger cards, leader/support role labels, pinned catalogue root and dependencies, all 15 routes, 14 ready selections and the single Wargear 2 blocker.
 - `tests/faction-aliases.test.js` checks representative faction-scoped unit/model/equipment aliases, both Skitarii Alpha mappings, the Ranger unit-level equipment assignments and enhancement aliases.
-- Full branch GitHub Actions [run #51663424667](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51663424667), on test commit `92d39915e27c84ac6137c9952841e9377b58b9b7`, passed **244/244 tests** across **27 test files**.
+- Full branch GitHub Actions [run #51665174193](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51665174193), on test commit `0342e6c200c5f739574eb61babc1d662467c7849`, passed **246/246 tests** across **27 test files**.
 - Temporary coverage console output has been removed; the 14/15 outcome and the preserved blocker are enforced by assertions.
 
 Adeptus Mechanicus remains **In progress** because this report covers one public roster, not the full faction unit, model, equipment and enhancement space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed. Final manual acceptance remains deferred to batches of five units.
