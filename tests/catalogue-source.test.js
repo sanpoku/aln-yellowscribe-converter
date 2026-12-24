@@ -276,3 +276,17 @@ test("the Unaligned Forces library is the only registry entry that cannot own a 
     ["unaligned-forces"]
   );
 });
+
+
+test("a combined keyword containing multiple chapter identities remains ambiguous with a generic roster fallback", () => {
+  const routed = resolveFactionForUnit({
+    factionKeywords: ["Adeptus Astartes Dark Angels Blood Angels"]
+  }, "Space Marines");
+
+  assert.equal(routed.faction, null);
+  assert.equal(routed.method, "ambiguous_chapter_keywords");
+  assert.deepEqual(routed.candidates.map(item => item.id).sort(), [
+    "blood-angels",
+    "dark-angels"
+  ]);
+});
