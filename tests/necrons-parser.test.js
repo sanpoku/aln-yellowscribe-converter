@@ -80,18 +80,22 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.ready, true, JSON.stringify(
-    resolution.reports.filter(report => !report.ready),null,2
-  ));
-  assert.equal(resolution.reports.filter(report => report.ready).length, 18);
-  assert.equal(resolution.resolvedUnits.length, 18);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
+  assert.equal(resolution.resolvedUnits.length, 17);
 
-  // The ordinary Overlord wargear resolves. The unsupported detachment
-  // enhancement remains visible as a note without blocking model import.
+  // The archived ALN Tetrarch combines Tachyon arrow, Voidscythe and
+  // Resurrection Orb. The pinned 11th-edition catalogue exposes these only
+  // through mutually exclusive Wargear 1 bundles, so this exact combination
+  // must remain blocked rather than selecting a convenient but illegal path.
   const tetrarch = resolution.reports.find(report => report.catalogueUnitName === "Overlord");
-  assert.equal(tetrarch.ready, true);
-  assert.ok(equipmentNames(tetrarch).includes("Tachyon arrow"));
-  assert.ok(equipmentNames(tetrarch).includes("Voidscythe"));
+  assert.equal(tetrarch.ready, false);
+  assert.ok(tetrarch.issues.some(issue => issue.code === "ambiguous_equipment"));
+  assert.ok(tetrarch.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("Wargear 1"))
+  ));
+  // The unsupported detachment enhancement remains visible as a note.
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
   assert.ok(tetrarch.issues.some(issue =>
     issue.code === "unmatched_enhancement" && issue.enhancement.includes("Ankh de Destroyer")
@@ -168,7 +172,8 @@ test("legacy Necron Tetrarch variants resolve while unknown multi-model composit
   assert.equal(regular.ready, true);
   assert.ok(equipmentNames(regular).includes("Tachyon arrow"));
   assert.ok(equipmentNames(regular).includes("Overlord's blade"));
-  assert.ok(regular.enhancements.preservedAsNotes.some(note => note.includes("Volonté inflexible")));
+  assert.equal(regular.enhancements.importedAsCatalogueSelections,1);
+  assert.deepEqual(regular.enhancements.preservedAsNotes,[]);
 
   const shroud = resolution.reports.find(report =>
     report.unit === "Tétrarque avec linceul de translocalisation"
@@ -182,7 +187,8 @@ test("legacy Necron Tetrarch variants resolve while unknown multi-model composit
   assert.equal(resolvedShroud.alnUnit.isWarlord, true);
   assert.ok(equipmentNames(shroud).includes("Overlord's blade"));
   assert.ok(equipmentNames(shroud).includes("Resurrection Orb"));
-  assert.ok(shroud.enhancements.preservedAsNotes.some(note => note.includes("Conquérant éternel")));
+  assert.equal(shroud.enhancements.importedAsCatalogueSelections,1);
+  assert.deepEqual(shroud.enhancements.preservedAsNotes,[]);
 
   const immortals = parsed.units.find(unit => unit.name === "Immortals");
   assert.deepEqual(immortals.equipmentItems, [{ name: "Carabine Tesla", count: 10 }]);
