@@ -482,8 +482,16 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   const tenWracksResult=resolveAlnCatalogueUnits({
     units:[tenWracks]
   },makeDrukhariPack());
-  assert.equal(tenWracksResult.ready,true,JSON.stringify(tenWracksResult.issues,null,2));
+  assert.equal(tenWracksResult.ready,false);
   const tenWracksReport=findReport(tenWracksResult,"Gorgones");
+  assert.equal(tenWracksReport.ready,false);
+  assert.ok(tenWracksReport.issues.some(issue =>
+    issue.code==="catalogue_constraints_or_warnings" &&
+    issue.details.some(warning =>
+      warning.includes("unit equipment constraint max 1 failed") &&
+      warning.includes("2 selections")
+    )
+  ));
   assert.equal(tenWracksReport.models.reduce((sum,model)=>sum+model.count,0),10);
   assert.deepEqual(
     tenWracksReport.models.filter(model=>model.name==="Wrack")
