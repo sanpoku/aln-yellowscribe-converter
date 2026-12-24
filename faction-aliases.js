@@ -589,6 +589,29 @@ const DEFAULT_FACTION_ALIASES = {
         "➤ Busta Rokkit Launcha - Hunter"
       ]
     },
+    units: {
+      "Boss de Guerre": {
+        modelAliases: {
+          "Boss de Guerre": "Warboss"
+        }
+      },
+      "Boyz": {
+        modelAliases: {
+          "Boss Nob": "Nob"
+        }
+      },
+      "Boyz sur Squigliers": {
+        modelAliases: {
+          "Boyz sur Squigliers": "Squighog Boy",
+          "Nob sur Squig Krazeur": "Nob on Smasha Squig"
+        }
+      },
+      "Boit'kitu": {
+        modelAliases: {
+          "Boit'kitu": "Killa Kan"
+        }
+      }
+    }
   },
   "xenos t au empire": {
     unitAliases: {
