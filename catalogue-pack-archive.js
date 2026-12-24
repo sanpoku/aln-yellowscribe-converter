@@ -69,31 +69,25 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     // Central-directory sizes are untrusted metadata. Read the actual
     // decompressed bytes through a bounded stream and stop immediately when
     // either the per-file or aggregate XML budget would be exceeded.
-    const stream = file.nodeStream("nodebuffer");
+    const stream = file.internalStream("nodebuffer");
     const decoder = new StringDecoder("utf8");
     const xmlParts = [];
     let fileBytes = 0;
 
-    // JSZip's nodeStream adapter is a Streams3 Readable, but older JSZip
-    // releases do not expose Symbol.asyncIterator on that adapter. Consume
-    // its data events with pause/resume so each chunk is checked before the
-    // next one is requested from the decompressor.
+    // JSZip 3.x exposes its decompression worker through internalStream().
+    // Unlike nodeStream(), this StreamHelper can be paused directly, which
+    // stops the upstream worker before it inflates another chunk.
     await new Promise((resolve, reject) => {
       let settled = false;
       const fail = error => {
         if (settled) return;
         settled = true;
         stream.pause();
-        // JSZip's Node adapter forwards its internal StreamHelper through
-        // stream._helper. Pause it before destroying the outer Readable so
-        // a queued decompression chunk cannot be pushed after EOF.
-        stream._helper?.pause();
-        stream.destroy();
         reject(error);
       };
 
       stream.on("data", chunk => {
-        stream.pause();
+        if (settled) return;
         const nextFileBytes = fileBytes + chunk.length;
         if (nextFileBytes > limits.maxXmlFileBytes) {
           fail(new Error("Catalogue XML file is too large: " + file.name));
@@ -107,11 +101,10 @@ async function loadCataloguePackArchive(buffer, options = {}) {
         fileBytes = nextFileBytes;
         const decoded = decoder.write(chunk);
         if (decoded) xmlParts.push(decoded);
-        stream.resume();
       });
 
-      stream.once("error", fail);
-      stream.once("end", () => {
+      stream.on("error", fail);
+      stream.on("end", () => {
         if (settled) return;
         settled = true;
         const remaining = decoder.end();
