@@ -54,6 +54,21 @@ test("second public Orks V11 roster is inspected against the pinned catalogue wi
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const gretchinProbe = resolveAlnCatalogueUnits(parsed, pack, {
+    modelAliases: { "Gretchins": "Gretchin" },
+    equipmentAliases: {
+      "Pétoire": "Grot Blasta",
+      "Arme de corps à corps": "Scavenged Shivs"
+    }
+  });
+  const gretchinReports = gretchinProbe.reports.filter(report =>
+    report.unit === "Gretchins avec Fouettard"
+  );
+  console.log("ORKS_GRETCHIN_ALIAS_PROBE", JSON.stringify(gretchinReports.map(report => ({
+    unit: report.unit,
+    ready: report.ready,
+    issues: report.issues
+  }))));
   assert.equal(resolution.reports.length, 21);
   assert.ok(resolution.reports.every(report => report.unit));
 
