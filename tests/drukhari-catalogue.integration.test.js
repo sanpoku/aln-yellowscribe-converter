@@ -232,6 +232,30 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   }];
   units.push(wracks);
 
+  const reavers=makeUnit(
+    "Ecumeurs",
+    "Ecumeurs",
+    {M:"16",T:"4",SV:"4+/6++",W:"2",LD:"7+",OC:"2"},
+    [],
+    [
+      weapon("Fusil éclateur","24","2","3+","2","0","1"),
+      weapon("Pistolet éclateur","12","1","3+","2","0","1"),
+      weapon("Lance de feu","18","1","3+","14","-4","D6"),
+      weapon("Ailerons acérés","Mêlée","3","3+","4","-1","1")
+    ],
+    3
+  );
+  reavers.modelEquipment=[{
+    modelName:"Champion de l'Arène",
+    equipment:"Fusil éclateur, Pistolet éclateur, Ailerons acérés",
+    items:[
+      {name:"Fusil éclateur",count:1},
+      {name:"Pistolet éclateur",count:1},
+      {name:"Ailerons acérés",count:1}
+    ]
+  }];
+  units.push(reavers);
+
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
   assert.equal(result.resolvedUnits.length, units.length);
@@ -266,6 +290,16 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   assert.deepEqual(regularWyches.equipment.map(item=>item.name).sort(),[
     "Hekatarii blade","Splinter pistol"
   ]);
+
+  const reaversReport=findReport(result,"Ecumeurs");
+  assert.deepEqual(
+    reaversReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
+    [["Arena Champion",1],["Reaver",2]]
+  );
+  assert.deepEqual(
+    reaversReport.models.find(model=>model.name==="Arena Champion").equipment.map(item=>item.name).sort(),
+    ["Bladevanes","Splinter pistol","Splinter rifle"]
+  );
 
   const wracksReport=findReport(result,"Gorgones");
   assert.deepEqual(wracksReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),[
