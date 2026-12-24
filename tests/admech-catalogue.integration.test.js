@@ -77,7 +77,7 @@ test("public Adeptus Mechanicus V11 roster is inspected against its pinned catal
   );
   const readyReports = resolution.reports.filter(report => report.ready);
   const blockedReports = resolution.reports.filter(report => !report.ready);
-  assert.equal(readyReports.length, 13);
+  assert.equal(readyReports.length, 14);
   assert.deepEqual(blockedReports.map(report => report.unit), ["Destructeurs Kataphron"]);
   assert.ok(
     blockedReports[0].issues.some(issue =>
