@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const JSZip = require("jszip");
+const zlib = require("node:zlib");
 const { loadCataloguePackArchive } = require("../catalogue-pack-archive");
 const { parseCatalogueXml } = require("../catalogue-xml");
 
@@ -68,44 +69,25 @@ function addLargeXmlComment(xml, marker, bytes) {
 }
 
 async function withObservedEntryStreams(entryNames, action) {
-  const originalLoadAsync = JSZip.loadAsync;
-  const observations = new Map();
+  const originalCreateInflateRaw = zlib.createInflateRaw;
+  const observations = [];
 
-  JSZip.loadAsync = async function (...args) {
-    const zip = await originalLoadAsync.apply(this, args);
-    for (const name of entryNames) {
-      const file = zip.files[name];
-      if (!file) continue;
-      const originalInternalStream = file.internalStream.bind(file);
-      file.internalStream = function (type) {
-        const stream = originalInternalStream(type);
-        const observation = { stream, bytesProduced: 0, paused: false };
-        const originalOn = stream.on.bind(stream);
-        const originalPause = stream.pause.bind(stream);
-        stream.on = function (event, listener) {
-          if (event === "data") {
-            return originalOn(event, (chunk, ...args) => {
-              observation.bytesProduced += chunk.length;
-              listener(chunk, ...args);
-            });
-          }
-          return originalOn(event, listener);
-        };
-        stream.pause = function () {
-          observation.paused = true;
-          return originalPause();
-        };
-        observations.set(name, observation);
-        return stream;
-      };
-    }
-    return zip;
+  zlib.createInflateRaw = function (...args) {
+    const stream = originalCreateInflateRaw.apply(this, args);
+    const observation = { stream, bytesProduced: 0 };
+    const originalPush = stream.push;
+    stream.push = function (chunk, ...pushArgs) {
+      if (chunk !== null && chunk !== undefined) observation.bytesProduced += chunk.length;
+      return originalPush.call(this, chunk, ...pushArgs);
+    };
+    observations.push(observation);
+    return stream;
   };
 
   try {
     return await action(observations);
   } finally {
-    JSZip.loadAsync = originalLoadAsync;
+    zlib.createInflateRaw = originalCreateInflateRaw;
   }
 }
 
@@ -127,9 +109,9 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
       }),
       /Catalogue XML file is too large: root\.cat|uncompressed data size mismatch/
     );
-    const entry = observed.get("root.cat");
-    assert.ok(entry, "the loader must consume the catalogue through its Node stream");
-    assert.equal(entry.paused, true);
+    const entry = observed[0];
+    assert.ok(entry, "the loader must consume the entry through Node zlib");
+    assert.equal(entry.stream.destroyed, true);
     assert.ok(entry.bytesProduced < Buffer.byteLength(rootXml));
   });
 });
@@ -152,9 +134,9 @@ test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed
       }),
       /uncompressed catalogue XML exceeds|uncompressed data size mismatch/
     );
-    const libraryEntry = observed.get("library.cat");
-    assert.ok(libraryEntry, "the oversized second catalogue must be read through its Node stream");
-    assert.equal(libraryEntry.paused, true);
+    const libraryEntry = observed[1];
+    assert.ok(libraryEntry, "the oversized second catalogue must be read through Node zlib");
+    assert.equal(libraryEntry.stream.destroyed, true);
     assert.ok(libraryEntry.bytesProduced < Buffer.byteLength(libraryXml));
   });
 });
