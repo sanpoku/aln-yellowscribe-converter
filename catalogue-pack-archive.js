@@ -1,4 +1,6 @@
 const JSZip = require("jszip");
+const { Readable } = require("node:stream");
+const zlib = require("node:zlib");
 const { StringDecoder } = require("node:string_decoder");
 const {
   parseCatalogueXml,
@@ -69,50 +71,61 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     // Central-directory sizes are untrusted metadata. Read the actual
     // decompressed bytes through a bounded stream and stop immediately when
     // either the per-file or aggregate XML budget would be exceeded.
-    const stream = file.internalStream("nodebuffer");
+    const compressedObject = file._data;
+    const compressedContent = compressedObject?.compressedContent;
+    const compressionMagic = compressedObject?.compression?.magic;
+    if (!(Buffer.isBuffer(compressedContent) || compressedContent instanceof Uint8Array)) {
+      throw new Error("Catalogue XML entry has no readable compressed content: " + file.name);
+    }
+
+    // JSZip has already parsed the ZIP structure and isolated this entry's
+    // compressed byte range. Feed that bounded range to Node's native zlib
+    // stream instead of JSZip's pako worker: pako can emit an entire highly
+    // compressed input block synchronously before a pause can take effect.
+    const source = Readable.from((function* () {
+      const chunkSize = 64 * 1024;
+      for (let offset = 0; offset < compressedContent.length; offset += chunkSize) {
+        yield compressedContent.subarray(offset, Math.min(offset + chunkSize, compressedContent.length));
+      }
+    })());
+    let stream;
+    if (compressionMagic === "\x08\x00") {
+      stream = source.pipe(zlib.createInflateRaw({ chunkSize: 16 * 1024 }));
+    } else if (compressionMagic === "\x00\x00") {
+      stream = source;
+    } else {
+      source.destroy();
+      throw new Error("Catalogue XML entry uses an unsupported compression method: " + file.name);
+    }
+
     const decoder = new StringDecoder("utf8");
     const xmlParts = [];
     let fileBytes = 0;
-
-    // JSZip 3.x exposes its decompression worker through internalStream().
-    // Unlike nodeStream(), this StreamHelper can be paused directly, which
-    // stops the upstream worker before it inflates another chunk.
-    await new Promise((resolve, reject) => {
-      let settled = false;
-      const fail = error => {
-        if (settled) return;
-        settled = true;
-        stream.pause();
-        reject(error);
-      };
-
-      stream.on("data", chunk => {
-        if (settled) return;
+    try {
+      for await (const chunk of stream) {
         const nextFileBytes = fileBytes + chunk.length;
         if (nextFileBytes > limits.maxXmlFileBytes) {
-          fail(new Error("Catalogue XML file is too large: " + file.name));
-          return;
+          throw new Error("Catalogue XML file is too large: " + file.name);
         }
         if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
-          fail(new Error("The uncompressed catalogue XML exceeds the 50 MB limit."));
-          return;
+          throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
         }
 
         fileBytes = nextFileBytes;
         const decoded = decoder.write(chunk);
         if (decoded) xmlParts.push(decoded);
-      });
+      }
+    } catch (error) {
+      source.destroy();
+      if (stream !== source) stream.destroy();
+      throw error;
+    }
 
-      stream.on("error", fail);
-      stream.on("end", () => {
-        if (settled) return;
-        settled = true;
-        const remaining = decoder.end();
-        if (remaining) xmlParts.push(remaining);
-        resolve();
-      });
-      stream.resume();
-    });
+    const remaining = decoder.end();
+    if (remaining) xmlParts.push(remaining);
+    if (Number.isFinite(declaredSize) && fileBytes !== declaredSize) {
+      throw new Error("Bug : uncompressed data size mismatch");
+    }
 
     totalXmlBytes += fileBytes;
     return xmlParts.join("");
