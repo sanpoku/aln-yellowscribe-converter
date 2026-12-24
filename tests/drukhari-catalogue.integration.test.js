@@ -59,6 +59,47 @@ function findReport(result, unitName) {
   return report;
 }
 
+test("public Drukhari ALN list fixture preserves roster totals and named model compositions", () => {
+  const { extractAlnListJson } = require("../converter");
+  const parsed = extractAlnListJson(readFixture(FIXTURES, "aln-drukhari-2000pt-v11.html"));
+
+  assert.match(parsed.title, /Drukhari\s*:\s*2000\s*v11/i);
+  assert.equal(parsed.units.length, 20);
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 78);
+  assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Drukhari")));
+
+  const kabalites = parsed.units.find(unit => unit.name === "Guerriers Kabalites");
+  assert.ok(kabalites, "The public list should contain Kabalite Warriors.");
+  assert.deepEqual(
+    kabalites.modelBreakdown.map(model => [model.name.toLowerCase(), model.count]).sort(),
+    [["guerriers kabalites", 9], ["sybarite", 1]]
+  );
+  assert.ok(kabalites.modelEquipment.some(item =>
+    item.modelName === "Sybarite" &&
+    item.items.some(equipment => equipment.name === "Pistolet disloqueur")
+  ));
+
+  const scourges = parsed.units.find(unit => unit.name === "Fléaux avec armes lourdes");
+  assert.ok(scourges, "The public list should contain Scourges with Heavy Weapons.");
+  assert.ok(scourges.modelEquipment.some(item => item.modelName === "Solarite"));
+
+  const incubi = parsed.units.find(unit => unit.name === "Incubes");
+  assert.ok(incubi, "The public list should contain Incubi.");
+  assert.ok(incubi.modelEquipment.some(item => item.modelName === "Klaivex"));
+
+  const cronos = parsed.units.find(unit => unit.name === "Cronos");
+  assert.ok(cronos, "The public list should contain a Cronos unit.");
+  assert.equal(cronos.models, 2);
+  assert.deepEqual(
+    cronos.equipmentItems
+      .filter(item => ["Siphon mental", "Vortex mental", "Tentacules psychophages"].includes(item.name))
+      .map(item => [item.name, item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [["Siphon mental", 2], ["Tentacules psychophages", 2], ["Vortex mental", 1]]
+  );
+});
+
 test("source-backed Drukhari entries resolve supported units and block ambiguous Hellion wargear", () => {
   const pack = makeDrukhariPack();
 
