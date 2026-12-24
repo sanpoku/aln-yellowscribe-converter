@@ -157,6 +157,15 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
       selectionEntryGroups:[],
       entryLinks:[],
       constraints:[]
+    },{
+      id:"other-enhancement-id",
+      name:"Other Enhancement",
+      type:"upgrade",
+      profiles:[],
+      selectionEntries:[],
+      selectionEntryGroups:[],
+      entryLinks:[],
+      constraints:[]
     }],
     selectionEntryGroups:[],
     entryLinks:[]
@@ -182,6 +191,20 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     result.resolvedUnits[0].loadout.models[0].model.directOptions,
     []
   );
+
+  const conflictingEnhancement = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      equipmentItems:[{name:"Other Enhancement",count:1}],
+      enhancements:["Amélioration exemple"]
+    })]
+  },pack,{
+    enhancementAliases:{"Amélioration exemple":"Example Enhancement"}
+  });
+  assert.equal(conflictingEnhancement.ready,false);
+  assert.ok(conflictingEnhancement.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(warning => warning.includes("max 1") && warning.includes("2 selections"))
+  ));
 
   const unitPack = {
     rootCatalogue:{
@@ -215,10 +238,19 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
       sharedSelectionEntryGroups:[{
         id:"unit-upgrade-group",
         name:"Unit Upgrades",
-        constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
+        constraints:[{field:"selections",scope:"parent",type:"max",value:2}],
         selectionEntries:[{
           id:"unit-upgrade",
           name:"Unit Upgrade",
+          type:"upgrade",
+          profiles:[],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[],
+          constraints:[]
+        },{
+          id:"unit-enhancement",
+          name:"Unit Enhancement",
           type:"upgrade",
           profiles:[],
           selectionEntries:[],
@@ -241,17 +273,26 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
         count:1,
         stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
       }],
-      equipmentItems:[{name:"Option française",count:1}]
+      equipmentItems:[{name:"Option française",count:1}],
+      enhancements:["Amélioration unité"]
     })]
   },unitPack,{
-    equipmentAliases:{"Option française":"Unit Upgrade"}
+    equipmentAliases:{"Option française":"Unit Upgrade"},
+    enhancementAliases:{"Amélioration unité":"Unit Enhancement"}
   });
   assert.equal(unitResult.ready,true,JSON.stringify(unitResult.issues));
-  assert.deepEqual(unitResult.reports[0].unitEquipment,[{
-    entryId:"unit-link::unit-entry::unit-upgrades-link::unit-upgrade",
-    name:"Unit Upgrade",
-    count:1
-  }]);
+  assert.deepEqual(unitResult.reports[0].unitEquipment,[
+    {
+      entryId:"unit-link::unit-entry::unit-upgrades-link::unit-upgrade",
+      name:"Unit Upgrade",
+      count:1
+    },
+    {
+      entryId:"unit-link::unit-entry::unit-upgrades-link::unit-enhancement",
+      name:"Unit Enhancement",
+      count:1
+    }
+  ]);
 });
 
 test("generic ALN pipeline preserves an enhancement absent from the model catalogue as a note", () => {
