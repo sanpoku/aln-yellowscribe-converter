@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildResolvedRosterXml } = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const DRUKHARI = path.join(FIXTURES, "drukhari-11e");
@@ -341,5 +342,126 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
   assert.equal(scourgeTotals.get("Close combat weapon"), 4);
   assert.equal(scourgeTotals.get("Blast pistol"), 1);
   assert.equal(scourgeTotals.get("Power weapon"), 1);
+
+  const incubiUnit = {
+    name:"Incubes",
+    sourceName:"Incubes",
+    models:5,
+    modelBreakdown:[
+      {
+        name:"Incubi",
+        count:4,
+        stats:{M:"7",T:"3",SV:"3+/5++",W:"1",LD:"6+",OC:"1"}
+      },
+      {
+        name:"Klaivex",
+        count:1,
+        stats:{M:"7",T:"3",SV:"3+/5++",W:"2",LD:"6+",OC:"1"}
+      }
+    ],
+    equipmentItems:[
+      {name:"Klaive",count:4},
+      {name:"Pion de Temple Incube",count:1}
+    ],
+    modelEquipment:[{
+      modelName:"Klaivex",
+      items:[{name:"Demiklaives",count:1}]
+    }],
+    weapons:[
+      weapon("Klaive","Mêlée","3","3+","5","-2","2"),
+      weapon("Demiklaives - lame unique","Mêlée","4","3+","5","-2","2"),
+      weapon("Demiklaives - lames jumelles","Mêlée","6","3+","4","-2","1")
+    ],
+    enhancements:[],
+    points:90,
+    isWarlord:false
+  };
+  const incubiResult = resolveAlnCatalogueUnits(
+    {units:[incubiUnit]},
+    makeDrukhariPack()
+  );
+  assert.equal(incubiResult.ready,true,JSON.stringify(incubiResult.issues,null,2));
+  const incubiReport = findReport(incubiResult,"Incubes");
+  assert.deepEqual(incubiReport.models.map(model => [model.name,model.count]),[
+    ["Incubi",4],
+    ["Klaivex",1]
+  ]);
+  assert.deepEqual(incubiReport.unitEquipment,[
+    {
+      entryId:incubiReport.unitEquipment[0].entryId,
+      name:"Incubi Shrine Token",
+      count:1
+    }
+  ]);
+  assert.ok(incubiReport.models.find(model => model.name === "Klaivex")
+    .equipment.some(item => item.name === "Demiklaives"));
+  assert.ok(incubiReport.models.find(model => model.name === "Incubi")
+    .equipment.some(item => item.name === "Klaive" && item.count === 4));
+  assert.ok(incubiReport.models.every(model =>
+    !model.equipment.some(item => item.name === "Incubi Shrine Token")
+  ));
+
+  const incubiPack = makeDrukhariPack();
+  const incubiXml = buildResolvedRosterXml({
+    pack:incubiPack,
+    title:"Incubi unit-level option",
+    units:incubiResult.resolvedUnits
+  });
+  const tokenIndex = incubiXml.indexOf('name="Incubi Shrine Token"');
+  const firstModelIndex = incubiXml.indexOf('name="Klaivex"');
+  assert.ok(tokenIndex >= 0);
+  assert.ok(firstModelIndex > tokenIndex);
+  assert.match(incubiXml,/name="Incubi Shrine Token"[^>]*number="1"[^>]*type="upgrade"/);
+
+  const doubledTokenUnit = {
+    ...incubiUnit,
+    models:10,
+    modelBreakdown:[
+      {name:"Incubi",count:9,stats:{M:"7",T:"3",SV:"3+/5++",W:"1",LD:"6+",OC:"1"}},
+      {name:"Klaivex",count:1,stats:{M:"7",T:"3",SV:"3+/5++",W:"2",LD:"6+",OC:"1"}}
+    ],
+    equipmentItems:[
+      {name:"Klaive",count:9},
+      {name:"Pion de Temple Incube",count:2}
+    ],
+    points:180
+  };
+  const doubledTokenResult = resolveAlnCatalogueUnits(
+    {units:[doubledTokenUnit]},
+    makeDrukhariPack()
+  );
+  assert.equal(doubledTokenResult.ready,true,JSON.stringify(doubledTokenResult.issues,null,2));
+  const doubledTokenReport = findReport(doubledTokenResult,"Incubes");
+  assert.deepEqual(doubledTokenReport.unitEquipment.map(item => [item.name,item.count]),[
+    ["Incubi Shrine Token",2]
+  ]);
+  const doubledTokenXml = buildResolvedRosterXml({
+    pack:makeDrukhariPack(),
+    title:"Incubi double unit-level option",
+    units:doubledTokenResult.resolvedUnits
+  });
+  assert.match(doubledTokenXml,/name="Incubi Shrine Token"[^>]*number="2"[^>]*type="upgrade"/);
+
+  const defaultTokenUnit = {
+    ...incubiUnit,
+    equipmentItems:[{name:"Klaive",count:4}],
+    modelEquipment:incubiUnit.modelEquipment,
+    points:90
+  };
+  const defaultTokenResult = resolveAlnCatalogueUnits(
+    {units:[defaultTokenUnit]},
+    makeDrukhariPack()
+  );
+  assert.equal(defaultTokenResult.ready,true,JSON.stringify(defaultTokenResult.issues,null,2));
+  const defaultTokenReport = findReport(defaultTokenResult,"Incubes");
+  assert.deepEqual(defaultTokenReport.unitEquipment.map(item => [item.name,item.count]),[
+    ["None",1]
+  ]);
+  const defaultTokenXml = buildResolvedRosterXml({
+    pack:makeDrukhariPack(),
+    title:"Incubi default unit-level option",
+    units:defaultTokenResult.resolvedUnits
+  });
+  assert.match(defaultTokenXml,/name="None"[^>]*number="1"[^>]*type="upgrade"/);
 });
 
