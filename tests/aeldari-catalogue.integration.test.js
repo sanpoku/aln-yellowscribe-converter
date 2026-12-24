@@ -146,7 +146,7 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   ), "The ten infantry melee weapons must not be copied onto the separate platform model.");
 
   const spiders = result.reports.find(report => report.unit === "Araignées Spectrales");
-  assert.ok(spiders && spiders.ready, "The Aspect Shrine Token is a selectable Warp Spiders unit option.");
+  assert.ok(spiders && spiders.ready, "The Aspect Shrine Token is a selectable Warp Spiders unit option. Issues: " + JSON.stringify(spiders?.issues || []));
   const sourceSpiders = parsed.units.find(unit => unit.name === "Araignées Spectrales");
   assert.ok(sourceSpiders);
   assert.equal(
