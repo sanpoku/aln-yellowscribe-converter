@@ -1153,7 +1153,7 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
     for (const constraint of record.model?.constraints || []) {
       const value = Number(constraint.value);
       if (constraint.field !== "selections" || constraint.scope !== "unit" ||
-          !["min","max"].includes(constraint.type) || !Number.isFinite(value)) continue;
+          !["min","max"].includes(constraint.type) || !Number.isFinite(value) || value < 0) continue;
       const signature = [
         constraint.field,
         constraint.scope,
