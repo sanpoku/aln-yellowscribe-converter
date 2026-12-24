@@ -104,6 +104,17 @@ function resolveGroupOptions(parent, group, catalogues = [], parentGroupNames = 
   return options;
 }
 
+function isModelSelectionGroup(group,catalogues = [],entryIndex = null) {
+  if ((group?.selectionEntries || []).some(entry => entry?.type === "model")) {
+    return true;
+  }
+  return (group?.entryLinks || []).some(link => {
+    if (!link?.targetId) return false;
+    const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+    return target?.type === "model";
+  });
+}
+
 function resolveLinkedSelectionGroups(
   parent,
   links,
@@ -128,9 +139,12 @@ function resolveLinkedSelectionGroups(
     };
     const groupPath = linkedGroupPath(linkedParent,group);
     const options = resolveGroupOptions(linkedParent,group,catalogues,parentGroupNames,entryIndex);
-    // A unit's Models group belongs to resolveModelEntries, not the
-    // independent unit-level upgrade selection. Never serialize it twice.
-    if (excludeModelGroups && options.some(option => option.type === "model")) continue;
+    // Detect model groups from their raw entries before expanding child links.
+    // A model entry may itself link to equipment; expanding first would make
+    // that equipment look like a unit-level option and create false ambiguity.
+    if (excludeModelGroups &&
+        (isModelSelectionGroup(group,catalogues,entryIndex) ||
+         options.some(option => option.type === "model"))) continue;
 
     const nextAncestors = new Set(ancestorGroupIds);
     nextAncestors.add(target.id);
@@ -448,9 +462,10 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
     const resolved = [];
     for (const group of groups || []) {
       if (!group?.id || ancestorGroupIds.has(group.id)) continue;
+      // Do not expand equipment links nested inside model entries when
+      // building the unit-level selection tree.
+      if (isModelSelectionGroup(group,catalogues,entryIndex)) continue;
       const groupOptions = resolveGroupOptions(parent,group,catalogues,ancestors,entryIndex);
-      // The Models group owns the child models. Its options and descendants
-      // belong to those model selections, not to the unit-level upgrade list.
       if (groupOptions.some(option => option.type === "model")) continue;
       const groupPath = linkedGroupPath(parent,group);
       const groupNamePath = [...ancestors,group.name || ""].filter(Boolean);
