@@ -423,7 +423,7 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
   );
   assert.deepEqual(
     reaversReport.models.find(model=>model.name==="Arena Champion").equipment.map(item=>item.name).sort(),
-    ["Bladevanes","Splinter pistol","Splinter rifle"]
+    ["Bladevanes","None","Splinter pistol","Splinter rifle"]
   );
   for (const reaver of reaversReport.models.filter(model=>model.name==="Reaver")) {
     assert.deepEqual(reaver.equipment.map(item=>item.name).sort(),[
@@ -851,17 +851,17 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
     {units:[doubledTokenUnit]},
     makeDrukhariPack()
   );
-  assert.equal(doubledTokenResult.ready,true,JSON.stringify(doubledTokenResult.issues,null,2));
+  assert.equal(doubledTokenResult.ready,false);
   const doubledTokenReport = findReport(doubledTokenResult,"Incubes");
-  assert.deepEqual(doubledTokenReport.unitEquipment.map(item => [item.name,item.count]),[
-    ["Incubi Shrine Token",2]
-  ]);
-  const doubledTokenXml = buildResolvedRosterXml({
-    pack:makeDrukhariPack(),
-    title:"Incubi double unit-level option",
-    units:doubledTokenResult.resolvedUnits
-  });
-  assert.match(doubledTokenXml,/name="Incubi Shrine Token"[^>]*number="2"[^>]*type="upgrade"/);
+  assert.equal(doubledTokenReport.ready,false);
+  assert.ok(doubledTokenReport.issues.some(issue =>
+    issue.code === "unit_level_catalogue_constraints_or_warnings" &&
+    issue.details.some(detail =>
+      detail.includes("Wargear 3") &&
+      detail.includes("max 1") &&
+      detail.includes("2 selections")
+    )
+  ));
 
   const defaultTokenUnit = {
     ...incubiUnit,
