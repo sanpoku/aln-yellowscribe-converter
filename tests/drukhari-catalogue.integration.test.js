@@ -98,6 +98,18 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
       .sort((a,b) => a[0].localeCompare(b[0])),
     [["Siphon mental", 2], ["Tentacules psychophages", 2], ["Vortex mental", 1]]
   );
+
+  const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
+  assert.equal(catalogueResult.reports.length, parsed.units.length);
+  console.log("DRUKHARI_NARZALION_RESOLUTION", JSON.stringify({
+    ready: catalogueResult.ready,
+    reports: catalogueResult.reports.map(report => ({
+      unit: report.unit,
+      ready: report.ready,
+      models: (report.models || []).map(model => [model.name, model.count]),
+      issueCodes: (report.issues || []).map(issue => issue.code)
+    }))
+  }));
 });
 
 test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and Hellion leaders", () => {
@@ -139,6 +151,18 @@ test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and He
     unit.modelBreakdown.some(model => model.name === "Helliarch" && model.count === 1) &&
     unit.modelEquipment.some(item => item.modelName === "Helliarch")
   ));
+
+  const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
+  assert.equal(catalogueResult.reports.length, parsed.units.length);
+  console.log("DRUKHARI_GRIOSHKA_RESOLUTION", JSON.stringify({
+    ready: catalogueResult.ready,
+    reports: catalogueResult.reports.map(report => ({
+      unit: report.unit,
+      ready: report.ready,
+      models: (report.models || []).map(model => [model.name, model.count]),
+      issueCodes: (report.issues || []).map(issue => issue.code)
+    }))
+  }));
 });
 
 test("source-backed Drukhari entries resolve supported units and block ambiguous Hellion wargear", () => {
