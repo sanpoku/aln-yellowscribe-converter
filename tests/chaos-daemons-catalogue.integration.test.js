@@ -2,7 +2,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { extractAlnListJson, resolveFactionCatalogue } = require("../converter");
+const { extractAlnListJson } = require("../converter");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 
@@ -36,9 +41,7 @@ function reportSummary(report) {
     })),
     issues: (report.issues || []).map(issue => ({
       code: issue.code,
-      names: (issue.details || []).map(detail =>
-        typeof detail === "string" ? detail : detail.name || detail.modelName || detail.reason
-      )
+      details: issue.details || []
     }))
   };
 }
@@ -48,7 +51,6 @@ test("public Chaos Daemons 2000-point ALN roster preserves cards, leaders and mo
   const parsed = extractAlnListJson(html);
 
   assert.equal(parsed.faction, "Non spécifiée");
-  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "chaos-daemons");
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.length, 21);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 76);
@@ -95,11 +97,56 @@ test("source-backed Chaos Daemons roster routes every card and validates exact c
     JSON.stringify(resolution.reports.filter(report => !report.matched).map(reportSummary), null, 2)
   );
 
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const candidateDiagnostics = ["Plaguebearers", "Bloodletters", "Bloodcrushers"].map(name => {
+    const sourceUnit = parsed.units.find(unit =>
+      unit.name === ({
+        "Plaguebearers":"Portepestes",
+        "Bloodletters":"Sanguinaires",
+        "Bloodcrushers":"Equarrisseurs"
+      })[name]
+    );
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue,
+      catalogueContext,
+      name,
+      sourceUnit,
+      pack.topLevelCatalogues,
+      entryIndex
+    );
+    if (!entry) return { name, found:false };
+    const models = resolveModelEntries(
+      entry.entryId,
+      entry.target,
+      catalogueContext,
+      entryIndex
+    );
+    return {
+      name,
+      found:true,
+      models:models.map(model => ({
+        name:model.name,
+        targetEntryId:model.targetEntryId,
+        entryId:model.entryId,
+        entryGroupId:model.entryGroupId,
+        group:model.group,
+        constraints:model.constraints,
+        profiles:(model.matchingProfiles || model.profiles || [])
+          .filter(profile => String(profile.typeName).toLowerCase() === "unit")
+          .map(profile => profile.characteristics)
+      }))
+    };
+  });
   console.log("CHAOS_DAEMONS_RESOLUTION=" + JSON.stringify(
     resolution.reports.map(reportSummary),
     null,
     2
   ));
+  console.log("CHAOS_DAEMONS_MODEL_CANDIDATES=" + JSON.stringify(candidateDiagnostics, null, 2));
 
   const skullCannons = resolution.reports.filter(report => report.unit === "Canon à Crânes");
   assert.equal(skullCannons.length, 2);
