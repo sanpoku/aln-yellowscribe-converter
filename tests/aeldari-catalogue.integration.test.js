@@ -40,7 +40,7 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   const blocked = result.reports.filter(report => !report.ready);
   assert.deepEqual(
     blocked.map(report => report.unit).sort(),
-    ["Araignées Spectrales", "Coureurs Mirages", "Gardes Défenseurs", "Spirite", "Spirite"].sort()
+    ["Araignées Spectrales", "Coureurs Mirages", "Gardiens Défenseurs", "Spirite", "Spirite"].sort()
   );
 
   const spiritseers = result.reports.filter(report => report.unit === "Spirite");
