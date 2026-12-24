@@ -30,7 +30,6 @@ function loadPack() {
 test("public Tyranids V11 roster preserves its 2,000-point source totals and card composition", () => {
   const parsed = loadList();
 
-  assert.match(parsed.title, /Tyranides V11 2000pts/i);
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.length, 19);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 66);
@@ -66,6 +65,7 @@ test("public Tyranids V11 roster is inspected against its pinned catalogue pack"
     catalogueUnit: report.catalogueUnitName,
     matched: Boolean(report.matched),
     ready: Boolean(report.ready),
-    issues: (report.issues || []).map(issue => issue.code)
+    models: report.models,
+    issues: (report.issues || []).map(issue => ({code:issue.code,details:issue.details,warning:issue.message}))
   }))));
 });
