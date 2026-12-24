@@ -104,7 +104,7 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
       maxXmlFileBytes: 64 * 1024,
       maxTotalXmlBytes: 512 * 1024
     }),
-    /Catalogue XML file is too large: root\\.cat/
+    /Catalogue XML file is too large: root\.cat/
   );
 
   const entry = await loadZipEntry(archive, "root.cat");
@@ -114,7 +114,7 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
       maxXmlFileBytes: 64 * 1024,
       maxTotalXmlBytes: 512 * 1024
     }, 0, observed.callback),
-    /Catalogue XML file is too large: root\\.cat/
+    /Catalogue XML file is too large: root\.cat/
   );
   assert.ok(observed.value);
   assert.equal(observed.value.fileName, "root.cat");
