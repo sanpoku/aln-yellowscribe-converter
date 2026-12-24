@@ -6,7 +6,8 @@ const { extractAlnListJson } = require("../converter");
 const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
-  resolveModelEntries
+  resolveModelEntries,
+  unitProfileMatches
 } = require("../catalogue-resolver");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
@@ -102,51 +103,75 @@ test("source-backed Chaos Daemons roster routes every card and validates exact c
     ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
   ];
   const entryIndex = buildCatalogueEntryIndex(catalogueContext);
-  const candidateDiagnostics = ["Plaguebearers", "Bloodletters", "Bloodcrushers"].map(name => {
-    const sourceUnit = parsed.units.find(unit =>
-      unit.name === ({
-        "Plaguebearers":"Portepestes",
-        "Bloodletters":"Sanguinaires",
-        "Bloodcrushers":"Equarrisseurs"
-      })[name]
-    );
+  const modelsFor = (catalogueUnitName, sourceUnit) => {
     const entry = resolveTopLevelEntry(
       pack.rootCatalogue,
       catalogueContext,
-      name,
+      catalogueUnitName,
       sourceUnit,
       pack.topLevelCatalogues,
       entryIndex
     );
-    if (!entry) return { name, found:false };
-    const models = resolveModelEntries(
-      entry.entryId,
-      entry.target,
-      catalogueContext,
-      entryIndex
+    assert.ok(entry, `Expected a catalogue entry for ${catalogueUnitName}`);
+    return resolveModelEntries(entry.entryId, entry.target, catalogueContext, entryIndex);
+  };
+
+  const readyReports = resolution.reports.filter(report => report.ready);
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.equal(readyReports.length, 15);
+  assert.deepEqual(
+    blockedReports.map(report => report.unit).sort(),
+    [
+      "Equarrisseurs",
+      "Portepestes",
+      "Portepestes",
+      "Sanguinaires",
+      "Sanguinaires",
+      "Sanguinaires"
+    ]
+  );
+
+  // The six unresolved cards have an ALN Leadership value of 6+, while every
+  // corresponding model in the pinned 11th-edition catalogue has 7+.
+  // Keep the mismatch visible and fail closed instead of using name aliases
+  // to export contradictory model profiles.
+  for (const report of blockedReports) {
+    const sourceUnit = parsed.units.find((unit, index) =>
+      unit.name === report.unit && resolution.reports[index] === report
     );
-    return {
-      name,
-      found:true,
-      models:models.map(model => ({
-        name:model.name,
-        targetEntryId:model.targetEntryId,
-        entryId:model.entryId,
-        entryGroupId:model.entryGroupId,
-        group:model.group,
-        constraints:model.constraints,
-        profiles:(model.matchingProfiles || model.profiles || [])
-          .filter(profile => String(profile.typeName).toLowerCase() === "unit")
-          .map(profile => profile.characteristics)
-      }))
-    };
-  });
-  console.log("CHAOS_DAEMONS_RESOLUTION=" + JSON.stringify(
-    resolution.reports.map(reportSummary),
-    null,
-    2
-  ));
-  console.log("CHAOS_DAEMONS_MODEL_CANDIDATES=" + JSON.stringify(candidateDiagnostics, null, 2));
+    assert.ok(sourceUnit);
+    assert.ok(sourceUnit.modelBreakdown.length > 0);
+    assert.ok(sourceUnit.modelBreakdown.every(model => model.stats?.LD === "6+"));
+
+    const catalogueModels = modelsFor(report.catalogueUnitName, sourceUnit);
+    assert.ok(catalogueModels.length > 0);
+    for (const catalogueModel of catalogueModels) {
+      const unitProfiles = (catalogueModel.matchingProfiles || catalogueModel.profiles || [])
+        .filter(profile => String(profile.typeName).toLowerCase() === "unit");
+      assert.ok(unitProfiles.length > 0);
+      assert.ok(unitProfiles.every(profile => profile.characteristics.LD === "7+"));
+      assert.ok(sourceUnit.modelBreakdown.every(model =>
+        !unitProfileMatches(model.stats, unitProfiles)
+      ));
+    }
+    assert.ok(report.issues.some(issue => issue.code === "unresolved_models"));
+  }
+
+  const bloodthirster = resolution.reports.find(report => report.unit === "Buveur de Sang");
+  assert.deepEqual(
+    bloodthirster.models[0].equipment.map(item => item.name).sort(),
+    ["Great axe of Khorne", "Hellfire breath"]
+  );
+  const poxbringer = resolution.reports.find(report => report.unit === "Porte-Vérole");
+  assert.equal(poxbringer.models[0].equipment[0].name, "Foul balesword");
+  const bilepiper = resolution.reports.find(report => report.unit === "Comique Tripier");
+  assert.equal(bilepiper.models[0].equipment[0].name, "Marotter");
+  const hounds = resolution.reports.find(report => report.unit === "Molosses de Khorne");
+  assert.deepEqual(
+    hounds.models.map(model => [model.name, model.count]),
+    [["Gore Hound", 1], ["Flesh Hound", 4]]
+  );
+  assert.ok(hounds.ready);
 
   const skullCannons = resolution.reports.filter(report => report.unit === "Canon à Crânes");
   assert.equal(skullCannons.length, 2);
@@ -154,4 +179,5 @@ test("source-backed Chaos Daemons roster routes every card and validates exact c
   assert.equal(nurglings.length, 2);
   const bloodletters = resolution.reports.filter(report => report.unit === "Sanguinaires");
   assert.equal(bloodletters.length, 3);
+  assert.ok(bloodletters.every(report => !report.ready));
 });
