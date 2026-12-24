@@ -261,23 +261,44 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
     return [resolveModel(unitEntry,rootPath)];
   }
 
-  const directModels = (unitEntry?.selectionEntries || [])
-    .filter(entry => entry.type === "model")
-    .map(entry => resolveModel(entry, linkedChildEntryPath(rootPath, entry)));
+  const directModels = [
+    ...(unitEntry?.selectionEntries || [])
+      .filter(entry => entry.type === "model")
+      .map(entry => resolveModel(entry,linkedChildEntryPath(rootPath,entry))),
+    ...(unitEntry?.entryLinks || []).flatMap(link => {
+      if (!link?.id || !link.targetId || link.type === "selectionEntryGroup") return [];
+      const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+      if (target?.type !== "model") return [];
+      return [resolveModel(
+        target,
+        linkedChildEntryPath(rootPath,{id:target.id,link})
+      )];
+    })
+  ];
 
   // Catalogue compositions are not always one level deep. Walk every selection
   // group so models nested under role/weapon subgroups keep their complete
   // composite path and the immediate group required by the ROS selection.
   const groupedModels = [];
-  function addModelsFromGroup(group, groupPath, groupInfo) {
+  function addModelsFromGroup(group,groupPath,groupInfo) {
     for (const entry of group.selectionEntries || []) {
       if (entry.type === "model") {
         groupedModels.push(resolveModel(
           entry,
-          linkedChildEntryPath(groupPath, entry),
+          linkedChildEntryPath(groupPath,entry),
           groupInfo
         ));
       }
+    }
+    for (const link of group.entryLinks || []) {
+      if (!link?.id || !link.targetId || link.type === "selectionEntryGroup") continue;
+      const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+      if (target?.type !== "model") continue;
+      groupedModels.push(resolveModel(
+        target,
+        linkedChildEntryPath(groupPath,{id:target.id,link}),
+        groupInfo
+      ));
     }
   }
 
