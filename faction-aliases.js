@@ -274,6 +274,9 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Cérastes": {
+        modelAliases: {
+          "Cérastes": "Wych"
+        },
         equipmentAliases: {
           "Pistolet disloqueur": "Blast pistol",
           "Arme énergétique": "Power weapon"
@@ -281,7 +284,8 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Ecumeurs": {
         modelAliases: {
-          "Champion de l'Arène": "Arena Champion"
+          "Champion de l'Arène": "Arena Champion",
+          "Ecumeurs": "Reaver"
         },
         equipmentAliases: {
           "Fusil éclateur": "Splinter rifle",
@@ -292,6 +296,9 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Gorgones": {
+        modelAliases: {
+          "Gorgones": "Wrack"
+        },
         equipmentAliases: {
           "Fusil vitrificateur": "Hexrifle",
           "Liquefactor": "Liquifier gun",
@@ -330,6 +337,9 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Hellions": {
+        modelAliases: {
+          "Hellions": "Hellion"
+        },
         equipmentAliases: {
           "Modules éclateurs": "Splinter pods",
           "Vouge infernal": "Hellglaive",
