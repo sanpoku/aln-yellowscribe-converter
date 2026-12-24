@@ -1971,6 +1971,23 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // several composite parents: the other ALN equipment rows may identify
     // the unique bundle when they are matched together below.
     const requestedByModel = new Map();
+    function modelAlreadyHasNamedEquipment(modelRecord,item) {
+      const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+      const wantedName = normalizeCatalogueName(aliasName);
+      if (!wantedName) return false;
+      const options = [...(modelRecord.model.directOptions || [])];
+      function collect(groups) {
+        for (const group of groups || []) {
+          options.push(...(group.options || []));
+          collect(group.selectionGroups || []);
+        }
+      }
+      collect(modelRecord.model.selectionGroups || []);
+      return options.some(option =>
+        modelRecord.selectedOptionIds.includes(option.entryId) &&
+        normalizeCatalogueName(option.name) === wantedName
+      );
+    }
     for (const item of unitEquipmentItems) {
       const forcedModelName = getConfiguredAlias(unitEquipmentAssignments, item.name);
       let candidates = [];
@@ -1989,11 +2006,10 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         candidates = catalogueModels.filter(model => {
           if (!perModel.has(model.entryId)) return false;
           const target = perModel.get(model.entryId);
+          if (modelAlreadyHasNamedEquipment(target,item)) return false;
           const probe = matchOptions(model,[item]);
           const hasCandidate = probe.matches.length > 0 || probe.ambiguous.length > 0;
-          const alreadySelected = probe.selectedOptionIds.length > 0 &&
-            probe.selectedOptionIds.every(id => target.selectedOptionIds.includes(id));
-          return hasCandidate && !alreadySelected;
+          return hasCandidate;
         });
       }
 
