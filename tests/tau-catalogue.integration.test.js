@@ -63,7 +63,6 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 21);
-  assert.equal(resolution.reports.length, 21);
   assert.ok(resolution.reports.every(report => report.unit));
 
   const readyReports = resolution.reports.filter(report => report.ready);
@@ -102,22 +101,5 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
     ].sort()
   );
 
-  console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
-    ready: resolution.reports.filter(report => report.ready).length,
-    total: resolution.reports.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      ready: report.ready,
-      models: report.models.map(model => ({
-        name: model.name,
-        count: model.count,
-        equipment: model.equipment.map(item => ({ name: item.name, count: item.count }))
-      })),
-      issues: report.issues.map(issue => ({
-        code: issue.code,
-        details: issue.details
-      }))
-    }))
-  }));
+
 });
