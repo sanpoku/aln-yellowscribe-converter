@@ -330,6 +330,50 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
       count:1
     }
   ]);
+
+  const brokenRequiredPack = {
+    ...unitPack,
+    catalogues:unitPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
+        entry.id !== "unit-entry" ? entry : {
+          ...entry,
+          entryLinks:[],
+          selectionEntryGroups:[{
+            id:"required-unit-upgrade-group",
+            name:"Required unit upgrade",
+            constraints:[{
+              field:"selections",
+              scope:"parent",
+              type:"min",
+              value:1
+            }],
+            selectionEntries:[],
+            selectionEntryGroups:[],
+            entryLinks:[]
+          }]
+        }
+      )
+    }))
+  };
+  const brokenRequiredResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[],
+      enhancements:[]
+    })]
+  },brokenRequiredPack);
+  assert.equal(brokenRequiredResult.ready,false);
+  assert.ok(brokenRequiredResult.issues.some(issue =>
+    issue.code === "unit_level_catalogue_constraints_or_warnings" &&
+    issue.details.some(warning => warning.includes("Required unit upgrade"))
+  ));
 });
 
 test("generic ALN pipeline preserves an enhancement absent from the model catalogue as a note", () => {
