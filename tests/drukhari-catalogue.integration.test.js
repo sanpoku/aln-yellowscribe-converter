@@ -386,12 +386,8 @@ test("Drukhari ALN Kabalite card keeps Sybarite equipment separate and fills the
     ["Incubi",4],
     ["Klaivex",1]
   ]);
-  assert.deepEqual(incubiReport.unitEquipment,[
-    {
-      entryId:incubiReport.unitEquipment[0].entryId,
-      name:"Incubi Shrine Token",
-      count:1
-    }
+  assert.deepEqual(incubiReport.unitEquipment.map(item => [item.name,item.count]),[
+    ["Incubi Shrine Token",1]
   ]);
   assert.ok(incubiReport.models.find(model => model.name === "Klaivex")
     .equipment.some(item => item.name === "Demiklaives"));
