@@ -279,6 +279,16 @@ const DEFAULT_FACTION_ALIASES = {
           "Arme énergétique": "Power weapon"
         }
       },
+      "Ecumeurs": {
+        modelAliases: {
+          "Champion de l'Arène": "Arena Champion"
+        },
+        equipmentAliases: {
+          "Fusil éclateur": "Splinter rifle",
+          "Pistolet éclateur": "Splinter pistol",
+          "Ailerons acérés": "Bladevanes"
+        }
+      },
       "Gorgones": {
         equipmentAliases: {
           "Fusil vitrificateur": "Hexrifle",
