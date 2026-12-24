@@ -33,23 +33,6 @@ function makeChaosSpaceMarinesPack() {
   };
 }
 
-function summarize(report) {
-  return {
-    unit: report.unit,
-    catalogueUnitName: report.catalogueUnitName,
-    matched: report.matched,
-    ready: report.ready,
-    models: (report.models || []).map(model => ({
-      name: model.name,
-      count: model.count,
-      equipment: (model.equipment || []).map(item => [item.name, item.count])
-    })),
-    issues: (report.issues || []).map(issue => ({
-      code: issue.code,
-      details: issue.details || []
-    }))
-  };
-}
 
 test("public Wulfrik_pastis CSM V11 roster preserves its thirteen cards, 45 models and 1,990 points", () => {
   const parsed = extractAlnListJson(
@@ -113,18 +96,111 @@ test("Wulfrik_pastis CSM V11 roster routes to the pinned CSM root and records pe
     report.factionId === "chaos-space-marines"
   ));
 
-  console.log("CSM_V11_PARSED=" + JSON.stringify(parsed.units.map(unit => ({
-    name: unit.name,
-    models: unit.models,
-    compositionKnown: unit.modelCompositionKnown,
-    breakdown: (unit.modelBreakdown || []).map(model => ({
-      name: model.name,
-      count: model.count,
-      stats: model.stats
-    })),
-    equipment: unit.equipmentItems
-  })), null, 2));
-  console.log("CSM_V11_RESOLUTION=" + JSON.stringify(
-    result.reports.map(summarize), null, 2
+  const readyReports = result.reports.filter(report => report.ready);
+  const blockedReports = result.reports.filter(report => !report.ready);
+  assert.equal(readyReports.length, 10);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    [
+      "Huron Blackheart",
+      "Kravek Morne",
+      "Légionnaires",
+      "Légionnaires",
+      "Rhino du Chaos",
+      "Escouade Terminator du Chaos",
+      "Havocs",
+      "Obliterators",
+      "Mutilators",
+      "Pillards Red Corsairs"
+    ].sort()
+  );
+  assert.equal(blockedReports.length, 3);
+
+  const masters = result.reports.find(report => report.unit === "Maitres du Maelstrom");
+  assert.ok(masters);
+  assert.equal(masters.ready, false);
+  assert.deepEqual(
+    masters.models.map(model => [model.name, model.count]).sort(),
+    [
+      ["Captain Sargotta", 1],
+      ["Garlon Souleater", 1],
+      ["Garreon the Corpsemaster", 1],
+      ["Katar Garrix", 1],
+      ["The Enforcer", 1]
+    ].sort()
+  );
+  assert.deepEqual(
+    masters.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    [
+      "Laspistol",
+      "Power sabre",
+      "Force stave",
+      "Mind Wrench",
+      "Absolvor bolt pistol",
+      "Reductor array",
+      "Bolt pistol",
+      "Axe of Ending",
+      "Londaxi maimer",
+      "Bionic gauntlet"
+    ].sort()
+  );
+  const mastersUnmatched = masters.issues
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || []);
+  assert.deepEqual(mastersUnmatched.map(item => item.name), ["Pistolet bolter"]);
+
+  const katar = parsed.units.find(unit => unit.name === "Maitres du Maelstrom")
+    .weapons.find(weapon => weapon.name === "Pistolet bolter");
+  assert.equal(katar.S, "4");
+  assert.equal(katar.AP, "-1");
+
+  const legionaries = result.reports.filter(report => report.unit === "Légionnaires");
+  assert.equal(legionaries.length, 2);
+  assert.ok(legionaries.every(report => report.ready));
+  for (const report of legionaries) {
+    const standardModels = report.models.find(model => model.name === "Legionary");
+    assert.ok(standardModels);
+    assert.deepEqual(
+      standardModels.equipment.map(item => [item.name, item.count]).sort(),
+      [
+        ["Boltgun", standardModels.count],
+        ["Bolt pistol", standardModels.count],
+        ["Close combat weapon", standardModels.count]
+      ].sort()
+    );
+  }
+
+  const obliterators = result.reports.find(report => report.unit === "Obliterators");
+  assert.equal(obliterators.ready, true);
+  assert.deepEqual(
+    obliterators.models[0].equipment.map(item => item.name).sort(),
+    ["Crushing fists", "Fleshmetal guns"].sort()
+  );
+
+  const mutilators = result.reports.find(report => report.unit === "Mutilators");
+  assert.equal(mutilators.ready, true);
+  assert.equal(mutilators.models[0].equipment[0].name, "Fleshmetal weapons");
+
+  const redCorsairs = result.reports.find(report => report.unit === "Pillards Red Corsairs");
+  assert.equal(redCorsairs.ready, true);
+  assert.deepEqual(
+    redCorsairs.models.map(model => [model.name, model.count]).sort(),
+    [["Red Corsairs Raider Champion", 1], ["Red Corsairs Raider", 4]].sort()
+  );
+
+  const discordant = result.reports.find(report =>
+    report.unit === "Seigneur de la Discorde sur Métarôdeur"
+  );
+  assert.equal(discordant.ready, false);
+  assert.ok(discordant.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Pistolet bolter")
+  ));
+
+  const defiler = result.reports.find(report => report.unit === "Profanateur");
+  assert.equal(defiler.ready, false);
+  assert.ok(defiler.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Pinces cisailleuses")
   ));
 });
