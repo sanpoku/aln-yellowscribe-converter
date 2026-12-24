@@ -45,6 +45,6 @@ The regression test explicitly confirms Abaddon's T5-versus-T6 contradiction usi
 
 ## Validation status
 
-The coverage is tested by `tests/chaos-space-marines-mixed-catalogue.integration.test.js`. The latest full branch run reports **255/255 tests passing** across 30 test files in [GitHub Actions run #51676142554](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51676142554), on code/test commit [`44fa40f`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/44fa40f078311fae8346a960598ac7fab705c0c5).
+The Fandolita mixed-list case is covered by `tests/chaos-space-marines-mixed-catalogue.integration.test.js`; the separate Wulfrik_pastis V11 list is documented in [the CSM V11 mapping report](chaos-space-marines-v11-mapping-candidates.md) and tested by `tests/chaos-space-marines-v11-catalogue.integration.test.js`. The latest full branch run reports **259/259 tests passing** across 32 test files in [GitHub Actions run #51679600037](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51679600037), on code/test commit [`7907d91`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/7907d91d3902b5fbf1e391e9e169538b31f0d26c).
 
 Chaos Space Marines and Chaos Knights both remain **In progress**. This mixed list is a tested sample, not exhaustive faction coverage. The complete force is intentionally not exported while 11 card records remain unresolved. YellowScribe and Tabletop Simulator acceptance is still deferred until the faction mappings are technically complete.
