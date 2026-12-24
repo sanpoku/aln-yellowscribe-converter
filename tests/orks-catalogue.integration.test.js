@@ -6,6 +6,7 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -51,6 +52,18 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
   assert.ok(kassTanks.modelEquipment.some(item => /Nob/.test(item.modelName)));
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
+});
+
+test("Orks Toolz aliases are scoped to their distinct catalogue composite choices", () => {
+  const aliases = getDefaultFactionAliases("Xenos - Orks");
+  assert.equal(
+    aliases.units["Gros Mek avec Kanon Shokk"].equipmentAliases["Outils de Gros Mek"],
+    "Big Mek's Toolz"
+  );
+  assert.equal(
+    aliases.units.Mek.equipmentAliases["Outils de Gros Mek"],
+    "Mek's Toolz"
+  );
 });
 
 test("source-backed Orks V11 roster resolves against the pinned 11th-edition catalogue", () => {
