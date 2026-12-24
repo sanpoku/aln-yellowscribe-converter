@@ -582,5 +582,80 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
       .reduce((sum,model)=>sum+model.count,0),
     2
   );
+
+  const sourceBlightlords = parsed.units.find(unit =>
+    unit.name === "Terminators Rouillarques"
+  );
+  assert.ok(sourceBlightlords);
+  assert.deepEqual(
+    sourceBlightlords.equipmentItems
+      .map(item => [item.name,item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme de corps à corps",1],
+      ["Combi-Bolter de la Peste",2],
+      ["Gerbe-peste",1],
+      ["Lame bubonique",1]
+    ]
+  );
+  const sourceChampion = sourceBlightlords.modelEquipment.find(item =>
+    item.modelName === "Champion Rouillarque"
+  );
+  assert.ok(sourceChampion);
+  assert.deepEqual(
+    sourceChampion.items.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [["Combi-Bolter de la Peste",1],["Lame bubonique",1]]
+  );
+
+  const cataloguePack = loadPack();
+  const catalogueIndex = buildCatalogueEntryIndex([
+    cataloguePack.rootCatalogue,
+    ...(cataloguePack.catalogues || [])
+  ]);
+  const standardBlightlord = catalogueIndex.get("20da-b23f-ec1b-35a7");
+  assert.equal(standardBlightlord?.name,"Blightlord Terminator");
+  const wargear3 = standardBlightlord.selectionEntryGroups.find(group =>
+    group.name === "Wargear 3"
+  );
+  assert.ok(wargear3);
+  const compositeOptions = wargear3.selectionEntries.map(entry => ({
+    name: entry.name,
+    components: entry.entryLinks.map(link => link.name).sort()
+  }));
+  assert.deepEqual(
+    compositeOptions,
+    [
+      { name:"Blight launcher, Bubotic blade", components:["Blight launcher","Bubotic blade"] },
+      { name:"Bubotic blade, Combi-bolter", components:["Bubotic blade","Combi-bolter"] },
+      { name:"Bubotic blade, Combi-weapon", components:["Bubotic blade","Combi-weapon"] },
+      { name:"Bubotic blade, Plague spewer", components:["Bubotic blade","Plague spewer"] },
+      { name:"Bubotic blade, Reaper autocannon", components:["Bubotic blade","Reaper autocannon"] },
+      { name:"Close combat weapon, Plague spewer", components:["Close combat weapon","Plague spewer"] },
+      { name:"Flail of corruption", components:["Flail of corruption"] }
+    ]
+  );
+  assert.equal(
+    wargear3.constraints.find(constraint => constraint.type === "min")?.value,
+    "1"
+  );
+  assert.equal(
+    wargear3.constraints.find(constraint => constraint.type === "max")?.value,
+    "1"
+  );
+  // The source requires two standard-model Wargear 3 selections. Its two
+  // Combi-bolters can only come from two "Bubotic blade, Combi-bolter"
+  // selections, which would also require two standard-model Bubotic blades.
+  // The ALN aggregate provides only one standard-model Bubotic blade, while
+  // the other model's Plague spewer + close combat weapon is a different
+  // parent option and cannot also supply a Combi-bolter.
+  assert.equal(
+    compositeOptions.filter(option =>
+      option.components.includes("Combi-bolter")
+    ).length,
+    1
+  );
+  assert.ok(compositeOptions.some(option =>
+    option.name === "Close combat weapon, Plague spewer"
+  ));
 });
 
