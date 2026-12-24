@@ -583,18 +583,6 @@ const DEFAULT_FACTION_ALIASES = {
         "➤ Busta Rokkit Launcha - Hunter"
       ]
     },
-    units: {
-      "Gros Mek avec Kanon Shokk": {
-        equipmentAliases: {
-          "Outils de Gros Mek": "Big Mek's Toolz"
-        }
-      },
-      "Mek": {
-        equipmentAliases: {
-          "Outils de Gros Mek": "Mek's Toolz"
-        }
-      }
-    }
   },
   "xenos t au empire": {
     unitAliases: {

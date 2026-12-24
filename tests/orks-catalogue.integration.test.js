@@ -6,7 +6,6 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
-const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -54,16 +53,28 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });
 
-test("Orks Toolz aliases are scoped to their distinct catalogue composite choices", () => {
-  const aliases = getDefaultFactionAliases("Xenos - Orks");
-  assert.equal(
-    aliases.units["Gros Mek avec Kanon Shokk"].equipmentAliases["Outils de Gros Mek"],
-    "Big Mek's Toolz"
-  );
-  assert.equal(
-    aliases.units.Mek.equipmentAliases["Outils de Gros Mek"],
-    "Mek's Toolz"
-  );
+test("Orks Big Mek and Mek Toolz keep mismatched ALN weapon profiles explicit", () => {
+  const parsed = loadList();
+  const cases = [
+    {
+      unit: "Gros Mek avec Kanon Shokk",
+      expected: { A: "3", BSWS: "4+", S: "5", AP: "0", D: "1" }
+    },
+    {
+      unit: "Mek",
+      expected: { A: "3", BSWS: "3+", S: "4", AP: "0", D: "1" }
+    }
+  ];
+  for (const item of cases) {
+    const unit = parsed.units.find(entry => entry.name === item.unit);
+    assert.ok(unit, item.unit + " must remain present in the parsed source roster.");
+    const weapon = unit.weapons.find(entry => entry.name === "Outils de Gros Mek");
+    assert.ok(weapon, item.unit + " must retain its ALN Toolz weapon profile.");
+    assert.deepEqual(
+      { A: weapon.A, BSWS: weapon.BSWS, S: weapon.S, AP: weapon.AP, D: weapon.D },
+      item.expected
+    );
+  }
 });
 
 test("source-backed Orks V11 roster resolves against the pinned 11th-edition catalogue", () => {
@@ -74,49 +85,6 @@ test("source-backed Orks V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  const scopedProbe = resolveAlnCatalogueUnits(parsed, pack, {
-    units: {
-      "Gros Mek avec Kanon Shokk": {
-        equipmentAliases: { "Outils de Gros Mek": "Big Mek's Toolz" }
-      },
-      "Meneur : Gros Mek avec Kanon Shokk": {
-        equipmentAliases: { "Outils de Gros Mek": "Big Mek's Toolz" }
-      },
-      "Mek": {
-        equipmentAliases: { "Outils de Gros Mek": "Mek's Toolz" }
-      },
-      "Appui : Mek": {
-        equipmentAliases: { "Outils de Gros Mek": "Mek's Toolz" }
-      }
-    }
-  });
-  console.log("ORKS_SCOPED_ALIAS_PROBE", JSON.stringify(
-    scopedProbe.reports.filter(report =>
-      ["Gros Mek avec Kanon Shokk", "Mek"].includes(report.unit)
-    ).map(report => ({
-      unit: report.unit,
-      ready: report.ready,
-      issues: report.issues
-    }))
-  ));
-  const debugUnits = parsed.units.filter(unit =>
-    ["Gros Mek avec Kanon Shokk", "Mek"].includes(unit.name)
-  );
-  console.log("ORKS_BLOCKER_SOURCE", JSON.stringify(debugUnits.map(unit => ({
-    name: unit.name,
-    sourceName: unit.sourceName,
-    equipment: unit.equipment,
-    equipmentItems: unit.equipmentItems,
-    modelEquipment: unit.modelEquipment,
-    weapons: (unit.weapons || []).map(weapon => ({
-      name: weapon.name,
-      A: weapon.A ?? weapon.attacks,
-      WS: weapon.WS ?? weapon.skill,
-      S: weapon.S ?? weapon.strength,
-      AP: weapon.AP ?? weapon.ap,
-      D: weapon.D ?? weapon.damage
-    }))
-  }))));
   assert.equal(resolution.reports.length, 15);
   assert.ok(resolution.reports.every(report => report.unit));
 
