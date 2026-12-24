@@ -704,3 +704,23 @@ The targeted workflow was narrowed to the exact routing scope: the complete sour
 A broader attempt on commit `e1d57248108b11390c33dc93a5f72a4739775cf7` ran all of `converter.test.js` and produced 105/107 passing tests. Two loadout cases remain open: the Deathshroud Champion double-gauntlet allocation and the ambiguous squad-equipment allocation case. They are outside the chapter keyword routing files and are deliberately not counted as green by the focused workflow. Their status must be resolved separately before the project-wide test campaign can be called green.
 
 A fresh static inventory at branch head `70182cc43d5994127750de5cc8f07d83be2a920a` finds **220 top-level `test(...)` declarations across 19 test files**. This is an authored-test count, not a pass count. The complete `npm test`, faction-wide catalogue audit, live ALN conversions, Render deployment, YellowScribe import and Tabletop Simulator campaign remain unrun in this scoped phase. No 40K Auto Models workflow was used.
+
+## Adeptus Custodes parser and loadout verification (2026-12-24)
+
+The Custodes-focused integration pass exposed and corrected an ALN HTML card-boundary defect. Some archived ALN snapshots omit the table wrappers around card rows; HTML5 parsing then moves multiple cards under one parent. The old extractor selected an outer parent and reused its first `.cout` block, duplicating one unit's points across the roster. `converter.js` now explicitly chooses the smallest valid card scope and, when table wrappers are absent, reconstructs a detached scope from the current `.nom` heading up to the next unit heading. The reference parser fixture now verifies its individual unit points. The duplicated `structuralCounts` declaration in `aln-list-merge.js` was also removed.
+
+The loadout resolver received two general corrections:
+
+- `normalizeWeaponHitValue()` treats ALN's `-` and catalogue `N/A` as equivalent only for the BS/WS characteristic. Range, attacks, strength, AP and damage remain exact comparisons; the regression confirms a damage mismatch still refuses the option.
+- Negative BattleScribe selection bounds such as `max = -1` are treated as non-limiting sentinels across the model, unit and parent-selection validation paths. Zero and positive bounds retain their normal meaning.
+- Squad-level composite wargear is now resolved for a single model type as well as mixed model groups. The matcher solves the complete integer partition across mutually exclusive parent choices, then exports distinct model records for each uniquely inferred loadout. The reference three-Allarus case resolves as two standard models plus one Vexilla bearer; the six-model archived case resolves its three Castellan-axe and three Guardian-spear variants without inventing a model allocation.
+
+The source-backed fixture review also found that the archived ALN pages labelled as V11 do not all contain profiles matching the pinned 11th-edition catalogue. The resolver deliberately leaves those options unresolved rather than accepting a name-only alias: the archived 2,000-point list has two profile-consistent Venatari records, while several older Custodes weapons remain blocked; the 3,000-point list has eleven compatible records and blocks Trajann's stale `Cri d'Aigle` profile; the ten-record reference list has nine compatible records and blocks Trajann's two incompatible weapon profiles. The two oversized Custodian Guard units and the six-model Allarus unit are independently blocked by the catalogue's maximum-three constraints. The integration tests assert these outcomes so future changes cannot silently turn stale weapon data into valid exports.
+
+**Verified GitHub Actions run:** [Focused Adeptus Custodes integration tests #51575757339](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51575757339), code/test commit `782bef5691e0fdc00214b0645e9457beb773e54c).
+
+- Source-backed Custodes parser and integration suite: **6 passed, 0 failed**.
+- Shared resolver regressions: **2 passed, 0 failed**.
+- Focused total: **8 passed, 0 failed**.
+
+This remains faction-specific verification, not full Custodes completion. The broader `tests/catalogue-pipeline.test.js` run on commit `7fdd8e0` showed three separate failures (French enhancement mapping, Deathshroud Champion double-gauntlet allocation, and indexed faction-root equipment target resolution); a previous broad `converter.test.js` run showed two loadout failures. These suites are still open and have not been rerun against the latest branch. No full `npm test`, faction-wide catalogue audit, live ALN conversion, Render deployment, YellowScribe import or Tabletop Simulator acceptance was performed in this phase. No 40K Auto Models workflow was used.
