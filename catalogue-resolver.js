@@ -657,9 +657,10 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
     [alnWeapon.AP,actual.AP],
     [alnWeapon.D,actual.D]
   ];
+  const hitIndex = melee ? 1 : 2;
   return expected.every(([left,right],index) =>
     left !== undefined && left !== null && right !== undefined && right !== null &&
-    (index === 2
+    (index === hitIndex
       ? normalizeWeaponHitValue(left) === normalizeWeaponHitValue(right)
       : normalizeWeaponValue(left) === normalizeWeaponValue(right))
   );
