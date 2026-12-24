@@ -31,7 +31,7 @@ function parseStatLine(line) {
   return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
 }
 function parseWeapon(line) {
-  const melee = line.match(/^(.*?)\s+(Mêlée|Melee)\s+(\d+)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i);
+  const melee = line.match(/^(.*?)\s+(M[éeê]l[ée]e)\s+(\d+)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i);
   if (melee && melee[1].trim()) {
     return { name: melee[1].trim(), Range: "Mêlée", A: melee[3], BSWS: melee[4], S: melee[5], AP: melee[6], D: melee[7], Keywords: (melee[8] || "-").trim() || "-" };
   }
@@ -348,10 +348,10 @@ function extractAlnListJson(html) {
         if (!first || /^(Portée|M|E|SV|PV|CD|CO)$/i.test(first)) continue;
         if (cells.length < 7) continue;
         const range = cells[1] || "";
-        const melee = /mêlée|melee/i.test(range);
+        const melee = /m[éeê]l[ée]e/i.test(range);
         weapons.push({
           name: first,
-          Range: range,
+          Range: melee ? "Mêlée" : range,
           A: cells[2] || "",
           BSWS: cells[3] || "",
           S: cells[4] || "",
@@ -853,8 +853,8 @@ function abilityProfiles(names) {
   return names.map(name => profile(name, "Abilities", { Description:"Description complète non fournie par la page ALN." })).join("");
 }
 function weaponProfile(w) {
-  return profile(w.name, /mêlée|melee/i.test(w.Range) ? "Melee Weapons" : "Ranged Weapons", {
-    Range:w.Range, A:w.A, [ /mêlée|melee/i.test(w.Range) ? "WS" : "BS" ]:w.BSWS, S:w.S, AP:w.AP, D:w.D, Keywords:w.Keywords
+  return profile(w.name, /m[éeê]l[ée]e/i.test(w.Range) ? "Melee Weapons" : "Ranged Weapons", {
+    Range:w.Range, A:w.A, [ /m[éeê]l[ée]e/i.test(w.Range) ? "WS" : "BS" ]:w.BSWS, S:w.S, AP:w.AP, D:w.D, Keywords:w.Keywords
   });
 }
 const DARK_ANGELS_CATALOGUE = {
