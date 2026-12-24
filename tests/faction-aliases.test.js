@@ -46,6 +46,10 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     "Incubi"
   );
   assert.equal(
+    drukhari.units["Incubes"].modelAliases["Incubes"],
+    "Incubi"
+  );
+  assert.equal(
     drukhari.units["Incubes"].unitEquipmentAssignments["Klaive"],
     "Incubi"
   );
