@@ -543,3 +543,11 @@ A structural scan of the pinned XML fixtures checked every `defaultSelectionEntr
 - Drukhari: 61 groups with defaults, zero missing targets.
 
 This covers 397 group defaults across the five fixture roots/libraries. Linked `selectionEntryGroup` default references were also checked against the referenced shared group's own direct options. This is a static XML reference check for the catalogue fixtures available in this repository; it does not certify defaults across all 36 indexed faction roots or prove application import behavior. The full automated test run and YellowScribe/TTS acceptance remain deferred.
+
+## Unique catalogue constraints can recover an ALN aggregate model composition
+
+The public Drukhari roster `Drukhari : 2000 v11` lists five Mandrakes with five Baleblasts and five Glimmersteel blades, but the ALN card has no named Nightfiend equipment block. The pinned catalogue nevertheless requires exactly one Nightfiend and four to nine Mandrakes in the same Models group. Both models share the ALN statline and the same two linked equipment choices, so names and weapon profiles alone cannot distinguish the two model types.
+
+The resolver now has a narrow fallback for a single aggregate ALN model row: if every candidate catalogue model belongs to the same selection group, all group and per-model min/max bounds are valid, the ALN statline does not contradict a candidate, and the total model count has exactly one integer solution across the candidate model ranges, it expands the row into that one catalogue composition. If there are zero or multiple solutions, it retains the existing unresolved-model block. This lets the Drukhari sample resolve as one Nightfiend plus four Mandrakes without guessing; both models then receive their five-count squad-level equipment through the existing allocation path.
+
+The existing Drukhari integration regression now includes the aggregate five-model ALN record and asserts the exact model split and both weapons on each model type. The test is authored but has not been executed. This remains a source-level expectation until the final automated and YellowScribe/TTS validation campaign.
