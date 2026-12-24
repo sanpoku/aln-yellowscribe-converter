@@ -1908,9 +1908,9 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
   });
   assert.equal(oneCaltrop.ready,true,JSON.stringify(oneCaltrop.warnings,null,2));
   assert.equal(
-    oneCaltrop.models.reduce((sum,record)=>sum+record.selectedOptionCounts[
+    oneCaltrop.models.reduce((sum,record)=>sum+(record.selectedOptionCounts[
       record.model.name==="Arena Champion" ? "arena-champion::caltrops" : "reaver::caltrops"
-    ] || 0,0),
+    ] || 0),0),
     1,
     JSON.stringify(oneCaltrop,null,2)
   );
