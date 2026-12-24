@@ -485,3 +485,24 @@ test("public Death Guard Mortar et Ions roster preserves thirteen cards and repe
   );
 });
 
+test("source-backed Death Guard Mortar et Ions roster is inspected against the pinned catalogue", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname,"fixtures","aln-death-guard-mortar-ions.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const summary=resolution.reports.map(report=>({
+    source:report.unit,
+    catalogue:report.catalogueUnitName,
+    matched:report.matched,
+    ready:report.ready,
+    models:report.models?.map(model=>({name:model.name,count:model.count})),
+    issues:report.issues,
+    warnings:report.warnings
+  }));
+  console.log("DEATH_GUARD_MORTAR_IONS_RESOLUTION",JSON.stringify(summary));
+  assert.equal(resolution.reports.length,13);
+  assert.ok(resolution.reports.every(report=>report.matched),JSON.stringify(summary));
+});
+
