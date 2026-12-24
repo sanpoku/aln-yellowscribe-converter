@@ -28,7 +28,7 @@ test("second public Orks V11 roster preserves list totals, copies and model coun
 
   assert.match(parsed.title, /Orks\s*:\s*2000 v11/i);
   assert.equal(parsed.points, 1960);
-  assert.equal(parsed.units.length, 15, "The [3X] and [2X] rows expand the twelve displayed rows into fifteen selections.");
+  assert.equal(parsed.units.length, 21, "ALN reports 21 army units after expanding repeated and model-composition rows.");
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 94);
   assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Orks")));
 
@@ -54,7 +54,7 @@ test("second public Orks V11 roster is inspected against the pinned catalogue wi
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  assert.equal(resolution.reports.length, 15);
+  assert.equal(resolution.reports.length, 21);
   assert.ok(resolution.reports.every(report => report.unit));
 
   console.log("ORKS_SECOND_ROSTER_RESOLUTION", JSON.stringify({
