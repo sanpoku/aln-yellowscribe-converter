@@ -25,14 +25,24 @@ function equipmentNames(report) {
   return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
 }
 
-test("Custodes ALN roster resolves automatically against the pinned 11th-edition catalogue", () => {
+function unmatchedEquipmentNames(report) {
+  return (report.issues || [])
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || [])
+    .map(detail => detail.name);
+}
+
+test("Custodes ALN roster resolves compatible units and blocks stale Trajann weapon profiles", () => {
   const data = loadCustodesAlnList();
   const pack = loadCustodesPack();
   const resolution = resolveAlnCatalogueUnits(data, pack);
 
   assert.equal(resolution.reports.length, 10);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 9);
+  const trajann = resolution.reports.find(report => report.catalogueUnitName === "Trajann Valoris");
+  assert.equal(trajann.ready, false);
+  assert.deepEqual(unmatchedEquipmentNames(trajann).sort(), ["Cri d'Aigle", "Hache du Guetteur"].sort());
   assert.deepEqual(
     [...new Set(resolution.reports.map(report => report.catalogueUnitName))].sort(),
     [
@@ -54,9 +64,6 @@ test("Custodes ALN roster resolves automatically against the pinned 11th-edition
     "Guardian spear",
     "Vexilla"
   ]);
-
-  const trajann = resolution.reports.find(report => report.catalogueUnitName === "Trajann Valoris");
-  assert.deepEqual(equipmentNames(trajann), ["Eagle's Scream", "Watcher's Axe"]);
 
   const prosecutors = resolution.reports.find(report => report.catalogueUnitName === "Prosecutor Squad");
   assert.deepEqual(equipmentNames(prosecutors), ["Boltgun", "Gun Stock"]);
