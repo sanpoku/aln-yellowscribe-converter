@@ -29,7 +29,7 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
 
   assert.equal(parsed.units.length, 17);
   assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Asuryani")));
-  assert.equal(pack.rootCatalogue.name, "Aeldari - Craftworlds");
+  assert.equal(pack.rootCatalogue.name, "Xenos - Aeldari");
 
   const result = resolveAlnCatalogueUnits({ units: parsed.units }, pack);
   assert.equal(result.reports.length, parsed.units.length);
