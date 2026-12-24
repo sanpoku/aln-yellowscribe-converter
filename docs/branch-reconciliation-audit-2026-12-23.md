@@ -746,3 +746,12 @@ Additional behavior exercised by the complete suite:
 - The Death Guard and Aeldari tests preserve profile mismatches and ambiguous equipment ownership as explicit unresolved reports, rather than weakening checks to make the fixtures appear fully supported.
 
 This is complete automated verification of the **current repository test suite**, not full faction completion. The 37 catalogue roots still remain marked In progress until the remaining ALN name/composition/equipment mapping coverage and a faction-wide source-link audit are complete. No production Render deployment, live ALN conversion acceptance, YellowScribe import or Tabletop Simulator manual campaign was performed in this phase. No 40K Auto Models workflow was used.
+
+## Public Drukhari ALN parser fixtures and full-suite verification (2026-12-24)
+
+Two public Drukhari ALN army-list tables are now retained as parser fixtures, with provenance and the source site's CC BY-NC-SA 3.0 licence recorded in `tests/fixtures/ALN-SOURCES.md`:
+
+- Narzalion's 1,995-point list: 20 selections and 78 models. Its fixture verifies Kabalite/Sybarite and Scourge/Solarite model equipment, Incubi/Klaivex composition, and Cronos weapon quantities.
+- Grioshka's 1,995-point list: 23 selections and 91 models. Its fixture verifies three ten-model Cérastes cards, five- and ten-model Gorgones, a three-model Reavers squad, and two five-model Hellions cards, retaining the named Hekatrix, Acothyste, Arena Champion and Helliarch records.
+
+The public parser regressions are now executed as part of the full branch suite. Verified GitHub Actions run [#51592315396](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51592315396), on test commit `64f0eceeb4ce0ccad2f79ac7ea1c9a48d3c07b86`, reports **227 tests passed, 0 failed**. The earlier run on the first fixture alone passed 226/226. These parser tests strengthen source-faithful input coverage but do not complete Drukhari catalogue resolution: unresolved Wych equipment totals, Reaver special-gear ownership, the Haemonculus statline mismatch and Hellion/Stunclaw ambiguity remain fail-closed. All 37 faction rows remain in progress. No Render deployment, PR merge, YellowScribe import or Tabletop Simulator acceptance was performed, and no 40K Auto Models workflow was used.
