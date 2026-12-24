@@ -178,6 +178,33 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
 
   assert.equal(result.ready, true);
   assert.equal(result.issues.length, 0);
+
+  const multiModelEnhancement = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      models:2,
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:2,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      enhancements:["Amélioration exemple"]
+    })]
+  },pack,{
+    enhancementAliases:{"Amélioration exemple":"Example Enhancement"}
+  });
+  assert.equal(multiModelEnhancement.ready,true);
+  assert.deepEqual(
+    multiModelEnhancement.resolvedUnits[0].loadout.unresolvedEnhancements,
+    ["Amélioration exemple"]
+  );
+  assert.equal(
+    multiModelEnhancement.reports[0].warnings.some(warning =>
+      warning.code === "ambiguous_enhancement" &&
+      warning.candidateModels.some(name => name.includes("physical owner not identified"))
+    ),
+    true
+  );
+
   assert.deepEqual(
     result.resolvedUnits[0].loadout.models[0].selectedOptionIds,
     ["hero-link::hero-entry::enhancements-link::enhancement-id"]
