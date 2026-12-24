@@ -407,3 +407,81 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
   assert.ok(standardBlightlords.equipment.some(item=>item.name==="Bubotic blade"&&item.count===4));
 });
 
+test("public Death Guard Mortar et Ions roster preserves thirteen cards and repeated vehicles", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname,"fixtures","aln-death-guard-mortar-ions.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.faction,"Non spécifiée");
+  assert.equal(resolveFactionCatalogue(parsed.faction,parsed.units).id,"death-guard");
+  assert.equal(parsed.units.length,13);
+  assert.deepEqual(parsed.units.map(unit=>unit.name),[
+    "Mortarion",
+    "Typhus",
+    "Intendant",
+    "Prince Démon de Nurgle",
+    "Seigneur de la Virulence",
+    "Marines de la Peste",
+    "Rhino du Chaos",
+    "Terminators du Linceul",
+    "Terminators Rouillarques",
+    "Véroleux",
+    "Chenillé Crachepeste",
+    "Chenillé Crachepeste",
+    "Drone fétide avec Lance-peste lourd"
+  ]);
+
+  const crawlers=parsed.units.filter(unit=>unit.name==="Chenillé Crachepeste");
+  assert.equal(crawlers.length,2);
+  assert.ok(crawlers.every(unit=>unit.models===1));
+  assert.ok(crawlers.every(unit=>unit.equipmentItems.some(item=>item.name==="Canon Entropie"&&item.count===2)));
+
+  const marines=parsed.units.find(unit=>unit.name==="Marines de la Peste");
+  assert.equal(marines.models,10);
+  assert.equal(marines.modelCompositionKnown,true);
+  assert.deepEqual(
+    marines.modelBreakdown.map(model=>[model.name,model.count]),
+    [
+      ["Champion de la Peste",1],
+      ["Marines de la Peste",9]
+    ]
+  );
+  assert.equal(marines.modelEquipment.length,1);
+  assert.equal(marines.modelEquipment[0].modelName,"Champion de la Peste");
+
+  const rhino=parsed.units.find(unit=>unit.name==="Rhino du Chaos");
+  assert.deepEqual(
+    rhino.equipmentItems.map(item=>[item.name,item.count]),
+    [
+      ["Combi-Bolter de la Peste",1],
+      ["Combi-Bolter de la Peste additionnel",1],
+      ["Lanceur Havoc",1],
+      ["Chenilles blindées",1]
+    ]
+  );
+
+  const deathshroud=parsed.units.find(unit=>unit.name==="Terminators du Linceul");
+  assert.equal(deathshroud.models,3);
+  assert.equal(deathshroud.modelCompositionKnown,true);
+  assert.deepEqual(
+    deathshroud.modelBreakdown.map(model=>[model.name,model.count]),
+    [
+      ["Champion du Linceul",1],
+      ["Terminators du Linceul",2]
+    ]
+  );
+  assert.equal(deathshroud.modelEquipment[0].modelName,"Champion du Linceul");
+
+  const blightlords=parsed.units.find(unit=>unit.name==="Terminators Rouillarques");
+  assert.equal(blightlords.models,3);
+  assert.equal(blightlords.modelCompositionKnown,true);
+  assert.deepEqual(
+    blightlords.modelBreakdown.map(model=>[model.name,model.count]),
+    [
+      ["Champion Rouillarque",1],
+      ["Terminators Rouillarques",2]
+    ]
+  );
+});
+
