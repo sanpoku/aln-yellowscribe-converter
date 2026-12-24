@@ -445,6 +445,46 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     "unit-link::unit-entry::linked-models-link::linked-models-group::linked-model-entry-link::linked-unit-model"
   );
 
+  const brokenGroupLinkPack = {
+    ...linkedModelPack,
+    catalogues:linkedModelPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntryGroups:(catalogue.sharedSelectionEntryGroups || []).map(group =>
+        group.id !== "linked-models-group" ? group : {
+          ...group,
+          entryLinks:(group.entryLinks || []).map(link => ({
+            ...link,
+            constraints:[{
+              field:"selections",
+              scope:"parent",
+              type:"min",
+              value:2
+            }]
+          }))
+        }
+      )
+    }))
+  };
+  const brokenGroupLinkResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      models:1,
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[],
+      enhancements:[]
+    })]
+  },brokenGroupLinkPack);
+  assert.equal(brokenGroupLinkResult.ready,false);
+  assert.ok(brokenGroupLinkResult.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(warning => warning.includes("model selection constraint min 2"))
+  ));
+
   const directLinkedModelPack = {
     ...unitPack,
     rootCatalogue:{
@@ -505,6 +545,46 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     directLinkedModelResult.resolvedUnits[0].loadout.models[0].model.entryId,
     "unit-link::unit-entry::direct-model-link::direct-linked-model"
   );
+
+  const brokenDirectLinkPack = {
+    ...directLinkedModelPack,
+    catalogues:directLinkedModelPack.catalogues.map(catalogue => ({
+      ...catalogue,
+      sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
+        entry.id !== "unit-entry" ? entry : {
+          ...entry,
+          entryLinks:(entry.entryLinks || []).map(link => ({
+            ...link,
+            constraints:[{
+              field:"selections",
+              scope:"parent",
+              type:"min",
+              value:2
+            }]
+          }))
+        }
+      )
+    }))
+  };
+  const brokenDirectLinkResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      models:1,
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[],
+      enhancements:[]
+    })]
+  },brokenDirectLinkPack);
+  assert.equal(brokenDirectLinkResult.ready,false);
+  assert.ok(brokenDirectLinkResult.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(warning => warning.includes("model selection constraint min 2"))
+  ));
 
   const constrainedModelPack = {
     ...unitPack,
