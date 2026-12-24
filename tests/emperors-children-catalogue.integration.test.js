@@ -188,12 +188,12 @@ test("Hardal Emperor's Children roster resolves against the pinned Emperor's Chi
   ));
 
   const csmLibrary = readFixture(CSM, "Chaos - Chaos Space Marines Library.cat");
-  const combiBolterProfiles = [...csmLibrary.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+  const combiBolterProfiles = [...csmLibrary.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
     .map(match => {
-      const name = match[1].match(/\\bname="([^"]+)"/)?.[1] || "";
-      const type = match[1].match(/\\btypeName="([^"]+)"/)?.[1] || "";
+      const name = match[1].match(/\bname="([^"]+)"/)?.[1] || "";
+      const type = match[1].match(/\btypeName="([^"]+)"/)?.[1] || "";
       const stats = Object.fromEntries([
-        ...match[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+        ...match[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
       ].map(item => [item[1], item[2].replace(/<[^>]*>/g, "").trim()]));
       return { name, type, stats };
     })
