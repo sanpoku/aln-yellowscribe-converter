@@ -2385,7 +2385,7 @@ test("indexed catalogue resolver includes faction-root equipment targets", () =>
     catalogues:[library],
     gameSystem:{id:"sys-352e-adc2-7639-d610"}
   },{
-    equipmentProfileAliases:{"Example bolter":"Catalogue Bolter"}
+    equipmentAliases:{"Example bolter":"Catalogue Bolter"}
   });
   assert.equal(result.ready,true,JSON.stringify(result.issues));
   assert.deepEqual(result.reports[0].models[0].equipment[0].name,"Catalogue Bolter");
