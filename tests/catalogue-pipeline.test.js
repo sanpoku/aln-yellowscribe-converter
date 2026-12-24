@@ -147,8 +147,19 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   pack.catalogues[0].sharedSelectionEntryGroups = [{
     id:"enhancement-group",
     name:"Enhancements",
+    defaultSelectionEntryId:"none-choice",
     constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
     selectionEntries:[{
+      id:"none-option",
+      name:"None",
+      type:"upgrade",
+      parentOptionId:"none-choice",
+      profiles:[],
+      selectionEntries:[],
+      selectionEntryGroups:[],
+      entryLinks:[],
+      constraints:[]
+    },{
       id:"enhancement-id",
       name:"Example Enhancement",
       type:"upgrade",
