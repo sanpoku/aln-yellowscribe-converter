@@ -106,6 +106,13 @@ test("Fandolita 2000-point CSM roster preserves 15 cards, 59 models and the sepa
     unit.modelBreakdown.some(model => model.name === "Champion Cultiste" && model.count === 1) &&
     unit.modelBreakdown.some(model => model.count === 9)
   ));
+  assert.ok(cultists.every(unit =>
+    unit.modelEquipment.some(block =>
+      block.modelName === "Champion Cultiste" &&
+      block.items.some(item => item.name === "Pistolet-mitrailleur") &&
+      block.items.some(item => item.name === "Arme d'assaut brutale")
+    )
+  ));
   const legionaries = parsed.units.find(unit => unit.name === "Légionnaires");
   assert.equal(legionaries.models, 10);
   assert.ok(legionaries.modelCompositionKnown);
@@ -153,14 +160,30 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   );
 
   const readyReports = result.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 2);
+  assert.equal(readyReports.length, 4);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Dogue Brigand", "Possédés"].sort()
+    ["Bande de Cultistes", "Bande de Cultistes", "Dogue Brigand", "Possédés"].sort()
   );
-  assert.equal(result.reports.filter(report => !report.ready).length, 13);
+  assert.equal(result.reports.filter(report => !report.ready).length, 11);
   assert.equal(result.ready, false);
   assert.deepEqual(result.forces, []);
+
+  const cultistReports = result.reports.filter(report => report.unit === "Bande de Cultistes");
+  assert.equal(cultistReports.length, 2);
+  assert.ok(cultistReports.every(report => report.ready));
+  for (const report of cultistReports) {
+    const champion = report.models.find(model => model.name === "Cultist Champion");
+    const regular = report.models.find(model => model.name === "Chaos Cultist");
+    assert.equal(champion.count, 1);
+    assert.equal(regular.count, 9);
+    assert.ok(champion.equipment.some(item => item.name === "Autopistol"));
+    assert.ok(champion.equipment.some(item => item.name === "Brutal assault weapon"));
+    assert.ok(regular.equipment.some(item => item.name === "Autopistol" && item.count === 9));
+    assert.ok(regular.equipment.some(item =>
+      item.name === "Brutal assault weapon" && item.count === 9
+    ));
+  }
 
   const brigand = result.reports.find(report => report.unit === "Dogue Brigand");
   assert.equal(brigand.factionId, "chaos-knights");

@@ -624,6 +624,18 @@ const DEFAULT_FACTION_ALIASES = {
       "Champion Rapace": "Raptor Champion",
       "Escouade Terminator du Chaos": "Chaos Terminator",
       "Possédés": "Possessed"
+    },
+    units: {
+      "Bande de Cultistes": {
+        equipmentAliases: {
+          "Pistolet-mitrailleur": "Autopistol",
+          "Arme d'assaut brutale": "Brutal assault weapon"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet-mitrailleur": "Chaos Cultist",
+          "Arme d'assaut brutale": "Chaos Cultist"
+        }
+      }
     }
   },
 "chaos chaos knights": {
