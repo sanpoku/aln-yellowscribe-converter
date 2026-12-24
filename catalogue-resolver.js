@@ -1206,7 +1206,7 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
 }
 
 function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}) {
-  if (!Number.isInteger(modelCount) || modelCount < 2) return null;
+  if (!Number.isInteger(modelCount) || modelCount < 1) return null;
 
   const requests = new Map();
   for (const item of requestedItems || []) {
