@@ -273,6 +273,30 @@ const DEFAULT_FACTION_ALIASES = {
           ]
         }
       },
+      "Cérastes": {
+        equipmentAliases: {
+          "Pistolet disloqueur": "Blast pistol",
+          "Arme énergétique": "Power weapon"
+        }
+      },
+      "Gorgones": {
+        equipmentAliases: {
+          "Fusil vitrificateur": "Hexrifle",
+          "Liquefactor": "Liquifier gun",
+          "Ossefactor": "Ossefactor",
+          "Outils de torture jumelés": "Twin torturer's tools",
+          "Outil de torture": "Torturer's tool",
+          "Pistolet hypodermique": "Stinger pistol",
+          "Arme énergétique": "Power weapon"
+        },
+        unitEquipmentAssignments: {
+          "Fusil vitrificateur": "Wrack",
+          "Liquefactor": "Wrack",
+          "Ossefactor": "Wrack",
+          "Outils de torture jumelés": "Wrack",
+          "Outil de torture": "Wrack"
+        }
+      },
       "Mandragores": {
         equipmentAliases: {
           "Ombreflamme": "Baleblast",
