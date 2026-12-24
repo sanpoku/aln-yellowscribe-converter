@@ -469,7 +469,8 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
 
   // The ten-model public ALN variant lists only the special weapon counts.
   // Required Torturer's tools are linked siblings in each composite catalogue
-  // choice and must be included without inventing any optional selection.
+  // choice. The pinned catalogue conditionally raises each special-weapon
+  // unit cap from one to two when the squad contains at least ten models.
   const tenWracks = {
     ...wracks,
     models:10,
@@ -485,16 +486,13 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
   const tenWracksResult=resolveAlnCatalogueUnits({
     units:[tenWracks]
   },makeDrukhariPack());
-  assert.equal(tenWracksResult.ready,false);
+  assert.equal(tenWracksResult.ready,true,JSON.stringify(tenWracksResult.reports,null,2));
   const tenWracksReport=findReport(tenWracksResult,"Gorgones");
-  assert.equal(tenWracksReport.ready,false);
-  assert.ok(tenWracksReport.issues.some(issue =>
+  assert.equal(tenWracksReport.ready,true);
+  assert.equal(tenWracksReport.issues.some(issue =>
     issue.code==="catalogue_constraints_or_warnings" &&
-    issue.details.some(warning =>
-      warning.includes("unit equipment constraint max 1 failed") &&
-      warning.includes("2 selections")
-    )
-  ));
+    issue.details.some(warning => warning.includes("unit equipment constraint max"))
+  ),false);
   assert.equal(tenWracksReport.models.reduce((sum,model)=>sum+model.count,0),10);
   assert.deepEqual(
     tenWracksReport.models.filter(model=>model.name==="Wrack")
