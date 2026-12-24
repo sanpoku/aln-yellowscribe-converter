@@ -160,15 +160,12 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   );
 
   const readyReports = result.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 6);
+  assert.equal(readyReports.length, 4);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    [
-      "Bande de Cultistes", "Bande de Cultistes", "Dogue Brigand", "Possédés",
-      "Seigneur de la Discorde sur Métarôdeur", "Seigneur du Chaos"
-    ].sort()
+    ["Bande de Cultistes", "Bande de Cultistes", "Dogue Brigand", "Possédés"].sort()
   );
-  assert.equal(result.reports.filter(report => !report.ready).length, 9);
+  assert.equal(result.reports.filter(report => !report.ready).length, 11);
   assert.equal(result.ready, false);
   assert.deepEqual(result.forces, []);
 
@@ -188,14 +185,11 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
     ));
   }
 
-  assert.equal(
-    result.reports.find(report => report.unit === "Seigneur de la Discorde sur Métarôdeur").ready,
-    true
+  const discordant = result.reports.find(report =>
+    report.unit === "Seigneur de la Discorde sur Métarôdeur"
   );
-  assert.equal(
-    result.reports.find(report => report.unit === "Seigneur du Chaos").ready,
-    true
-  );
+  assert.equal(discordant.ready,false);
+  assert.ok(discordant.issues.some(issue => issue.code === "unmatched_equipment"));
 
   const brigand = result.reports.find(report => report.unit === "Dogue Brigand");
   assert.equal(brigand.factionId, "chaos-knights");
