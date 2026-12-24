@@ -38,4 +38,5 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - name: Run complete catalogue pipeline regression suite
+        # Includes generic aliasing, model ownership, composite loadouts and root-catalogue links.
         run: node --test tests/catalogue-pipeline.test.js
