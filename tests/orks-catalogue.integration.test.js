@@ -28,6 +28,7 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
 
   assert.match(parsed.title, /Orks\s*:\s*Liste 2000 point/i);
   assert.equal(parsed.points, 1980);
+  assert.equal(parsed.units.length, 15, "The [4X] marker expands the 11 displayed ALN units into 15 selections.");
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 69);
   assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Orks")));
 
@@ -42,10 +43,12 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
   assert.equal(tankbustas.length, 2);
   assert.ok(tankbustas.every(unit => unit.models === 6));
 
-  const boyz = parsed.units.find(unit => unit.name === "Boyz");
-  assert.ok(boyz);
-  assert.ok(boyz.modelBreakdown.some(model => /Boss Nob/.test(model.name)));
-  assert.ok(boyz.modelEquipment.some(item => /Boss Nob/.test(item.modelName)));
+  const kassTanks = parsed.units.find(unit => unit.name === "Kass'Tanks");
+  assert.ok(kassTanks);
+  assert.equal(kassTanks.models, 6);
+  assert.ok(kassTanks.modelBreakdown.some(model => model.name === "Tankbusta" && model.count === 5));
+  assert.ok(kassTanks.modelBreakdown.some(model => model.name === "Nob" && model.count === 1));
+  assert.ok(kassTanks.modelEquipment.some(item => item.modelName === "Nob"));
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });

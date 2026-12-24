@@ -544,6 +544,59 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "xenos orks": {
+    unitAliases: {
+      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun"
+    },
+    modelAliases: {
+      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun"
+    },
+    equipmentAliases: {
+      "Rugissement de Mork": "Mork's Roar",
+      "Pétoire Grot": "Grot Blasta",
+      "Arme kombinée": "Kombi-weapon",
+      "Diskeuz'": "Killsaw",
+      "Paire de Diskeuz'": "Twin Killsaws",
+      "Klateur Kustom X": "Kustom Blasta X",
+      "Lance-rokettes Kikass": "Busta Rokkit Launcha",
+      "Plant’zig": "Gitstikka",
+      "Marteau kikraz": "Smash Hammer"
+    },
+    equipmentProfileAliases: {
+      "Rugissement de Mork": [
+        "➤ Mork's Roar - Aimed",
+        "➤ Mork's Roar - Point Blank"
+      ],
+      "Arme kombinée": [
+        "➤ Kombi-weapon - Shoota",
+        "➤ Kombi-weapon - Kill Shot",
+        "➤ Kombi-weapon - Point Blank"
+      ],
+      "Klateur Kustom X": [
+        "➤ Kustom Blasta X",
+        "➤ Kustom Blasta X - Gatler",
+        "➤ Kustom Blasta X - Shoota",
+        "➤ Kustom Blasta X - Skorcha"
+      ],
+      "Lance-rokettes Kikass": [
+        "➤ Busta Rokkit Launcha - Standard",
+        "➤ Busta Rokkit Launcha - Hunter"
+      ]
+    },
+    units: {
+      "Gros Mek avec Kanon Shokk": {
+        equipmentAliases: {
+          "Kanon Shokk": "Shokk Attack Gun",
+          "Outils de Gros Mek": "Big Mek's Toolz"
+        }
+      },
+      "Mek": {
+        equipmentAliases: {
+          "Outils de Gros Mek": "Mek's Toolz"
+        }
+      }
+    }
+  },
   "xenos t au empire": {
     unitAliases: {
       "Équipe d'attaque": "Strike Team",
