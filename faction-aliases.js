@@ -322,6 +322,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-missiles Aeldari": ["Lance-missiles Aeldari - Trait stellaire", "Lance-missiles Aeldari - Eruption solaire"],
       "Lance chantante": ["Lance chantante - Tir", "Lance chantante - Mêlée"]
     },
+    enhancementAliases: {
+      "[Conclave Spectral] Sceptre de Kurnos": "Stave of Kurnous"
+    },
     units: {
       "Gardiens Défenseurs": {
         unitEquipmentAssignments: {
