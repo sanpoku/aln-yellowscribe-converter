@@ -304,6 +304,53 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   );
   units.push(hellions);
 
+  const hellionsWithSourceGear={
+    ...hellions,
+    equipmentItems:[
+      {name:"Modules éclateurs",count:4},
+      {name:"Vouge infernal",count:4}
+    ],
+    weapons:[
+      weapon("Modules éclateurs","18","2","3+","2","0","1"),
+      weapon("Vouge infernal","Mêlée","3","3+","4","-1","2"),
+      weapon("Griffe étourdissante","Mêlée","4","3+","3","-1","1")
+    ],
+    modelEquipment:[{
+      modelName:"Helliarch",
+      equipment:"Modules éclateurs, Griffe étourdissante, Lance-grenades phantasme",
+      items:[
+        {name:"Modules éclateurs",count:1},
+        {name:"Griffe étourdissante",count:1},
+        {name:"Lance-grenades phantasme",count:1}
+      ]
+    }]
+  };
+  const hellionGearResult=resolveAlnCatalogueUnits({
+    units:[hellionsWithSourceGear]
+  },pack);
+  assert.equal(hellionGearResult.ready,true,JSON.stringify(hellionGearResult.issues,null,2));
+  const hellionGearReport=findReport(hellionGearResult,"Hellions");
+  assert.deepEqual(
+    hellionGearReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
+    [["Hellion",4],["Helliarch",1]]
+  );
+  assert.deepEqual(
+    hellionGearReport.models.find(model=>model.name==="Helliarch").equipment
+      .map(item=>item.name).sort(),
+    [
+      "Hellglaive",
+      "Phantasm Grenade Launcher",
+      "Splinter pistol",
+      "Splinter pods",
+      "Stunclaw"
+    ]
+  );
+  assert.deepEqual(
+    hellionGearReport.models.find(model=>model.name==="Hellion").equipment
+      .map(item=>[item.name,item.count]).sort((a,b)=>a[0].localeCompare(b[0])),
+    [["Hellglaive",4],["Splinter pods",4]]
+  );
+
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
   assert.equal(result.resolvedUnits.length, units.length);
