@@ -10,9 +10,12 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-custodes-knight-centura.html` | https://40k.armylistnetwork.com/liste-2090460-cu_2000_pts_v11_elus_garde_ost.html | D4rky |
 | `aln-custodes-v11-1.html` | https://40k.armylistnetwork.com/liste-2095657-v11_1.html | Not reliably exposed in captured metadata |
 | `aln-aeldari-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2052887-aeldari_v11_l_02.html | Dopeulien |
+| `aln-drukhari-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2026483-2000_v11.html | Narzalion |
 | `aln-necrons-2026-v11.html` | https://40k.armylistnetwork.com/liste-2061548-2026_v11.html | Bigbess |
 | `aln-necrons-500pt-legacy.html` | https://40k.armylistnetwork.com/liste-2026757-necron_v11.html | Champêtre |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
+
+The Drukhari snapshot retains the army-list table only. Its source page identifies Narzalion as the author and states the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 licence (CC BY-NC-SA 3.0); the fixture is retained for parser regression testing with that attribution and licence.
