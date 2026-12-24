@@ -256,6 +256,16 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   }];
   units.push(reavers);
 
+  const hellions=makeUnit(
+    "Hellions",
+    "Hellions",
+    {M:"14",T:"4",SV:"4+/6++",W:"2",LD:"7+",OC:"1"},
+    [],
+    [],
+    5
+  );
+  units.push(hellions);
+
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
   assert.equal(result.resolvedUnits.length, units.length);
@@ -299,6 +309,17 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   assert.deepEqual(
     reaversReport.models.find(model=>model.name==="Arena Champion").equipment.map(item=>item.name).sort(),
     ["Bladevanes","Splinter pistol","Splinter rifle"]
+  );
+  for (const reaver of reaversReport.models.filter(model=>model.name==="Reaver")) {
+    assert.deepEqual(reaver.equipment.map(item=>item.name).sort(),[
+      "Bladevanes","None","Splinter pistol","Splinter rifle"
+    ]);
+  }
+
+  const hellionsReport=findReport(result,"Hellions");
+  assert.deepEqual(
+    hellionsReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
+    [["Helliarch",1],["Hellion",4]]
   );
 
   const wracksReport=findReport(result,"Gorgones");
