@@ -40,7 +40,17 @@ test("2000-point Custodes ALN roster resolves new variants and blocks oversized 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 13);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(
+    resolution.resolvedUnits.length,
+    10,
+    JSON.stringify(resolution.reports.map(report => ({
+      unit:report.unit,
+      catalogueUnitName:report.catalogueUnitName,
+      ready:report.ready,
+      models:report.models,
+      issues:report.issues
+    })),null,2)
+  );
   assert.equal(resolution.reports.filter(report => report.ready).length, 10);
 
   const footCaptain = resolution.reports.find(report => report.catalogueUnitName === "Shield-Captain");
