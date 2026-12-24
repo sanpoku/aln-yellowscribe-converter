@@ -26,6 +26,74 @@ function listCatalogueUnitNames(rootCatalogue) {
     .sort((a, b) => a.localeCompare(b));
 }
 
+
+async function readCatalogueXmlFile(file, limits, totalXmlBytes = 0, onStream = null) {
+  const declaredSize = file._data?.uncompressedSize;
+  if (Number.isFinite(declaredSize) && declaredSize > limits.maxXmlFileBytes) {
+    throw new Error("Catalogue XML file is too large: " + file.name);
+  }
+
+  const compressedObject = file._data;
+  const compressedContent = compressedObject?.compressedContent;
+  const compressionMagic = compressedObject?.compression?.magic;
+  if (!(Buffer.isBuffer(compressedContent) || compressedContent instanceof Uint8Array)) {
+    throw new Error("Catalogue XML entry has no readable compressed content: " + file.name);
+  }
+
+  // JSZip has already parsed the ZIP structure and isolated this entry's
+  // compressed byte range. Feed that bounded range to Node's native zlib
+  // stream instead of JSZip's pako worker: pako can emit an entire highly
+  // compressed input block synchronously before a pause can take effect.
+  const source = Readable.from((function* () {
+    const chunkSize = 64 * 1024;
+    for (let offset = 0; offset < compressedContent.length; offset += chunkSize) {
+      yield compressedContent.subarray(offset, Math.min(offset + chunkSize, compressedContent.length));
+    }
+  })());
+  let stream;
+  if (compressionMagic === "\\x08\\x00") {
+    stream = source.pipe(zlib.createInflateRaw({ chunkSize: 16 * 1024 }));
+  } else if (compressionMagic === "\\x00\\x00") {
+    stream = source;
+  } else {
+    source.destroy();
+    throw new Error("Catalogue XML entry uses an unsupported compression method: " + file.name);
+  }
+
+  if (typeof onStream === "function") onStream({ fileName: file.name, source, stream });
+
+  const decoder = new StringDecoder("utf8");
+  const xmlParts = [];
+  let fileBytes = 0;
+  try {
+    for await (const chunk of stream) {
+      const nextFileBytes = fileBytes + chunk.length;
+      if (nextFileBytes > limits.maxXmlFileBytes) {
+        throw new Error("Catalogue XML file is too large: " + file.name);
+      }
+      if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
+        throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
+      }
+
+      fileBytes = nextFileBytes;
+      const decoded = decoder.write(chunk);
+      if (decoded) xmlParts.push(decoded);
+    }
+  } catch (error) {
+    source.destroy();
+    if (stream !== source) stream.destroy();
+    throw error;
+  }
+
+  const remaining = decoder.end();
+  if (remaining) xmlParts.push(remaining);
+  if (Number.isFinite(declaredSize) && fileBytes !== declaredSize) {
+    throw new Error("Bug : uncompressed data size mismatch");
+  }
+
+  return { xml: xmlParts.join(""), size: fileBytes };
+}
+
 async function loadCataloguePackArchive(buffer, options = {}) {
   const { rootCatalogueFile = null, allowSupplementalRoots = false, ...limitOptions } = options;
   const limits = { ...DEFAULT_LIMITS, ...limitOptions };
@@ -63,72 +131,9 @@ async function loadCataloguePackArchive(buffer, options = {}) {
 
   let totalXmlBytes = 0;
   async function readXml(file) {
-    const declaredSize = file._data?.uncompressedSize;
-    if (Number.isFinite(declaredSize) && declaredSize > limits.maxXmlFileBytes) {
-      throw new Error("Catalogue XML file is too large: " + file.name);
-    }
-
-    // Central-directory sizes are untrusted metadata. Read the actual
-    // decompressed bytes through a bounded stream and stop immediately when
-    // either the per-file or aggregate XML budget would be exceeded.
-    const compressedObject = file._data;
-    const compressedContent = compressedObject?.compressedContent;
-    const compressionMagic = compressedObject?.compression?.magic;
-    if (!(Buffer.isBuffer(compressedContent) || compressedContent instanceof Uint8Array)) {
-      throw new Error("Catalogue XML entry has no readable compressed content: " + file.name);
-    }
-
-    // JSZip has already parsed the ZIP structure and isolated this entry's
-    // compressed byte range. Feed that bounded range to Node's native zlib
-    // stream instead of JSZip's pako worker: pako can emit an entire highly
-    // compressed input block synchronously before a pause can take effect.
-    const source = Readable.from((function* () {
-      const chunkSize = 64 * 1024;
-      for (let offset = 0; offset < compressedContent.length; offset += chunkSize) {
-        yield compressedContent.subarray(offset, Math.min(offset + chunkSize, compressedContent.length));
-      }
-    })());
-    let stream;
-    if (compressionMagic === "\x08\x00") {
-      stream = source.pipe(zlib.createInflateRaw({ chunkSize: 16 * 1024 }));
-    } else if (compressionMagic === "\x00\x00") {
-      stream = source;
-    } else {
-      source.destroy();
-      throw new Error("Catalogue XML entry uses an unsupported compression method: " + file.name);
-    }
-
-    const decoder = new StringDecoder("utf8");
-    const xmlParts = [];
-    let fileBytes = 0;
-    try {
-      for await (const chunk of stream) {
-        const nextFileBytes = fileBytes + chunk.length;
-        if (nextFileBytes > limits.maxXmlFileBytes) {
-          throw new Error("Catalogue XML file is too large: " + file.name);
-        }
-        if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
-          throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
-        }
-
-        fileBytes = nextFileBytes;
-        const decoded = decoder.write(chunk);
-        if (decoded) xmlParts.push(decoded);
-      }
-    } catch (error) {
-      source.destroy();
-      if (stream !== source) stream.destroy();
-      throw error;
-    }
-
-    const remaining = decoder.end();
-    if (remaining) xmlParts.push(remaining);
-    if (Number.isFinite(declaredSize) && fileBytes !== declaredSize) {
-      throw new Error("Bug : uncompressed data size mismatch");
-    }
-
-    totalXmlBytes += fileBytes;
-    return xmlParts.join("");
+    const result = await readCatalogueXmlFile(file, limits, totalXmlBytes);
+    totalXmlBytes += result.size;
+    return result.xml;
   }
 
   // Read entries sequentially so a ZIP containing many large XML files cannot
@@ -258,5 +263,6 @@ async function loadCataloguePackArchive(buffer, options = {}) {
 module.exports = {
   WARHAMMER_40K_11E_GAME_SYSTEM_ID,
   listCatalogueUnitNames,
-  loadCataloguePackArchive
+  loadCataloguePackArchive,
+  readCatalogueXmlFile
 };
