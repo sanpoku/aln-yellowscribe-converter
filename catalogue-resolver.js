@@ -589,6 +589,17 @@ function normalizeWeaponValue(value) {
     .toLowerCase();
 }
 
+function normalizeWeaponHitValue(value) {
+  const normalized = normalizeWeaponValue(value);
+  // ALN exports "-" for weapons that do not roll a hit test, while
+  // BattleScribe catalogues encode the same non-applicable characteristic as
+  // "N/A". This equivalence is limited to BS/WS and never masks stat changes.
+  if (/^[-–—]$/.test(normalized) || ["na","n/a","notapplicable"].includes(normalized)) {
+    return "notapplicable";
+  }
+  return normalized;
+}
+
 function weaponProfileMatches(alnWeapon, catalogueProfile) {
   if (!alnWeapon || !catalogueProfile?.characteristics) return false;
   const range = alnWeapon.Range || "";
@@ -607,9 +618,11 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
     [alnWeapon.AP,actual.AP],
     [alnWeapon.D,actual.D]
   ];
-  return expected.every(([left,right]) =>
+  return expected.every(([left,right],index) =>
     left !== undefined && left !== null && right !== undefined && right !== null &&
-    normalizeWeaponValue(left) === normalizeWeaponValue(right)
+    (index === 2
+      ? normalizeWeaponHitValue(left) === normalizeWeaponHitValue(right)
+      : normalizeWeaponValue(left) === normalizeWeaponValue(right))
   );
 }
 
@@ -747,7 +760,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       constraint.field === "selections" &&
       constraint.scope === "parent" &&
       ["min","max"].includes(constraint.type) &&
-      Number.isFinite(constraint.value)
+      Number.isFinite(constraint.value) && Number(constraint.value) >= 0
     );
     return constraints.length === 0 || constraints.every(constraint =>
       constraint.type === "min"
@@ -875,7 +888,7 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
       constraint.field === "selections" &&
       constraint.scope === "parent" &&
       ["min","max"].includes(constraint.type) &&
-      Number.isFinite(constraint.value)
+      Number.isFinite(constraint.value) && Number(constraint.value) >= 0
     );
     const minimums = [...new Set(constraints.filter(item => item.type === "min").map(item => item.value))];
     const maximums = [...new Set(constraints.filter(item => item.type === "max").map(item => item.value))];
@@ -1022,7 +1035,7 @@ function validateResolvedModelEquipmentGroups(modelRecord) {
     const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
     for (const constraint of group.constraints || []) {
       if (constraint.field !== "selections" || constraint.scope !== "parent" ||
-          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
+          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value) || Number(constraint.value) < 0) continue;
       const failed = constraint.type === "min"
         ? selectedCount < constraint.value
         : selectedCount > constraint.value;
@@ -2361,7 +2374,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   for (const [entryId,entry] of modelSelectionCounts) {
     for (const constraint of entry.constraints) {
       if (constraint.field !== "selections" || constraint.scope !== "parent" ||
-          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
+          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value) || Number(constraint.value) < 0) continue;
       const failed = constraint.type === "min"
         ? entry.count < constraint.value
         : entry.count > constraint.value;
@@ -2389,7 +2402,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   for (const [groupId,group] of groupCounts) {
     for (const constraint of group.constraints) {
       if (constraint.field !== "selections" || !["min","max"].includes(constraint.type) ||
-          !Number.isFinite(constraint.value)) continue;
+          !Number.isFinite(constraint.value) || Number(constraint.value) < 0) continue;
       const failed = constraint.type === "min"
         ? group.count < constraint.value
         : group.count > constraint.value;
