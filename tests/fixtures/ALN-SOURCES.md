@@ -19,6 +19,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
+| `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
 | `aln-chaos-space-marines-2000pt.html` | https://40k.armylistnetwork.com/liste-1933086-liste_csm.html | Fandolita |
 | `aln-chaos-daemons-2000pt.html` | https://40k.armylistnetwork.com/liste-2100042-2000.html | Partie15 |
 | `aln-death-guard-1000pt.html` | https://40k.armylistnetwork.com/liste-2118956-1000_dg.html | Degamador |
@@ -41,3 +42,5 @@ The Chaos Daemons snapshot retains the public army-list table only. The source p
 The CK 5.0 HTML snapshot preserves the mixed-roster ALN table. Its page title claims 2,000 points, but the explicit card costs and footer total are 1,990 points; tests preserve the measured 1,990-point roster total rather than the title label. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Fandolita Chaos Space Marines snapshot contains a 2,000-point, 15-card roster and its visible footer, including a separate 140-point Chaos Knights Dogue Brigand. The card costs sum to the footer total, and the source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+The Wulfrik_pastis V11 CSM snapshot contains 1,990 points, 13 units and 45 models on the public page captured 24 December 2026. Its V11 designation and card profiles are preserved as-is for a separate, source-backed parser and catalogue-resolution comparison.
