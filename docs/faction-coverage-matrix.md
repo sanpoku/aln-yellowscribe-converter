@@ -99,7 +99,7 @@ The source-page URLs are recorded in [tests/fixtures/ALN-SOURCES.md](../tests/fi
 
 ## Additional faction mapping candidates under inspection
 
-Drukhari has a source-backed mapping candidate sheet at [docs/drukhari-aln-mapping-candidates.md](drukhari-aln-mapping-candidates.md). It records candidate unit/equipment aliases from two public ALN lists against the pinned Drukhari catalogue. The top-level aliases, a structured pinned-catalogue test, and parser-to-catalogue regressions for Kabalite/Sybarite and Scourge/Solarite compositions are now authored. The original public-page HTML fixture, Incubi/Mandrake specialist composition, remaining equipment coverage, test execution and YellowScribe/TTS acceptance remain open. Drukhari therefore remains **In progress**.
+Drukhari has a source-backed mapping candidate sheet at [docs/drukhari-aln-mapping-candidates.md](drukhari-aln-mapping-candidates.md). It records candidate unit/equipment aliases from two public ALN lists against the pinned Drukhari catalogue. The top-level aliases, a structured pinned-catalogue test, and parser-to-catalogue regressions for Kabalite/Sybarite and Scourge/Solarite compositions are now authored. Unit-level selection groups are now resolved separately from child model wargear, with Incubi token/default cases covered by an authored integration regression. The original public-page HTML fixture, Mandrake Nightfiend composition, remaining equipment coverage, test execution and YellowScribe/TTS acceptance remain open. Drukhari therefore remains **In progress**.
 
 ## Completion criteria for each faction
 
