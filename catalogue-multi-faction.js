@@ -1,6 +1,7 @@
 const {
   resolveFactionCatalogue,
   resolveFactionKeyword,
+  resolveFactionKeywordCandidates,
   resolveFactionForUnit,
   loadFactionCataloguePack,
   getSupportedFactions
@@ -404,12 +405,14 @@ function getFactionCatalogueConfig(config, faction) {
   return result;
 }
 
-function collectChapterCandidates(units, resolveFactionKeyword) {
+function collectChapterCandidates(units, resolveFactionKeywordCandidates) {
   const chapters = new Map();
   for (const unit of Array.isArray(units) ? units : []) {
     for (const keyword of Array.isArray(unit?.factionKeywords) ? unit.factionKeywords : []) {
-      const match = resolveFactionKeyword(keyword);
-      if (match?.chapter) chapters.set(match.id,match);
+      const matches = resolveFactionKeywordCandidates(keyword);
+      for (const match of Array.isArray(matches) ? matches : (matches ? [matches] : [])) {
+        if (match?.chapter) chapters.set(match.id,match);
+      }
     }
   }
   return [...chapters.values()];
@@ -426,7 +429,7 @@ function inferChapterRosterContext(data, dependencies) {
   }
   const candidates = collectChapterCandidates(
     data.units,
-    dependencies.resolveFactionKeyword
+    dependencies.resolveFactionKeywordCandidates
   );
   return {
     chapterFallback: candidates.length === 1 ? candidates[0] : null,
@@ -511,6 +514,13 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
   const dependencies = {
     resolveFactionCatalogue: injected.resolveFactionCatalogue || resolveFactionCatalogue,
     resolveFactionKeyword: injected.resolveFactionKeyword || resolveFactionKeyword,
+    resolveFactionKeywordCandidates: injected.resolveFactionKeywordCandidates ||
+      (injected.resolveFactionKeyword
+        ? value => {
+            const match = injected.resolveFactionKeyword(value);
+            return match ? [match] : [];
+          }
+        : resolveFactionKeywordCandidates),
     resolveFactionForUnit: injected.resolveFactionForUnit || resolveFactionForUnit,
     loadFactionCataloguePack: injected.loadFactionCataloguePack || loadFactionCataloguePack,
     getSupportedFactions: injected.getSupportedFactions || getSupportedFactions,
@@ -602,10 +612,22 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     });
     const scanFailures = scans
       .map((scan,index) => scan?.error ? {
+        id: standaloneFactions[index].id,
+        name: standaloneFactions[index].name,
         faction: standaloneFactions[index].name,
         message: scan.error?.message || "Catalogue scan failed."
       } : null)
       .filter(Boolean);
+
+    // Reuse catalogue packs already fetched during the signature scan when
+    // the same faction also owns explicitly tagged units in this roster.
+    for (const scan of scans) {
+      if (scan?.error) continue;
+      const existingBucket = buckets.get(scan.faction.id);
+      if (existingBucket && !existingBucket.imported) {
+        existingBucket.imported = scan.imported;
+      }
+    }
 
     unresolvedIndexes.forEach((originalIndex,localIndex) => {
       const unit = data.units[originalIndex];
@@ -784,15 +806,18 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
     groups.every(group => group.imported && group.resolution.ready) &&
     reportsByIndex.every(report => report?.ready === true);
   const forces = ready
-    ? groups.map(group => ({
-        pack: group.imported.pack,
-        units: group.resolution.resolvedUnits,
-        forceEntryName: group.config.forceEntryName,
-        ...(groups.length > 1
-          ? { forceName: group.config.forceName || group.faction.name }
-          : (group.config.forceName ? { forceName: group.config.forceName } : {})),
-        costTypeName: group.config.costTypeName || "pts"
-      }))
+    ? groups.map(group => {
+        const forceConfig = getFactionCatalogueConfig(config,group.faction);
+        return {
+          pack: group.imported.pack,
+          units: group.resolution.resolvedUnits,
+          forceEntryName: forceConfig.forceEntryName,
+          ...(groups.length > 1
+            ? { forceName: forceConfig.forceName || group.faction.name }
+            : (forceConfig.forceName ? { forceName: forceConfig.forceName } : {})),
+          costTypeName: forceConfig.costTypeName || "pts"
+        };
+      })
     : [];
 
   return {
