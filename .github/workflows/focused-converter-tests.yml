@@ -1,0 +1,45 @@
+name: Focused ALN converter tests
+
+on:
+  push:
+    branches:
+      - feat/all-factions-resolution-v2
+    paths:
+      - "converter.js"
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "catalogue-source.js"
+      - "aln-list-merge.js"
+      - "aln-html-safety.js"
+      - "tests/converter.test.js"
+      - "tests/fixtures/**"
+      - ".github/workflows/focused-converter-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "converter.js"
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "catalogue-source.js"
+      - "aln-list-merge.js"
+      - "aln-html-safety.js"
+      - "tests/converter.test.js"
+      - "tests/fixtures/**"
+      - ".github/workflows/focused-converter-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  converter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run complete ALN converter regression suite
+        run: node --test tests/converter.test.js
