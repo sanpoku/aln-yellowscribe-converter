@@ -30,7 +30,14 @@ function equipmentCounts(report) {
   return report.models.flatMap(model => model.equipment.map(item => [item.name, item.count]));
 }
 
-test("2000-point Custodes ALN roster resolves new variants and blocks oversized Guard and Allarus squads", () => {
+function unmatchedEquipmentNames(report) {
+  return (report.issues || [])
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || [])
+    .map(detail => detail.name);
+}
+
+test("2000-point archived Custodes ALN roster blocks stale profiles and oversized Guard and Allarus squads", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "adeptus-custodes");
@@ -42,7 +49,7 @@ test("2000-point Custodes ALN roster resolves new variants and blocks oversized 
   assert.equal(resolution.ready, false);
   assert.equal(
     resolution.resolvedUnits.length,
-    10,
+    2,
     JSON.stringify(resolution.reports.map(report => ({
       unit:report.unit,
       catalogueUnitName:report.catalogueUnitName,
@@ -51,26 +58,29 @@ test("2000-point Custodes ALN roster resolves new variants and blocks oversized 
       issues:report.issues
     })),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 2);
+
+  const trajann = resolution.reports.find(report => report.catalogueUnitName === "Trajann Valoris");
+  assert.equal(trajann.ready, false);
+  assert.ok(unmatchedEquipmentNames(trajann).includes("Cri d'Aigle"));
 
   const footCaptain = resolution.reports.find(report => report.catalogueUnitName === "Shield-Captain");
-  assert.equal(footCaptain.ready, true);
-  assert.deepEqual(equipmentNames(footCaptain), ["Guardian spear"]);
+  assert.equal(footCaptain.ready, false);
+  assert.ok(unmatchedEquipmentNames(footCaptain).includes("Lance de gardien"));
 
   const allarusCaptain = resolution.reports.find(report =>
     report.catalogueUnitName === "Shield-Captain in Allarus Terminator Armour"
   );
-  assert.equal(allarusCaptain.ready, true);
-  assert.deepEqual(equipmentNames(allarusCaptain), [
-    "Balistus grenade launcher",
-    "Guardian spear"
-  ]);
+  assert.equal(allarusCaptain.ready, false);
+  assert.ok(unmatchedEquipmentNames(allarusCaptain).includes("Lance-grenades Balistus"));
+  assert.ok(unmatchedEquipmentNames(allarusCaptain).includes("Lance de gardien"));
 
   const jetbikeCaptain = resolution.reports.find(report =>
     report.catalogueUnitName === "Shield-Captain on Dawneagle Jetbike"
   );
-  assert.equal(jetbikeCaptain.ready, true);
-  assert.deepEqual(equipmentNames(jetbikeCaptain), ["Interceptor lance", "Salvo launcher"]);
+  assert.equal(jetbikeCaptain.ready, false);
+  assert.ok(unmatchedEquipmentNames(jetbikeCaptain).includes("Lanceur à salves"));
+  assert.ok(unmatchedEquipmentNames(jetbikeCaptain).includes("Lance d'intercepteur"));
 
   const guards = resolution.reports.filter(report => report.catalogueUnitName === "Custodian Guard Sodality");
   assert.equal(guards.length, 2);
@@ -82,16 +92,20 @@ test("2000-point Custodes ALN roster resolves new variants and blocks oversized 
 
   const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
   assert.equal(allarus.ready, false);
-  assert.equal(allarus.models[0].count, 6);
-  assert.ok(allarus.issues.some(issue => issue.code === "ambiguous_equipment"));
+  assert.deepEqual(allarus.models.map(model => model.count).sort((a,b) => a-b), [3,3]);
+  assert.deepEqual(equipmentNames(allarus), [
+    "Balistus grenade launcher",
+    "Balistus grenade launcher",
+    "Castellan axe",
+    "Guardian spear"
+  ]);
+  assert.ok(!allarus.issues.some(issue => issue.code === "ambiguous_equipment"));
   assert.ok(allarus.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"));
 
   const prosecutors = resolution.reports.filter(report => report.catalogueUnitName === "Prosecutor Squad");
   assert.equal(prosecutors.length, 2);
-  assert.ok(prosecutors.every(report => report.ready));
-  assert.ok(prosecutors.every(report =>
-    equipmentNames(report).includes("Boltgun") && equipmentNames(report).includes("Gun Stock")
-  ));
+  assert.ok(prosecutors.every(report => !report.ready));
+  assert.ok(prosecutors.every(report => unmatchedEquipmentNames(report).includes("Bolter")));
 
   const venatari = resolution.reports.filter(report =>
     report.catalogueUnitName === "Venatari with Verutum Lances"
@@ -101,10 +115,11 @@ test("2000-point Custodes ALN roster resolves new variants and blocks oversized 
   assert.ok(venatari.every(report => equipmentNames(report).includes("Verutum Lance")));
 
   const vigilators = resolution.reports.find(report => report.catalogueUnitName === "Vigilator Squad");
-  assert.equal(vigilators.ready, true);
-  assert.ok(equipmentNames(vigilators).includes("Executioner greatblade"));
+  assert.equal(vigilators.ready, false);
+  assert.ok(unmatchedEquipmentNames(vigilators).includes("Espadon d'éxécutrice"));
 
   const praetors = resolution.reports.find(report => report.catalogueUnitName === "Vertus Praetors");
-  assert.equal(praetors.ready, true);
-  assert.deepEqual(equipmentNames(praetors), ["Interceptor lance", "Salvo launcher"]);
+  assert.equal(praetors.ready, false);
+  assert.ok(unmatchedEquipmentNames(praetors).includes("Lanceur à salves"));
+  assert.ok(unmatchedEquipmentNames(praetors).includes("Lance d'intercepteur"));
 });
