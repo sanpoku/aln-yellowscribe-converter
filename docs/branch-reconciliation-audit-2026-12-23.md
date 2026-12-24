@@ -640,3 +640,5 @@ The Grioshka ALN source records four regular Hellions with `Modules éclateurs` 
 
 The existing Drukhari integration test now includes a source-shaped Hellion variant with one Helliarch and four regular Hellions. Its expected result asserts the four regular models' Hellglaive + Splinter pods bundle, and the Helliarch's Stunclaw composite plus Splinter pods and Phantasm Grenade Launcher. Required Hellglaive and Splinter pistol sibling links are expected to follow the selected Stunclaw parent. These assertions are not yet executed.
 
+The required-sibling regression also covers a linked child whose exact parent amount is two: selecting two copies of that child infers one copy of its mandatory companion, rather than copying the child quantity blindly. The authored case checks serialized counts and per-model constraint counts separately. It remains unexecuted.
+
