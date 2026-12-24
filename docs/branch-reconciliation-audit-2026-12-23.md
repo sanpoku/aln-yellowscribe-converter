@@ -668,3 +668,17 @@ The existing unit-level upgrade pipeline fixture now also exercises an actual un
 
 For option-attached unit-scope minimum constraints, validation is conditional on the option being selected: the minimum constrains a chosen option but does not make every available optional option mandatory. Unit-scope maxima are still checked with a zero count when the option is absent. The shared unit-limit regression now includes an unselected optional entry with a unit minimum and expects the otherwise-valid one-Caltrops loadout to remain ready.
 
+## Catalogue ZIP XML decompression is bounded by actual bytes
+
+The catalogue upload reader previously used JSZip's `file.async("string")` and checked the uncompressed length only after the complete XML entry had been accumulated. A ZIP could understate its uncompressed size in its headers, so the existing declared-size preflight was not an effective memory bound.
+
+The reader now uses JSZip to parse the archive and isolate each entry's compressed content, then streams DEFLATE entries through Node's native `zlib.createInflateRaw()` using a 64 KiB compressed-input source and 16 KiB inflate chunks. STORE entries use the same bounded source without an inflater. Actual decompressed bytes are counted before decoding/retaining them; exceeding either the 20 MiB per-entry budget or the 50 MiB aggregate XML budget destroys the input and inflater streams. The existing 25 MiB archive limit and 250-entry limit remain unchanged. The reader also preserves UTF-8 decoding across chunk boundaries and checks actual size against the ZIP declaration after a successful read.
+
+The implementation uses the parsed JSZip 3.x `CompressedObject` metadata (`compressedContent`, `compression.magic`, and `uncompressedSize`) to obtain the isolated compressed byte range; this internal dependency is recorded in the design doc and guarded by the focused archive tests.
+
+Two adversarial tests under-report XML size in both local and central ZIP headers and assert the actual Node inflate stream stops before the complete body is emitted. The existing full-import archive test now also uses STORE compression to retain coverage for uncompressed entries. The dedicated workflow `.github/workflows/focused-archive-tests.yml` runs only `node --test tests/catalogue-pack-archive.test.js` on the feature branch and relevant pull requests.
+
+Verified focused run: [GitHub Actions 51544821666](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51544821666). The log reports 8 tests, 8 passed, 0 failed. This is targeted archive-loader verification only; the full project suite, faction audit, ALN live conversions, deployment and YellowScribe/Tabletop Simulator acceptance remain deferred.
+
+The current static test inventory is 217 top-level `test(...)` declarations across 19 test files. Earlier 213- and 215-test figures in this audit are historical snapshots from preceding development points.
+
