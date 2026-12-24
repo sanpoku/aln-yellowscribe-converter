@@ -49,14 +49,34 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.ok(parsed.units.some(unit => unit.name.includes("Chenillé Crachepeste")));
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
-  console.log("DEATH_GUARD_BLOCKED_DEBUG", JSON.stringify(
-    resolution.reports.filter(report => !report.ready).map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      models: report.models,
-      issues: report.issues
-    }))
-  ));
+  const sourceWeapon = (unitName, weaponName) =>
+    parsed.units.find(unit => unit.name === unitName)?.weapons.find(weapon => weapon.name === weaponName);
+  const staleMeleeProfiles = [
+    {
+      unit: "Biologus Putréfacteur",
+      weapon: "Couteaux de la Peste",
+      expected: ["Mêlée", "4", "3+", "4", "0", "1"]
+    },
+    {
+      unit: "Marines de la Peste",
+      weapon: "Couteau de la Peste",
+      expected: ["Mêlée", "3", "3+", "4", "0", "1"]
+    },
+    {
+      unit: "Corrupteur Nidoreux",
+      weapon: "Arme de corps à corps",
+      expected: ["Mêlée", "4", "3+", "4", "0", "1"]
+    }
+  ];
+  for (const item of staleMeleeProfiles) {
+    const source = sourceWeapon(item.unit,item.weapon);
+    assert.ok(source, item.unit + " should preserve the source weapon profile for " + item.weapon);
+    assert.deepEqual(
+      [source.Range,source.A,source.BSWS,source.S,source.AP,source.D],
+      item.expected,
+      item.unit + " / " + item.weapon + " is a source profile mismatch, not a missing alias"
+    );
+  }
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.ready,false);
   assert.equal(
