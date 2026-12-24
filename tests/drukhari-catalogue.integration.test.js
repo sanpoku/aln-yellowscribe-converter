@@ -176,6 +176,30 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     )
   ];
 
+  const wyches=makeUnit(
+    "Cérastes",
+    "Cérastes",
+    { M:"8",T:"3",SV:"6+/6++",W:"1",LD:"7+",OC:"2" },
+    [],
+    [
+      weapon("Pistolet éclateur","12","1","3+","2","0","1"),
+      weapon("Lame de Gladiatrice","Mêlée","5","3+","4","-2","1"),
+      weapon("Pistolet disloqueur","6","1","3+","8","-4","D3"),
+      weapon("Arme énergétique","Mêlée","5","3+","3","-2","1"),
+      weapon("Lame d'Hekatarii","Mêlée","4","3+","3","-1","1")
+    ],
+    10
+  );
+  wyches.modelEquipment=[{
+    modelName:"Hekatrix",
+    equipment:"Pistolet disloqueur, Arme énergétique",
+    items:[
+      {name:"Pistolet disloqueur",count:1},
+      {name:"Arme énergétique",count:1}
+    ]
+  }];
+  units.push(wyches);
+
   const result = resolveAlnCatalogueUnits({ units }, pack);
   assert.equal(result.ready, true, JSON.stringify(result.issues, null, 2));
   assert.equal(result.resolvedUnits.length, units.length);
@@ -196,6 +220,19 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   ]);
   assert.deepEqual(equipmentNames(findReport(result,"Lelith Hesperax")),[
     "Lelith's blades"
+  ]);
+  const wychesReport=findReport(result,"Cérastes");
+  assert.deepEqual(wychesReport.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),[
+    ["Hekatrix",1],
+    ["Wych",9]
+  ]);
+  const hekatrix=wychesReport.models.find(model=>model.name==="Hekatrix");
+  const regularWyches=wychesReport.models.find(model=>model.name==="Wych");
+  assert.deepEqual(hekatrix.equipment.map(item=>item.name).sort(),[
+    "Blast pistol","Power weapon"
+  ]);
+  assert.deepEqual(regularWyches.equipment.map(item=>item.name).sort(),[
+    "Hekatarii blade","Splinter pistol"
   ]);
 
   // The public ALN list shows W6 for Haemonculus while the pinned catalogue
