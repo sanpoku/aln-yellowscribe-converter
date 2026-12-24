@@ -130,6 +130,28 @@ test("Hardal Emperor's Children roster resolves against the pinned Emperor's Chi
     resolution.reports.every(report => report.matched),
     JSON.stringify(resolution.reports.filter(report => !report.matched).map(summarize), null, 2)
   );
+
+  const infractors = resolution.reports.find(report => report.unit === "Infracteurs");
+  assert.ok(infractors);
+  assert.ok(infractors.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Icône de l'Excès")
+  ));
+  assert.ok(!infractors.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details?.some(detail => detail.name === "Pistolet bolter")
+  ));
+
+  const tormentors = resolution.reports.filter(report => report.unit === "Tourmenteurs");
+  assert.equal(tormentors.length, 2);
+  assert.ok(tormentors.every(report => report.matched));
+  assert.ok(tormentors.every(report =>
+    report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details?.some(detail => detail.name === "Icône de l'Excès")
+    )
+  ));
+  assert.ok(resolution.reports.find(report => report.unit === "Ferrocerberus").ready);
   const resolvedNames = new Map(resolution.reports.map(report => [
     report.unit,
     report.catalogueUnitName

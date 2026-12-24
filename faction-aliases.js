@@ -618,9 +618,29 @@ const DEFAULT_FACTION_ALIASES = {
       "Marines du Vacarme": "Noise Marine",
       "Champion Terminator": "Terminator Champion",
       "Terminators du Chaos": "Chaos Terminator",
-      "Ferrocerberus": "Maulerfiend"
+      "Ferrocerberus": "Maulerfiend",
+      "Seigneur Exultant": "Lord Exultant",
+      "Seigneur Kakophoniste": "Lord Kakophonist"
     },
     units: {
+      "Infracteurs": {
+        equipmentAliases: {
+          "Pistolet à plasma": "Plasma pistol",
+          "Fouet d'Extase": "Rapture lash",
+          "Pistolet bolter": "Bolt pistol",
+          "Icône de l'Excès": "Icon of Excess"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet bolter": "Infractor"
+        }
+      },
+      "Tourmenteurs": {
+        equipmentAliases: {
+          "Pistolet à plasma": "Plasma pistol",
+          "Fouet d'Extase": "Rapture lash",
+          "Icône de l'Excès": "Icon of Excess"
+        }
+      },
       "Rhino du Chaos": {
         equipmentAliases: {
           "Combi-Bolter": "Combi-bolter"
