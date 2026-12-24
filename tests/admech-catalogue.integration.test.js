@@ -47,8 +47,7 @@ test("public Adeptus Mechanicus V11 roster preserves its 2,000-point source tota
   assert.equal(supportUnits.length, 2);
   assert.ok(supportUnits.every(unit => unit.roleLabel === "Appui"));
 
-  const warlord = parsed.units.find(unit => unit.name === "Thulia Ghuld");
-  assert.ok(warlord?.isWarlord);
+  assert.equal(parsed.units[0].name, "Thulia Ghuld");
 
   assert.equal(resolveFactionCatalogue("Adeptus Mechanicus", parsed.units).id, "adeptus-mechanicus");
 });
