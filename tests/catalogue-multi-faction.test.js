@@ -987,3 +987,66 @@ test("Death Guard built-in ALN aliases preserve user overrides and unrelated bui
     1
   );
 });
+
+test("combined chapter labels create roster-wide candidates and block generic Astartes fallback", async () => {
+  const data = {
+    title: "Mixed Space Marine chapters",
+    faction: "Adeptus Astartes",
+    units: [
+      {
+        name: "Combined chapter card",
+        factionKeywords: ["Adeptus Astartes Dark Angels Blood Angels"]
+      },
+      {
+        name: "Generic Astartes unit",
+        factionKeywords: ["Adeptus Astartes"]
+      }
+    ]
+  };
+  const factions = [
+    { id: "dark-angels", name: "Dark Angels", standaloneForce: true },
+    { id: "blood-angels", name: "Blood Angels", standaloneForce: true },
+    { id: "space-marines", name: "Space Marines", standaloneForce: true }
+  ];
+  const catalogueLoads = [];
+
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    getSupportedFactions: () => factions,
+    loadFactionCataloguePack: async name => {
+      catalogueLoads.push(name);
+      return fakePack(factions.find(item => item.name === name));
+    },
+    resolveAlnCatalogueUnits: (subset, pack) => {
+      if (pack.rootCatalogue.id === "root-dark-angels") {
+        return fakeResolver(subset);
+      }
+      return {
+        ready: false,
+        resolvedUnits: [],
+        reports: subset.units.map(unit => ({
+          unit: unit.name,
+          matched: false,
+          ready: false,
+          issues: []
+        })),
+        issues: []
+      };
+    }
+  });
+
+  assert.equal(result.ready, false);
+  assert.equal(result.defaultFaction, null);
+  assert.equal(result.reports[0].faction, null);
+  assert.equal(result.reports[0].routingMethod, "ambiguous_chapter_keywords");
+  assert.deepEqual(result.reports[0].issues[0].candidates.map(item => item.id).sort(), [
+    "blood-angels",
+    "dark-angels"
+  ]);
+  assert.equal(result.reports[1].factionId, "dark-angels");
+  assert.equal(result.reports[1].routingMethod, "catalogue_signature");
+  assert.deepEqual(catalogueLoads.sort(), [
+    "Blood Angels",
+    "Dark Angels",
+    "Space Marines"
+  ]);
+});
