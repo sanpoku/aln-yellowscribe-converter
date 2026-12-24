@@ -61,6 +61,15 @@ test("public Tyranids V11 roster is inspected against its pinned catalogue pack"
     resolution.reports.every(report => report.matched),
     "Every selected Tyranids card should route to its pinned catalogue entry."
   );
+  const tyranidsCoverage = {
+    ready: resolution.reports.filter(report => report.ready).length,
+    total: resolution.reports.length,
+    blocked: resolution.reports.filter(report => !report.ready).map(report => ({
+      unit: report.unit,
+      issues: (report.issues || []).map(issue => issue.code)
+    }))
+  };
+  console.log("TYRANIDS_COVERAGE", JSON.stringify(tyranidsCoverage));
   const genestealers = resolution.reports.find(report => report.unit === "Genestealers");
   assert.ok(genestealers);
   assert.ok(
