@@ -51,6 +51,6 @@ This list validates those aliases against one real source roster; it does not es
 
 ## Verification
 
-Full GitHub Actions run [#51663424667](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51663424667), on the test commit `92d39915e27c84ac6137c9952841e9377b58b9b7`, reports **244 tests passed, 0 failed**. The latest Guardian Defender allocation test confirms ten infantry close-combat weapons are not copied onto the separate platform model.
+Full GitHub Actions run [#51665174193](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51665174193), on the test commit `0342e6c200c5f739574eb61babc1d662467c7849`, reports **246 tests passed, 0 failed**. The latest Guardian Defender allocation test confirms ten infantry close-combat weapons are not copied onto the separate platform model.
 
 Aeldari remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide cataloguing and manual YellowScribe / Tabletop Simulator acceptance remain open.
