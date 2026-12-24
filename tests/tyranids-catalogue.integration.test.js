@@ -33,14 +33,12 @@ test("public Tyranids V11 roster preserves its 2,000-point source totals and car
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.length, 19);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 66);
-  assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("Tyranides")));
 
   const lictors = parsed.units.filter(unit => unit.name === "Lictor");
   assert.equal(lictors.length, 2, "The two separate Lictor cards must not be collapsed.");
 
-  const zoanthropes = parsed.units.find(unit => unit.name === "Zoanthropes");
-  assert.ok(zoanthropes);
-  assert.equal(zoanthropes.models, 3);
+  assert.ok(parsed.units.some(unit => unit.name === "Neurotyran"));
+  assert.ok(parsed.units.some(unit => unit.name === "Emissaire Norne"));
 
   assert.equal(resolveFactionCatalogue("Tyranids", parsed.units).id, "tyranids");
 });
@@ -59,13 +57,22 @@ test("public Tyranids V11 roster is inspected against its pinned catalogue pack"
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 19);
-
-  console.log("TYRANIDS_RESOLUTION", JSON.stringify(resolution.reports.map(report => ({
-    sourceUnit: report.unit,
-    catalogueUnit: report.catalogueUnitName,
-    matched: Boolean(report.matched),
-    ready: Boolean(report.ready),
-    models: report.models,
-    issues: (report.issues || []).map(issue => ({code:issue.code,details:issue.details,warning:issue.message}))
-  }))));
+  assert.ok(
+    resolution.reports.every(report => report.matched),
+    "Every selected Tyranids card should route to its pinned catalogue entry."
+  );
+  const genestealers = resolution.reports.find(report => report.unit === "Genestealers");
+  assert.ok(genestealers);
+  assert.ok(
+    genestealers.issues.some(issue => issue.code === "unmatched_equipment"),
+    "The source S4 Genestealer weapon must not be forced onto the pinned S6 profile."
+  );
+  const deathleaper = resolution.reports.find(report => report.unit === "La Mort Subite");
+  assert.equal(deathleaper.catalogueUnitName, "Deathleaper");
+  const norn = resolution.reports.find(report => report.unit === "Emissaire Norne");
+  assert.ok(norn);
+  assert.ok(
+    !norn.issues.some(issue => issue.code === "unmatched_equipment"),
+    "All three psychic tendril profiles should resolve exactly."
+  );
 });

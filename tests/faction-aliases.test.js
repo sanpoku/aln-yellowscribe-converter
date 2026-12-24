@@ -15,6 +15,22 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(necrons.unitAliases["Tétrarque avec linceul de translocalisation"], "Overlord with Translocation Shroud");
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
   assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
+
+  const tyranids = getDefaultFactionAliases("Xenos - Tyranids");
+  assert.equal(tyranids.unitAliases["La Mort Subite"], "Deathleaper");
+  assert.equal(tyranids.modelAliases["Le Maître des Essaims"], "The Swarmlord");
+  assert.equal(tyranids.modelAliases["Neurotyran"], "Neurotyrant");
+  assert.equal(tyranids.modelAliases["Primat Tyranide avec Bioknout"], "Tyranid Prime with Lash Whip");
+  assert.equal(tyranids.modelAliases["Bondisseurs de Von ryan"], "Von Ryan's Leaper");
+  assert.equal(
+    tyranids.units["Emissaire Norne"].equipmentProfileAliases["Vrille Psychique"].length,
+    3
+  );
+  assert.equal(
+    tyranids.units["Tueur-Hurleur"].equipmentAliases["Hurlement bioplasmique"],
+    "Bio-plasmic scream"
+  );
+
   assert.equal(drukhari.unitAliases["Saccageur"], "Raider");
   assert.equal(drukhari.unitAliases["Ravageur"], "Ravager");
   assert.equal(drukhari.unitAliases["Fléaux avec armes lourdes"], "Scourges with Heavy Weapons");

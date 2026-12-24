@@ -599,6 +599,81 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "xenos tyranids": {
+    unitAliases: {
+      "La Mort Subite": "Deathleaper",
+      "Le Maître des Essaims": "The Swarmlord",
+      "Neurotyran": "Neurotyrant",
+      "Primat Tyranide avec Bioknout": "Tyranid Prime with Lash Whip",
+      "Tyran des Ruches Ailé": "Winged Hive Tyrant",
+      "Bondisseurs de Von ryan": "Von Ryan's Leapers",
+      "Tueur-Hurleur": "Screamer-Killer"
+    },
+    modelAliases: {
+      "La Mort Subite": "Deathleaper",
+      "Le Maître des Essaims": "The Swarmlord",
+      "Neurotyran": "Neurotyrant",
+      "Primat Tyranide avec Bioknout": "Tyranid Prime with Lash Whip",
+      "Tyran des Ruches Ailé": "Winged Hive Tyrant",
+      "Bondisseurs de Von ryan": "Von Ryan's Leaper",
+      "Tueur-Hurleur": "Screamer-Killer"
+    },
+    units: {
+      "La Mort Subite": {
+        equipmentAliases: {
+          "Serres et griffes de Lictor": "Lictor claws and talons"
+        }
+      },
+      "Le Maître des Essaims": {
+        equipmentAliases: {
+          "Impulsion Synaptique": "Synaptic pulse",
+          "Sabres d'os": "Bone sabres"
+        }
+      },
+      "Neurotyran": {
+        equipmentAliases: {
+          "Hurlement psychique": "Psychic scream",
+          "Griffes et fouets de Neurotyran": "Neurotyrant claws and lashes"
+        }
+      },
+      "Primat Tyranide avec Bioknout": {
+        equipmentAliases: {
+          "Bioknout": "Lash whip",
+          "Griffes tranchantes": "Scything talons",
+          "Serre perforante": "Rending claw"
+        }
+      },
+      "Tyran des Ruches Ailé": {
+        equipmentAliases: {
+          "Epée d'os monstrueuse et Bioknout": "Monstrous bonesword and lash whip",
+          "Griffes de Tyran": "Tyrant talons"
+        }
+      },
+      "Bondisseurs de Von ryan": {
+        equipmentAliases: {
+          "Serres de Bondisseur": "Leaper's talons"
+        }
+      },
+      "Emissaire Norne": {
+        equipmentAliases: {
+          "Vrille Psychique": "Psychic Tendril"
+        },
+        equipmentProfileAliases: {
+          "Vrille Psychique": [
+            "Vrille Psychique - Neuroparasite",
+            "Vrille Psychique - Neurodécharge",
+            "Vrille Psychique - Neurorayon"
+          ]
+        }
+      },
+      "Tueur-Hurleur": {
+        equipmentAliases: {
+          "Hurlement bioplasmique": "Bio-plasmic scream",
+          "Griffes de Tueur-Hurleur": "Screamer-Killer talons"
+        }
+      }
+    }
+  },
   "xenos t au empire": {
     unitAliases: {
       "Équipe d'attaque": "Strike Team",
