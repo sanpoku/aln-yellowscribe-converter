@@ -62,27 +62,45 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
-    ready: resolution.reports.filter(report => report.ready).length,
-    total: resolution.reports.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      ready: report.ready,
-      models: (report.models || []).map(model => ({
-        name: model.name,
-        count: model.count,
-        equipment: (model.equipment || []).map(item => ({ name: item.name, count: item.count }))
-      })),
-      issues: (report.issues || []).map(issue => ({
-        code: issue.code,
-        details: issue.details
-      }))
-    }))
-  }));
   assert.equal(resolution.reports.length, 21);
   assert.equal(resolution.reports.length, 21);
   assert.ok(resolution.reports.every(report => report.unit));
+
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 12);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    [
+      "Commandant Farsight",
+      "Devilfish",
+      "Devilfish",
+      "Exo-armure Ghostkeel",
+      "Exo-armure Ghostkeel",
+      "Exo-armures Crisis Fireknife",
+      "Exo-armures Crisis Fireknife",
+      "Exo-armures Crisis Sunforge",
+      "Frelons Vespides",
+      "Frelons Vespides",
+      "Piranha",
+      "Piranha"
+    ].sort()
+  );
+
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.deepEqual(
+    blockedReports.map(report => report.unit).sort(),
+    [
+      "Équipe d'attaque",
+      "Équipe de Brècheurs",
+      "Équipe de Brècheurs",
+      "Sabre de Feu",
+      "Équipe de Cibleurs",
+      "Exo-armures Stealth",
+      "Exo-armures Stealth",
+      "Commandant en Exo-armure Enforcer",
+      "Exo-armures Broadside"
+    ].sort()
+  );
 
   console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
     ready: resolution.reports.filter(report => report.ready).length,
