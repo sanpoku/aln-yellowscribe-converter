@@ -1257,7 +1257,101 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       .map(normalizeCatalogueName)
   );
 
-  const effectiveBreakdown = breakdown.filter(row => row.count > 0);
+  function inferUniqueModelComposition(modelEntries, modelCount, stats) {
+    if (!Number.isInteger(modelCount) || modelCount < 2 || modelEntries.length < 2) return null;
+    const groupId = modelEntries[0].entryGroupId;
+    if (!groupId || modelEntries.some(model => model.entryGroupId !== groupId)) return null;
+
+    const sharedGroupConstraints = modelEntries[0].entryGroupConstraints || [];
+    const groupSignature = JSON.stringify(sharedGroupConstraints);
+    if (modelEntries.some(model =>
+      JSON.stringify(model.entryGroupConstraints || []) !== groupSignature
+    )) return null;
+
+    function bounds(constraints, maximum) {
+      let minimumCount = 0;
+      let maximumCount = maximum;
+      for (const constraint of constraints || []) {
+        if (constraint.field !== "selections" || constraint.scope !== "parent" ||
+            !["min","max"].includes(constraint.type)) continue;
+        const value = Number(constraint.value);
+        if (!Number.isInteger(value) || value < 0) return null;
+        if (constraint.type === "min") minimumCount = Math.max(minimumCount,value);
+        else maximumCount = Math.min(maximumCount,value);
+      }
+      if (minimumCount > maximumCount) return null;
+      return { minimum:minimumCount, maximum:maximumCount };
+    }
+
+    const groupBounds = bounds(sharedGroupConstraints,modelCount);
+    if (!groupBounds || modelCount < groupBounds.minimum || modelCount > groupBounds.maximum) return null;
+
+    const modelBounds = modelEntries.map(model => {
+      const compatibility = stats
+        ? compareUnitProfile(stats,model.matchingProfiles || model.profiles)
+        : null;
+      if (compatibility === false) return { minimum:0, maximum:0 };
+      return bounds(model.constraints,modelCount);
+    });
+    if (modelBounds.some(item => item === null)) return null;
+
+    const suffixMinimum = new Array(modelBounds.length + 1).fill(0);
+    const suffixMaximum = new Array(modelBounds.length + 1).fill(0);
+    for (let index = modelBounds.length - 1; index >= 0; index--) {
+      suffixMinimum[index] = suffixMinimum[index + 1] + modelBounds[index].minimum;
+      suffixMaximum[index] = suffixMaximum[index + 1] + modelBounds[index].maximum;
+    }
+    const solutions = [];
+    const selected = new Array(modelBounds.length).fill(0);
+    function search(index,remaining) {
+      if (solutions.length > 1) return;
+      if (index === modelBounds.length) {
+        if (remaining === 0) solutions.push([...selected]);
+        return;
+      }
+      const current = modelBounds[index];
+      const minimum = Math.max(current.minimum,remaining - suffixMaximum[index + 1]);
+      const maximum = Math.min(current.maximum,remaining - suffixMinimum[index + 1]);
+      for (let count = minimum; count <= maximum; count++) {
+        selected[index] = count;
+        search(index + 1,remaining - count);
+        if (solutions.length > 1) return;
+      }
+      selected[index] = 0;
+    }
+    search(0,modelCount);
+    if (solutions.length !== 1) return null;
+    return modelEntries.map((model,index)=>({
+      model,
+      count:solutions[0][index]
+    })).filter(item=>item.count>0);
+  }
+
+  let effectiveBreakdown = breakdown.filter(row => row.count > 0);
+  // Some ALN cards expose only one aggregate model row even when the pinned
+  // catalogue requires a fixed mixed composition. Infer that split only when
+  // all candidate models share one catalogue group and its min/max constraints
+  // admit exactly one integer solution for the ALN total.
+  if (originalBreakdown.length === 1 && effectiveBreakdown.length === 1 &&
+      Number.isInteger(alnUnit?.models) && effectiveBreakdown[0].count === alnUnit.models &&
+      catalogueModels.length > 1) {
+    const sourceRow = effectiveBreakdown[0];
+    const sourceEquipment = (alnUnit?.modelEquipment || [])
+      .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(sourceRow.name))
+      .flatMap(line => Array.isArray(line.items) ? line.items : []);
+    if (!resolveModelName(sourceRow.name,sourceRow.stats,sourceEquipment)) {
+      const inferred = inferUniqueModelComposition(catalogueModels,alnUnit.models,sourceRow.stats);
+      if (inferred) {
+        effectiveBreakdown = inferred.map(({model,count})=>({
+          name:model.name,
+          count,
+          stats:sourceRow.stats || null,
+          inferredFromCatalogueConstraints:true
+        }));
+      }
+    }
+  }
+
   if (effectiveBreakdown.length) {
     for (const row of effectiveBreakdown) {
       const modelEquipmentItems = (alnUnit?.modelEquipment || [])
