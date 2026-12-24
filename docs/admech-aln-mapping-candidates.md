@@ -55,7 +55,7 @@ The source's French unit labels are mapped only within the normalized `Imperium 
 | Robots Kastelan | Kastelan Robots |
 | Compilateur Cybernétique | Cybernetica Datasmith |
 
-Model aliases select the corresponding singular catalogue model entries, including `Skitarii Vanguard`, `Skitarii Ranger`, `Skitarii Vanguard Alpha`, `Skitarii Ranger Alpha`, `Kataphron Breacher`, `Kataphron Destroyer`, `Ironstrider Ballistarius` (through the catalogue's `Ironstrider Ballistarii` entry), `Kastelan Robot`, and the matching character models. The source labels `Vanguard Alpha` and `Ranger Alpha` are explicitly resolved to their respective catalogue Alpha models; they are not collapsed into ordinary infantry.
+Model aliases select the corresponding singular catalogue model entries, including `Skitarii Vanguard`, `Skitarii Ranger`, `Skitarii Vanguard Alpha`, `Skitarii Ranger Alpha`, `Kataphron Breacher`, `Kataphron Destroyer`, `Ironstrider Ballistarii`, `Kastelan Robot`, and the matching character models. The source labels `Vanguard Alpha` and `Ranger Alpha` are explicitly resolved to their respective catalogue Alpha models; they are not collapsed into ordinary infantry.
 
 ## Equipment aliases and allocation evidence
 
