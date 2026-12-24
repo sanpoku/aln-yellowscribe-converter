@@ -35,12 +35,12 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   assert.equal(result.reports.length, parsed.units.length);
 
   assert.equal(parsed.points, 1915);
-  assert.equal(result.reports.filter(report => report.ready).length, 12);
+  assert.equal(result.reports.filter(report => report.ready).length, 13);
 
   const blocked = result.reports.filter(report => !report.ready);
   assert.deepEqual(
     blocked.map(report => report.unit).sort(),
-    ["Araignées Spectrales", "Coureurs Mirages", "Gardiens Défenseurs", "Spirite", "Spirite"].sort()
+    ["Araignées Spectrales", "Coureurs Mirages", "Spirite", "Spirite"].sort()
   );
 
   const spiritseers = result.reports.filter(report => report.unit === "Spirite");
@@ -54,15 +54,16 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   ), "Spiritseer options absent from the pinned catalogue must remain blocked.");
 
   const guardians = result.reports.find(report => report.unit === "Gardiens Défenseurs");
-  assert.ok(guardians && !guardians.ready);
-  assert.ok(guardians.issues.some(issue =>
-    issue.code === "ambiguous_equipment" &&
-    issue.details.some(detail =>
-      detail.name === "Arme de corps à corps" &&
-      detail.candidateModelNames.includes("Guardian Defender") &&
-      detail.candidateModelNames.includes("Heavy Weapon Platform")
-    )
-  ), "The Guardian Defender melee equipment owner must not be guessed from an aggregate count.");
+  assert.ok(guardians && guardians.ready);
+  const guardianInfantry = guardians.models.find(model => model.name === "Guardian Defender");
+  const guardianPlatform = guardians.models.find(model => model.name === "Heavy Weapon Platform");
+  assert.equal(guardianInfantry?.count, 10);
+  assert.equal(guardianPlatform?.count, 1);
+  assert.ok(guardianInfantry.equipment.some(item =>
+    item.name === "Close combat weapon" && item.count === 10
+  ));
+  assert.ok(!guardianPlatform.equipment.some(item => item.name === "Close combat weapon"),
+    "The ten infantry melee weapons must not be copied onto the separate platform model.");
 
   const spiders = result.reports.find(report => report.unit === "Araignées Spectrales");
   assert.ok(spiders && !spiders.ready);
