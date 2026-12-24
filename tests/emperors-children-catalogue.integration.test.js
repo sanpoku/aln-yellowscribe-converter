@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const EC = path.join(FIXTURES, "emperors-children-11e");
@@ -110,6 +111,14 @@ test("Hardal Emperor's Children roster preserves nine cards, 30 models and exact
   ));
 });
 
+test("Emperor's Children faction aliases are indexed by their normalized catalogue name", () => {
+  const aliases = getDefaultFactionAliases("Chaos - Emperor's Children");
+  assert.equal(aliases.unitAliases["Seigneur Exultant"], "Lord Exultant");
+  assert.equal(aliases.unitAliases["Marines du Vacarme"], "Noise Marines");
+  assert.equal(aliases.unitAliases["Terminators du Chaos"], "Chaos Terminators");
+  assert.equal(aliases.unitAliases["Seigneur Kakophoniste"], "Lord Kakophonist");
+});
+
 test("Hardal Emperor's Children roster resolves against the pinned Emperor's Children catalogue", () => {
   const parsed = readRoster();
   const pack = makePack();
@@ -117,6 +126,18 @@ test("Hardal Emperor's Children roster resolves against the pinned Emperor's Chi
 
   assert.equal(pack.rootCatalogue.name, "Chaos - Emperor's Children");
   assert.equal(resolution.reports.length, 9);
+  assert.ok(
+    resolution.reports.every(report => report.matched),
+    JSON.stringify(resolution.reports.filter(report => !report.matched).map(summarize), null, 2)
+  );
+  const resolvedNames = new Map(resolution.reports.map(report => [
+    report.unit,
+    report.catalogueUnitName
+  ]));
+  assert.equal(resolvedNames.get("Seigneur Exultant"), "Lord Exultant");
+  assert.equal(resolvedNames.get("Marines du Vacarme"), "Noise Marines");
+  assert.equal(resolvedNames.get("Terminators du Chaos"), "Chaos Terminators");
+  assert.equal(resolvedNames.get("Seigneur Kakophoniste"), "Lord Kakophonist");
   console.log("EC_RESOLUTION=" + JSON.stringify(
     resolution.reports.map(summarize),
     null,

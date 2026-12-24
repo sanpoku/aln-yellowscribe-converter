@@ -599,7 +599,7 @@ const DEFAULT_FACTION_ALIASES = {
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   },
-      "chaos emperor's children": {
+      "chaos emperor s children": {
     unitAliases: {
       "Infracteurs": "Infractors",
       "Seigneur Exultant": "Lord Exultant",
