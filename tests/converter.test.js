@@ -3783,3 +3783,24 @@ test("Miasmic Malignifier component rule does not collapse unrelated 1+1 units",
   assert.equal((parsed.units[0].modelComponents || []).length, 0);
   assert.deepEqual(parsed.units[0].factionKeywords, ["Death Guard + Pox Furnace"]);
 });
+
+
+test("adjacent inline ALN faction labels remain visible in one combined keyword value", () => {
+  const html = `
+    <html><body>
+      <table><tr><td>
+        <p class="nom">Generic Astartes Unit</p>
+        <p class="cout">100</p>
+        <div class="options">
+          <i>Mots-clés de faction</i> :
+          <span>Adeptus Astartes</span><span>Dark Angels</span><span>Blood Angels</span>
+        </div>
+      </td></tr></table>
+    </body></html>`;
+  const parsed = extractAlnListJson(html);
+
+  assert.equal(parsed.units.length, 1);
+  assert.deepEqual(parsed.units[0].factionKeywords, [
+    "Adeptus Astartes Dark Angels Blood Angels"
+  ]);
+});
