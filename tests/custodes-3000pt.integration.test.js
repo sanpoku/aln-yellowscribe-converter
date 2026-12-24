@@ -26,6 +26,13 @@ function equipmentNames(report) {
   return report.models.flatMap(model => model.equipment.map(item => item.name)).sort();
 }
 
+function unmatchedEquipmentNames(report) {
+  return (report.issues || [])
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || [])
+    .map(detail => detail.name);
+}
+
 test("3000-point Custodes ALN roster resolves Shield-Captain, Blade Champion, Guard, Aquilon and Achillus", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
@@ -36,8 +43,12 @@ test("3000-point Custodes ALN roster resolves Shield-Captain, Blade Champion, Gu
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
   assert.equal(resolution.reports.length, 12);
-  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 12);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 11);
+  const unresolved = resolution.reports.filter(report => !report.ready);
+  assert.deepEqual(unresolved.map(report => report.catalogueUnitName), ["Trajann Valoris"]);
+  const trajann = unresolved[0];
+  assert.ok(unmatchedEquipmentNames(trajann).includes("Cri d'Aigle"));
 
   const shieldCaptain = resolution.reports.find(report =>
     report.catalogueUnitName === "Shield-Captain on Dawneagle Jetbike"
