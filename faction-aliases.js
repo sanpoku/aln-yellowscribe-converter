@@ -3,6 +3,155 @@
 const { normalizeCatalogueName } = require("./catalogue-resolver");
 
 const DEFAULT_FACTION_ALIASES = {
+  "imperium adeptus mechanicus": {
+    unitAliases: {
+      "Patrouilleurs Skitarii": "Skitarii Vanguard",
+      "Rangers Skitarii": "Skitarii Rangers",
+      "Technoarchéologue": "Technoarcheologist",
+      "Brècheurs Kataphron": "Kataphron Breachers",
+      "Technoprêtre Manipulus": "Tech-Priest Manipulus",
+      "Destructeurs Kataphron": "Kataphron Destroyers",
+      "Désintégrateur Skorpius": "Skorpius Disintegrator",
+      "Ferro-échassiers Ballistarii": "Ironstrider Ballistarii",
+      "Onagre des Dunes": "Onager Dunecrawler",
+      "Robots Kastelan": "Kastelan Robots",
+      "Compilateur Cybernétique": "Cybernetica Datasmith"
+    },
+    modelAliases: {
+      "Patrouilleurs Skitarii": "Skitarii Vanguard",
+      "Rangers Skitarii": "Skitarii Ranger",
+      "Technoarchéologue": "Technoarcheologist",
+      "Brècheurs Kataphron": "Kataphron Breacher",
+      "Technoprêtre Manipulus": "Tech-Priest Manipulus",
+      "Destructeurs Kataphron": "Kataphron Destroyer",
+      "Désintégrateur Skorpius": "Skorpius Disintegrator",
+      "Ferro-échassiers Ballistarii": "Ironstrider Ballistarii",
+      "Onagre des Dunes": "Onager Dunecrawler",
+      "Robots Kastelan": "Kastelan Robot",
+      "Compilateur Cybernétique": "Cybernetica Datasmith"
+    },
+    enhancementAliases: {
+      "[Cohorte d'Eradication] Amplificateur de Sceau Martial": "Martial Signatum Amplificator",
+      "[Cohorte Cybernetica] Nécromécanicien": "Necromechanic"
+    },
+    units: {
+      "Thulia Ghuld": {
+        equipmentAliases: {
+          "Résonateur à conversion de classe Jericho": "Jericho-class conversion resonator",
+          "Bâton de la forge Guerrière": "Rod of the War Forge"
+        },
+        equipmentProfileAliases: {
+          "Résonateur à conversion de classe Jericho": [
+            "Résonateur à conversion de classe Jericho - Impact titanesque",
+            "Résonateur à conversion de classe Jericho - Onde de choc"
+          ],
+          "Bâton de la forge Guerrière": [
+            "Bâton de la forge Guerrière - Frappe",
+            "Bâton de la forge Guerrière - Balayage"
+          ]
+        }
+      },
+      "Patrouilleurs Skitarii": {
+        equipmentAliases: {
+          "Carabine à radium": "Radium carbine",
+          "Arquebuse Transuranique": "Transuranic arquebus",
+          "Electrofusil": "Arc rifle",
+          "Tromblon à Plasma": "Plasma caliver",
+          "Arme de corps à corps": "Close combat weapon"
+        },
+        equipmentProfileAliases: {
+          "Tromblon à Plasma": [
+            "Tromblon à Plasma - Standard",
+            "Tromblon à Plasma - Surcharge"
+          ]
+        }
+      },
+      "Rangers Skitarii": {
+        equipmentAliases: {
+          "Fusil Galvanique": "Galvanic rifle",
+          "Arquebuse Transuranique": "Transuranic arquebus",
+          "Electrofusil": "Arc rifle",
+          "Tromblon à Plasma": "Plasma caliver",
+          "Arme de corps à corps": "Close combat weapon",
+          "Omnispex": "Omnispex",
+          "Pistolet du Mechanicus": "Mechanicus pistol",
+          "Arme de mêlée d'Alpha": "Alpha combat weapon"
+        },
+        equipmentProfileAliases: {
+          "Tromblon à Plasma": [
+            "Tromblon à Plasma - Standard",
+            "Tromblon à Plasma - Surcharge"
+          ]
+        }
+      },
+      "Technoarchéologue": {
+        equipmentAliases: {
+          "Pistolet du Mechanicus": "Mechanicus pistol",
+          "Servo-pince à électrode": "Servo-arc claw"
+        }
+      },
+      "Brècheurs Kataphron": {
+        equipmentAliases: {
+          "Electrofusil lourd": "Heavy arc rifle",
+          "Pince hydraulique": "Hydraulic claw"
+        }
+      },
+      "Technoprêtre Manipulus": {
+        equipmentAliases: {
+          "Lance Magnarail": "Magnarail lance",
+          "Bâton de l'Omnimessie": "Omnissian staff"
+        }
+      },
+      "Destructeurs Kataphron": {
+        equipmentAliases: {
+          "Eclateur à phosphore": "Phosphor blaster",
+          "Couleuvrine à plasma": "Kataphron plasma culverin",
+          "Lance-flammes Cognis": "Cognis flamer",
+          "Arme de corps à corps": "Close combat weapon"
+        },
+        equipmentProfileAliases: {
+          "Couleuvrine à plasma": [
+            "Couleuvrine à plasma - Standard",
+            "Couleuvrine à plasma - Surcharge"
+          ]
+        }
+      },
+      "Désintégrateur Skorpius": {
+        equipmentAliases: {
+          "Mitrailleuse Cognis": "Cognis heavy stubber",
+          "Lance-missiles Disruptor": "Disruptor missile launcher",
+          "Canon Ferrumite": "Ferrumite cannon",
+          "Coque blindée": "Armoured hull"
+        }
+      },
+      "Ferro-échassiers Ballistarii": {
+        equipmentAliases: {
+          "Autocanon Cognis jumelé": "Twin cognis autocannon",
+          "Pieds de Ferro-échassier": "Ironstrider feet"
+        }
+      },
+      "Onagre des Dunes": {
+        equipmentAliases: {
+          "Eclateur à Phosphore Lourd Onagre Jumelé": "Twin Onager heavy phosphor blaster",
+          "Mitrailleuse Cognis": "Cognis heavy stubber",
+          "Pattes d'Onagre des dunes": "Dunecrawler legs",
+          "Datacâble à large spectre": "Broad spectrum data-tether"
+        }
+      },
+      "Robots Kastelan": {
+        equipmentAliases: {
+          "Crémateur Incendine": "Incendine combustor",
+          "Paire de poings de Kastelan": "Twin Kastelan fist"
+        }
+      },
+      "Compilateur Cybernétique": {
+        equipmentAliases: {
+          "Pistolet du Mechanicus": "Mechanicus pistol",
+          "Gantelet énergétique": "Power fist"
+        }
+      }
+    }
+  },
   "imperium adeptus custodes": {
     unitAliases: {
       "Custodiens Allarus": "Allarus Custodians",

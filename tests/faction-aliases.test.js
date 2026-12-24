@@ -16,6 +16,18 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
   assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
 
+
+  const admech = getDefaultFactionAliases("Imperium - Adeptus Mechanicus");
+  assert.equal(admech.unitAliases["Patrouilleurs Skitarii"], "Skitarii Vanguard");
+  assert.equal(admech.modelAliases["Rangers Skitarii"], "Skitarii Ranger");
+  assert.equal(admech.units["Thulia Ghuld"].equipmentAliases["Résonateur à conversion de classe Jericho"], "Jericho-class conversion resonator");
+  assert.equal(admech.units["Brècheurs Kataphron"].equipmentAliases["Electrofusil lourd"], "Heavy arc rifle");
+  assert.equal(admech.units["Technoprêtre Manipulus"].equipmentAliases["Lance Magnarail"], "Magnarail lance");
+  assert.equal(admech.units["Robots Kastelan"].equipmentAliases["Paire de poings de Kastelan"], "Twin Kastelan fist");
+  assert.equal(admech.enhancementAliases["[Cohorte Cybernetica] Nécromécanicien"], "Necromechanic");
+  assert.equal(admech.units["Thulia Ghuld"].equipmentProfileAliases["Résonateur à conversion de classe Jericho"].length, 2);
+  assert.equal(admech.units["Destructeurs Kataphron"].equipmentProfileAliases["Couleuvrine à plasma"].length, 2);
+
   const tyranids = getDefaultFactionAliases("Xenos - Tyranids");
   assert.equal(tyranids.unitAliases["La Mort Subite"], "Deathleaper");
   assert.equal(tyranids.modelAliases["Le Maître des Essaims"], "The Swarmlord");
