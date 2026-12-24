@@ -690,17 +690,31 @@ test("source-backed Drukhari entries resolve supported units and block ambiguous
 
   // The public ALN list shows W6 for Haemonculus while the pinned catalogue
   // has W5. The translated name alone must not override that contradiction.
+  const haemonculusSource = makeUnit(
+    "Hémoncule",
+    "Hémoncule",
+    { M:"7",T:"4",SV:"5+/6++",W:"6",LD:"7+",OC:"1",InvSv:"6++" },
+    [{name:"Pistolet hypodermique"},{name:"Outils et sécateur d’Hémoncule"}],
+    [
+      weapon("Pistolet hypodermique","12","1","2+","2","-1","D3"),
+      weapon("Outils et sécateur d’Hémoncule","Mêlée","5","2+","3","-1","D3")
+    ]
+  );
+  const catalogueEntryIndex = buildCatalogueEntryIndex([
+    pack.rootCatalogue,
+    ...(pack.catalogues || [])
+  ]);
+  const haemonculusCatalogue = catalogueEntryIndex.get("32ff-aec4-9669-c8a2");
+  assert.equal(haemonculusCatalogue?.name, "Haemonculus");
+  const haemonculusCatalogueProfile = haemonculusCatalogue.profiles.find(profile =>
+    profile.name === "Haemonculus" && profile.typeName === "Unit"
+  );
+  assert.ok(haemonculusCatalogueProfile);
+  assert.equal(haemonculusSource.modelBreakdown[0].stats.W, "6");
+  assert.equal(haemonculusCatalogueProfile.characteristics.W, "5");
+
   const haemonculusMismatch=resolveAlnCatalogueUnits({
-    units:[makeUnit(
-      "Hémoncule",
-      "Hémoncule",
-      { M:"7",T:"4",SV:"5+/6++",W:"6",LD:"7+",OC:"1",InvSv:"6++" },
-      [{name:"Pistolet hypodermique"},{name:"Outils et sécateur d’Hémoncule"}],
-      [
-        weapon("Pistolet hypodermique","12","1","2+","2","-1","D3"),
-        weapon("Outils et sécateur d’Hémoncule","Mêlée","5","2+","3","-1","D3")
-      ]
-    )]
+    units:[haemonculusSource]
   },pack);
   assert.equal(haemonculusMismatch.ready,false);
   assert.ok(haemonculusMismatch.reports[0].issues.some(issue =>
