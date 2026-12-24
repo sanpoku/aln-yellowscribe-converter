@@ -532,3 +532,14 @@ The shared enhancement regression now includes a linked `Enhancements` group who
 Model records now retain the IDs of options inserted automatically as catalogue defaults. When a uniquely mapped ALN enhancement targets that same group, the pipeline removes only those automatic default children and their counts before adding the enhancement, then reruns the group validator. Explicitly selected ALN equipment is not marked as an automatic default and is never silently removed. The existing enhancement regression now exercises this replacement path by requiring the default `None` before the enhancement is processed.
 
 The change affects source and regression assertions only; no automated tests have been executed.
+
+## Static validation of catalogue default-selection references
+
+A structural scan of the pinned XML fixtures checked every `defaultSelectionEntryId` against the direct options of its owning inline or shared selection group. The scan found no orphaned default IDs in the current fixture catalogue set:
+- Adeptus Custodes: 34 groups with defaults, zero missing targets.
+- Aeldari Craftworlds: 161 groups with defaults, zero missing targets.
+- Necrons: 75 groups with defaults, zero missing targets.
+- Death Guard shared library: 66 groups with defaults, zero missing targets.
+- Drukhari: 61 groups with defaults, zero missing targets.
+
+This covers 397 group defaults across the five fixture roots/libraries. Linked `selectionEntryGroup` default references were also checked against the referenced shared group's own direct options. This is a static XML reference check for the catalogue fixtures available in this repository; it does not certify defaults across all 36 indexed faction roots or prove application import behavior. The full automated test run and YellowScribe/TTS acceptance remain deferred.
