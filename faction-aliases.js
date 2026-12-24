@@ -640,7 +640,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
       "Dogue Karnivore": "War Dog Karnivore",
-      "Dogue Rabatteur": "War Dog Stalker"
+      "Dogue Rabatteur": "War Dog Stalker",
+      "Dogue Brigand": "War Dog Brigand"
     },
     equipmentAliases: {
       "Fuseur Souffle du Démon": "Daemonbreath meltagun",
@@ -649,6 +650,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Multi-lanceur Havoc": "Havoc multi-launcher",
       "Griffe massacreuse": "Slaughterclaw",
       "Canon rotatif Avenger": "Avenger chaincannon",
+      "Mitrailleuse Diabolus": "Diabolus heavy stubber",
+      "Pieds blindés": "Armoured feet",
       "Canon gatling Pillard": "Despoiler gatling cannon",
       "Lance-sombreflammes lourd": "Heavy darkflamer",
       "Nacelle de roquettes Lanceruine": "Ruinspear rocket pod",

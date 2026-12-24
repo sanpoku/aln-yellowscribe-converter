@@ -7,6 +7,12 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { getSupportedFactions } = require("../catalogue-source");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries,
+  unitProfileMatches
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const CSM = path.join(FIXTURES, "chaos-space-marines-11e");
@@ -74,12 +80,6 @@ function parseRoster() {
 
 test("Fandolita 2000-point CSM roster preserves 15 cards, 59 models and the separate Brigand ally", () => {
   const parsed = parseRoster();
-  console.log("CSM_PARSED_UNITS=" + JSON.stringify(parsed.units.map(unit => ({
-    name: unit.name, models: unit.models, points: unit.points,
-    keywords: unit.keywords, factionKeywords: unit.factionKeywords,
-    compositionKnown: unit.modelCompositionKnown,
-    breakdown: unit.modelBreakdown
-  })), null, 2));
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.length, 15);
@@ -137,10 +137,6 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
     resolveAlnCatalogueUnits
   });
 
-  console.log("CSM_SELECTED_FACTIONS=" + JSON.stringify(result.selectedFactions.map(x => ({
-    id: x.id, name: x.name
-  })), null, 2));
-  console.log("CSM_RESOLUTION_REPORTS=" + JSON.stringify(result.reports.map(summarize), null, 2));
   assert.equal(result.groups.length, 2);
   assert.deepEqual(
     result.selectedFactions.map(faction => faction.id).sort(),
@@ -156,6 +152,69 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
     JSON.stringify(result.reports.filter(report => !report.matched).map(summarize), null, 2)
   );
 
-  const report = result.reports.map(summarize);
-  console.log("CSM_MIXED_RESOLUTION=" + JSON.stringify(report, null, 2));
+  const readyReports = result.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 2);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    ["Dogue Brigand", "Possédés"].sort()
+  );
+  assert.equal(result.reports.filter(report => !report.ready).length, 13);
+  assert.equal(result.ready, false);
+  assert.deepEqual(result.forces, []);
+
+  const brigand = result.reports.find(report => report.unit === "Dogue Brigand");
+  assert.equal(brigand.factionId, "chaos-knights");
+  assert.equal(brigand.ready, true);
+  assert.deepEqual(
+    brigand.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    [
+      "Armoured feet",
+      "Avenger chaincannon",
+      "Daemonbreath spear",
+      "Diabolus heavy stubber"
+    ].sort()
+  );
+
+  // The archived ALN profile predates the pinned 11th-edition catalogue:
+  // Abaddon is T5 on the source card but T6 in the catalogue. Exact aliases
+  // must not override this direct characteristic contradiction.
+  const csmPack = packs["Chaos Space Marines"].pack;
+  const catalogueContext = [
+    csmPack.rootCatalogue,
+    ...(csmPack.catalogues || []).filter(catalogue =>
+      catalogue.id !== csmPack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const abaddonSource = parsed.units.find(unit => unit.name === "Abaddon le Fléau");
+  const abaddonEntry = resolveTopLevelEntry(
+    csmPack.rootCatalogue,
+    catalogueContext,
+    "Abaddon the Despoiler",
+    abaddonSource,
+    csmPack.topLevelCatalogues,
+    entryIndex
+  );
+  assert.ok(abaddonEntry);
+  const abaddonModels = resolveModelEntries(
+    abaddonEntry.entryId,
+    abaddonEntry.target,
+    catalogueContext,
+    entryIndex
+  );
+  assert.equal(abaddonModels.length, 1);
+  const abaddonUnitProfile = abaddonModels[0].matchingProfiles.find(profile =>
+    profile.typeName === "Unit"
+  );
+  assert.equal(abaddonSource.modelBreakdown[0].stats.T, "5");
+  assert.equal(abaddonUnitProfile.characteristics.T, "6");
+  assert.equal(
+    unitProfileMatches(
+      abaddonSource.modelBreakdown[0].stats,
+      abaddonModels[0].matchingProfiles
+    ),
+    false
+  );
+  const abaddonReport = result.reports.find(report => report.unit === "Abaddon le Fléau");
+  assert.ok(abaddonReport.issues.some(issue => issue.code === "unresolved_models"));
 });
