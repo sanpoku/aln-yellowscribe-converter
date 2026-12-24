@@ -167,6 +167,13 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-missiles Aeldari": ["Lance-missiles Aeldari - Trait stellaire", "Lance-missiles Aeldari - Eruption solaire"],
       "Lance chantante": ["Lance chantante - Tir", "Lance chantante - Mêlée"]
     },
+    units: {
+      "Gardiens Défenseurs": {
+        unitEquipmentAssignments: {
+          "Arme de corps à corps": "Guardian Defender"
+        }
+      }
+    }
   },
   "xenos drukhari": {
     unitAliases: {
