@@ -1317,7 +1317,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       stats:stats || null,
       selectedOptionIds:[],
       selectedOptionCounts:{},
-      selectedOptionConstraintCounts:{}
+      selectedOptionConstraintCounts:{},
+      defaultSelectedOptionIds:[]
     });
   }
 
@@ -1745,7 +1746,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         number:count,
         selectedOptionIds,
         selectedOptionCounts,
-        selectedOptionConstraintCounts
+        selectedOptionConstraintCounts,
+        defaultSelectedOptionIds:(modelRecord.defaultSelectedOptionIds || [])
+          .filter(id => selectedOptionIds.includes(id))
       };
     });
   }
@@ -1876,6 +1879,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
             if (!selectedIds.has(option.entryId)) {
               modelRecord.selectedOptionIds.push(option.entryId);
               selectedIds.add(option.entryId);
+            }
+            if (!modelRecord.defaultSelectedOptionIds.includes(option.entryId)) {
+              modelRecord.defaultSelectedOptionIds.push(option.entryId);
             }
             const existingConstraintCount = Number(
               modelRecord.selectedOptionConstraintCounts[option.entryId] || 0
