@@ -2753,7 +2753,10 @@ test("explicit equipment profile aliases do not reject name matches when ALN sup
     modelEquipment:[]
   },config);
   assert.equal(partialProfile.ready,false);
-  assert.deepEqual(partialProfile.unmatchedEquipment,["Lance-missiles"]);
+  assert.deepEqual(
+    partialProfile.unmatchedEquipment.map(item => item.name),
+    ["Lance-missiles"]
+  );
 });
 
 test("one equipment-profile alias can map ranged and melee ALN rows to one catalogue weapon", () => {
