@@ -596,3 +596,11 @@ Model discovery now follows nested groups, linked shared groups and direct model
 
 This is source and regression-assertion work only. No automated test was executed.
 
+## Constraints attached directly to model and unit entries are enforced
+
+A static pass over the resolved model record shape found that entry-level `constraints` were retained by `resolveModelEntries` and `resolveUnitSelectionOptions`, but the final quantity validator only checked the containing model-group constraints and the nested wargear-group constraints. A minimum or maximum attached directly to a model/unit selection entry could therefore be omitted from readiness checks.
+
+The resolver now aggregates model records by their exact composite entry path and checks each entry's parent-scoped `selections` min/max constraints against that aggregate quantity. Aggregating before validation is important because one catalogue model entry can be emitted as multiple split loadout records while still representing the same selected catalogue entry. New assertions inside the existing unit-level pipeline test cover both a model entry requiring two selections when ALN supplies one, and a unit entry with the same mismatch.
+
+This is source and regression-assertion work only. Tests have not been executed.
+
