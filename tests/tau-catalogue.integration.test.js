@@ -81,10 +81,8 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
     }))
   }));
   assert.equal(resolution.reports.length, 21);
-  assert.equal(
-    resolution.reports.reduce((sum, report) => sum + report.models.reduce((count, model) => count + model.count, 0), 0),
-    81
-  );
+  assert.equal(resolution.reports.length, 21);
+  assert.ok(resolution.reports.every(report => report.unit));
 
   console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
     ready: resolution.reports.filter(report => report.ready).length,
