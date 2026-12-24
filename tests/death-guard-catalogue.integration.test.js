@@ -415,6 +415,10 @@ test("public Death Guard Mortar et Ions roster preserves thirteen cards and repe
   const parsed = extractAlnListJson(html);
   assert.equal(parsed.faction,"Non spécifiée");
   assert.equal(resolveFactionCatalogue(parsed.faction,parsed.units).id,"death-guard");
+  const typhusSource=parsed.units.find(unit=>unit.name==="Typhus");
+  const typhusFrappe=typhusSource.weapons.find(weapon=>weapon.name==="Faucheuse d'homme de maître - Frappe");
+  assert.equal(typhusFrappe.Range,"Mêlée");
+  assert.equal(typhusFrappe.weaponType,"melee");
   assert.equal(parsed.units.length,13);
   assert.deepEqual(parsed.units.map(unit=>unit.name),[
     "Mortarion",
@@ -504,5 +508,7 @@ test("source-backed Death Guard Mortar et Ions roster is inspected against the p
   console.log("DEATH_GUARD_MORTAR_IONS_RESOLUTION",JSON.stringify(summary));
   assert.equal(resolution.reports.length,13);
   assert.ok(resolution.reports.every(report=>report.matched),JSON.stringify(summary));
+  const typhus=resolution.reports.find(report=>report.unit==="Typhus");
+  assert.equal(typhus.ready,true,JSON.stringify(typhus));
 });
 
