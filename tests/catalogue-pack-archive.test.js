@@ -1,8 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const JSZip = require("jszip");
-const zlib = require("zlib");
-const { loadCataloguePackArchive } = require("../catalogue-pack-archive");
+const { loadCataloguePackArchive, readCatalogueXmlFile } = require("../catalogue-pack-archive");
 const { parseCatalogueXml } = require("../catalogue-xml");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
@@ -68,43 +67,26 @@ function addLargeXmlComment(xml, marker, bytes) {
   return xml.replace("</catalogue>", comment + "</catalogue>");
 }
 
-async function withObservedEntryStreams(entryNames, action) {
-  const originalLoadAsync = JSZip.loadAsync;
-  const originalCreateInflateRaw = zlib.createInflateRaw;
-  const observations = { inflates: [], entries: new Map() };
+async function loadZipEntry(archive, name) {
+  const zip = await JSZip.loadAsync(archive);
+  assert.ok(zip.files[name], "expected ZIP entry " + name);
+  return zip.files[name];
+}
 
-  JSZip.loadAsync = async function (...args) {
-    const zip = await originalLoadAsync.apply(this, args);
-    for (const name of entryNames) {
-      const file = zip.files[name];
-      if (!file) continue;
-      observations.entries.set(name, {
-        compressionMagic: file._data?.compression?.magic,
-        compressedBytes: file._data?.compressedContent?.length,
-        declaredBytes: file._data?.uncompressedSize
-      });
-    }
-    return zip;
-  };
-
-  zlib.createInflateRaw = function (...args) {
-    const stream = originalCreateInflateRaw.apply(this, args);
-    const observation = { stream, bytesProduced: 0 };
+function observeStream() {
+  let observation;
+  const callback = ({ stream, source, fileName }) => {
+    observation = { stream, source, fileName, bytesProduced: 0 };
     const originalPush = stream.push;
     stream.push = function (chunk, ...pushArgs) {
       if (chunk !== null && chunk !== undefined) observation.bytesProduced += chunk.length;
       return originalPush.call(this, chunk, ...pushArgs);
     };
-    observations.inflates.push(observation);
-    return stream;
   };
-
-  try {
-    return await action(observations);
-  } finally {
-    JSZip.loadAsync = originalLoadAsync;
-    zlib.createInflateRaw = originalCreateInflateRaw;
-  }
+  return {
+    callback,
+    get value() { return observation; }
+  };
 }
 
 
@@ -117,19 +99,27 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
     "game-system.gst": files.gameSystem
   }), ["root.cat"]);
 
-  await withObservedEntryStreams(["root.cat"], async observed => {
-    await assert.rejects(
-      loadCataloguePackArchive(archive, {
-        maxXmlFileBytes: 64 * 1024,
-        maxTotalXmlBytes: 512 * 1024
-      }),
-      /Catalogue XML file is too large: root\.cat|uncompressed data size mismatch/
-    );
-    const entry = observed.inflates[0];
-    assert.ok(entry, "the loader must consume the entry through Node zlib; metadata=" + JSON.stringify(observed.entries.get("root.cat")));
-    assert.equal(entry.stream.destroyed, true);
-    assert.ok(entry.bytesProduced < Buffer.byteLength(rootXml));
-  });
+  await assert.rejects(
+    loadCataloguePackArchive(archive, {
+      maxXmlFileBytes: 64 * 1024,
+      maxTotalXmlBytes: 512 * 1024
+    }),
+    /Catalogue XML file is too large: root\\.cat/
+  );
+
+  const entry = await loadZipEntry(archive, "root.cat");
+  const observed = observeStream();
+  await assert.rejects(
+    readCatalogueXmlFile(entry, {
+      maxXmlFileBytes: 64 * 1024,
+      maxTotalXmlBytes: 512 * 1024
+    }, 0, observed.callback),
+    /Catalogue XML file is too large: root\\.cat/
+  );
+  assert.ok(observed.value);
+  assert.equal(observed.value.fileName, "root.cat");
+  assert.equal(observed.value.stream.destroyed, true);
+  assert.ok(observed.value.bytesProduced < Buffer.byteLength(rootXml));
 });
 
 test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed size exceeds its limit", async () => {
@@ -142,19 +132,34 @@ test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed
     "game-system.gst": files.gameSystem
   }), ["library.cat"]);
 
-  await withObservedEntryStreams(["library.cat"], async observed => {
-    await assert.rejects(
-      loadCataloguePackArchive(archive, {
-        maxXmlFileBytes: 300 * 1024,
-        maxTotalXmlBytes: 100 * 1024
-      }),
-      /uncompressed catalogue XML exceeds|uncompressed data size mismatch/
-    );
-    const libraryEntry = observed.inflates[1];
-    assert.ok(libraryEntry, "the oversized second catalogue must be read through Node zlib; metadata=" + JSON.stringify(observed.entries.get("library.cat")));
-    assert.equal(libraryEntry.stream.destroyed, true);
-    assert.ok(libraryEntry.bytesProduced < Buffer.byteLength(libraryXml));
+  await assert.rejects(
+    loadCataloguePackArchive(archive, {
+      maxXmlFileBytes: 300 * 1024,
+      maxTotalXmlBytes: 100 * 1024
+    }),
+    /uncompressed catalogue XML exceeds/
+  );
+
+  const rootEntry = await loadZipEntry(archive, "root.cat");
+  const root = await readCatalogueXmlFile(rootEntry, {
+    maxXmlFileBytes: 300 * 1024,
+    maxTotalXmlBytes: 100 * 1024
   });
+  assert.equal(root.size, Buffer.byteLength(rootXml));
+
+  const libraryEntry = await loadZipEntry(archive, "library.cat");
+  const observed = observeStream();
+  await assert.rejects(
+    readCatalogueXmlFile(libraryEntry, {
+      maxXmlFileBytes: 300 * 1024,
+      maxTotalXmlBytes: 100 * 1024
+    }, root.size, observed.callback),
+    /uncompressed catalogue XML exceeds/
+  );
+  assert.ok(observed.value);
+  assert.equal(observed.value.fileName, "library.cat");
+  assert.equal(observed.value.stream.destroyed, true);
+  assert.ok(observed.value.bytesProduced < Buffer.byteLength(libraryXml));
 });
 
 test("catalogue ZIP loader imports one root, its library and the matching 11th-edition game system", async () => {
