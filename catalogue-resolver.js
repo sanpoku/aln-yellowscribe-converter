@@ -835,6 +835,84 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     }
   }
 
+  // Selecting one child of a composite catalogue option selects the parent
+  // choice. Preserve every sibling link whose own parent-scoped constraints
+  // require one exact quantity; do not infer optional or variable links.
+  function requiredLinkedOptionAmount(option) {
+    const constraints = (option.linkConstraints || []).filter(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      ["min","max"].includes(constraint.type) &&
+      Number.isFinite(constraint.value)
+    );
+    const minimums = [...new Set(constraints.filter(item => item.type === "min").map(item => item.value))];
+    const maximums = [...new Set(constraints.filter(item => item.type === "max").map(item => item.value))];
+    if (minimums.length !== 1 || maximums.length !== 1 ||
+        minimums[0] <= 0 || minimums[0] !== maximums[0]) return null;
+    return minimums[0];
+  }
+
+  const expandedParentKeys = new Set();
+  for (const selectedId of [...result.selectedOptionIds]) {
+    const selectedOption = available.find(option => option.entryId === selectedId);
+    if (!selectedOption?.entryGroupId || !selectedOption.parentOptionId) continue;
+    const parentKey = selectedOption.entryGroupId + "::" + selectedOption.parentOptionId;
+    if (expandedParentKeys.has(parentKey)) continue;
+
+    const selectedAmount = requiredLinkedOptionAmount(selectedOption);
+    if (selectedAmount === null) continue;
+    expandedParentKeys.add(parentKey);
+
+    const selectedTotal = Number(result.selectedOptionCounts[selectedId] || 0);
+    const selectedConstraintTotal = Number(result.selectedOptionConstraintCounts[selectedId] || 0);
+    if (selectedTotal < 1 || selectedConstraintTotal < 1 ||
+        selectedTotal % selectedAmount !== 0 ||
+        selectedConstraintTotal % selectedAmount !== 0) {
+      result.ambiguous.push({
+        sourceName:selectedOption.name,
+        candidateEntryIds:[selectedId],
+        reason:"the selected composite child quantity cannot determine an exact parent-selection count"
+      });
+      continue;
+    }
+
+    const parentCopies = selectedTotal / selectedAmount;
+    const parentConstraintCopies = selectedConstraintTotal / selectedAmount;
+    const siblings = available.filter(option =>
+      option.entryGroupId === selectedOption.entryGroupId &&
+      option.parentOptionId === selectedOption.parentOptionId &&
+      option.entryId !== selectedId
+    );
+    for (const sibling of siblings) {
+      const siblingAmount = requiredLinkedOptionAmount(sibling);
+      if (siblingAmount === null) continue;
+      const expectedTotal = parentCopies * siblingAmount;
+      const expectedConstraintTotal = parentConstraintCopies * siblingAmount;
+      const alreadySelected = result.selectedOptionIds.includes(sibling.entryId);
+      if (alreadySelected) {
+        const actualTotal = Number(result.selectedOptionCounts[sibling.entryId] || 0);
+        const actualConstraintTotal = Number(result.selectedOptionConstraintCounts[sibling.entryId] || 0);
+        if (actualTotal !== expectedTotal || actualConstraintTotal !== expectedConstraintTotal) {
+          result.ambiguous.push({
+            sourceName:sibling.name,
+            candidateEntryIds:[selectedId,sibling.entryId],
+            reason:"explicit child quantity conflicts with a required sibling in the selected composite parent"
+          });
+        }
+        continue;
+      }
+      result.selectedOptionIds.push(sibling.entryId);
+      result.selectedOptionCounts[sibling.entryId] = expectedTotal;
+      result.selectedOptionConstraintCounts[sibling.entryId] = expectedConstraintTotal;
+      result.matches.push({
+        sourceName:sibling.name,
+        option:sibling,
+        count:expectedTotal,
+        inferredFromCompositeParent:true
+      });
+    }
+  }
+
   return result;
 }
 
