@@ -1,0 +1,41 @@
+name: Focused faction-routing tests
+
+on:
+  push:
+    branches:
+      - feat/all-factions-resolution-v2
+    paths:
+      - "catalogue-source.js"
+      - "catalogue-multi-faction.js"
+      - "converter.js"
+      - "tests/catalogue-source.test.js"
+      - "tests/catalogue-multi-faction.test.js"
+      - "tests/converter.test.js"
+      - ".github/workflows/focused-faction-routing-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "catalogue-source.js"
+      - "catalogue-multi-faction.js"
+      - "converter.js"
+      - "tests/catalogue-source.test.js"
+      - "tests/catalogue-multi-faction.test.js"
+      - "tests/converter.test.js"
+      - ".github/workflows/focused-faction-routing-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  faction-routing-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run focused faction and parser tests only
+        run: node --test tests/catalogue-source.test.js tests/catalogue-multi-faction.test.js tests/converter.test.js
