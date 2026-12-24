@@ -269,27 +269,63 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
   // group so models nested under role/weapon subgroups keep their complete
   // composite path and the immediate group required by the ROS selection.
   const groupedModels = [];
-  function walkGroups(groups, parent, ancestors = []) {
-    for (const group of groups || []) {
-      const groupPath = linkedGroupPath(parent, group);
-      const groupInfo = {
-        entryGroupId: groupPath,
-        group: [...ancestors,group.name || ""].filter(Boolean).join("::"),
-        constraints:group.constraints || []
-      };
-      for (const entry of group.selectionEntries || []) {
-        if (entry.type === "model") {
-          groupedModels.push(resolveModel(
-            entry,
-            linkedChildEntryPath(groupPath, entry),
-            groupInfo
-          ));
-        }
+  function addModelsFromGroup(group, groupPath, groupInfo) {
+    for (const entry of group.selectionEntries || []) {
+      if (entry.type === "model") {
+        groupedModels.push(resolveModel(
+          entry,
+          linkedChildEntryPath(groupPath, entry),
+          groupInfo
+        ));
       }
-      walkGroups(group.selectionEntryGroups, groupPath, [...ancestors, group.name || ""]);
     }
   }
-  walkGroups(unitEntry?.selectionEntryGroups, rootPath);
+
+  function walkLinkedGroups(links,parent,ancestors = [],ancestorIds = new Set()) {
+    for (const link of links || []) {
+      if (link?.type !== "selectionEntryGroup" || !link.id || !link.targetId) continue;
+      const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
+      if (!target?.id || ancestorIds.has(target.id)) continue;
+
+      const groupName = link.name || target.name || "";
+      const linkedParent = parentPath(parent) + "::" + link.id;
+      const groupPath = linkedGroupPath(linkedParent,target);
+      const groupInfo = {
+        entryGroupId:groupPath,
+        group:[...ancestors,groupName].filter(Boolean).join("::"),
+        constraints:[...(target.constraints || []),...(link.constraints || [])]
+      };
+      addModelsFromGroup(target,groupPath,groupInfo);
+
+      const nextAncestors = new Set(ancestorIds);
+      nextAncestors.add(target.id);
+      const nextNames = [...ancestors,groupName];
+      walkGroups(target.selectionEntryGroups,groupPath,nextNames,nextAncestors);
+      walkLinkedGroups(target.entryLinks,groupPath,nextNames,nextAncestors);
+    }
+  }
+
+  function walkGroups(groups,parent,ancestors = [],ancestorIds = new Set()) {
+    for (const group of groups || []) {
+      if (!group?.id || ancestorIds.has(group.id)) continue;
+      const groupPath = linkedGroupPath(parent,group);
+      const groupInfo = {
+        entryGroupId:groupPath,
+        group:[...ancestors,group.name || ""].filter(Boolean).join("::"),
+        constraints:group.constraints || []
+      };
+      addModelsFromGroup(group,groupPath,groupInfo);
+
+      const nextAncestors = new Set(ancestorIds);
+      nextAncestors.add(group.id);
+      const nextNames = [...ancestors,group.name || ""];
+      walkGroups(group.selectionEntryGroups,groupPath,nextNames,nextAncestors);
+      walkLinkedGroups(group.entryLinks,groupPath,nextNames,nextAncestors);
+    }
+  }
+  const modelGroupAncestors = new Set(unitEntry?.id ? [unitEntry.id] : []);
+  walkGroups(unitEntry?.selectionEntryGroups,rootPath,[],modelGroupAncestors);
+  walkLinkedGroups(unitEntry?.entryLinks,rootPath,[],modelGroupAncestors);
 
   const resolvedModels = [...directModels, ...groupedModels];
 
