@@ -79,36 +79,39 @@ for (const faction of FACTION_CATALOGUES) {
   }
 }
 
-function resolveFactionKeyword(value) {
+function resolveFactionKeywordCandidates(value) {
   const key = normalizeFactionName(value);
-  if (!key) return null;
-  const exact = ALIAS_MAP.get(key);
-  if (exact) return exact;
+  if (!key) return [];
 
-  // A chapter keyword may appear after the generic Space Marines label in a
-  // combined ALN keyword string. Chapter identity is more specific, so detect
-  // it anywhere as a complete phrase before considering a generic prefix.
+  const exact = ALIAS_MAP.get(key);
+  if (exact) return [exact];
+
+  // Chapter aliases may be embedded after a generic faction label when ALN
+  // flattens adjacent inline labels into one keyword string. Keep every
+  // complete chapter identity visible so callers can fail closed on ambiguity.
   const chapterMatches = new Map([...ALIAS_MAP.entries()]
     .filter(([alias,faction]) =>
       faction.chapter && (" " + key + " ").includes(" " + alias + " ")
     )
     .map(([,faction]) => [faction.id,faction]));
-  if (chapterMatches.size === 1) return [...chapterMatches.values()][0];
-  if (chapterMatches.size > 1) return null;
+  if (chapterMatches.size) return [...chapterMatches.values()];
 
-  // ALN sometimes appends subfaction/model keywords to the faction label
-  // without a comma (for example "Asuryani Felarque Neantari"). Resolve only
-  // a complete alias at the beginning of the value, preferring the longest
-  // alias so a chapter-specific name wins over a broader faction prefix.
+  // Preserve the existing non-chapter rule: only a complete leading alias is
+  // accepted, and only the single longest, unambiguous prefix is returned.
   const prefixes = [...ALIAS_MAP.entries()]
     .filter(([alias]) => key.startsWith(alias + " "))
     .sort((a,b) => b[0].length - a[0].length);
-  if (!prefixes.length) return null;
+  if (!prefixes.length) return [];
   const longest = prefixes[0][0].length;
   const matches = new Map(prefixes
     .filter(([alias]) => alias.length === longest)
     .map(([,faction]) => [faction.id,faction]));
-  return matches.size === 1 ? [...matches.values()][0] : null;
+  return matches.size === 1 ? [...matches.values()] : [];
+}
+
+function resolveFactionKeyword(value) {
+  const candidates = resolveFactionKeywordCandidates(value);
+  return candidates.length === 1 ? candidates[0] : null;
 }
 
 /**
@@ -146,13 +149,14 @@ function resolveFactionForUnit(unit, defaultFaction = null, options = {}) {
   const keywordMatches = new Map();
   const chapterMatches = new Map();
   for (const rawKeyword of Array.isArray(unit?.factionKeywords) ? unit.factionKeywords : []) {
-    const match = resolveFactionKeyword(rawKeyword);
-    // Unaligned Forces is an ALN category/library, not a standalone root
-    // capable of owning selections. Real unit keywords must identify a
-    // concrete faction catalogue instead.
-    if (!match || match.id === "unaligned-forces") continue;
-    keywordMatches.set(match.id, match);
-    if (match.chapter) chapterMatches.set(match.id, match);
+    for (const match of resolveFactionKeywordCandidates(rawKeyword)) {
+      // Unaligned Forces is an ALN category/library, not a standalone root
+      // capable of owning selections. Real unit keywords must identify a
+      // concrete faction catalogue instead.
+      if (!match || match.id === "unaligned-forces") continue;
+      keywordMatches.set(match.id, match);
+      if (match.chapter) chapterMatches.set(match.id, match);
+    }
   }
 
   if (chapterMatches.size === 1) {
@@ -214,10 +218,10 @@ function resolveFactionCatalogue(factionName, units = [], options = {}) {
 
   for (const unit of Array.isArray(units) ? units : []) {
     for (const keyword of Array.isArray(unit.factionKeywords) ? unit.factionKeywords : []) {
-      const match = resolveFactionKeyword(keyword);
-      if (!match) continue;
-      keywordMatches.set(match.id, (keywordMatches.get(match.id) || 0) + 1);
-      if (match.chapter) chapterMatches.set(match.id, match);
+      for (const match of resolveFactionKeywordCandidates(keyword)) {
+        keywordMatches.set(match.id, (keywordMatches.get(match.id) || 0) + 1);
+        if (match.chapter) chapterMatches.set(match.id, match);
+      }
     }
   }
 
@@ -404,6 +408,7 @@ module.exports = {
   FACTION_CATALOGUES,
   normalizeFactionName,
   resolveFactionKeyword,
+  resolveFactionKeywordCandidates,
   resolveFactionCatalogue,
   resolveFactionForUnit,
   loadFactionCataloguePack,
