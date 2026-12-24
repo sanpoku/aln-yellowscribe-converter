@@ -14,6 +14,7 @@ on:
       - "aln-list-merge.js"
       - "aln-html-safety.js"
       - "tests/aln-custodes-fixture.test.js"
+      - "tests/catalogue-pipeline.test.js"
       - "tests/custodes-*.integration.test.js"
       - "tests/custodes-legacy-layout.test.js"
       - "tests/fixtures/aln-custodes*.html"
@@ -52,9 +53,13 @@ jobs:
         run: >-
           node --test
           tests/aln-custodes-fixture.test.js
-          tests/catalogue-pipeline.test.js
           tests/custodes-2000pt-variants.integration.test.js
           tests/custodes-3000pt.integration.test.js
           tests/custodes-catalogue.integration.test.js
           tests/custodes-knight-centura.integration.test.js
           tests/custodes-legacy-layout.test.js
+      - name: Run shared resolver regression tests
+        run: >-
+          node --test
+          --test-name-pattern="non-applicable ALN hit values|negative max selection sentinels"
+          tests/catalogue-pipeline.test.js
