@@ -795,6 +795,70 @@ function exactParentSelectionAmount(option) {
   return Number.isInteger(amount) && amount > 0 ? amount : null;
 }
 
+function validateResolvedModelEquipmentGroups(modelRecord) {
+  const selectedIds = new Set(modelRecord.selectedOptionIds || []);
+  const messages = [];
+  function check(group) {
+    // Repeated copies of one option still occupy multiple catalogue
+    // selections. Linked children of one composite parent count only once.
+    const directCountsByParent = new Map();
+    const inconsistentParentCounts = new Set();
+    for (const option of group.options || []) {
+      if (!selectedIds.has(option.entryId)) continue;
+      const parentId = option.parentOptionId || option.entryId;
+      const rawCount = modelRecord.selectedOptionConstraintCounts?.[option.entryId] ?? option.number ?? 1;
+      const itemCountPerModel = Number(rawCount);
+      const itemAmountPerParent = exactParentSelectionAmount(option);
+      const validCount = Number.isInteger(itemCountPerModel) && itemCountPerModel > 0;
+      const validAmount = Number.isInteger(itemAmountPerParent) && itemAmountPerParent > 0;
+      if (!validCount || !validAmount || itemCountPerModel % itemAmountPerParent !== 0) {
+        messages.push(
+          "Catalogue equipment constraint quantity for " + option.name +
+          " cannot be distributed across its linked parent selection."
+        );
+        continue;
+      }
+      const parentSelectionCount = itemCountPerModel / itemAmountPerParent;
+      const previousParentCount = directCountsByParent.get(parentId);
+      if (previousParentCount !== undefined &&
+          previousParentCount !== parentSelectionCount &&
+          !inconsistentParentCounts.has(parentId)) {
+        messages.push(
+          "Catalogue equipment constraint quantities are inconsistent across linked items in " +
+          (option.parentOptionName || option.name) +
+          "; the parent choice count cannot be verified."
+        );
+        inconsistentParentCounts.add(parentId);
+      }
+      directCountsByParent.set(
+        parentId,
+        Math.max(previousParentCount || 0,parentSelectionCount)
+      );
+    }
+    const directSelected = [...directCountsByParent.values()]
+      .reduce((sum,count)=>sum+count,0);
+    const childResults = (group.selectionGroups || []).map(check);
+    const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
+    for (const constraint of group.constraints || []) {
+      if (constraint.field !== "selections" || constraint.scope !== "parent" ||
+          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
+      const failed = constraint.type === "min"
+        ? selectedCount < constraint.value
+        : selectedCount > constraint.value;
+      if (failed) {
+        messages.push(
+          "Catalogue equipment constraint " + constraint.type + " " + constraint.value +
+          " failed for " + (group.name || group.entryGroupId || "equipment group") +
+          ": " + selectedCount + " selections."
+        );
+      }
+    }
+    return { selectedCount };
+  }
+  for (const group of modelRecord.model?.selectionGroups || []) check(group);
+  return messages;
+}
+
 function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}) {
   if (!Number.isInteger(modelCount) || modelCount < 2) return null;
 
@@ -1833,79 +1897,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   for (const record of perModel.values()) applyDefaultSelections(record);
 
-  function validateEquipmentGroups(modelRecord) {
-    const selectedIds = new Set(modelRecord.selectedOptionIds);
-    const messages = [];
-    function check(group) {
-      // Repeated copies of one option still occupy multiple catalogue
-      // selections (for example, two Missile launchers on a Wraithlord).
-      // Composite parent options can expose several linked child entries:
-      // each selected child must imply the same number of parent selections,
-      // after which the parent is counted once rather than once per child.
-      const directCountsByParent = new Map();
-      const inconsistentParentCounts = new Set();
-      for (const option of group.options || []) {
-        if (!selectedIds.has(option.entryId)) continue;
-        const parentId = option.parentOptionId || option.entryId;
-        const rawCount = modelRecord.selectedOptionConstraintCounts[option.entryId] ?? option.number ?? 1;
-        const itemCountPerModel = Number(rawCount);
-        const itemAmountPerParent = optionAmountPerParentSelection(option);
-        const validCount = Number.isInteger(itemCountPerModel) && itemCountPerModel > 0;
-        const validAmount = Number.isInteger(itemAmountPerParent) && itemAmountPerParent > 0;
-        if (!validCount || !validAmount || itemCountPerModel % itemAmountPerParent !== 0) {
-          messages.push(
-            "Catalogue equipment constraint quantity for " + option.name +
-            " cannot be distributed across its linked parent selection."
-          );
-          continue;
-        }
-        // A linked child may represent several physical items within one
-        // parent choice (e.g. two gauntlets). Convert item quantity back to
-        // the number of parent selections before validating the outer group.
-        const parentSelectionCount = itemCountPerModel / itemAmountPerParent;
-        const previousParentCount = directCountsByParent.get(parentId);
-        if (previousParentCount !== undefined &&
-            previousParentCount !== parentSelectionCount &&
-            !inconsistentParentCounts.has(parentId)) {
-          messages.push(
-            "Catalogue equipment constraint quantities are inconsistent across linked items in " +
-            (option.parentOptionName || option.name) +
-            "; the parent choice count cannot be verified."
-          );
-          inconsistentParentCounts.add(parentId);
-        }
-        directCountsByParent.set(
-          parentId,
-          Math.max(previousParentCount || 0,parentSelectionCount)
-        );
-      }
-      const directSelected = [...directCountsByParent.values()]
-        .reduce((sum,count)=>sum+count,0);
-      const childResults = (group.selectionGroups || []).map(check);
-      const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
-      for (const constraint of group.constraints || []) {
-        if (constraint.field !== "selections" || constraint.scope !== "parent" ||
-            !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
-        const failed = constraint.type === "min"
-          ? selectedCount < constraint.value
-          : selectedCount > constraint.value;
-        if (failed) {
-          messages.push(
-            "Catalogue equipment constraint " + constraint.type + " " + constraint.value +
-            " failed for " + (group.name || group.entryGroupId || "equipment group") +
-            ": " + selectedCount + " selections."
-          );
-        }
-      }
-      return { selectedCount };
-    }
-    for (const group of modelRecord.model.selectionGroups || []) check(group);
-    return messages;
-  }
-
   const resolvedModelRecords = [...perModel.values()].flatMap(expandExclusiveModelRecord);
   for (const record of resolvedModelRecords) {
-    result.warnings.push(...validateEquipmentGroups(record));
+    result.warnings.push(...validateResolvedModelEquipmentGroups(record));
   }
 
   const groupCounts = new Map();
@@ -2341,6 +2335,7 @@ module.exports = {
   unitProfileMatches,
   modelRowMatchesCatalogueModel,
   matchModelEquipmentOptions,
+  validateResolvedModelEquipmentGroups,
   resolveAlnModelLoadout,
   getConfiguredAlias
 };
