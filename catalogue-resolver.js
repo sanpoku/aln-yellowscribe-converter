@@ -2077,6 +2077,38 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     result.warnings.push(...validateResolvedModelEquipmentGroups(record));
   }
 
+  // Constraints attached directly to a model/unit entry govern how many
+  // copies of that entry are selected by its parent. Aggregate split loadout
+  // variants that share the same composite entry path before checking them.
+  const modelSelectionCounts = new Map();
+  for (const record of resolvedModelRecords) {
+    const current = modelSelectionCounts.get(record.model.entryId) || {
+      count:0,
+      name:record.model.name,
+      constraints:record.model.constraints || []
+    };
+    current.count += record.number;
+    modelSelectionCounts.set(record.model.entryId,current);
+  }
+
+  let compositionConstraintsValid = true;
+  for (const [entryId,entry] of modelSelectionCounts) {
+    for (const constraint of entry.constraints) {
+      if (constraint.field !== "selections" || constraint.scope !== "parent" ||
+          !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value)) continue;
+      const failed = constraint.type === "min"
+        ? entry.count < constraint.value
+        : entry.count > constraint.value;
+      if (failed) {
+        compositionConstraintsValid = false;
+        result.warnings.push(
+          "Catalogue model selection constraint " + constraint.type + " " + constraint.value +
+          " failed for " + entry.name + " (" + entryId + "): " + entry.count + " models."
+        );
+      }
+    }
+  }
+
   const groupCounts = new Map();
   for (const record of resolvedModelRecords) {
     if (!record.model.entryGroupId) continue;
@@ -2088,7 +2120,6 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     current.count += record.number;
     groupCounts.set(record.model.entryGroupId,current);
   }
-  let compositionConstraintsValid = true;
   for (const [groupId,group] of groupCounts) {
     for (const constraint of group.constraints) {
       if (constraint.field !== "selections" || !["min","max"].includes(constraint.type) ||
