@@ -412,18 +412,9 @@ function extractAlnListJson(html) {
           .filter(Boolean))]
           .sort((left,right) => right.length - left.length);
         const escapedNames = profileNames.map(name =>
-          name.replace(/[.*+?^${}()|[\]\\]/g, "\\      if (equipmentLabels.length > 1) {
-        // Without structured .libelle model labels, multiple equipment blocks
-        // cannot be assigned safely to their owners. Preserve an explicit
-        // unresolved record so the resolver rejects the roster rather than
-        // merging every model's equipment into one invented loadout.
-        modelEquipment.push({
-          modelName:"",
-          equipment:extra,
-          items:[]
-        });
-        return;
-      }")
+          name.split("").map(character =>
+            "\\^$.*+?()[]{}|".includes(character) ? "\\" + character : character
+          ).join("")
         );
         const labelPattern = profileNames.length
           ? new RegExp(
