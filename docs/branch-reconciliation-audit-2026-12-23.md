@@ -516,3 +516,11 @@ The shared linked-group work also exposed a scope mismatch in the enhancement pi
 Enhancement matching now searches both resolved child-model records and the separate unit-selection record. A unique match is attached to exactly one scope, while matches in both scopes remain ambiguous and are preserved as notes. When an enhancement is added, both serialized and per-model constraint quantities are updated and the affected selection groups are validated again. This prevents a post-resolution enhancement from silently creating a second selection in a max-one group.
 
 The existing shared-group pipeline regression now covers a model-level enhancement, a unit-level enhancement alongside a unit-level equipment option, and a conflicting model-level enhancement that must fail a max-one group. These assertions are authored only; no automated test was executed.
+
+## Model-level enhancements do not attach to an unidentified member of an aggregated model group
+
+A final enhancement-scope check found that a unique catalogue option on a model type does not necessarily identify which physical copy owns that enhancement when ALN has aggregated several identical models into one model record. Adding a one-character enhancement to that record without splitting or identifying the physical owner could attach it to the whole model selection.
+
+The pipeline now treats a model-level enhancement as ambiguous when its resolved model record represents more than one physical model. It is preserved as an ALN note rather than being serialized against the aggregate. Unit-level enhancement groups remain eligible because their separate unit selection is a single parent record. The existing enhancement pipeline test now covers the aggregated two-model case and expects the enhancement to remain a note.
+
+This is source and assertion work only; no automated test was executed.
