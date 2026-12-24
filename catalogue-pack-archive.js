@@ -84,6 +84,10 @@ async function loadCataloguePackArchive(buffer, options = {}) {
         if (settled) return;
         settled = true;
         stream.pause();
+        // JSZip's Node adapter forwards its internal StreamHelper through
+        // stream._helper. Pause it before destroying the outer Readable so
+        // a queued decompression chunk cannot be pushed after EOF.
+        stream._helper?.pause();
         stream.destroy();
         reject(error);
       };
