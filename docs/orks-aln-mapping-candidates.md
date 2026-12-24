@@ -66,3 +66,52 @@ These aliases are limited to the Orks catalogue scope and do not weaken catalogu
 The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51615496407](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51615496407) passed **232/232 tests across 22 test files**, on code/test commit `0a89c021c0f63d16f337a46add8adf10b98535f6`.
 
 Orks remains **In progress**. This evidence covers one 1,980-point roster and its tested unit/equipment combinations, not every Orks unit, enhancement, option or list shape. Further public lists should exercise additional unit families and validate the unresolved Mek equipment mapping before broader support is claimed. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` was part of this verification.
+
+
+## Second public roster: Cocotier62 (1,960 points)
+
+A second public list, [Orks : 2000 v11 by Cocotier62](https://40k.armylistnetwork.com/liste-2025055-2000_v11.html), is now archived as `tests/fixtures/aln-orks-cocotier62-v11.html`. The source page shows **1,960 points, 94 models and 21 units**. Its repeated selections are expanded and preserved as 21 separate ALN records. The author's name and source URL are recorded in `tests/fixtures/ALN-SOURCES.md`; no additional licence statement is asserted in the fixture because the captured source metadata did not expose one clearly.
+
+The same pinned `Orks.cat` / `Warhammer 40,000.gst` pack is used. The resolver routes all 21 entries to a catalogue unit, so there are no `unit_not_found` failures, but only **1/21 is fully ready: Zodgrod Wortsnagga**. The other 20 stay blocked on model identity, profile or equipment evidence. This distinction matters: catalogue routing is working, but it does not certify that the ALN loadout is compatible with the pinned catalogue.
+
+The test in `tests/orks-second-catalogue.integration.test.js` covers the source totals, three Warboss copies, two three-model Deffkopta squads, the two Gretchin-with-Runtherd compositions (11 and 22 models), the exact-profile weapon alias candidates and the full resolver outcome.
+
+### What remains blocked
+
+| Source selection(s) | Count | Why the resolver keeps them blocked |
+|---|---:|---|
+| Mozrog Skragbad | 1 | The ALN model profile and equipment do not establish a unique compatible model/loadout against the pinned Mozrog entry. |
+| Boss de Guerre | 3 | The ALN Boss de Guerre statline conflicts with the pinned Warboss model profile; its Kustom Shoota / Kustom Choppa equipment therefore cannot be safely assigned to that model. |
+| Gros Mek avec Kanon Shokk | 1 | The ALN Kanon Shokk weapon profile differs from the pinned Shokk Attack Gun profile (notably its attacks and Strength), so the equipment name cannot override the profile contradiction. |
+| Boyz | 3 | The special Boss Nob row does not match the pinned Nob profile. Without that model, the resolver cannot satisfy the catalogue's ten-model minimum; the older Rokkit Launcha / Choppa profiles also do not match the current options. |
+| Kamion | 3 | The source Gros fling' and Roues kloutées lines do not uniquely match the pinned Trukk equipment options and profiles. |
+| Gretchins avec Fouettard | 2 | The ALN Gretchin profile states SV 7+ and OC 2, whereas the pinned Gretchin model has SV 6+ and OC 1. The source also contains a separate Fouettard profile, but the selected Gretchin model group has no separate Runtherd model entry to receive it. |
+| Boyz sur Squigliers | 3 | The ALN unit/model profiles conflict with the pinned Squighog Boy and Nob on Smasha Squig profiles; several weapon labels and the Squig-bomb allocation also remain unresolved. |
+| Boit'kitu | 1 | The source Toughness value conflicts with the pinned Killa Kan model profile. Weapon name candidates do not override the statline contradiction. |
+| Dred eud' la Mort | 1 | The Deff Dread unit/model route is recognized, but the older Rokkit Launcha, Mega-klateur, dread-claw and feet profiles do not map one-to-one to current options; Gros fling' also has more than one candidate parent. |
+| Kopters d'la Mort | 2 | Kalibr' remains ambiguous between parent bundles, while the rokkit, mega-klateur and spinning-blade profiles differ from the pinned options. |
+
+### Profile-verified equipment aliases
+
+Three exact-profile correspondences are now explicitly represented in the Orks faction defaults:
+
+- `Armes de grot de selle` → `Saddlegit's Shiv`.
+- `Mâchoires de Squiglier` → `Squig's Jaws`.
+- For `Boit'kitu` only, `Pince de Boit'` → `Kan klaw`.
+
+The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
+
+## Current Orks result and verification
+
+Across the two public lists, the fixture-specific outcomes are:
+
+| Public list | Points | Selections / models | Ready |
+|---|---:|---:|---:|
+| Vulkan48 | 1,980 | 15 / 69 | 13/15 |
+| Cocotier62 | 1,960 | 21 / 94 | 1/21 |
+
+The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
+
+The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51624548337](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51624548337), on code/test commit `270aa6669c3514842bd0dbeac64e153c40ae2f70`, completed successfully with **236 tests passed, 0 failed** across 24 test files. The documentation commits that follow do not change the tested source or tests.
+
+Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
