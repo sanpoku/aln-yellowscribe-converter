@@ -663,17 +663,21 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
       equipmentProfilesByName[normalizeCatalogueName(name)]
     );
     const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
-    // If ALN supplied no weapon rows at all for this equipment, there is no
-    // profile evidence to compare. Keep the explicit name alias usable rather
-    // than manufacturing a profile-mismatch marker from absent source data.
-    // Once any configured profile row is present, however, require every
-    // configured row to be present and unambiguous or fail closed.
-    if (sourceProfiles.every(profile => profile === undefined)) continue;
+    // No ALN weapon rows at all means there is no profile evidence to compare,
+    // so the explicit equipment-name alias remains usable. But a raw row using
+    // the equipment label itself is not a substitute for an explicitly
+    // configured multi-row profile (for example ranged + melee): it may
+    // describe only one mode and must not silently bypass that requirement.
+    const anyConfiguredProfilePresent = sourceProfiles.some(profile => profile !== undefined);
+    if (!anyConfiguredProfilePresent) {
+      if (equipmentProfilesByName[equipmentKey] !== undefined) {
+        equipmentProfilesByName[equipmentKey] = null;
+      }
+      continue;
+    }
     if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
       equipmentProfilesByName[equipmentKey] = sourceProfiles;
     } else {
-      // An explicit multi-profile alias must not fall back to a raw row that
-      // happens to use the equipment label; that row may describe one mode only.
       equipmentProfilesByName[equipmentKey] = null;
     }
   }
