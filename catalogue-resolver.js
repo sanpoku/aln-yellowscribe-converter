@@ -650,7 +650,7 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
     ? (actual.WS || actual["WS/BS"] || actual["WS/CT"])
     : (actual.BS || actual["BS/WS"] || actual["CT/WS"]);
   const expected = [
-    [range,actual.Range],
+    ...(melee ? [] : [[range,actual.Range]]),
     [alnWeapon.A,actual.A],
     [alnWeapon.BSWS,hit],
     [alnWeapon.S,actual.S],
