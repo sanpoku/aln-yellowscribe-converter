@@ -6,6 +6,7 @@ on:
       - feat/all-factions-resolution-v2
     paths:
       - "**/*.js"
+      - "tests/**/*.test.js"
       - "**/*.json"
       - "**/*.html"
       - "**/*.cat"
