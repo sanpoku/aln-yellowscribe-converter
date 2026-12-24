@@ -724,3 +724,25 @@ The source-backed fixture review also found that the archived ALN pages labelled
 - Focused total: **8 passed, 0 failed**.
 
 This remains faction-specific verification, not full Custodes completion. The broader `tests/catalogue-pipeline.test.js` run on commit `7fdd8e0` showed three separate failures (French enhancement mapping, Deathshroud Champion double-gauntlet allocation, and indexed faction-root equipment target resolution); a previous broad `converter.test.js` run showed two loadout failures. These suites are still open and have not been rerun against the latest branch. No full `npm test`, faction-wide catalogue audit, live ALN conversion, Render deployment, YellowScribe import or Tabletop Simulator acceptance was performed in this phase. No 40K Auto Models workflow was used.
+
+## Full branch verification and conditional equipment limits (2026-12-24)
+
+The complete branch workflow now runs `npm test` plus the configured JavaScript syntax checks on Node.js 22. The latest full verification is [GitHub Actions #51584310935](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51584310935), on commit `36d3c080067abecea156e107eb70ffa4ae0d31a8b`: **225 tests, 225 passed, 0 failed**.
+
+Focused suites on the same commit also passed:
+
+- [Catalogue pipeline #51584310824](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51584310824): 47/47.
+- [ALN converter #51584310893](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51584310893): 58/58.
+- [Custodes parser/integration and shared resolver #51584310823](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51584310823): 6 source-backed integration tests plus 2 resolver regressions, 8/8.
+- Earlier focused chapter routing: [#51572468285](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51572468285), 50/50. The archive loader also retains its separately verified 8/8 run, [#51544821666](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51544821666).
+
+Additional behavior exercised by the complete suite:
+
+- `catalogue-xml.js` parses BattleScribe modifiers, conditions and nested condition groups. The unit resolver evaluates supported conditional `set` modifiers against the resolved model count and owning catalogue unit. This is required for catalogue rules such as the Wracks special-weapon caps, which rise from one to two for a ten-model unit.
+- The ten-model Wracks source fixture now resolves the two Hexrifles, two Liquifier guns and two Ossefactors with the required Torturer's tool siblings. The smaller-unit caps remain enforced; the test no longer reports the valid ten-model composition as blocked.
+- ALN's numeric melee hit notation is compared to the catalogue's WS format (`4` to `4+`) only for the hit characteristic. Melee profiles do not carry a ranged `Range` characteristic, so that comparison is omitted for melee; all supplied attacks, hit, strength, AP and damage values remain checked.
+- The Drukhari source suite preserves the Hellion/Stunclaw ambiguity, rejects a Kabalite Sybarite weapon-profile mismatch, rejects more than one Incubi Shrine Token where the catalogue caps Wargear 3 at one, and keeps Reaver equipment unresolved when the ALN source does not identify a safe matching catalogue option.
+- The Necron parser preserves standalone legacy Warlord and role labels, evaluates the six-model Skorpekh conditional Plasmacyte allowance, and exports separate model records for bearer/non-bearer loadouts. Unsupported Tetrarch equipment combinations remain blocked.
+- The Death Guard and Aeldari tests preserve profile mismatches and ambiguous equipment ownership as explicit unresolved reports, rather than weakening checks to make the fixtures appear fully supported.
+
+This is complete automated verification of the **current repository test suite**, not full faction completion. The 37 catalogue roots still remain marked In progress until the remaining ALN name/composition/equipment mapping coverage and a faction-wide source-link audit are complete. No production Render deployment, live ALN conversion acceptance, YellowScribe import or Tabletop Simulator manual campaign was performed in this phase. No 40K Auto Models workflow was used.
