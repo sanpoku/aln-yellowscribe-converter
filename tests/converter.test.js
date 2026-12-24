@@ -2263,6 +2263,73 @@ test("catalogue wargear group constraints count repeated copies of one selected 
   assert.equal(composite.ready,true,JSON.stringify(composite.warnings,null,2));
   assert.equal(composite.models[0].selectedOptionIds.length,2);
 
+  const implicitCompositeModel = [{
+    name:"Composite Gear Model",
+    entryId:"unit::implicit-composite",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Composite Wargear",
+      entryGroupId:"unit::implicit-composite::wargear",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Main weapon",
+          entryId:"unit::implicit-composite::main",
+          entryGroupId:"unit::implicit-composite::wargear",
+          parentOptionId:"unit::implicit-composite::bundle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Required companion",
+          entryId:"unit::implicit-composite::companion",
+          entryGroupId:"unit::implicit-composite::wargear",
+          parentOptionId:"unit::implicit-composite::bundle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        },
+        {
+          name:"Optional companion",
+          entryId:"unit::implicit-composite::optional",
+          entryGroupId:"unit::implicit-composite::wargear",
+          parentOptionId:"unit::implicit-composite::bundle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:0},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const implicitComposite = resolveAlnModelLoadout(implicitCompositeModel,{
+    name:"Composite Gear Model",
+    models:1,
+    modelBreakdown:[{name:"Composite Gear Model",count:1}],
+    equipmentItems:[{name:"Main weapon",count:1}],
+    modelEquipment:[]
+  });
+  assert.equal(implicitComposite.ready,true,JSON.stringify(implicitComposite.warnings,null,2));
+  assert.deepEqual(implicitComposite.models[0].selectedOptionIds.sort(),[
+    "unit::implicit-composite::companion",
+    "unit::implicit-composite::main"
+  ]);
+  assert.equal(
+    implicitComposite.models[0].selectedOptionCounts["unit::implicit-composite::companion"],
+    1
+  );
+  assert.equal(
+    implicitComposite.models[0].selectedOptionIds.includes("unit::implicit-composite::optional"),
+    false
+  );
+
   const mismatchedCompositeModel = [{
     name:"Composite Gear Model",
     entryId:"unit::composite-mismatch",
