@@ -381,7 +381,18 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
           true
         )
       ];
-      if (!groupOptions.length && !selectionGroups.length) continue;
+      const hasRequiredSelection = (group.constraints || []).some(constraint =>
+        constraint.field === "selections" &&
+        constraint.scope === "parent" &&
+        constraint.type === "min" &&
+        Number(constraint.value) > 0
+      );
+      const hasDefaultSelection = Boolean(group.defaultSelectionEntryId);
+      // An empty optional group carries no unit-level selection data, but an
+      // empty required/defaulted group is still a catalogue contract. Preserve
+      // it so the loadout validator can block an impossible or broken selection.
+      if (!groupOptions.length && !selectionGroups.length &&
+          !hasRequiredSelection && !hasDefaultSelection) continue;
       resolved.push({
         ...group,
         entryGroupId:groupPath,
