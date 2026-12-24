@@ -612,3 +612,9 @@ The existing linked-model regression now covers a valid shared group link, then 
 
 This is source and regression-assertion work only. Tests have not been executed.
 
+## Drukhari Wych equipment totals are retained as a blocked source/catalogue mismatch
+
+The public Grioshka ALN list reports the ten-model Cérastes unit as one Hekatrix plus nine Wyches, with nine Splinter pistols, six Hekatarii blades and three Gladiatorial weapons. The pinned Drukhari catalogue requires each regular Wych to choose exactly one Wargear 3 parent: either the linked `Hekatarii blade, Splinter pistol` bundle or `Gladiatorial weapons`. These source totals do not reconcile to a unique valid selection: the nine pistols imply nine copies of the composite bundle's pistol child, while the six blades imply six copies of its blade child. The mismatch cannot be converted into a guessed six-plus-three split.
+
+The existing Drukhari structured integration test now includes the source quantities and explicit candidate aliases/ownership to the regular Wych model, then asserts that the unit remains unready. The simpler default-only composition case remains separately covered; it is not presented as a complete import of the public roster's Wych equipment. The public ALN page was checked directly, and the pinned XML group structure was inspected. No automated test was executed.
+
