@@ -127,6 +127,20 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
       2
     ),
     makeUnit(
+      "Mandragores",
+      "Mandragores",
+      { M:"8", T:"3", SV:"7+/5++", W:"1", LD:"7+", OC:"1" },
+      [
+        { name:"Ombreflamme", count:5 },
+        { name:"Lame d'acier-miroir", count:5 }
+      ],
+      [
+        weapon("Ombreflamme","18","2","3+","5","-1","1"),
+        weapon("Lame d'acier-miroir","Mêlée","3","3+","5","-1","1")
+      ],
+      5
+    ),
+    makeUnit(
       "Ravageur",
       "Ravageur",
       { M:"14", T:"9", SV:"4+", W:"11", LD:"7+", OC:"3", InvSv:"6++" },
@@ -187,6 +201,17 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   assert.equal(disintegratorRavagerGear.find(item => item.name === "Disintegrator cannon")?.count, 3);
   assert.equal(lanceRavagerGear.find(item => item.name === "Bladevanes")?.count, 1);
   assert.equal(disintegratorRavagerGear.find(item => item.name === "Bladevanes")?.count, 1);
+
+  const mandrakes = findReport(result,"Mandragores");
+  assert.deepEqual(mandrakes.models.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),[
+    ["Mandrake",4],
+    ["Nightfiend",1]
+  ]);
+  assert.equal(mandrakes.models.reduce((sum,model)=>sum+model.count,0),5);
+  for (const model of mandrakes.models) {
+    assert.ok(model.equipment.some(item=>item.name==="Baleblast"));
+    assert.ok(model.equipment.some(item=>item.name==="Glimmersteel blade"));
+  }
 
   const cronos = findReport(result, "Cronos");
   assert.deepEqual(cronos.models.map(model => model.count).sort(), [1,1]);
