@@ -63,7 +63,8 @@ function serializeResolvedModel(model, options = {}) {
   if (!Number.isInteger(number) || number < 1) throw new Error("Model selection count must be a positive integer.");
   if (!model?.entryId || !model?.name) throw new Error("Resolved model must include name and entryId.");
   const children = serializeResolvedOptions(model,options);
-  const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(options.renderProfile || (() => "")).join("");
+  const renderProfile = typeof options.renderProfile === "function" ? options.renderProfile : () => "";
+  const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(renderProfile).join("");
   const categoryContent = typeof options.renderCategories === "function"
     ? options.renderCategories(model.categoryLinks || [])
     : "";
