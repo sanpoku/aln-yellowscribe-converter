@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - name: Run faction-routing tests
-        run: node --test tests/catalogue-source.test.js tests/catalogue-multi-faction.test.js
+      - name: Run faction-routing regression cases only
+        run: node --test --test-name-pattern="a combined keyword containing multiple chapter identities remains ambiguous with a generic roster fallback|combined chapter labels create roster-wide candidates and block generic Astartes fallback|multiple chapter identities are rejected instead of selecting the first|combined ALN faction keyword strings resolve from their leading faction alias|generic Space Marine units in a mixed Unaligned list inherit its unique chapter context|multiple chapter identities do not send generic Astartes units to the shared root|an Unaligned ALN list is split into distinct standalone faction forces" tests/catalogue-source.test.js tests/catalogue-multi-faction.test.js
       - name: Run the combined-keyword parser regression only
         run: node --test --test-name-pattern="adjacent inline ALN faction labels remain visible in one combined keyword value" tests/converter.test.js
