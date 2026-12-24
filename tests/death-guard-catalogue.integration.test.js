@@ -648,10 +648,29 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
   // The ALN aggregate provides only one standard-model Bubotic blade, while
   // the other model's Plague spewer + close combat weapon is a different
   // parent option and cannot also supply a Combi-bolter.
+  const combiBolterComposite = compositeOptions.find(option =>
+    option.name === "Bubotic blade, Combi-bolter"
+  );
+  assert.deepEqual(
+    combiBolterComposite?.components,
+    ["Bubotic blade","Combi-bolter"]
+  );
   assert.equal(
     compositeOptions.filter(option =>
       option.components.includes("Combi-bolter")
     ).length,
+    1
+  );
+  assert.equal(
+    sourceBlightlords.equipmentItems.find(item =>
+      item.name === "Combi-Bolter de la Peste"
+    )?.count,
+    2
+  );
+  assert.equal(
+    sourceBlightlords.equipmentItems.find(item =>
+      item.name === "Lame bubonique"
+    )?.count,
     1
   );
   assert.ok(compositeOptions.some(option =>
