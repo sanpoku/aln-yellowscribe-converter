@@ -74,6 +74,12 @@ function parseRoster() {
 
 test("Fandolita 2000-point CSM roster preserves 15 cards, 59 models and the separate Brigand ally", () => {
   const parsed = parseRoster();
+  console.log("CSM_PARSED_UNITS=" + JSON.stringify(parsed.units.map(unit => ({
+    name: unit.name, models: unit.models, points: unit.points,
+    keywords: unit.keywords, factionKeywords: unit.factionKeywords,
+    compositionKnown: unit.modelCompositionKnown,
+    breakdown: unit.modelBreakdown
+  })), null, 2));
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.length, 15);
@@ -131,6 +137,10 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
     resolveAlnCatalogueUnits
   });
 
+  console.log("CSM_SELECTED_FACTIONS=" + JSON.stringify(result.selectedFactions.map(x => ({
+    id: x.id, name: x.name
+  })), null, 2));
+  console.log("CSM_RESOLUTION_REPORTS=" + JSON.stringify(result.reports.map(summarize), null, 2));
   assert.equal(result.groups.length, 2);
   assert.deepEqual(
     result.selectedFactions.map(faction => faction.id).sort(),
