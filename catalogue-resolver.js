@@ -1339,7 +1339,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const sourceEquipment = (alnUnit?.modelEquipment || [])
       .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(sourceRow.name))
       .flatMap(line => Array.isArray(line.items) ? line.items : []);
-    if (!resolveModelName(sourceRow.name,sourceRow.stats,sourceEquipment)) {
+    const exactModelNameMatch = catalogueModels.some(model =>
+      normalizeCatalogueName(model.name) === normalizeCatalogueName(sourceRow.name)
+    );
+    // An exact model label is direct composition evidence. A singularized
+    // fallback is weaker: when the ALN row is an aggregate plural label, do
+    // not let "Hellions" collapse to "Hellion" before checking whether the
+    // catalogue imposes one unique mixed composition such as Helliarch + 4.
+    if (!exactModelNameMatch) {
       const inferred = inferUniqueModelComposition(catalogueModels,alnUnit.models,sourceRow.stats);
       if (inferred) {
         effectiveBreakdown = inferred.map(({model,count})=>({
