@@ -647,19 +647,24 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     catalogues:unitPack.catalogues.map(catalogue => ({
       ...catalogue,
       sharedSelectionEntries:(catalogue.sharedSelectionEntries || []).map(entry =>
-        entry.id !== "unit-model" ? entry : {
+        entry.id !== "unit-entry" ? entry : {
           ...entry,
-          constraints:[{
-            field:"selections",
-            scope:"parent",
-            type:"min",
-            value:2
-          },{
-            field:"selections",
-            scope:"parent",
-            type:"max",
-            value:2
-          }]
+          selectionEntries:(entry.selectionEntries || []).map(model =>
+            model.id !== "unit-model" ? model : {
+              ...model,
+              constraints:[{
+                field:"selections",
+                scope:"parent",
+                type:"min",
+                value:2
+              },{
+                field:"selections",
+                scope:"parent",
+                type:"max",
+                value:2
+              }]
+            }
+          )
         }
       )
     }))
@@ -1129,7 +1134,7 @@ test("Deathshroud Terminators resolve Champion double-gauntlet composite wargear
       "Icône du Désespoir (Aura)": "Icon of Despair (Aura)"
     }
   });
-  assert.equal(resolution.ready,true);
+  assert.equal(resolution.ready,true,JSON.stringify(resolution,null,2));
   assert.deepEqual(resolution.warnings,[]);
   assert.deepEqual(resolution.models.map(record => ({
     name:record.model.name,
