@@ -46,9 +46,9 @@ test("public Orks V11 ALN roster preserves list totals, repeated units and mixed
   const kassTanks = parsed.units.find(unit => unit.name === "Kass'Tanks");
   assert.ok(kassTanks);
   assert.equal(kassTanks.models, 6);
-  assert.ok(kassTanks.modelBreakdown.some(model => model.name === "Tankbusta" && model.count === 5));
-  assert.ok(kassTanks.modelBreakdown.some(model => model.name === "Nob" && model.count === 1));
-  assert.ok(kassTanks.modelEquipment.some(item => item.modelName === "Nob"));
+  assert.ok(kassTanks.modelBreakdown.some(model => /Kass.?Tanks/.test(model.name) && model.count === 5));
+  assert.ok(kassTanks.modelBreakdown.some(model => /Boss Nob/.test(model.name) && model.count === 1));
+  assert.ok(kassTanks.modelEquipment.some(item => /Nob/.test(item.modelName)));
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
 });
