@@ -489,26 +489,60 @@ test("public Death Guard Mortar et Ions roster preserves thirteen cards and repe
   );
 });
 
-test("source-backed Death Guard Mortar et Ions roster is inspected against the pinned catalogue", () => {
+test("source-backed Death Guard Mortar et Ions roster resolves compatible cards and retains allocation blockers", () => {
   const html = fs.readFileSync(
     path.join(__dirname,"fixtures","aln-death-guard-mortar-ions.html"),
     "utf8"
   );
   const parsed = extractAlnListJson(html);
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
-  const summary=resolution.reports.map(report=>({
-    source:report.unit,
-    catalogue:report.catalogueUnitName,
-    matched:report.matched,
-    ready:report.ready,
-    models:report.models?.map(model=>({name:model.name,count:model.count})),
-    issues:report.issues,
-    warnings:report.warnings
-  }));
-  console.log("DEATH_GUARD_MORTAR_IONS_RESOLUTION",JSON.stringify(summary));
+
   assert.equal(resolution.reports.length,13);
-  assert.ok(resolution.reports.every(report=>report.matched),JSON.stringify(summary));
+  assert.ok(resolution.reports.every(report=>report.matched));
+  assert.equal(resolution.reports.filter(report=>report.ready).length,11);
+  assert.equal(resolution.ready,false);
+
   const typhus=resolution.reports.find(report=>report.unit==="Typhus");
-  assert.equal(typhus.ready,true,JSON.stringify(typhus));
+  assert.equal(typhus.ready,true);
+  assert.deepEqual(equipmentNames(typhus),["Lakrimae"]);
+
+  const rhino=resolution.reports.find(report=>report.unit==="Rhino du Chaos");
+  assert.equal(rhino.ready,true);
+  assert.ok(equipmentNames(rhino).includes("Combi-bolter"));
+
+  const deathshroud=resolution.reports.find(report=>report.unit==="Terminators du Linceul");
+  assert.equal(deathshroud.ready,true);
+  assert.deepEqual(
+    deathshroud.models.map(model=>[model.name,model.count]),
+    [
+      ["Deathshroud Champion",1],
+      ["Deathshroud Terminator",2]
+    ]
+  );
+
+  const crawlers=resolution.reports.filter(report=>report.catalogueUnitName==="Plagueburst Crawler");
+  assert.equal(crawlers.length,2);
+  assert.ok(crawlers.every(report=>report.ready));
+
+  const plagueMarines=resolution.reports.find(report=>report.unit==="Marines de la Peste");
+  assert.equal(plagueMarines.ready,false);
+  assert.ok(unmatchedEquipmentNames(plagueMarines).includes("Bolter de la Peste"));
+  assert.deepEqual(
+    plagueMarines.models.map(model=>[model.name,model.count]),
+    [
+      ["Plague Champion",1],
+      ["Plague Marine",9]
+    ]
+  );
+
+  const blightlords=resolution.reports.find(report=>report.unit==="Terminators Rouillarques");
+  assert.equal(blightlords.ready,false);
+  assert.ok(unmatchedEquipmentNames(blightlords).length>0);
+  assert.equal(
+    blightlords.models
+      .filter(model=>model.name==="Blightlord Terminator")
+      .reduce((sum,model)=>sum+model.count,0),
+    2
+  );
 });
 
