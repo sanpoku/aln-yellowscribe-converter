@@ -101,16 +101,18 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
 
   const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
   const cronosReport = catalogueResult.reports.find(report => report.unit === "Cronos");
-  console.log("CRONOS_DEBUG", JSON.stringify({
-    parsed: {
-      models: cronos.models,
-      modelBreakdown: cronos.modelBreakdown,
-      modelEquipment: cronos.modelEquipment,
-      equipmentItems: cronos.equipmentItems,
-      weapons: cronos.weapons
-    },
-    report: cronosReport
-  }));
+  assert.ok(cronosReport?.ready);
+  assert.deepEqual(cronosReport.models.map(model => model.count).sort(), [1,1]);
+  assert.ok(cronosReport.models.some(model =>
+    model.equipment.some(item => item.name === "Spirit vortex") &&
+    model.equipment.some(item => item.name === "Spirit syphon") &&
+    model.equipment.some(item => item.name === "Spirit-leech tentacles")
+  ), "Exactly one Cronos should receive the optional Spirit vortex.");
+  assert.ok(cronosReport.models.some(model =>
+    model.equipment.some(item => item.name === "None") &&
+    model.equipment.some(item => item.name === "Spirit syphon") &&
+    model.equipment.some(item => item.name === "Spirit-leech tentacles")
+  ), "The second Cronos should keep the Wargear 1 default while receiving its required Wargear 2 pair.");
   assert.equal(catalogueResult.reports.length, parsed.units.length);
   const kabaliteReports = catalogueResult.reports.filter(report => report.unit === "Guerriers Kabalites");
   assert.equal(kabaliteReports.length, 4);
@@ -169,9 +171,28 @@ test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and He
     unit.modelEquipment.some(item => item.modelName === "Helliarch")
   ));
 
+  const parsedCronos = parsed.units.find(unit => unit.name === "Cronos");
+  assert.ok(parsedCronos);
+  assert.equal(parsedCronos.models, 2);
+  assert.deepEqual(
+    parsedCronos.equipmentItems
+      .filter(item => ["Siphon mental", "Tentacules psychophages"].includes(item.name))
+      .map(item => [item.name, item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [["Siphon mental", 2], ["Tentacules psychophages", 1]]
+  );
+
   const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
   assert.equal(catalogueResult.reports.length, parsed.units.length);
   assert.equal(catalogueResult.reports.filter(report => report.ready).length, 14);
+  const cronosReport = catalogueResult.reports.find(report => report.unit === "Cronos");
+  assert.ok(cronosReport && !cronosReport.ready);
+  assert.ok(cronosReport.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.reason?.includes("explicit child quantity conflicts with a required sibling")
+    )
+  ), "The second source lists only one Tentacules psychophages for two Cronos; do not infer a missing copy.");
 
   const wycheReports = catalogueResult.reports.filter(report => report.unit === "Cérastes");
   assert.equal(wycheReports.length, 3);
