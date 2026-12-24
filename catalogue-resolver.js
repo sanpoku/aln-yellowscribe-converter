@@ -537,7 +537,9 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
     const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
     if (sourceProfiles.every(profile => profile && !Array.isArray(profile))) {
       equipmentProfilesByName[equipmentKey] = sourceProfiles;
-    } else if (!(equipmentKey in equipmentProfilesByName)) {
+    } else {
+      // An explicit multi-profile alias must not fall back to a raw row that
+      // happens to use the equipment label; that row may describe one mode only.
       equipmentProfilesByName[equipmentKey] = null;
     }
   }
