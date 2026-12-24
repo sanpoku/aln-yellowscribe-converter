@@ -107,8 +107,8 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
       unit: report.unit,
       ready: report.ready,
       models: (report.models || []).map(model => [model.name, model.count]),
-      issueCodes: (report.issues || []).map(issue => issue.code)
-    }))
+      issues: report.issues || []
+    })).filter(report => !report.ready)
   }));
 });
 
