@@ -608,7 +608,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Marines du Vacarme": "Noise Marines",
       "Terminators du Chaos": "Chaos Terminators",
       "Seigneur Kakophoniste": "Lord Kakophonist",
-      "Ferrocerberus": "Maulerfiend"
+      "Ferrocerberus": "Maulerfiend",
+      "Seigneur Exultant": "Lord Exultant",
+      "Seigneur Kakophoniste": "Lord Kakophonist"
     },
     modelAliases: {
       "Obsessif": "Obsessionist",

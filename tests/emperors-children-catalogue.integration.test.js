@@ -5,6 +5,12 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries,
+  unitProfileMatches
+} = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -131,11 +137,14 @@ test("Hardal Emperor's Children roster resolves against the pinned Emperor's Chi
     JSON.stringify(resolution.reports.filter(report => !report.matched).map(summarize), null, 2)
   );
 
-  console.log("EC_PER_CARD_OUTCOMES=" + JSON.stringify(
-    resolution.reports.map(summarize),
-    null,
-    2
-  ));
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 2);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    ["Ferrocerberus", "Infracteurs"].sort()
+  );
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 7);
+
   const resolvedNames = new Map(resolution.reports.map(report => [
     report.unit,
     report.catalogueUnitName
@@ -144,9 +153,131 @@ test("Hardal Emperor's Children roster resolves against the pinned Emperor's Chi
   assert.equal(resolvedNames.get("Marines du Vacarme"), "Noise Marines");
   assert.equal(resolvedNames.get("Terminators du Chaos"), "Chaos Terminators");
   assert.equal(resolvedNames.get("Seigneur Kakophoniste"), "Lord Kakophonist");
-  console.log("EC_RESOLUTION=" + JSON.stringify(
-    resolution.reports.map(summarize),
-    null,
-    2
+
+  const infractors = resolution.reports.find(report => report.unit === "Infracteurs");
+  assert.equal(infractors.ready, true);
+  assert.deepEqual(infractors.issues, []);
+  const infiltratorModels = infractors.models.map(model => [model.name, model.count]).sort();
+  assert.deepEqual(
+    infiltratorModels,
+    [["Infractor", 1], ["Infractor", 3], ["Obsessionist", 1]].sort()
+  );
+  const infractorIcon = infractors.models.find(model =>
+    model.name === "Infractor" && model.equipment.some(item => item.name === "Icon of Excess")
+  );
+  assert.ok(infractorIcon);
+  assert.equal(infractorIcon.count, 1);
+
+  const maulerfiend = resolution.reports.find(report => report.unit === "Ferrocerberus");
+  assert.equal(maulerfiend.ready, true);
+  assert.deepEqual(
+    maulerfiend.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    ["Magma cutters", "Maulerfiend fists"].sort()
+  );
+
+  const tormentors = resolution.reports.filter(report => report.unit === "Tourmenteurs");
+  assert.equal(tormentors.length, 2);
+  assert.ok(tormentors.every(report => !report.ready));
+  assert.ok(tormentors.every(report =>
+    report.issues.some(issue =>
+      issue.code === "catalogue_constraints_or_warnings" &&
+      issue.details?.some(detail =>
+        String(detail).includes("multiple mutually exclusive equipment groups")
+      )
+    )
   ));
+
+  const csmLibrary = readFixture(CSM, "Chaos - Chaos Space Marines Library.cat");
+  const combiBolterProfiles = [...csmLibrary.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+    .map(match => {
+      const name = match[1].match(/\\bname="([^"]+)"/)?.[1] || "";
+      const type = match[1].match(/\\btypeName="([^"]+)"/)?.[1] || "";
+      const stats = Object.fromEntries([
+        ...match[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+      ].map(item => [item[1], item[2].replace(/<[^>]*>/g, "").trim()]));
+      return { name, type, stats };
+    })
+    .filter(profile => profile.name === "Combi-bolter" && profile.type === "Ranged Weapons");
+  assert.ok(combiBolterProfiles.length > 0);
+  assert.ok(combiBolterProfiles.every(profile =>
+    profile.stats.S === "5" && profile.stats.AP === "-1"
+  ));
+  const rhinoSource = parsed.units.find(unit => unit.name === "Rhino du Chaos");
+  const rhinoCombiBolter = rhinoSource.weapons.find(weapon => weapon.name === "Combi-Bolter");
+  assert.equal(rhinoCombiBolter.S, "4");
+  assert.equal(rhinoCombiBolter.AP, "0");
+  const rhinoReport = resolution.reports.find(report => report.unit === "Rhino du Chaos");
+  assert.equal(rhinoReport.ready, false);
+  assert.ok(rhinoReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Combi-Bolter")
+  ));
+
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue =>
+      catalogue.id !== pack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  function sourceAndCatalogueProfiles(unitName, catalogueName) {
+    const sourceUnit = parsed.units.find(unit => unit.name === unitName);
+    assert.ok(sourceUnit);
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue,
+      catalogueContext,
+      catalogueName,
+      sourceUnit,
+      pack.topLevelCatalogues,
+      entryIndex
+    );
+    assert.ok(entry, `Missing catalogue entry for ${catalogueName}`);
+    const models = resolveModelEntries(entry.entryId, entry.target, catalogueContext, entryIndex);
+    const profiles = models.flatMap(model =>
+      model.matchingProfiles || model.profiles || []
+    ).filter(profile => profile.typeName === "Unit");
+    assert.ok(profiles.length > 0, `No Unit profiles for ${catalogueName}`);
+    return { sourceUnit, profiles };
+  }
+
+  const exultant = sourceAndCatalogueProfiles("Seigneur Exultant", "Lord Exultant");
+  assert.equal(exultant.sourceUnit.modelBreakdown[0].stats.T, "4");
+  assert.ok(exultant.profiles.every(profile => profile.characteristics.T === "5"));
+  assert.ok(exultant.sourceUnit.modelBreakdown.every(model =>
+    !unitProfileMatches(model.stats, exultant.profiles)
+  ));
+
+  const noise = sourceAndCatalogueProfiles("Marines du Vacarme", "Noise Marines");
+  assert.ok(noise.sourceUnit.modelBreakdown.every(model => model.stats.W === "2"));
+  assert.ok(noise.profiles.every(profile => profile.characteristics.W === "3"));
+  assert.ok(noise.sourceUnit.modelBreakdown.every(model =>
+    !unitProfileMatches(model.stats, noise.profiles)
+  ));
+
+  const terminators = sourceAndCatalogueProfiles("Terminators du Chaos", "Chaos Terminators");
+  assert.ok(terminators.sourceUnit.modelBreakdown.every(model => model.stats.T === "5"));
+  assert.ok(terminators.profiles.every(profile => profile.characteristics.T === "6"));
+  assert.ok(terminators.sourceUnit.modelBreakdown.every(model =>
+    !unitProfileMatches(model.stats, terminators.profiles)
+  ));
+
+  const kakophonist = sourceAndCatalogueProfiles("Seigneur Kakophoniste", "Lord Kakophonist");
+  assert.equal(kakophonist.sourceUnit.modelBreakdown[0].stats.T, "5");
+  assert.ok(kakophonist.profiles.every(profile => profile.characteristics.T === "6"));
+  assert.ok(kakophonist.sourceUnit.modelBreakdown.every(model =>
+    !unitProfileMatches(model.stats, kakophonist.profiles)
+  ));
+
+  for (const [unitName, expectedCatalogueName] of [
+    ["Seigneur Exultant", "Lord Exultant"],
+    ["Marines du Vacarme", "Noise Marines"],
+    ["Terminators du Chaos", "Chaos Terminators"],
+    ["Seigneur Kakophoniste", "Lord Kakophonist"]
+  ]) {
+    const report = resolution.reports.find(item => item.unit === unitName);
+    assert.equal(report.catalogueUnitName, expectedCatalogueName);
+    assert.equal(report.ready, false);
+    assert.ok(report.issues.some(issue => issue.code === "unresolved_models"));
+  }
+
 });
