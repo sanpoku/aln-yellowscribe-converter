@@ -189,6 +189,8 @@ const DEFAULT_FACTION_ALIASES = {
     modelAliases: {
       "Dame Malys": "Lady Malys",
       "Archonte": "Archon",
+      "Succube": "Succubus",
+      "Hémoncule": "Haemonculus",
       "Saccageur": "Raider",
       "Ravageur": "Ravager"
     },
