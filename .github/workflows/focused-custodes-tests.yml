@@ -1,0 +1,56 @@
+name: Focused Adeptus Custodes integration tests
+
+on:
+  push:
+    branches:
+      - feat/all-factions-resolution-v2
+    paths:
+      - "catalogue-source.js"
+      - "catalogue-multi-faction.js"
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "aln-html-safety.js"
+      - "tests/aln-custodes-fixture.test.js"
+      - "tests/custodes-*.integration.test.js"
+      - "tests/custodes-legacy-layout.test.js"
+      - "tests/fixtures/aln-custodes*.html"
+      - "tests/fixtures/adeptus-custodes-11e/**"
+      - ".github/workflows/focused-custodes-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "catalogue-source.js"
+      - "catalogue-multi-faction.js"
+      - "catalogue-pipeline.js"
+      - "catalogue-resolver.js"
+      - "aln-html-safety.js"
+      - "tests/aln-custodes-fixture.test.js"
+      - "tests/custodes-*.integration.test.js"
+      - "tests/custodes-legacy-layout.test.js"
+      - "tests/fixtures/aln-custodes*.html"
+      - "tests/fixtures/adeptus-custodes-11e/**"
+      - ".github/workflows/focused-custodes-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  custodes-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run source-backed Custodes parser and integration tests
+        run: >-
+          node --test
+          tests/aln-custodes-fixture.test.js
+          tests/custodes-2000pt-variants.integration.test.js
+          tests/custodes-3000pt.integration.test.js
+          tests/custodes-catalogue.integration.test.js
+          tests/custodes-knight-centura.integration.test.js
+          tests/custodes-legacy-layout.test.js
