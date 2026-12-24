@@ -1,4 +1,5 @@
 const JSZip = require("jszip");
+const { StringDecoder } = require("node:string_decoder");
 const {
   parseCatalogueXml,
   parseGameSystemXml,
@@ -64,16 +65,31 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     if (Number.isFinite(declaredSize) && declaredSize > limits.maxXmlFileBytes) {
       throw new Error("Catalogue XML file is too large: " + file.name);
     }
-    const xml = await file.async("string");
-    const size = Buffer.byteLength(xml, "utf8");
-    if (size > limits.maxXmlFileBytes) {
-      throw new Error("Catalogue XML file is too large: " + file.name);
+
+    // Central-directory sizes are untrusted metadata. Read the actual
+    // decompressed bytes through a bounded stream and stop immediately when
+    // either the per-file or aggregate XML budget would be exceeded.
+    const stream = file.nodeStream("nodebuffer");
+    const decoder = new StringDecoder("utf8");
+    const xmlParts = [];
+    let fileBytes = 0;
+    for await (const chunk of stream) {
+      const nextFileBytes = fileBytes + chunk.length;
+      if (nextFileBytes > limits.maxXmlFileBytes) {
+        throw new Error("Catalogue XML file is too large: " + file.name);
+      }
+      if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
+        throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
+      }
+      fileBytes = nextFileBytes;
+      const decoded = decoder.write(chunk);
+      if (decoded) xmlParts.push(decoded);
     }
-    totalXmlBytes += size;
-    if (totalXmlBytes > limits.maxTotalXmlBytes) {
-      throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
-    }
-    return xml;
+
+    const remaining = decoder.end();
+    if (remaining) xmlParts.push(remaining);
+    totalXmlBytes += fileBytes;
+    return xmlParts.join("");
   }
 
   // Read entries sequentially so a ZIP containing many large XML files cannot
