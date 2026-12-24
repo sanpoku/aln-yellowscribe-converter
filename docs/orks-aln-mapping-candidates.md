@@ -63,7 +63,7 @@ These aliases are limited to the Orks catalogue scope and do not weaken catalogu
 
 ## Verification and status
 
-The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51615496407](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51615496407) passed **232/232 tests across 22 test files**, on code/test commit `0a89c021c0f63d16f337a46add8adf10b98535f6`.
+The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51663424667](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51663424667) passed **244/244 tests across 27 test files**, on code/test commit `92d39915e27c84ac6137c9952841e9377b58b9b7`.
 
 Orks remains **In progress**. This evidence covers one 1,980-point roster and its tested unit/equipment combinations, not every Orks unit, enhancement, option or list shape. Further public lists should exercise additional unit families and validate the unresolved Mek equipment mapping before broader support is claimed. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` was part of this verification.
 
@@ -112,6 +112,6 @@ Across the two public lists, the fixture-specific outcomes are:
 
 The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
-The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51624548337](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51624548337), on code/test commit `270aa6669c3514842bd0dbeac64e153c40ae2f70`, completed successfully with **236 tests passed, 0 failed** across 24 test files. The documentation commits that follow do not change the tested source or tests.
+The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51663424667](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51663424667), on code/test commit `92d39915e27c84ac6137c9952841e9377b58b9b7`, completed successfully with **244 tests passed, 0 failed** across 27 test files. The documentation commits that follow do not change the tested source or tests.
 
 Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
