@@ -1,0 +1,89 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const TAU = path.join(FIXTURES, "tau-11e");
+
+function loadList() {
+  return extractAlnListJson(
+    fs.readFileSync(path.join(FIXTURES, "aln-tau-cadre-v11.html"), "utf8")
+  );
+}
+
+function loadPack() {
+  return parseCataloguePack({
+    rootXml: fs.readFileSync(path.join(TAU, "T'au Empire.cat"), "utf8"),
+    gameSystemXml: fs.readFileSync(path.join(TAU, "Warhammer 40,000.gst"), "utf8")
+  });
+}
+
+test("public T'au V11 ALN roster preserves the expanded list structure and model-level records", () => {
+  const parsed = loadList();
+
+  assert.match(parsed.title, /T'au Empire\s*:\s*Cadre v11/i);
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.length, 18);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 81);
+  assert.ok(parsed.units.every(unit => unit.factionKeywords.includes("T'au Empire")));
+
+  const breachers = parsed.units.filter(unit => unit.name === "Équipe de Brècheurs");
+  assert.equal(breachers.length, 2, "The [2X] marker must expand into two separate units.");
+  const pathfinders = parsed.units.find(unit => unit.name === "Équipe de Cibleurs");
+  assert.ok(pathfinders);
+  assert.ok(pathfinders.modelBreakdown.some(model => model.name === "Shas'ui Cibleur" && model.count === 1));
+  assert.ok(pathfinders.modelEquipment.some(item => item.modelName === "Shas'ui Cibleur"));
+
+  const broadsides = parsed.units.find(unit => unit.name === "Exo-armures Broadside");
+  assert.ok(broadsides);
+  assert.equal(broadsides.models, 3);
+  assert.equal(broadsides.modelBreakdown.length, 3);
+  assert.ok(broadsides.modelEquipment.some(item => /Shas'ui Broadside/.test(item.modelName)));
+  assert.ok(broadsides.modelEquipment.some(item => /Shas'vre Broadside/.test(item.modelName)));
+
+  const sunforge = parsed.units.find(unit => unit.name === "Exo-armures Crisis Sunforge");
+  assert.ok(sunforge);
+  assert.equal(sunforge.models, 3);
+  assert.ok(sunforge.modelEquipment.some(item => item.modelName === "Crisis Shas'vre"));
+
+  assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "tau-empire");
+});
+
+test("source-backed T'au V11 roster resolves against the pinned 11th-edition catalogue", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  assert.equal(pack.rootCatalogue.name, "Xenos - T'au Empire");
+  assert.equal(pack.rootCatalogue.id, "d81a-61dd-6d27-a3ce");
+  assert.equal(pack.rootCatalogue.revision, "10602");
+
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  assert.equal(resolution.reports.length, 18);
+  assert.equal(
+    resolution.reports.reduce((sum, report) => sum + report.models.reduce((count, model) => count + model.count, 0), 0),
+    81
+  );
+
+  console.log("TAU_ROSTER_RESOLUTION", JSON.stringify({
+    ready: resolution.reports.filter(report => report.ready).length,
+    total: resolution.reports.length,
+    reports: resolution.reports.map(report => ({
+      unit: report.unit,
+      catalogueUnitName: report.catalogueUnitName,
+      ready: report.ready,
+      models: report.models.map(model => ({
+        name: model.name,
+        count: model.count,
+        equipment: model.equipment.map(item => ({ name: item.name, count: item.count }))
+      })),
+      issues: report.issues.map(issue => ({
+        code: issue.code,
+        details: issue.details
+      }))
+    }))
+  }));
+});
