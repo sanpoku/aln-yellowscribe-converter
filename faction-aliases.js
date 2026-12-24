@@ -599,13 +599,41 @@ const DEFAULT_FACTION_ALIASES = {
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
     }
   },
-  "chaos chaos knights": {
+    "chaos chaos space marines": {
+    unitAliases: {
+      "Abaddon le Fléau": "Abaddon the Despoiler",
+      "Haarken Worldclaimer": "Haarken Worldclaimer",
+      "Huron Blackheart": "Huron Blackheart",
+      "Maître de la Possession": "Master of Possession",
+      "Seigneur de la Discorde sur Métarôdeur": "Lord Discordant on Helstalker",
+      "Techmancien": "Warpsmith",
+      "Bande de Cultistes": "Cultist Mob",
+      "Légionnaires": "Legionaries",
+      "Escouade Terminator du Chaos": "Chaos Terminator Squad",
+      "Possédés": "Possessed",
+      "Rapaces": "Raptors",
+      "Predator Annihilator du Chaos": "Chaos Predator Annihilator",
+      "Profanateur": "Defiler"
+    },
+    modelAliases: {
+      "Bande de Cultistes": "Chaos Cultist",
+      "Champion Cultiste": "Cultist Champion",
+      "Légionnaires": "Legionary",
+      "Aspirant Champion": "Aspiring Champion",
+      "Rapaces": "Raptor",
+      "Champion Rapace": "Raptor Champion",
+      "Escouade Terminator du Chaos": "Chaos Terminator",
+      "Possédés": "Possessed"
+    }
+  },
+"chaos chaos knights": {
     unitAliases: {
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
       "Dogue Karnivore": "War Dog Karnivore",
-      "Dogue Rabatteur": "War Dog Stalker"
+      "Dogue Rabatteur": "War Dog Stalker",
+      "Dogue Brigand": "War Dog Brigand"
     },
     modelAliases: {
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
