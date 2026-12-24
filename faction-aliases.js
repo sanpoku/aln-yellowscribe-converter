@@ -286,7 +286,9 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Fusil éclateur": "Splinter rifle",
           "Pistolet éclateur": "Splinter pistol",
-          "Ailerons acérés": "Bladevanes"
+          "Lance de feu": "Heat lance",
+          "Ailerons acérés": "Bladevanes",
+          "Chapelets de caltrops": "Cluster caltrops"
         }
       },
       "Gorgones": {
