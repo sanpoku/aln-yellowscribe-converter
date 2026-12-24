@@ -337,3 +337,44 @@ test("duplicate structural ALN cards are not enriched from one ambiguous legacy 
   assert.deepEqual(merged.units.map(unit => unit.equipmentItems), [[], []]);
   assert.equal(merged.faction, "Non spécifiée");
 });
+test("parser metadata joins by canonical unit name when heading annotations differ", () => {
+  const structural = {
+    faction:"Non spécifiée",
+    points:120,
+    units:[{
+      name:"Tétrarque avec linceul de translocalisation",
+      sourceName:"Tétrarque avec linceul de translocalisation",
+      models:1,
+      points:120,
+      isWarlord:false,
+      warlordLabel:"",
+      enhancements:[],
+      weapons:[],
+      modelBreakdown:[{
+        name:"Tétrarque avec linceul de translocalisation",
+        count:1,
+        stats:{M:"8",T:"5",SV:"3+",W:"6",LD:"6+",OC:"1"}
+      }]
+    }],
+    warnings:[]
+  };
+  const legacy = normalizeLegacyAlnList({
+    faction:"Necrons",
+    points:120,
+    units:[{
+      name:"[Seigneur de Guerre] Tétrarque avec linceul de translocalisation",
+      models:1,
+      points:120,
+      enhancements:["[Phalange d'obéissance] Conquérant éternel"],
+      equipment:["Lame de Tétrarque"]
+    }],
+    warnings:[]
+  });
+
+  const merged = mergeAlnParserResults(structural,legacy);
+  assert.equal(merged.units[0].isWarlord,true);
+  assert.equal(merged.units[0].warlordLabel,"Seigneur de Guerre");
+  assert.deepEqual(merged.units[0].enhancements,[
+    "[Phalange d'obéissance] Conquérant éternel"
+  ]);
+});
