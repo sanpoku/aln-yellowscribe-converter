@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { extractAlnListJson } = require("../converter");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -51,7 +52,67 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
       issue.code === "unmatched_equipment" &&
       issue.details.some(detail => detail.modelName === "Spiritseer" && detail.name === "Pistolet shuriken")
     )
-  ), "Spiritseer options absent from the pinned catalogue must remain blocked.");
+  ), "The Spiritseer shuriken pistol profile conflict and unmatched enhancement must remain blocked.");
+
+  const spiritseerSource = parsed.units.find(unit => unit.name === "Spirite");
+  const sourceShurikenPistol = spiritseerSource.weapons.find(weapon =>
+    weapon.name === "Pistolet shuriken"
+  );
+  assert.ok(sourceShurikenPistol);
+  assert.deepEqual(
+    {
+      A: sourceShurikenPistol.A,
+      BSWS: sourceShurikenPistol.BSWS,
+      S: sourceShurikenPistol.S,
+      AP: sourceShurikenPistol.AP,
+      D: sourceShurikenPistol.D
+    },
+    { A:"1", BSWS:"3+", S:"4", AP:"-1", D:"1" }
+  );
+
+  const catalogueIndex = buildCatalogueEntryIndex([
+    pack.rootCatalogue,
+    ...(pack.catalogues || [])
+  ]);
+  const spiritseerModel = catalogueIndex.get("e53b-7d09-eb7c-c6c7");
+  assert.equal(spiritseerModel?.name,"Spiritseer");
+  const spiritseerWargear = spiritseerModel.selectionEntryGroups.find(group =>
+    group.name === "Wargear 1"
+  );
+  assert.ok(spiritseerWargear);
+  assert.equal(spiritseerWargear.selectionEntries.length,1);
+  const pairedWargearOption = spiritseerWargear.selectionEntries.find(entry =>
+    entry.name === "Shuriken pistol, Witch staff"
+  );
+  assert.ok(pairedWargearOption);
+  assert.deepEqual(
+    pairedWargearOption.entryLinks.map(link => link.name).sort(),
+    ["Shuriken pistol","Witch staff"]
+  );
+  const pistolLink = pairedWargearOption.entryLinks.find(link =>
+    link.name === "Shuriken pistol"
+  );
+  assert.ok(pistolLink);
+  const cataloguePistol = catalogueIndex.get(pistolLink.targetId);
+  const cataloguePistolProfile = cataloguePistol.profiles.find(profile =>
+    profile.name === "Shuriken pistol" && profile.typeName === "Ranged Weapons"
+  );
+  assert.ok(cataloguePistolProfile);
+  assert.deepEqual(
+    {
+      A: cataloguePistolProfile.characteristics.A,
+      BS: cataloguePistolProfile.characteristics.BS,
+      S: cataloguePistolProfile.characteristics.S,
+      AP: cataloguePistolProfile.characteristics.AP,
+      D: cataloguePistolProfile.characteristics.D
+    },
+    { A:"1", BS:"2+", S:"4", AP:"-1", D:"1" }
+  );
+  assert.equal(sourceShurikenPistol.A,cataloguePistolProfile.characteristics.A);
+  assert.notEqual(sourceShurikenPistol.BSWS,cataloguePistolProfile.characteristics.BS);
+  assert.equal(sourceShurikenPistol.S,cataloguePistolProfile.characteristics.S);
+  assert.equal(sourceShurikenPistol.AP,cataloguePistolProfile.characteristics.AP);
+  assert.equal(sourceShurikenPistol.D,cataloguePistolProfile.characteristics.D);
 
   const guardians = result.reports.find(report => report.unit === "Gardiens Défenseurs");
   assert.ok(guardians && guardians.ready);
