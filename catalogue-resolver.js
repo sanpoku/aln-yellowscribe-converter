@@ -1811,7 +1811,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       continue;
     }
     const items = Array.isArray(line.items) ? line.items : [];
-    const matched = matchOptions(model,items);
+    const composite = matchCountedCompositeModelGroup(
+      model,
+      items,
+      1,
+      equipmentAliases
+    );
+    if (composite) addMatches(perModel.get(model.entryId),composite);
+    const remainingItems = composite
+      ? items.filter(item => {
+          const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+          return !composite.handledTargets.has(normalizeCatalogueName(aliasName));
+        })
+      : items;
+    const matched = matchOptions(model,remainingItems);
     // Each named model-equipment block describes one physical model
     // instance. Preserve total copies for export, but do not sum the same
     // per-model constraint quantity across repeated instances.
