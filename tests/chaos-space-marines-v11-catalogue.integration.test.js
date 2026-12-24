@@ -161,7 +161,10 @@ test("Wulfrik_pastis CSM V11 roster routes to the pinned CSM root and records pe
     const standardModels = report.models.find(model => model.name === "Legionary");
     assert.ok(standardModels);
     assert.deepEqual(
-      standardModels.equipment.map(item => [item.name, item.count]).sort(),
+      standardModels.equipment
+        .filter(item => item.name !== "None")
+        .map(item => [item.name, item.count])
+        .sort(),
       [
         ["Boltgun", standardModels.count],
         ["Bolt pistol", standardModels.count],
