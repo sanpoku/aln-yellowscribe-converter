@@ -88,8 +88,8 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 | Gretchins avec Fouettard | 2 | The ALN Gretchin profile is SV 7+ / OC 2, versus the catalogue Gretchin model at SV 6+ / OC 1. The ALN Fouettard profile matches the Gretchin unit's separate Runtherd Unit profile (including W2), but the selectable Models group contains only Gretchin. The catalogue's standalone Runtherd model is a separate W3 / 32mm entry and is not linked into this unit's composition. |
 | Boyz sur Squigliers | 3 | All ALN model rows use T7, while the pinned Squighog Boy and Nob on Smasha Squig profiles use T6. Several weapon labels and the Squig-bomb allocation also remain unresolved. |
 | Boit'kitu | 1 | The ALN profile uses T6, while the pinned Killa Kan profile uses T7. Even the profile-verified `Pince de Boit'` → `Kan klaw` alias cannot make the unit ready while this statline conflict remains. |
-| Dred eud' la Mort | 1 | The Deff Dread unit/model route is recognized, but the older Rokkit Launcha, Mega-klateur, dread-claw and feet profiles do not map one-to-one to current options; Gros fling' also has more than one candidate parent. |
-| Kopters d'la Mort | 2 | Kalibr' remains ambiguous between parent bundles, while the rokkit, mega-klateur and spinning-blade profiles differ from the pinned options. |
+| Dred eud' la Mort | 1 | The unit profile matches Deff Dread (T9 / W8), and `Gros fling'` matches the numeric `Big shoota` profile. The remaining profiles do not map one-to-one: `Lance-rokettes` is D3 / S9 versus catalogue Rokkit Busta A2 / S10; `Méga-klateur kustom` is D6 versus catalogue D3; `Pince de dread` is A4 versus Dread Klaws A5 or Extra Klaw A1. `Pieds kikraz’` also has no direct match in the inspected options, while the repeated Big shoota parent choices still need safe slot allocation. |
+| Kopters d'la Mort | 2 | The unit's T6 / W4 profile matches Deffkopta, and `Kalibr'` matches the numeric Slugga profile, but both composite catalogue bundles contain Slugga. The other weapons differ: `Rokettes de kopter` is D3 / S9 versus Rokkit Busta A2 / S10; `Méga-klateur kustom` is D6 versus catalogue D3; `Lames kitourn’` is A6 / AP0 versus Spinnin’ Blades A4 / AP-1. |
 
 ### Kamion: exact weapon-profile blockers
 
@@ -104,6 +104,14 @@ The 11-model ALN card explicitly separates ten Gretchins from one Fouettard. Its
 The Fouettard profile itself matches the `Runtherd` Unit profile stored on the catalogue Gretchin unit (M6 / T5 / Sv5+ / W2 / LD7+ / OC1). However, the unit's selectable Models group contains only Gretchin. The separate root `Runtherd` model entry has W3 and a 32mm base, and is not a selectable child of this Gretchin unit. The resolver must therefore keep the mixed composition blocked rather than silently substitute a separate model entry or treat a unit-level profile as a selected model.
 
 The regressions compare the ALN Gretchin statline with the selectable catalogue Gretchin model, verify that the unit's Models group contains no separate Runtherd selection, and compare the ALN Fouettard W2 profile with the standalone catalogue Runtherd model's W3 profile. Both roster records stay blocked until the source/catalogue composition can be represented without inventing a model selection.
+
+### Deffkopta and Deff Dread: exact profile evidence
+
+The Cocotier62 roster includes two three-model Deffkopta units. Their T6 / W4 statline agrees with the catalogue Deffkopta profile. `Kalibr’` agrees numerically with the Slugga profile (A1 / BS5+ / S4 / AP0 / D1), but both composite Deffkopta bundles include the same Slugga link, so that one profile match does not establish a unique parent-bundle route. The remaining lines contradict the pinned catalogue: `Rokettes de kopter` is A D3 / BS5+ / S9 / AP-2 / D3, whereas Rokkit Busta is A2 / BS5+ / S10 / AP-2 / D3; `Méga-klateur kustom` has D6 while the catalogue Kustom Mega-blasta has D3; and `Lames kitourn’` is A6 / WS3+ / S5 / AP0 / D1 while Spinnin’ Blades is A4 / WS3+ / S5 / AP-1 / D1.
+
+The Deff Dread itself agrees with the source unit profile (T9 / W8). Its `Gros fling’` line also matches the catalogue Big shoota numerically (A3 / BS5+ / S5 / AP0 / D1). However, the source `Lance-rokettes` line is D3 / S9, while the catalogue Rokkit Busta option is A2 / S10; the source `Méga-klateur kustom` is D6 while the catalogue Mega-blasta is D3; and the `Pince de dread` A4 line does not equal either the Dread Klaws A5 profile or the Extra Klaw A1 profile. `Pieds kikraz’` has no direct equivalent among the inspected model options. These comparisons explain why a matching unit profile and one matching ranged weapon are insufficient to mark the Deff Dread ready.
+
+The regression test verifies these source/catalogue weapon values and confirms that both Deffkopta selections and the Deff Dread remain blocked rather than receiving guessed aliases.
 
 ### Profile-verified equipment aliases
 
@@ -126,6 +134,6 @@ Across the two public lists, the fixture-specific outcomes are:
 
 The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
-The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51687806798](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51687806798), on code/test commit `7b43dc5530ea1829d8289c490348043eac569a3a`, completed successfully with **263 tests passed, 0 failed** across 32 test files. The documentation commit that follows does not change the tested source or tests.
+The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51688096015](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51688096015), on code/test commit `5677c540e5f02021fa96bd7ade21da97a76addad`, completed successfully with **263 tests passed, 0 failed** across 32 test files. The documentation commit that follows does not change the tested source or tests.
 
 Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
