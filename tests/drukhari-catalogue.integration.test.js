@@ -160,8 +160,8 @@ test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and He
       unit: report.unit,
       ready: report.ready,
       models: (report.models || []).map(model => [model.name, model.count]),
-      issueCodes: (report.issues || []).map(issue => issue.code)
-    }))
+      issues: report.issues || []
+    })).filter(report => !report.ready)
   }));
 });
 
