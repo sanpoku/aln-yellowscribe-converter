@@ -609,6 +609,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Essaimeur Répugnant": "Malignant Plaguecaster",
       "Rhino du Chaos": "Chaos Rhino",
       "Terminators du Linceul": "Deathshroud Terminators",
+      "Terminators Rouillarques": "Blightlord Terminators",
       "Seigneur de la Contagion": "Lord of Contagion",
       "Véroleux": "Poxwalkers",
       "Rejeton du Chaos": "Chaos Spawn",
@@ -630,6 +631,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Essaimeur Répugnant": "Malignant Plaguecaster",
       "Terminators du Linceul": "Deathshroud Terminator",
       "Champion du Linceul": "Deathshroud Champion",
+      "Champion Rouillarque": "Blightlord Champion",
+      "Terminators Rouillarques": "Blightlord Terminator",
       "Seigneur de la Contagion": "Lord of Contagion",
       "Véroleux": "Poxwalker",
       "Rejeton du Chaos": "Chaos Spawn",
@@ -653,6 +656,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Faucheuse d'Hommes": "Manreaper",
       "Gantelet Gicle-peste": "Plaguespurt gauntlet",
       "Lame de la Peste": "Manreaper",
+      "Lame bubonique": "Bubotic blade",
+      "Armes infernales": "Hellforged weapons",
       "Couteaux de la Peste": "Plague knives",
       "Couteau de la Peste": "Plague knives",
       "Fusil à plasma": "Plasma gun",
@@ -689,7 +694,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Electrofléau": "Electroscourge"
     },
     equipmentProfileAliases: {
-      "Lance-missiles": ["Lance-missiles - Frag", "Lance-missiles - Krak"]
+      "Lance-missiles": ["Lance-missiles - Frag", "Lance-missiles - Krak"],
+      "Armes infernales": ["Armes infernales - Frappe", "Armes infernales - Balayage"]
+    },
+    enhancementAliases: {
+      "[Vectorium Virulent] Régénération révulsante": "Revolting Regeneration"
     },
     units: {
       "Marines de la Peste": {
