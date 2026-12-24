@@ -5,6 +5,7 @@ const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildResolvedRosterXml } = require("../catalogue-roster-xml");
+const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const DRUKHARI = path.join(FIXTURES, "drukhari-11e");
@@ -840,6 +841,47 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
     "Arme énergétique",
     "Lance-grenades phantasme"
   ]);
+
+  const sourceSybaritePowerWeapon = unit.weapons.find(weapon => weapon.name === "Arme énergétique");
+  assert.ok(sourceSybaritePowerWeapon);
+  assert.deepEqual(
+    {
+      A: sourceSybaritePowerWeapon.A,
+      WS: sourceSybaritePowerWeapon.BSWS,
+      S: sourceSybaritePowerWeapon.S,
+      AP: sourceSybaritePowerWeapon.AP,
+      D: sourceSybaritePowerWeapon.D
+    },
+    { A: "3", WS: "2+", S: "3", AP: "-2", D: "1" }
+  );
+
+  const cataloguePack = makeDrukhariPack();
+  const catalogueIndex = buildCatalogueEntryIndex([
+    cataloguePack.rootCatalogue,
+    ...(cataloguePack.catalogues || [])
+  ]);
+  const sybariteModel = catalogueIndex.get("e0c8-7993-c663-5c43");
+  const sybaritePowerWeaponLink = sybariteModel?.entryLinks.find(link =>
+    link.targetId === "5c0d-6701-70bb-3a38"
+  );
+  assert.ok(sybaritePowerWeaponLink, "Power weapon must be an actual Sybarite option.");
+  const catalogueSybaritePowerWeapon = catalogueIndex.get(sybaritePowerWeaponLink.targetId);
+  assert.ok(catalogueSybaritePowerWeapon);
+  const cataloguePowerWeaponProfile = catalogueSybaritePowerWeapon.profiles.find(profile =>
+    profile.name === "Power weapon" && profile.typeName === "Melee Weapons"
+  );
+  assert.ok(cataloguePowerWeaponProfile);
+  assert.deepEqual(
+    {
+      A: cataloguePowerWeaponProfile.characteristics.A,
+      WS: cataloguePowerWeaponProfile.characteristics.WS,
+      S: cataloguePowerWeaponProfile.characteristics.S,
+      AP: cataloguePowerWeaponProfile.characteristics.AP,
+      D: cataloguePowerWeaponProfile.characteristics.D
+    },
+    { A: "3", WS: "3+", S: "3", AP: "-2", D: "1" }
+  );
+  assert.notEqual(sourceSybaritePowerWeapon.BSWS, cataloguePowerWeaponProfile.characteristics.WS);
 
   const result = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
   assert.equal(result.ready, false, JSON.stringify(result.reports, null, 2));
