@@ -579,3 +579,12 @@ The new Hellions regression exposed an ordering trap in the composition resolver
 The composition inference gate now distinguishes exact model-name evidence from a plural-to-singular fallback. An exact ALN model label remains authoritative, but an aggregate row without an exact model label is checked against the unique catalogue group composition before any weak singular fallback can flatten the group. The existing Hellions regression asserts one Helliarch plus four Hellions from the five-model aggregate row. If constraints permit several splits, the resolver still refuses to infer one.
 
 This is a source-level safeguard and an authored assertion; no automated test has been executed.
+
+## Required empty unit-level selection groups are no longer discarded
+
+A static review of `resolveUnitSelectionOptions` found that `resolveUnitGroups` discarded every group that had no currently resolvable options and no child groups. This was safe for an empty optional container, but unsafe when the group still declared a positive minimum selection count or a default selection ID: the group disappeared before default insertion and constraint validation, allowing a unit to look ready despite an impossible or broken catalogue requirement.
+
+The unit-group resolver now retains empty groups that declare a required selection or a default. The existing unit-level upgrade integration test now also covers a unit with an empty `selectionEntryGroups` group requiring one selection; resolution must remain blocked and identify the required group in its unit-level constraint issue. Truly empty optional groups continue to be omitted.
+
+This is a source-level safeguard and an additional assertion inside an existing test declaration. Automated tests remain deferred.
+
