@@ -18,6 +18,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-vulkan48-v11.html` | https://40k.armylistnetwork.com/liste-2121227-liste_2000_point.html | Vulkan48 |
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
+| `aln-sororitas-avoir-v11.html` | https://40k.armylistnetwork.com/liste-2019903-2000_v11_soeur.html | AVOIR |
 | `aln-admech-ebarse-v11.html` | https://40k.armylistnetwork.com/liste-2067370-admech_2000_thulia_v11.html | Ebarse |
 | `aln-tyranids-areath-v11.html` | https://40k.armylistnetwork.com/liste-2067572-tyranides_v11_2000pts.html | Areath |
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
