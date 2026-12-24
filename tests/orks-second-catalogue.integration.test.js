@@ -226,3 +226,134 @@ test("second public Orks V11 roster is inspected against the pinned catalogue wi
 
 
 });
+
+test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflicts", () => {
+  const parsed = loadList();
+  const catalogueXml = fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8");
+
+  function selectionEntryById(id) {
+    const index = catalogueXml.indexOf(\`id="\${id}"\`);
+    assert.notEqual(index, -1, \`Missing pinned catalogue entry \${id}\`);
+    const start = catalogueXml.lastIndexOf("<selectionEntry ", index);
+    assert.ok(start >= 0);
+    const token = /<\\/?selectionEntry\\b[^>]*>/g;
+    token.lastIndex = start;
+    let depth = 0;
+    let match;
+    let end = -1;
+    while ((match = token.exec(catalogueXml))) {
+      if (match[0].startsWith("</")) depth--;
+      else if (!match[0].endsWith("/>")) depth++;
+      if (depth === 0) {
+        end = token.lastIndex;
+        break;
+      }
+    }
+    assert.ok(end > start);
+    return catalogueXml.slice(start, end);
+  }
+
+  function profileByName(entry, name, typeName = "Unit") {
+    const profiles = [...entry.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)];
+    const profile = profiles.find(match => {
+      const actualName = match[1].match(/\\bname="([^"]+)"/)?.[1];
+      const actualType = match[1].match(/\\btypeName="([^"]+)"/)?.[1];
+      return actualName === name && actualType === typeName;
+    });
+    assert.ok(profile, \`Missing \${typeName} profile \${name}\`);
+    return Object.fromEntries([
+      ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+    ].map(match => [match[1], match[2].replace(/<[^>]*>/g, "").trim()]));
+  }
+
+  const mozrog = parsed.units.find(unit => unit.name === "Mozrog Skragbad");
+  assert.ok(mozrog);
+  const mozrogSource = mozrog.modelBreakdown[0].stats;
+  const mozrogCatalogue = profileByName(
+    selectionEntryById("b42b-ea0-38f1-6300"),
+    "Mozrog Skragbad"
+  );
+  assert.equal(mozrogSource.T, "8");
+  assert.equal(mozrogSource.W, "8");
+  assert.equal(mozrogCatalogue.T, "9");
+  assert.equal(mozrogCatalogue.W, "10");
+
+  const warbosses = parsed.units.filter(unit => unit.name === "Boss de Guerre");
+  assert.equal(warbosses.length, 3);
+  assert.ok(warbosses.every(unit => unit.modelBreakdown[0].stats.T === "5"));
+  const warbossCatalogue = profileByName(
+    selectionEntryById("2efc-c4b3-2ecc-5a37"),
+    "Warboss"
+  );
+  assert.equal(warbossCatalogue.T, "6");
+
+  const boyz = parsed.units.find(unit => unit.name === "Boyz");
+  assert.ok(boyz);
+  const sourceBossNob = boyz.modelBreakdown.find(model => model.name === "Boss Nob");
+  assert.ok(sourceBossNob);
+  assert.equal(sourceBossNob.stats.W, "2");
+  const catalogueBoyz = selectionEntryById("e3b1-1240-2476-cd86");
+  assert.equal(profileByName(catalogueBoyz, "Nob").W, "3");
+  assert.equal(profileByName(catalogueBoyz, "Boy").W, "1");
+
+  const gretchinUnit = parsed.units.find(unit =>
+    unit.name === "Gretchins avec Fouettard" && unit.models === 11
+  );
+  assert.ok(gretchinUnit);
+  const sourceGretchin = gretchinUnit.modelBreakdown.find(model => model.name === "Gretchins");
+  assert.ok(sourceGretchin);
+  assert.equal(sourceGretchin.stats.SV, "7+");
+  assert.equal(sourceGretchin.stats.OC, "2");
+  const catalogueGretchin = selectionEntryById("de8f-24f9-c543-92b7");
+  assert.equal(profileByName(catalogueGretchin, "Gretchin").Sv, "6+");
+  assert.equal(profileByName(catalogueGretchin, "Gretchin").OC, "1");
+
+  const squighog = parsed.units.find(unit => unit.name === "Boyz sur Squigliers");
+  assert.ok(squighog);
+  assert.ok(squighog.modelBreakdown.every(model => model.stats.T === "7"));
+  const catalogueSquighog = selectionEntryById("6a83-8e1f-63ef-50c3");
+  assert.equal(profileByName(catalogueSquighog, "Squighog Boy").T, "6");
+  assert.equal(profileByName(catalogueSquighog, "Nob on Smasha Squig").T, "6");
+
+  const kanz = parsed.units.find(unit => unit.name === "Boit'kitu");
+  assert.ok(kanz);
+  assert.equal(kanz.modelBreakdown[0].stats.T, "6");
+  assert.equal(
+    profileByName(selectionEntryById("8c36-c946-2e0f-f648"), "Killa Kan").T,
+    "7"
+  );
+
+  const bigMek = parsed.units.find(unit => unit.name === "Gros Mek avec Kanon Shokk");
+  assert.ok(bigMek);
+  const sourceShokkGun = bigMek.weapons.find(weapon => weapon.name === "Kanon Shokk");
+  assert.ok(sourceShokkGun);
+  assert.deepEqual(
+    { A: sourceShokkGun.A, S: sourceShokkGun.S, AP: sourceShokkGun.AP, D: sourceShokkGun.D },
+    { A: "D6+1", S: "9", AP: "-4", D: "D6" }
+  );
+  const catalogueShokkGun = profileByName(
+    selectionEntryById("5a62-fc16-4f10-8f80"),
+    "Shokk Attack Gun",
+    "Ranged Weapons"
+  );
+  assert.deepEqual(
+    { A: catalogueShokkGun.A, S: catalogueShokkGun.S, AP: catalogueShokkGun.AP, D: catalogueShokkGun.D },
+    { A: "D3+3", S: "12", AP: "-4", D: "D6+1" }
+  );
+
+  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  for (const name of [
+    "Mozrog Skragbad",
+    "Boss de Guerre",
+    "Gros Mek avec Kanon Shokk",
+    "Boyz",
+    "Gretchins avec Fouettard",
+    "Boyz sur Squigliers",
+    "Boit'kitu"
+  ]) {
+    const report = resolution.reports.find(item => item.unit === name);
+    assert.ok(report, \`Missing resolver report for \${name}\`);
+    assert.equal(report.ready, false);
+  }
+});
+
