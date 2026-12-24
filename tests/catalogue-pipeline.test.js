@@ -150,10 +150,9 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
     defaultSelectionEntryId:"none-choice",
     constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
     selectionEntries:[{
-      id:"none-option",
+      id:"none-choice",
       name:"None",
       type:"upgrade",
-      parentOptionId:"none-choice",
       profiles:[],
       selectionEntries:[],
       selectionEntryGroups:[],
