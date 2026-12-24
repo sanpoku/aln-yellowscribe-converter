@@ -73,21 +73,50 @@ async function loadCataloguePackArchive(buffer, options = {}) {
     const decoder = new StringDecoder("utf8");
     const xmlParts = [];
     let fileBytes = 0;
-    for await (const chunk of stream) {
-      const nextFileBytes = fileBytes + chunk.length;
-      if (nextFileBytes > limits.maxXmlFileBytes) {
-        throw new Error("Catalogue XML file is too large: " + file.name);
-      }
-      if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
-        throw new Error("The uncompressed catalogue XML exceeds the 50 MB limit.");
-      }
-      fileBytes = nextFileBytes;
-      const decoded = decoder.write(chunk);
-      if (decoded) xmlParts.push(decoded);
-    }
 
-    const remaining = decoder.end();
-    if (remaining) xmlParts.push(remaining);
+    // JSZip's nodeStream adapter is a Streams3 Readable, but older JSZip
+    // releases do not expose Symbol.asyncIterator on that adapter. Consume
+    // its data events with pause/resume so each chunk is checked before the
+    // next one is requested from the decompressor.
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        stream.pause();
+        stream.destroy();
+        reject(error);
+      };
+
+      stream.on("data", chunk => {
+        stream.pause();
+        const nextFileBytes = fileBytes + chunk.length;
+        if (nextFileBytes > limits.maxXmlFileBytes) {
+          fail(new Error("Catalogue XML file is too large: " + file.name));
+          return;
+        }
+        if (totalXmlBytes + nextFileBytes > limits.maxTotalXmlBytes) {
+          fail(new Error("The uncompressed catalogue XML exceeds the 50 MB limit."));
+          return;
+        }
+
+        fileBytes = nextFileBytes;
+        const decoded = decoder.write(chunk);
+        if (decoded) xmlParts.push(decoded);
+        stream.resume();
+      });
+
+      stream.once("error", fail);
+      stream.once("end", () => {
+        if (settled) return;
+        settled = true;
+        const remaining = decoder.end();
+        if (remaining) xmlParts.push(remaining);
+        resolve();
+      });
+      stream.resume();
+    });
+
     totalXmlBytes += fileBytes;
     return xmlParts.join("");
   }
