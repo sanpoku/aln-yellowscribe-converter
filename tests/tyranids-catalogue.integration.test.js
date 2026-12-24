@@ -70,6 +70,12 @@ test("public Tyranids V11 roster is inspected against its pinned catalogue pack"
     }))
   };
   console.log("TYRANIDS_COVERAGE", JSON.stringify(tyranidsCoverage));
+  assert.equal(tyranidsCoverage.ready, 18);
+  assert.deepEqual(
+    tyranidsCoverage.blocked.map(report => report.unit),
+    ["Genestealers"],
+    "The source-profile mismatch must remain the only blocker in this roster."
+  );
   const genestealers = resolution.reports.find(report => report.unit === "Genestealers");
   assert.ok(genestealers);
   assert.ok(

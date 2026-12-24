@@ -881,3 +881,14 @@ The latest full-suite-verified code/test commit is `270aa6669c3514842bd0dbeac64e
 The source-backed fixture results currently recorded on the branch are: Adeptus Custodes five lists covering 46 roster records across 20 unit types; Aeldari 13/17; Drukhari 15/20 and 14/23 across two lists; Death Guard 29/34 across two lists; Necrons 17/18 on the 1,995-point list and 3/5 on the legacy 500-point list; T'au Empire 12/21; Orks 13/15 on the Vulkan48 list and 1/21 on the Cocotier62 list. These are fixture-specific regression results, not faction-completion percentages. All 37 catalogue rows remain **In progress** until each faction's full ALN unit, model, equipment, option and quantity coverage has been demonstrated.
 
 No full faction-wide source-link audit, production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance has been performed. The final manual acceptance campaign remains a separate phase and will be organized in batches of five units.
+
+
+## Tyranids source-backed catalogue integration (2026-12-24)
+
+A public Areath ALN V11 roster was added with its pinned Tyranids catalogue pack and a source-attributed HTML fixture. The roster contains 2,000 points, 19 selections and 66 models. Its pinned root is `Xenos - Tyranids`, ID `b984-7317-81cc-20f`, revision `10602`; the pack includes the two linked library catalogues and the matching Warhammer 40,000 game-system file.
+
+Seven French unit/model aliases and unit-scoped equipment aliases now cover the selected roster's translated display labels. The Norn Emissary's Psychic Tendril is validated against all three ALN ranged profile rows. The resolver routes all 19 entries and marks 18/19 ready. The only remaining blocked entry is Genestealers: the source ALN melee weapon is Strength 4, while the pinned catalogue's Genestealers claws and talons profile is Strength 6. The mismatch is deliberately not hidden by a name alias. The Winged Hive Tyrant's unmatched Neuronodule enhancement remains a non-blocking note.
+
+The integration assertions and mapping evidence are in `tests/tyranids-catalogue.integration.test.js` and [docs/tyranids-aln-mapping-candidates.md](tyranids-aln-mapping-candidates.md). Full GitHub Actions [run #51634689031](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51634689031), on test commit `86e440ab16f1c9117b587b0ff0b161ca221131e9`, passed **238/238 tests** across 24 test files. The focused catalogue pipeline run [#51634531651](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51634531651) passed **47/47**.
+
+This remains one-fixture Tyranids coverage, not faction completion. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance has been performed. All 37 catalogue roots remain In progress until their complete unit/model/equipment coverage is established; final manual acceptance remains deferred to batches of five units.
