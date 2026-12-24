@@ -78,7 +78,7 @@ Le catalogue épinglé distingue le choix `Combi-bolter, Havoc launcher`, dont l
 
 Pour ne pas perdre l'équipement de base implicite dans la première représentation, l'unité Rhino possède maintenant une règle `equipmentCountMinimums` : lorsque le libellé additionnel est présent, le total des entrées ALN qui ciblent `Combi-bolter` doit être au moins égal à 2. Le calcul est effectué après agrégation des lignes ciblant la même option ; une liste qui affiche déjà le combi-bolter de base et son exemplaire additionnel reste donc à 2, et une liste qui ne mentionne que l'arme de base reste à 1. Les choix composites et leurs contraintes de quantité continuent ensuite à déterminer le parent exact, notamment avec le Lanceur Havoc.
 
-Cette règle est limitée au Rhino Death Guard et reste surchargeable par configuration. Le test de résolution et le roster Lot 01 couvrent la présence explicite du combi-bolter de base, de son exemplaire additionnel et du Lanceur Havoc, qui doivent former le choix composite `2x Combi-bolter, Havoc launcher`. Les présentations ALN « additionnel seul » et « base seule » sont identifiées dans les sources, mais ne sont pas revendiquées comme cas de régression distincts à ce stade. Ces tests sont écrits mais volontairement non exécutés avant la couverture de toutes les factions.
+Cette règle est limitée au Rhino Death Guard et reste surchargeable par configuration. Le test de résolution et le roster Lot 01 couvrent la présence explicite du combi-bolter de base, de son exemplaire additionnel et du Lanceur Havoc, qui doivent former le choix composite `2x Combi-bolter, Havoc launcher`. Les présentations ALN « additionnel seul » et « base seule » sont identifiées dans les sources, mais ne sont pas revendiquées comme cas de régression distincts à ce stade. Le cas combiné réellement couvert est exécuté par la suite complète ; l'absence de tests séparés pour ces deux autres présentations reste une limite de couverture.
 
 ## Vérification des équipements par modèle dans les cartes ALN
 
@@ -137,7 +137,7 @@ Les régressions Deathshroud et Blightlord sont exécutées dans `tests/catalogu
 
 ## Limite de validation
 
-La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les essais automatisés et l'acceptation manuelle finale restent reportés jusqu'à la fin de la couverture de toutes les factions.
+La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les régressions automatisées ciblées s'exécutent en continu dans la suite de branche ; le contrôle faction par faction exhaustif, l'import YellowScribe et l'acceptation manuelle Tabletop Simulator restent réservés à la phase finale.
 
 
 ## Cas complémentaire : Miasmic Malignifier et Pox Furnace
