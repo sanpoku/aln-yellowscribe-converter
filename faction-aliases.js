@@ -573,6 +573,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Arme de corps à corps": "Close combat weapon",
       "Carabine à impulsions jumelée": "Twin pulse carbine",
       "Carabine à impulsion": "Pulse carbine",
+      "Carabine à impulsions": "Pulse carbine",
       "Fusil à impulsion": "Pulse rifle",
       "Pistolet à impulsions": "Pulse pistol",
       "Éclateur à impulsion": "Pulse blaster",
@@ -597,10 +598,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Poings d’exo-armure": "Battlesuit fists",
       "Système d’Appui d’Exo-armure": "Battlesuit Support System",
       "Système d’Appui d’Arme": "Weapon Support System",
-      "Système de missiles de tourelle d’appui": "DS8 Support Turret",
       "Éclateur à neutrons": "Neutron blaster",
       "Griffe de Frelon": "Stingwing claws",
-      "Fusil-rail lourd": "Heavy rail rifle"
+      "Fusil-rail lourd": "Heavy rail rifle",
+      "Générateur de bouclier": "Shield Generator"
     },
     equipmentProfileAliases: {
       "Lame de l'Aube": [
@@ -619,6 +620,11 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Crisis Shas'vre": "Crisis Fireknife Shas'vre",
           "Exo-armures Crisis Fireknife": "Crisis Fireknife Shas'ui"
+        }
+      },
+      "Exo-armures Stealth": {
+        unitEquipmentAssignments: {
+          "Canon à induction": "Stealth Shas'ui"
         }
       }
     }
