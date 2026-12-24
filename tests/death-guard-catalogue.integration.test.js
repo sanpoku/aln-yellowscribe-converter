@@ -334,3 +334,24 @@ test("public Death Guard 1000-point roster preserves seven cards and separate Ch
   );
 });
 
+test("public Death Guard 1000-point roster routes every card through the pinned catalogue resolver", () => {
+  const html = fs.readFileSync(
+    path.join(__dirname,"fixtures","aln-death-guard-1000pt.html"),
+    "utf8"
+  );
+  const parsed = extractAlnListJson(html);
+  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const summary = resolution.reports.map(report=>({
+    source:report.unit,
+    catalogue:report.catalogueUnitName,
+    matched:report.matched,
+    ready:report.ready,
+    models:report.models?.map(model=>({name:model.name,count:model.count})),
+    issues:report.issues,
+    warnings:report.warnings
+  }));
+  console.log("DEATH_GUARD_1000_RESOLUTION",JSON.stringify(summary));
+  assert.equal(resolution.reports.length,7);
+  assert.ok(resolution.reports.every(report=>report.matched),JSON.stringify(summary));
+});
+
