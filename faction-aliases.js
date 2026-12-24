@@ -708,6 +708,17 @@ const DEFAULT_FACTION_ALIASES = {
           "Bolter de la Peste": "Plague Marine",
           "Couteau de la Peste": "Plague Marine"
         }
+      },
+      "Typhus": {
+        equipmentAliases: {
+          "Faucheuse d'homme de maître": "Lakrimae"
+        },
+        equipmentProfileAliases: {
+          "Faucheuse d'homme de maître": [
+            "Faucheuse d'homme de maître - Frappe",
+            "Faucheuse d'homme de maître - Balayage"
+          ]
+        }
       }
     }
   },
