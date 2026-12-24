@@ -626,3 +626,11 @@ The matcher now expands a uniquely selected composite parent to include sibling 
 
 Regression coverage was added inside existing tests: the common converter test proves a required sibling is included while an optional sibling remains absent; the Drukhari integration test covers the public ten-model Wracks loadout and expects the required six Torturer's tools to accompany the six special weapons. These assertions are authored only; no automated test was executed.
 
+## Current continuation status: composite siblings and Drukhari Wracks
+
+The composite-sibling matcher and the new Drukhari ten-model Wracks assertions are now part of the development branch. The common converter regression selects only a main child, expects its sibling with exact positive min=max constraints to be included, and confirms an optional sibling remains absent. The Drukhari fixture then expects the 10-model Gorgones sample to resolve as one Acothyst plus nine Wracks, splitting the nine regular models into two Hexrifle/Torturer's tool, two Liquifier gun/Torturer's tool, two Ossefactor/Torturer's tool, and three Twin torturer's tools variants.
+
+The same Drukhari fixture now keeps the 10-model Cérastes source totals unresolved where the nine Splinter pistol, six Hekatarii blade and three Gladiatorial weapon quantities contradict the catalogue's mutually exclusive Wargear 3 choices. This is intentionally a blocked case, not an incomplete alias to paper over.
+
+The current README inventory remains 215 authored test declarations across 19 test files. All new assertions are unexecuted. No test, catalogue audit command, live ALN conversion, deployment, YellowScribe import or TTS generation has been run in this phase.
+
