@@ -15,7 +15,7 @@ The integration test loads this complete source page, parses its 17 selections, 
 
 ## Verified full-roster outcome
 
-The latest full branch suite confirms **12 of 17 selections ready** and **5 selections blocked**. The result is asserted in `tests/aeldari-catalogue.integration.test.js`.
+The latest full branch suite confirms **13 of 17 selections ready** and **4 selections blocked**. The result is asserted in `tests/aeldari-catalogue.integration.test.js`.
 
 ### Ready selections
 
@@ -33,14 +33,13 @@ The following source selections currently resolve without blocking:
 - Grand Prophète Coureur Celeste
 - Seigneur Fantôme
 
-The Storm Guardian platform split resolves with the attached Serpent's Scale Platform and its Serpent shield. The Wraithlord's two Missile launchers and two Flamers are accepted by their catalogue groups. The Rangers report an ambiguous enhancement-owner warning, but the current resolver still marks that selection ready; it is not counted among the five blocked selections.
+Guardian Defenders now resolve: the ten ALN close-combat weapons are explicitly assigned to the ten Guardian Defender infantry models, while the Heavy Weapon Platform remains a separate eleventh model and retains only its own catalogue default. The Storm Guardian platform split resolves with the attached Serpent's Scale Platform and its Serpent shield. The Wraithlord's two Missile launchers and two Flamers are accepted by their catalogue groups. The Rangers report an ambiguous enhancement-owner warning, but the current resolver still marks that selection ready; it is not counted among the four blocked selections.
 
 ### Blocked selections
 
 1. **Spirite (two selections):** the source includes the enhancements `[Conclave Spectral] Sceptre de Kurnos` and `[Conclave Spectral] Rune de Brumes`, for which the pinned pack exposes no matching enhancement selection. The named Spiritseer equipment also includes a Shuriken pistol that has no matching model equipment option in this catalogue version.
-2. **Gardiens Défenseurs:** the aggregate count of ten `Arme de corps à corps` items can currently match either Guardian Defender or Heavy Weapon Platform model entries. The resolver does not infer that all ten belong to the Guardians without per-model evidence.
-3. **Araignées Spectrales:** `Pion de Temple Aspect` is present in the ALN equipment row but has no matching catalogue model-equipment option.
-4. **Coureurs Mirages:** the `[Voie de l'errant] Oeil de l'assassin` enhancement has no unique physical owner among the three Shroud Runners, and the source's Shuriken pistol does not match a model equipment option in the pinned pack.
+2. **Araignées Spectrales:** `Pion de Temple Aspect` is present in the ALN equipment row but has no matching catalogue model-equipment option.
+3. **Coureurs Mirages:** the `[Voie de l'errant] Oeil de l'assassin` enhancement has no unique physical owner among the three Shroud Runners, and the source's Shuriken pistol does not match a model equipment option in the pinned pack.
 
 These cases are deliberately fail-closed. No unsupported equipment, enhancement, or model allocation has been invented.
 
@@ -52,6 +51,6 @@ This list validates those aliases against one real source roster; it does not es
 
 ## Verification
 
-Full GitHub Actions run [#51594445652](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51594445652), on the test commit `978e24619857351f709624339c7ed9d42ab24b2d`, reports **228 tests passed, 0 failed**.
+Full GitHub Actions run [#51596030774](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51596030774), on the test commit `e363df342839975459bc033cc48c99cec3995e38`, reports **228 tests passed, 0 failed**. The latest Guardian Defender allocation test confirms ten infantry close-combat weapons are not copied onto the separate platform model.
 
 Aeldari remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide cataloguing and manual YellowScribe / Tabletop Simulator acceptance remain open.
