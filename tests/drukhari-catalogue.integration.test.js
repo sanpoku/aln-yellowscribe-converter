@@ -383,6 +383,64 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     ["Twin torturer's tools"]
   ]);
 
+  assert.deepEqual(wrackLoadouts,[
+    ["Hexrifle","Torturer's tool"],
+    ["Liquifier gun","Torturer's tool"],
+    ["Ossefactor","Torturer's tool"],
+    ["Twin torturer's tools"]
+  ]);
+
+  // The ten-model public ALN variant lists only the special weapon counts.
+  // Required Torturer's tools are linked siblings in each composite catalogue
+  // choice and must be included without inventing any optional selection.
+  const tenWracks = {
+    ...wracks,
+    models:10,
+    modelBreakdown:wracks.modelBreakdown.map(row=>({...row,count:10})),
+    equipmentItems:[
+      {name:"Fusil vitrificateur",count:2},
+      {name:"Liquefactor",count:2},
+      {name:"Ossefactor",count:2},
+      {name:"Outils de torture jumelés",count:3}
+    ],
+    points:110
+  };
+  const tenWracksResult=resolveAlnCatalogueUnits({
+    units:[tenWracks]
+  },makeDrukhariPack());
+  assert.equal(tenWracksResult.ready,true,JSON.stringify(tenWracksResult.issues,null,2));
+  const tenWracksReport=findReport(tenWracksResult,"Gorgones");
+  assert.equal(tenWracksReport.models.reduce((sum,model)=>sum+model.count,0),10);
+  assert.deepEqual(
+    tenWracksReport.models.filter(model=>model.name==="Wrack")
+      .map(model=>[model.count,model.equipment.map(item=>item.name).sort()])
+      .sort((a,b)=>a[0]-b[0] || a[1].join("|").localeCompare(b[1].join("|"))),
+    [
+      [2,["Hexrifle","Torturer's tool"]],
+      [2,["Liquifier gun","Torturer's tool"]],
+      [2,["Ossefactor","Torturer's tool"]],
+      [3,["Twin torturer's tools"]]
+    ]
+  );
+  const tenWrackEquipmentTotals=new Map();
+  for(const model of tenWracksReport.models){
+    for(const item of model.equipment){
+      tenWrackEquipmentTotals.set(
+        item.name,
+        (tenWrackEquipmentTotals.get(item.name)||0)+item.count
+      );
+    }
+  }
+  assert.deepEqual([...tenWrackEquipmentTotals.entries()].sort((a,b)=>a[0].localeCompare(b[0])),[
+    ["Hexrifle",2],
+    ["Liquifier gun",2],
+    ["Ossefactor",2],
+    ["Power weapon",1],
+    ["Stinger pistol",1],
+    ["Torturer's tool",6],
+    ["Twin torturer's tools",3]
+  ]);
+
   // The public ALN list shows W6 for Haemonculus while the pinned catalogue
   // has W5. The translated name alone must not override that contradiction.
   const haemonculusMismatch=resolveAlnCatalogueUnits({
