@@ -231,11 +231,11 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   const catalogueXml = fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8");
 
   function selectionEntryById(id) {
-    const index = catalogueXml.indexOf(\`id="\${id}"\`);
-    assert.notEqual(index, -1, \`Missing pinned catalogue entry \${id}\`);
+    const index = catalogueXml.indexOf('id="' + id + '"');
+    assert.notEqual(index, -1, "Missing pinned catalogue entry " + id);
     const start = catalogueXml.lastIndexOf("<selectionEntry ", index);
     assert.ok(start >= 0);
-    const token = /<\\/?selectionEntry\\b[^>]*>/g;
+    const token = /<\/?selectionEntry\b[^>]*>/g;
     token.lastIndex = start;
     let depth = 0;
     let match;
@@ -253,15 +253,15 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   }
 
   function profileByName(entry, name, typeName = "Unit") {
-    const profiles = [...entry.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)];
+    const profiles = [...entry.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)];
     const profile = profiles.find(match => {
-      const actualName = match[1].match(/\\bname="([^"]+)"/)?.[1];
-      const actualType = match[1].match(/\\btypeName="([^"]+)"/)?.[1];
+      const actualName = match[1].match(/\bname="([^"]+)"/)?.[1];
+      const actualType = match[1].match(/\btypeName="([^"]+)"/)?.[1];
       return actualName === name && actualType === typeName;
     });
-    assert.ok(profile, \`Missing \${typeName} profile \${name}\`);
+    assert.ok(profile, "Missing " + typeName + " profile " + name);
     return Object.fromEntries([
-      ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+      ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
     ].map(match => [match[1], match[2].replace(/<[^>]*>/g, "").trim()]));
   }
 
@@ -351,7 +351,7 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     "Boit'kitu"
   ]) {
     const report = resolution.reports.find(item => item.unit === name);
-    assert.ok(report, \`Missing resolver report for \${name}\`);
+    assert.ok(report, "Missing resolver report for " + name);
     assert.equal(report.ready, false);
   }
 });
