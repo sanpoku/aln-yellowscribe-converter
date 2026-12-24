@@ -53,7 +53,7 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
     )
   ), "Spiritseer options absent from the pinned catalogue must remain blocked.");
 
-  const guardians = result.reports.find(report => report.unit === "Gardes Défenseurs");
+  const guardians = result.reports.find(report => report.unit === "Gardiens Défenseurs");
   assert.ok(guardians && !guardians.ready);
   assert.ok(guardians.issues.some(issue =>
     issue.code === "ambiguous_equipment" &&
