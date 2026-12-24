@@ -1,5 +1,8 @@
 const crypto = require("crypto");
-const { serializeResolvedModel } = require("./death-guard-xml");
+const {
+  serializeResolvedModel,
+  serializeResolvedOptions
+} = require("./death-guard-xml");
 
 const NS = "http://www.battlescribe.net/schema/rosterSchema";
 const uid = () => crypto.randomUUID();
@@ -128,12 +131,16 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   if (!alnUnit || !resolvedEntry?.entryId || !resolvedEntry?.target) {
     throw new Error("Each resolved ALN unit must include its parsed unit and catalogue entry.");
   }
-  if (!loadout?.ready) {
+  if (!loadout?.ready || (unitSelectionLoadout && !unitSelectionLoadout.ready)) {
     const unresolved = [
       ...(loadout?.unresolvedModels || []).map(x => x.sourceName || x.reason),
       ...(loadout?.unmatchedEquipment || []).map(x => x.name || x.modelName || x.reason),
       ...(loadout?.ambiguousEquipment || []).map(x => x.name || x.sourceName || "ambiguous equipment"),
-      ...(loadout?.warnings || [])
+      ...(loadout?.warnings || []),
+      ...(unitSelectionLoadout?.unresolvedModels || []).map(x => x.sourceName || x.reason),
+      ...(unitSelectionLoadout?.unmatchedEquipment || []).map(x => x.name || x.reason),
+      ...(unitSelectionLoadout?.ambiguousEquipment || []).map(x => x.name || x.sourceName || "ambiguous unit equipment"),
+      ...(unitSelectionLoadout?.warnings || [])
     ].filter(Boolean);
     throw new Error("Loadout is not safe to export for " + alnUnit.name + ": " + unresolved.join("; "));
   }
@@ -200,6 +207,14 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
   if (!loadout.models.length) {
     throw new Error("No model selections were resolved for " + entry.name + ".");
   }
+  const unitSelectionRecord = unitSelectionLoadout?.models?.[0] || null;
+  const unitOptionSelections = unitSelectionRecord
+    ? serializeResolvedOptions(unitSelectionRecord.model,{
+        selectedOptionIds:unitSelectionRecord.selectedOptionIds,
+        selectedOptionCounts:unitSelectionRecord.selectedOptionCounts,
+        renderProfile:profile => renderProfile(profile,gameSystem)
+      })
+    : "";
   const modelSelections = loadout.models.map(model => {
     const fallbackUnitProfile = buildAlnUnitProfile(model,gameSystem);
     const hasCatalogueUnitProfile = (model.model.profiles || []).some(profile => profile.typeName === "Unit");
@@ -219,7 +234,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, cos
     esc(resolvedEntry.entryId) + '" number="1" type="unit" from="entry"><profiles>' +
     profileXml + abilityProfiles + enhancementProfiles + componentProfiles + '</profiles>' +
     (categories ? '<categories>' + categories + '</categories>' : "") +
-    '<selections>' + modelSelections + '</selections>' + costs + '</selection>';
+    '<selections>' + unitOptionSelections + modelSelections + '</selections>' + costs + '</selection>';
 }
 
 function buildResolvedRosterXml(options = {}) {
