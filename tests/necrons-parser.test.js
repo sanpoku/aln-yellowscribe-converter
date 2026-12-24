@@ -121,10 +121,12 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   const skorpekhReports = resolution.reports.filter(report => report.catalogueUnitName === "Skorpekh Destroyers");
   assert.equal(skorpekhReports.length, 2);
   assert.deepEqual(
-    skorpekhReports.map(report => modelCounts(report)).sort((a,b) => a[0][1] - b[0][1]),
+    skorpekhReports.map(report =>
+      modelCounts(report).sort((a,b) => a[1]-b[1])
+    ).sort((a,b) => a[0][1] - b[0][1]),
     [
-      [["Skorpekh Destroyer", 3]],
-      [["Skorpekh Destroyer", 6]]
+      [["Skorpekh Destroyer", 2],["Skorpekh Destroyer", 1]],
+      [["Skorpekh Destroyer", 4],["Skorpekh Destroyer", 2]]
     ]
   );
   assert.ok(skorpekhReports.every(report => equipmentNames(report).includes("Skorpekh hyperphase weapons")));
