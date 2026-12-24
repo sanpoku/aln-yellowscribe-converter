@@ -88,9 +88,9 @@ L'inspection du HTML des cartes ALN confirme que les blocs `.figs` donnent l'éq
 - Dans [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html), l'escouade de cinq Marines indique trois Bolters, un Lance-peste et quatre Couteaux ; le bloc du Champion indique séparément un Fusil à plasma et un Gantelet énergétique. Les quatre figurines restantes sont donc décrites par les quantités d'escouade.
 - Dans [Death Guard : Test v11](https://40k.armylistnetwork.com/liste-2027473-test_v11.html), le Champion reçoit un Fusil à plasma, des Couteaux de la Peste et un Gantelet énergétique, alors que les neuf autres Marines sont représentés par les lignes d'équipement agrégées.
 
-Ces cartes justifient le traitement séparé des équipements individuels et des équipements d'escouade. Pour l'unité Plague Marines, les deux formes françaises du couteau correspondent à la même entrée sélectionnable `Plague knives`, mais elles sont affectées à des modèles et groupes différents : le Champion dans `Wargear 2`, les modèles standards dans `Wargear 4`. Le catalogue singulier `Plague knife` concerne notamment le Porte-icône et doit rester dans son alias propre.
+Ces cartes justifient le traitement séparé des équipements individuels et des équipements d'escouade. Pour l'unité Plague Marines, les deux formes françaises du couteau sont des candidats de nom vers l'entrée `Plague knives`, mais cette équivalence lexicale ne suffit pas à valider le profil d'arme. Le Champion et les Marines standards ont des groupes distincts : `Wargear 2` pour le Champion et `Wargear 4` pour les modèles standards. Le catalogue singulier `Plague knife` concerne notamment le Porte-icône et doit rester dans son alias propre.
 
-La carte Test v11 présente pour son Champion Fusil à plasma, Couteaux de la Peste et Gantelet énergétique. Cette combinaison semble dépasser le choix exclusif `Wargear 2` du Champion dans le catalogue épinglé, où `Plague knives` et `Power fist` sont des options concurrentes. Ce cas doit rester signalé comme incohérence potentielle ALN/catalogue, et non servir de preuve à une affectation automatique.
+La carte Test v11 présente pour son Champion Fusil à plasma, Couteaux de la Peste et Gantelet énergétique. Cette combinaison dépasse le choix exclusif `Wargear 2` du Champion dans le catalogue épinglé, où `Plague knives` et `Power fist` sont des options concurrentes. En outre, le profil ALN des Couteaux de la Peste est plus ancien que le profil `Plague knives` du catalogue. Ce cas doit rester bloqué pour les deux raisons, et non servir de preuve à une affectation automatique.
 
 ### Groupes de sélection Plague Marines du catalogue épinglé
 
@@ -99,6 +99,21 @@ Le catalogue 40kdc épinglé confirme la structure exacte de cette unité. Le mo
 La carte ALN [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html) illustre un cas décidable : le Champion reçoit un Fusil à plasma et un Gantelet énergétique dans son bloc `.figs`, tandis que les quatre Marines standards reçoivent trois Bolters, un Lance-peste et quatre Couteaux de la Peste. Le résolveur doit conserver le Champion à part, puis répartir les quatre modèles standards en trois choix `Boltgun` et un choix `Blight launcher`, avec `Plague knives` partagé par les quatre modèles.
 
 Le découpeur actuel sait représenter ce cas, car un seul groupe exclusif, `Wargear 3`, varie entre les modèles standards ; `Wargear 4` reste identique pour tous. Un test dédié reproduit cette structure catalogue. Il est écrit mais non exécuté dans cette phase de couverture.
+
+### Profils de mêlée historiques incompatibles avec le catalogue épinglé
+
+Le diagnostic détaillé du premier roster public (`aln-death-guard-2000pt-v11.html`) montre que plusieurs armes ont bien un candidat de nom, mais que leurs profils ALN ne correspondent pas aux profils du catalogue Death Guard épinglé. Le résolveur doit donc conserver le blocage `unmatched_equipment` plutôt que d'accepter l'alias sur le seul nom.
+
+| Carte / modèle | Profil de mêlée ALN | Option catalogue candidate | Profil catalogue | Différence |
+|---|---|---|---|---|
+| Biologus Putréfacteur — `Couteaux de la Peste` | A4, CC 3+, F4, PA0, D1 | `Plague knives` | A4, CC 3+, F5, PA-1, D1 | Force et PA différentes |
+| Plague Champion — `Couteaux de la Peste` | A4, CC 3+, F4, PA0, D1 | `Plague knives` | A3, CC 3+, F5, PA-1, D1 | Attaques, Force et PA différentes ; choix également exclusif de `Power fist` dans Wargear 2 |
+| Plague Marine standard — `Couteau de la Peste` | A3, CC 3+, F4, PA0, D1 | `Plague knives` | A3, CC 3+, F5, PA-1, D1 | Force et PA différentes |
+| Foul Blightspawn — `Arme de corps à corps` | A4, CC 3+, F4, PA0, D1 | `Close combat weapon` | A4, CC 3+, F5, PA0, D1 | Force différente |
+
+Ces quatre cas expliquent les cinq rapports bloqués dans le premier roster : deux Biologus Putrifiers, deux escouades Plague Marines et un Foul Blightspawn. Les deux Biologus et les deux escouades Plague Marines demandent une arme dont les statistiques ALN ne sont pas celles du profil 11e édition épinglé ; le Foul Blightspawn présente lui aussi une Force différente. Les entrées par défaut visibles dans le chargement résolu ne doivent pas masquer ces incohérences, car le rapport conserve explicitement les profils source non appariés.
+
+Le second roster Death Guard, qui contient 16 entrées, se résout intégralement. Sur les deux listes et 34 entrées cumulées, le résultat vérifié est donc 29 entrées prêtes et 5 bloquées sur les profils historiques ci-dessus. Ce résultat porte uniquement sur ces deux fixtures et ne signifie pas que la faction est complète.
 
 ### Véhicules : groupes composites du Plagueburst Crawler et du Defiler
 
@@ -187,7 +202,7 @@ Le cas de Typhus est particulièrement bien départagé : les lignes ALN Frappe 
 1. **Les alias ne constituent pas une résolution intégrale.** Ils permettent de présenter au résolveur les entrées et options candidates correctes ; ils ne prouvent pas que chaque composition ALN produit déjà un chargement unique et conforme.
 2. **Les escouades multi-modèles restent délicates.** Les listes donnent parfois les équipements de l'escouade en totaux et décrivent le Champion dans un bloc `.figs` séparé. Les alias de modèles Champion et standards sont présents pour Plague Marines, Deathshroud et Blightlords, mais les équipements agrégés doivent encore être alloués sans deviner le porteur.
 3. **Les quantités sont des contraintes, pas de simples compteurs.** Le Plagueburst Crawler possède trois groupes de sélection distincts ; le Defiler en possède quatre. Les combinaisons comme deux canons Entropy ou deux canons Excruciator doivent sélectionner le parent composite du bon groupe.
-4. **Certaines pages emploient des libellés différents pour une même arme selon le profil ou le modèle.** Les alias sont donc volontairement limités à une unité ; pour les Marines de la Peste, `Couteau de la Peste` et `Couteaux de la Peste` ciblent tous deux `Plague knives`, car le Champion comme le Marine standard utilisent cette option, dans des groupes de sélection distincts. Le Porte-icône utilise en revanche l'entrée singulière `Plague knife`. Les alias doivent donc être définis par unité, et non généralisés à l'échelle de la faction. De même, `Armoured tracks` ne doit pas devenir une règle globale valable pour toutes les unités Death Guard.
+4. **Certaines pages emploient des libellés différents pour une même arme selon le profil ou le modèle.** Les alias restent volontairement limités à une unité ; ils proposent un candidat de nom sans neutraliser la vérification des profils. Dans la première liste Death Guard, les Couteaux de la Peste ALN sont F4 / PA0, tandis que les options `Plague knives` du catalogue épinglé sont F5 / PA-1 ; le `Couteau de la Peste` des Marines standard et les `Couteaux de la Peste` du Biologus doivent donc rester bloqués. Le Porte-icône utilise en revanche l'entrée singulière `Plague knife`, qui reste distincte. De même, `Armoured tracks` ne doit pas devenir une règle globale valable pour toutes les unités Death Guard.
 5. **Les cas insuffisamment déterminés doivent rester bloqués.** Aucun `unitEquipmentAssignments` générique n'a été ajouté pour forcer l'affectation d'une arme à un modèle quand les données ALN ne la précisent pas.
 
 Les tests de configuration étendus ont été écrits mais ne sont pas exécutés. La Death Guard reste **En cours** dans la matrice de couverture, et la validation complète ROSZ / YellowScribe / TTS reste différée jusqu'à la couverture de toutes les factions.
