@@ -7,6 +7,7 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 const { getDefaultFactionAliases } = require("../faction-aliases");
+const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -70,6 +71,59 @@ test("second Orks roster's exact-profile weapon names have faction-scoped aliase
     { A: pincer.A, BSWS: pincer.BSWS, S: pincer.S, AP: pincer.AP, D: pincer.D },
     { A: "3", BSWS: "4+", S: "8", AP: "-2", D: "3" }
   );
+});
+
+test("Orks Trukk weapon candidates remain blocked when ALN and catalogue profiles differ", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const trukk = parsed.units.find(unit => unit.name === "Kamion");
+  assert.ok(trukk);
+
+  const sourceBigShoota = trukk.weapons.find(weapon => weapon.name === "Gros fling'");
+  const sourceSpikedRam = trukk.weapons.find(weapon => weapon.name === "Roues kloutées");
+  assert.ok(sourceBigShoota);
+  assert.ok(sourceSpikedRam);
+  assert.deepEqual(
+    { A: sourceBigShoota.A, BSWS: sourceBigShoota.BSWS, S: sourceBigShoota.S, AP: sourceBigShoota.AP, D: sourceBigShoota.D },
+    { A: "3", BSWS: "5+", S: "5", AP: "0", D: "1" }
+  );
+  assert.deepEqual(
+    { A: sourceSpikedRam.A, BSWS: sourceSpikedRam.BSWS, S: sourceSpikedRam.S, AP: sourceSpikedRam.AP, D: sourceSpikedRam.D },
+    { A: "3", BSWS: "4+", S: "6", AP: "0", D: "1" }
+  );
+
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const dualBigShoota = entryIndex.get("612a-fc1d-ef71-3d5b");
+  const spikedRam = entryIndex.get("fc82-5e42-1496-1b05");
+  assert.equal(dualBigShoota?.name, "Dual Big Shoota");
+  assert.equal(spikedRam?.name, "Spiked Ram");
+  const rangedProfile = dualBigShoota.profiles.find(profile => profile.typeName === "Ranged Weapons");
+  const meleeProfile = spikedRam.profiles.find(profile => profile.typeName === "Melee Weapons");
+  assert.ok(rangedProfile);
+  assert.ok(meleeProfile);
+  assert.deepEqual(
+    Object.fromEntries(["A", "BS", "S", "AP", "D"].map(key => [key, rangedProfile.characteristics[key]])),
+    { A: "6", BS: "5+", S: "5", AP: "0", D: "1" }
+  );
+  assert.deepEqual(
+    Object.fromEntries(["A", "WS", "S", "AP", "D"].map(key => [key, meleeProfile.characteristics[key]])),
+    { A: "3", WS: "3+", S: "6", AP: "0", D: "1" }
+  );
+
+  // The ranged catalogue option aggregates two Big Shootas; the ALN row is per-gun.
+  // The melee option differs in WS. Neither row is an exact profile match.
+  assert.notEqual(sourceBigShoota.A, rangedProfile.characteristics.A);
+  assert.notEqual(sourceSpikedRam.BSWS, meleeProfile.characteristics.WS);
+
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const kamionReports = resolution.reports.filter(report => report.unit === "Kamion");
+  assert.equal(kamionReports.length, 3);
+  assert.ok(kamionReports.every(report => !report.ready));
+  assert.ok(kamionReports.every(report => report.issues.some(issue => issue.code === "unmatched_equipment")));
 });
 
 test("second public Orks V11 roster is inspected against the pinned catalogue without forced mappings", () => {
