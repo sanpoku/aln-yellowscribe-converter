@@ -2707,6 +2707,55 @@ test("normalized equipment alias collisions fail closed", () => {
 });
 
 
+test("explicit equipment profile aliases do not reject name matches when ALN supplies no weapon rows", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const model = {
+    name:"Myphitic Blight-hauler",
+    profiles:[],
+    directOptions:[{
+      name:"Missile launcher",
+      entryId:"missile-launcher",
+      profiles:[{
+        typeName:"Ranged Weapons",
+        characteristics:{Range:"48",A:"1",BS:"3+",S:"9",AP:"-2",D:"D6"}
+      }]
+    }],
+    selectionGroups:[],
+    constraints:[]
+  };
+  const config = {
+    equipmentAliases:{"Lance-missiles":"Missile launcher"},
+    equipmentProfileAliases:{
+      "Lance-missiles":["Lance-missiles - Frag","Lance-missiles - Krak"]
+    }
+  };
+  const withoutProfile = resolveAlnModelLoadout([model],{
+    name:"Myphitic Blight-hauler",
+    models:1,
+    modelBreakdown:[{name:"Myphitic Blight-hauler",count:1}],
+    equipmentItems:[{name:"Lance-missiles",count:1}],
+    weapons:[],
+    modelEquipment:[]
+  },config);
+  assert.equal(withoutProfile.ready,true,JSON.stringify(withoutProfile,null,2));
+  assert.deepEqual(withoutProfile.unmatchedEquipment,[]);
+  assert.deepEqual(withoutProfile.models[0].selectedOptionIds,["missile-launcher"]);
+
+  const partialProfile = resolveAlnModelLoadout([model],{
+    name:"Myphitic Blight-hauler",
+    models:1,
+    modelBreakdown:[{name:"Myphitic Blight-hauler",count:1}],
+    equipmentItems:[{name:"Lance-missiles",count:1}],
+    weapons:[{
+      name:"Lance-missiles - Frag",
+      Range:"48",A:"1",BSWS:"3+",S:"9",AP:"-2",D:"D6"
+    }],
+    modelEquipment:[]
+  },config);
+  assert.equal(partialProfile.ready,false);
+  assert.deepEqual(partialProfile.unmatchedEquipment,["Lance-missiles"]);
+});
+
 test("one equipment-profile alias can map ranged and melee ALN rows to one catalogue weapon", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const ranged = {
