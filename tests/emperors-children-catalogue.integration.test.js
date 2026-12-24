@@ -64,7 +64,12 @@ test("Hardal Emperor's Children roster preserves nine cards, 30 models and exact
     .filter(unit => unit.factionKeywords.includes("Emperor's Children"))
     .map(unit => unit.name);
   assert.deepEqual(explicitlyTagged, [
+    "Infracteurs",
     "Seigneur Exultant",
+    "Tourmenteurs",
+    "Tourmenteurs",
+    "Rhino du Chaos",
+    "Marines du Vacarme",
     "Terminators du Chaos",
     "Seigneur Kakophoniste"
   ]);
