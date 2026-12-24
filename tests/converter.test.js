@@ -1820,6 +1820,108 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
   assert.deepEqual(exactAssigned.models[1].selectedOptionCounts,{"marine::knives":9});
   assert.deepEqual(exactAssigned.models[0].selectedOptionCounts,{});
 
+  const caltropsOption = (modelName) => ({
+    name:"Cluster caltrops",
+    entryId:modelName.toLowerCase().replace(/ /g,"-")+"::caltrops",
+    entryGroupId:modelName.toLowerCase().replace(/ /g,"-")+"::wargear",
+    parentOptionName:"Cluster caltrops",
+    parentOptionId:modelName.toLowerCase().replace(/ /g,"-")+"::caltrops-parent",
+    targetEntryId:"shared::cluster-caltrops",
+    parentSelectionConstraints:[
+      {field:"selections",scope:"parent",type:"max",value:1},
+      {field:"selections",scope:"unit",type:"max",value:1,includeChildSelections:true}
+    ],
+    linkConstraints:[
+      {field:"selections",scope:"parent",type:"min",value:1},
+      {field:"selections",scope:"parent",type:"max",value:1}
+    ]
+  });
+  const noneOption = (modelName) => ({
+    name:"None",
+    entryId:modelName.toLowerCase().replace(/ /g,"-")+"::none",
+    entryGroupId:modelName.toLowerCase().replace(/ /g,"-")+"::wargear",
+    parentOptionName:"None",
+    parentOptionId:modelName.toLowerCase().replace(/ /g,"-")+"::none-parent"
+  });
+  const unitLimitedModels = [
+    {
+      name:"Arena Champion",
+      entryId:"unit::arena-champion",
+      directOptions:[],
+      selectionGroups:[{
+        name:"Wargear 1",
+        entryGroupId:"unit::arena-champion::wargear",
+        defaultSelectionEntryId:"arena-champion::none-parent",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ],
+        options:[noneOption("Arena Champion"),caltropsOption("Arena Champion")],
+        selectionGroups:[]
+      }]
+    },
+    {
+      name:"Reaver",
+      entryId:"unit::reaver",
+      directOptions:[],
+      selectionGroups:[{
+        name:"Wargear 4",
+        entryGroupId:"unit::reaver::wargear",
+        defaultSelectionEntryId:"reaver::none-parent",
+        constraints:[
+          {field:"selections",scope:"parent",type:"min",value:1},
+          {field:"selections",scope:"parent",type:"max",value:1}
+        ],
+        options:[noneOption("Reaver"),caltropsOption("Reaver")],
+        selectionGroups:[]
+      }]
+    }
+  ];
+  const oneCaltrop = resolveAlnModelLoadout(unitLimitedModels,{
+    name:"Reavers",
+    models:2,
+    modelBreakdown:[
+      {name:"Arena Champion",count:1},
+      {name:"Reaver",count:1}
+    ],
+    equipmentItems:[],
+    modelEquipment:[{
+      modelName:"Arena Champion",
+      items:[{name:"Cluster caltrops",count:1}]
+    }]
+  });
+  assert.equal(oneCaltrop.ready,true,JSON.stringify(oneCaltrop.warnings,null,2));
+  assert.equal(
+    oneCaltrop.models.reduce((sum,record)=>sum+record.selectedOptionCounts[
+      record.model.name==="Arena Champion" ? "arena-champion::caltrops" : "reaver::caltrops"
+    ] || 0,0),
+    1
+  );
+
+  const twoCaltrops = resolveAlnModelLoadout(unitLimitedModels,{
+    name:"Reavers",
+    models:2,
+    modelBreakdown:[
+      {name:"Arena Champion",count:1},
+      {name:"Reaver",count:1}
+    ],
+    equipmentItems:[{name:"Cluster caltrops",count:1}],
+    modelEquipment:[{
+      modelName:"Arena Champion",
+      items:[{name:"Cluster caltrops",count:1}]
+    }]
+  },{
+    unitEquipmentAssignments:{
+      "Cluster caltrops":"Reaver"
+    }
+  });
+  assert.equal(twoCaltrops.ready,false);
+  assert.ok(twoCaltrops.warnings.some(warning =>
+    warning.includes("unit equipment constraint max 1") &&
+    warning.includes("Cluster caltrops") &&
+    warning.includes("2 selections")
+  ));
+
   const duplicateModel = {
     name:"Generic Warrior",
     entryId:"unit::generic-warrior",
