@@ -2330,6 +2330,59 @@ test("catalogue wargear group constraints count repeated copies of one selected 
     false
   );
 
+  const doubledCompositeModel = [{
+    name:"Double Composite Gear Model",
+    entryId:"unit::double-composite",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Composite Wargear",
+      entryGroupId:"unit::double-composite::wargear",
+      constraints:[
+        {field:"selections",scope:"parent",type:"min",value:1},
+        {field:"selections",scope:"parent",type:"max",value:1}
+      ],
+      options:[
+        {
+          name:"Double main weapon",
+          entryId:"unit::double-composite::main",
+          entryGroupId:"unit::double-composite::wargear",
+          parentOptionId:"unit::double-composite::bundle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:2},
+            {field:"selections",scope:"parent",type:"max",value:2}
+          ]
+        },
+        {
+          name:"Single required companion",
+          entryId:"unit::double-composite::companion",
+          entryGroupId:"unit::double-composite::wargear",
+          parentOptionId:"unit::double-composite::bundle",
+          linkConstraints:[
+            {field:"selections",scope:"parent",type:"min",value:1},
+            {field:"selections",scope:"parent",type:"max",value:1}
+          ]
+        }
+      ],
+      selectionGroups:[]
+    }]
+  }];
+  const doubledComposite = resolveAlnModelLoadout(doubledCompositeModel,{
+    name:"Double Composite Gear Model",
+    models:1,
+    modelBreakdown:[{name:"Double Composite Gear Model",count:1}],
+    equipmentItems:[{name:"Double main weapon",count:2}],
+    modelEquipment:[]
+  });
+  assert.equal(doubledComposite.ready,true,JSON.stringify(doubledComposite.warnings,null,2));
+  assert.deepEqual(doubledComposite.models[0].selectedOptionCounts,{
+    "unit::double-composite::main":2,
+    "unit::double-composite::companion":1
+  });
+  assert.deepEqual(doubledComposite.models[0].selectedOptionConstraintCounts,{
+    "unit::double-composite::main":2,
+    "unit::double-composite::companion":1
+  });
+
   const mismatchedCompositeModel = [{
     name:"Composite Gear Model",
     entryId:"unit::composite-mismatch",
