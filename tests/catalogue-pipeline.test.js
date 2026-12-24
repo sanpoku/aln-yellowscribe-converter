@@ -136,18 +136,31 @@ test("generic ALN pipeline blocks unknown units instead of inventing catalogue I
 });
 
 test("generic ALN pipeline maps a French enhancement to the unique character catalogue option", () => {
-  const pack = makePack({
-    enhancementOptions: [{
-      id: "enhancement-id",
-      name: "Example Enhancement",
-      type: "upgrade",
-      profiles: [],
-      selectionEntries: [],
-      selectionEntryGroups: [],
-      entryLinks: [],
-      constraints: []
-    }]
-  });
+  const pack = makePack();
+  const hero = pack.catalogues[0].sharedSelectionEntries[0];
+  hero.entryLinks = [{
+    id:"enhancements-link",
+    name:"Enhancements",
+    targetId:"enhancement-group",
+    type:"selectionEntryGroup"
+  }];
+  pack.catalogues[0].sharedSelectionEntryGroups = [{
+    id:"enhancement-group",
+    name:"Enhancements",
+    constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
+    selectionEntries:[{
+      id:"enhancement-id",
+      name:"Example Enhancement",
+      type:"upgrade",
+      profiles:[],
+      selectionEntries:[],
+      selectionEntryGroups:[],
+      entryLinks:[],
+      constraints:[]
+    }],
+    selectionEntryGroups:[],
+    entryLinks:[]
+  }];
   const result = resolveAlnCatalogueUnits(
     { units: [makeUnit({ enhancements: ["Amélioration exemple"] })] },
     pack,
@@ -158,12 +171,86 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   assert.equal(result.issues.length, 0);
   assert.deepEqual(
     result.resolvedUnits[0].loadout.models[0].selectedOptionIds,
-    ["hero-link::hero-entry::enhancement-id"]
+    ["hero-link::hero-entry::enhancements-link::enhancement-id"]
   );
   assert.deepEqual(result.reports[0].models[0].equipment, [{
-    entryId: "hero-link::hero-entry::enhancement-id",
+    entryId: "hero-link::hero-entry::enhancements-link::enhancement-id",
     name: "Example Enhancement",
     count: 1
+  }]);
+  assert.deepEqual(
+    result.resolvedUnits[0].loadout.models[0].model.directOptions,
+    []
+  );
+
+  const unitPack = {
+    rootCatalogue:{
+      id:"unit-root",
+      name:"Example Faction",
+      entryLinks:[{id:"unit-link",name:"Example Unit",targetId:"unit-entry",type:"selectionEntry"}]
+    },
+    catalogues:[{
+      sharedSelectionEntries:[{
+        id:"unit-entry",
+        name:"Example Unit",
+        type:"unit",
+        profiles:[],
+        selectionEntries:[{
+          id:"unit-model",
+          name:"Example Hero",
+          type:"model",
+          profiles:[{typeName:"Unit",characteristics:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}}],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[]
+        }],
+        selectionEntryGroups:[],
+        entryLinks:[{
+          id:"unit-upgrades-link",
+          name:"Unit Upgrades",
+          targetId:"unit-upgrade-group",
+          type:"selectionEntryGroup"
+        }]
+      }],
+      sharedSelectionEntryGroups:[{
+        id:"unit-upgrade-group",
+        name:"Unit Upgrades",
+        constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
+        selectionEntries:[{
+          id:"unit-upgrade",
+          name:"Unit Upgrade",
+          type:"upgrade",
+          profiles:[],
+          selectionEntries:[],
+          selectionEntryGroups:[],
+          entryLinks:[],
+          constraints:[]
+        }],
+        selectionEntryGroups:[],
+        entryLinks:[]
+      }]
+    }],
+    gameSystem:{id:"sys-352e-adc2-7639-d610"}
+  };
+  const unitResult = resolveAlnCatalogueUnits({
+    units:[makeUnit({
+      name:"Example Unit",
+      sourceName:"Example Unit",
+      modelBreakdown:[{
+        name:"Example Hero",
+        count:1,
+        stats:{M:"6",T:"4",SV:"3+",W:"5",LD:"6+",OC:"1"}
+      }],
+      equipmentItems:[{name:"Option française",count:1}]
+    })]
+  },unitPack,{
+    equipmentAliases:{"Option française":"Unit Upgrade"}
+  });
+  assert.equal(unitResult.ready,true,JSON.stringify(unitResult.issues));
+  assert.deepEqual(unitResult.reports[0].unitEquipment,[{
+    entryId:"unit-link::unit-entry::unit-upgrades-link::unit-upgrade",
+    name:"Unit Upgrade",
+    count:1
   }]);
 });
 
