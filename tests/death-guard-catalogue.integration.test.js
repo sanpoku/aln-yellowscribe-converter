@@ -203,7 +203,9 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
   assert.ok(guardianInfantry.equipment.some(item =>
     item.name === "Close combat weapon" && item.count === 10
   ));
-  assert.ok(!guardianPlatform.equipment.some(item => item.name === "Close combat weapon"));
+  assert.ok(!guardianPlatform.equipment.some(item =>
+    item.name === "Close combat weapon" && item.count === 10
+  ), "The ten infantry melee weapons must not be copied onto the separate platform model.");
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
   assert.equal(warpSpiders.ready, false);
