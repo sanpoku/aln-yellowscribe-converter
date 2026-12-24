@@ -7,7 +7,7 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 const { getDefaultFactionAliases } = require("../faction-aliases");
-const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
+const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -54,6 +54,71 @@ test("second public Orks V11 roster preserves list totals, copies and model coun
   assert.equal(grotProfile.stats.OC, "2");
 
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "orks");
+});
+
+test("Orks Gretchin and Runtherd profiles preserve the current catalogue composition blocker", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const sourceUnit = parsed.units.find(unit =>
+    unit.name === "Gretchins avec Fouettard" && unit.models === 11
+  );
+  assert.ok(sourceUnit);
+
+  const sourceGretchin = sourceUnit.modelBreakdown.find(model => model.name === "Gretchins");
+  const sourceRuntherd = sourceUnit.modelBreakdown.find(model => model.name === "Fouettard");
+  assert.ok(sourceGretchin);
+  assert.ok(sourceRuntherd);
+  assert.deepEqual(
+    { M: sourceGretchin.stats.M, T: sourceGretchin.stats.T, SV: sourceGretchin.stats.SV, W: sourceGretchin.stats.W, LD: sourceGretchin.stats.LD, OC: sourceGretchin.stats.OC },
+    { M: "6", T: "2", SV: "7+", W: "1", LD: "8+", OC: "2" }
+  );
+  assert.deepEqual(
+    { M: sourceRuntherd.stats.M, T: sourceRuntherd.stats.T, SV: sourceRuntherd.stats.SV, W: sourceRuntherd.stats.W, LD: sourceRuntherd.stats.LD, OC: sourceRuntherd.stats.OC },
+    { M: "6", T: "5", SV: "5+", W: "2", LD: "7+", OC: "1" }
+  );
+
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const entry = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Gretchin",
+    sourceUnit,
+    [pack.rootCatalogue],
+    entryIndex
+  );
+  assert.ok(entry);
+  assert.equal(entry.target.id, "de8f-24f9-c543-92b7");
+
+  const gretchinProfile = entry.target.profiles.find(profile =>
+    profile.name === "Gretchin" && profile.typeName === "Unit"
+  );
+  const runtherdProfile = entry.target.profiles.find(profile =>
+    profile.name === "Runtherd" && profile.typeName === "Unit"
+  );
+  assert.ok(gretchinProfile);
+  assert.ok(runtherdProfile);
+  assert.deepEqual(
+    Object.fromEntries(["M", "T", "Sv", "W", "LD", "OC"].map(key => [key, gretchinProfile.characteristics[key]])),
+    { M: "6\"", T: "2", Sv: "6+", W: "1", LD: "8+", OC: "1" }
+  );
+  assert.deepEqual(
+    Object.fromEntries(["M", "T", "Sv", "W", "LD", "OC"].map(key => [key, runtherdProfile.characteristics[key]])),
+    { M: "6\"", T: "5", Sv: "5+", W: "2", LD: "7+", OC: "1" }
+  );
+
+  const catalogueModels = resolveModelEntries(entry.entryId, entry.target, catalogueContext, entryIndex);
+  assert.deepEqual(
+    catalogueModels.map(model => model.name),
+    ["Gretchin"],
+    "The Gretchin unit's selectable Models group contains Gretchin, not a separate Runtherd model."
+  );
+  assert.notEqual(sourceGretchin.stats.SV, gretchinProfile.characteristics.Sv);
+  assert.notEqual(sourceGretchin.stats.OC, gretchinProfile.characteristics.OC);
+  assert.equal(sourceRuntherd.stats.W, runtherdProfile.characteristics.W);
 });
 
 test("second Orks roster's exact-profile weapon names have faction-scoped aliases", () => {
