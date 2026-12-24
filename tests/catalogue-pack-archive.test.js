@@ -69,8 +69,23 @@ function addLargeXmlComment(xml, marker, bytes) {
 }
 
 async function withObservedEntryStreams(entryNames, action) {
+  const originalLoadAsync = JSZip.loadAsync;
   const originalCreateInflateRaw = zlib.createInflateRaw;
-  const observations = [];
+  const observations = { inflates: [], entries: new Map() };
+
+  JSZip.loadAsync = async function (...args) {
+    const zip = await originalLoadAsync.apply(this, args);
+    for (const name of entryNames) {
+      const file = zip.files[name];
+      if (!file) continue;
+      observations.entries.set(name, {
+        compressionMagic: file._data?.compression?.magic,
+        compressedBytes: file._data?.compressedContent?.length,
+        declaredBytes: file._data?.uncompressedSize
+      });
+    }
+    return zip;
+  };
 
   zlib.createInflateRaw = function (...args) {
     const stream = originalCreateInflateRaw.apply(this, args);
@@ -80,13 +95,14 @@ async function withObservedEntryStreams(entryNames, action) {
       if (chunk !== null && chunk !== undefined) observation.bytesProduced += chunk.length;
       return originalPush.call(this, chunk, ...pushArgs);
     };
-    observations.push(observation);
+    observations.inflates.push(observation);
     return stream;
   };
 
   try {
     return await action(observations);
   } finally {
+    JSZip.loadAsync = originalLoadAsync;
     zlib.createInflateRaw = originalCreateInflateRaw;
   }
 }
@@ -109,8 +125,8 @@ test("catalogue ZIP loader stops a single XML entry when actual decompressed siz
       }),
       /Catalogue XML file is too large: root\.cat|uncompressed data size mismatch/
     );
-    const entry = observed[0];
-    assert.ok(entry, "the loader must consume the entry through Node zlib");
+    const entry = observed.inflates[0];
+    assert.ok(entry, "the loader must consume the entry through Node zlib; metadata=" + JSON.stringify(observed.entries.get("root.cat")));
     assert.equal(entry.stream.destroyed, true);
     assert.ok(entry.bytesProduced < Buffer.byteLength(rootXml));
   });
@@ -134,8 +150,8 @@ test("catalogue ZIP loader stops an XML entry when actual aggregate decompressed
       }),
       /uncompressed catalogue XML exceeds|uncompressed data size mismatch/
     );
-    const libraryEntry = observed[1];
-    assert.ok(libraryEntry, "the oversized second catalogue must be read through Node zlib");
+    const libraryEntry = observed.inflates[1];
+    assert.ok(libraryEntry, "the oversized second catalogue must be read through Node zlib; metadata=" + JSON.stringify(observed.entries.get("library.cat")));
     assert.equal(libraryEntry.stream.destroyed, true);
     assert.ok(libraryEntry.bytesProduced < Buffer.byteLength(libraryXml));
   });
