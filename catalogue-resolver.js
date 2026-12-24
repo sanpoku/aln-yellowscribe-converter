@@ -2186,6 +2186,7 @@ module.exports = {
   resolveTopLevelEntry,
   resolveGroupOptions,
   resolveModelEntries,
+  resolveUnitSelectionOptions,
   normalizeCatalogueName,
   unitProfileMatches,
   modelRowMatchesCatalogueModel,
