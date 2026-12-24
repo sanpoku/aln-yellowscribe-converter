@@ -200,6 +200,44 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
   }];
   units.push(wyches);
 
+  // The Grioshka ALN card lists nine Splinter pistols, six Hekatarii blades
+  // and three Gladiatorial weapons for nine regular Wyches. The pinned
+  // catalogue offers either the linked Hekatarii blade + Splinter pistol
+  // bundle or the separate Gladiatorial weapons option in one max-one group.
+  // Keep the source counts visible, but do not guess which three models carry
+  // which combination when the child quantities contradict the catalogue bundle.
+  const wychesEquipmentConflict=resolveAlnCatalogueUnits({
+    units:[{
+      ...wyches,
+      equipmentItems:[
+        {name:"Pistolet éclateur",count:9},
+        {name:"Lame d'Hekatarii",count:6},
+        {name:"Lame de Gladiatrice",count:3}
+      ]
+    }]
+  },makeDrukhariPack(),{
+    units:{
+      "Cérastes":{
+        equipmentAliases:{
+          "Pistolet éclateur":"Splinter pistol",
+          "Lame d'Hekatarii":"Hekatarii blade",
+          "Lame de Gladiatrice":"Gladiatorial weapons"
+        },
+        unitEquipmentAssignments:{
+          "Pistolet éclateur":"Wych",
+          "Lame d'Hekatarii":"Wych",
+          "Lame de Gladiatrice":"Wych"
+        }
+      }
+    }
+  });
+  assert.equal(wychesEquipmentConflict.ready,false);
+  assert.equal(wychesEquipmentConflict.reports[0].ready,false);
+  assert.ok(wychesEquipmentConflict.reports[0].issues.some(issue =>
+    issue.code==="catalogue_constraints_or_warnings" ||
+    issue.code==="ambiguous_equipment"
+  ));
+
   const wracks=makeUnit(
     "Gorgones",
     "Gorgones",
