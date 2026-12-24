@@ -403,10 +403,81 @@ function extractAlnListJson(html) {
       const extra = clean($figs.text());
       const equipmentLabels = [...extra.matchAll(/(?:Equipement|Équipement)\s*:/gi)];
       if (equipmentLabels.length > 1) {
+        // Some ALN pages flatten several named model loadouts into one text
+        // node instead of using .libelle elements. Recover the sections only
+        // when every Unit-profile model name is explicitly followed by its own
+        // Equipement label and the declared counts sum to the card total.
+        const profileNames = [...new Set(statsProfiles
+          .map(profile => clean(profile.modelName))
+          .filter(Boolean))]
+          .sort((left,right) => right.length - left.length);
+        const escapedNames = profileNames.map(name =>
+          name.replace(/[.*+?^${}()|[\]\\]/g, "\\      if (equipmentLabels.length > 1) {
         // Without structured .libelle model labels, multiple equipment blocks
         // cannot be assigned safely to their owners. Preserve an explicit
         // unresolved record so the resolver rejects the roster rather than
         // merging every model's equipment into one invented loadout.
+        modelEquipment.push({
+          modelName:"",
+          equipment:extra,
+          items:[]
+        });
+        return;
+      }")
+        );
+        const labelPattern = profileNames.length
+          ? new RegExp(
+              "(^|\\s)(" + escapedNames.join("|") +
+              ")(?:\\s*\\((\\d+)\\))?\\s*(?:Equipement|Équipement)\\s*:",
+              "gi"
+            )
+          : null;
+        const labels = labelPattern ? [...extra.matchAll(labelPattern)] : [];
+        const resolvedLabels = labels.map(match => {
+          const profile = statsProfiles.find(candidate =>
+            clean(candidate.modelName).toLowerCase() === clean(match[2]).toLowerCase()
+          );
+          return {
+            match,
+            profile,
+            count: Number(match[3] || 1),
+            start: match.index + match[0].length
+          };
+        });
+        const allProfilesCovered =
+          profileNames.length === statsProfiles.length &&
+          resolvedLabels.length === statsProfiles.length &&
+          resolvedLabels.every(label => Boolean(label.profile)) &&
+          new Set(resolvedLabels.map(label => clean(label.profile.modelName).toLowerCase())).size === statsProfiles.length;
+        const declaredModelTotal = resolvedLabels.reduce((sum,label) => sum + label.count,0);
+
+        if (allProfilesCovered && declaredModelTotal === parsedHeading.models) {
+          for (let index = 0; index < resolvedLabels.length; index++) {
+            const label = resolvedLabels[index];
+            const nextLabel = resolvedLabels[index + 1];
+            const sectionEnd = nextLabel ? nextLabel.match.index : extra.length;
+            const section = extra.slice(label.start,sectionEnd);
+            const metadata = section.search(
+              /\\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\\s*:/i
+            );
+            const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
+            if (!equipmentText) {
+              modelEquipment.length = 0;
+              break;
+            }
+            modelEquipment.push({
+              modelName:label.profile.modelName,
+              modelCount:label.count,
+              equipment:equipmentText,
+              items:parseEquipmentItems(equipmentText)
+            });
+          }
+          if (modelEquipment.length === resolvedLabels.length) return;
+        }
+
+        // If a complete profile-name/count mapping cannot be proven, retain
+        // the unresolved record rather than merging equipment across models.
+        modelEquipment.length = 0;
         modelEquipment.push({
           modelName:"",
           equipment:extra,
@@ -470,7 +541,7 @@ function extractAlnListJson(html) {
           modelCompositionKnown = false;
           continue;
         }
-        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+Number(item.modelCount || 1));
       }
       const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
       const specialTotal = specialEntries.reduce((sum,[,count])=>sum+count,0);
@@ -496,7 +567,7 @@ function extractAlnListJson(html) {
           modelCompositionKnown = false;
           continue;
         }
-        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+Number(item.modelCount || 1));
       }
       const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
       const unassignedProfiles = [...profileByName.keys()].filter(key=>!explicitCounts.has(key));
@@ -532,7 +603,7 @@ function extractAlnListJson(html) {
           modelCompositionKnown = false;
           continue;
         }
-        explicitCounts.set(key,(explicitCounts.get(key)||0)+1);
+        explicitCounts.set(key,(explicitCounts.get(key)||0)+Number(item.modelCount || 1));
       }
       const baseKey = modelKey(parsedHeading.name);
       const specialEntries = [...explicitCounts.entries()].filter(([key]) => key !== baseKey);
