@@ -181,6 +181,6 @@ The experimental branch is not deployed to the public Render service. To test it
 
 4. Open `http://localhost:3000` in a browser.
 5. Paste a public ALN 40K list URL, select the catalogue ZIP in the **Mode universel · bêta** panel, then click **Inspecter le catalogue** and **Associer à ma liste ALN**.
-6. The code and regression cases are prepared during faction development, but the full automated test suite and all YellowScribe/Tabletop Simulator acceptance checks remain intentionally unrun until the final campaign after every faction is complete. The focused ZIP archive test file is the only targeted suite run during this development task. A successful preview or ROSZ generation does not by itself prove final application compatibility.
+6. Run `npm test` to execute the complete automated regression suite, including parser, catalogue-routing, equipment-allocation and ROSZ serialization checks. The development branch also runs this suite automatically through GitHub Actions. Final YellowScribe and Tabletop Simulator acceptance remains deferred until the faction mappings are technically complete; a successful preview or ROSZ generation alone does not prove final application compatibility.
 
 The catalogue ZIP should contain exactly one root faction `.cat` file, any required library `.cat` files, and the matching 11th-edition `.gst` file. Do not merge the experimental branch or deploy it to the public service merely to perform this test.
