@@ -1098,6 +1098,69 @@ function validateResolvedModelEquipmentGroups(modelRecord) {
 function validateUnitScopedEquipmentConstraints(modelRecords) {
   const buckets = new Map();
   const messages = [];
+  const totalModelCount = (modelRecords || []).reduce(
+    (sum,record) => sum + Math.max(0,Number(record.number) || 0),
+    0
+  );
+
+  function evaluateSelectionCondition(condition,unitEntryId) {
+    if (condition?.field !== "selections" ||
+        condition.childId !== "model" ||
+        (condition.scope && condition.scope !== unitEntryId)) return false;
+    const expected = Number(condition.value);
+    if (!Number.isFinite(expected)) return false;
+    switch (condition.type) {
+      case "atLeast": return totalModelCount >= expected;
+      case "atMost": return totalModelCount <= expected;
+      case "greaterThan": return totalModelCount > expected;
+      case "lessThan": return totalModelCount < expected;
+      case "equalTo": return totalModelCount === expected;
+      case "notEqualTo": return totalModelCount !== expected;
+      default: return false;
+    }
+  }
+
+  function evaluateConditionGroup(group,unitEntryId) {
+    const results = [
+      ...(group.conditions || []).map(condition =>
+        evaluateSelectionCondition(condition,unitEntryId)
+      ),
+      ...(group.conditionGroups || []).map(child =>
+        evaluateConditionGroup(child,unitEntryId)
+      )
+    ];
+    if (!results.length) return false;
+    if (group.type === "or") return results.some(Boolean);
+    if (group.type === "and" || !group.type) return results.every(Boolean);
+    return false;
+  }
+
+  function modifierApplies(modifier,unitEntryId) {
+    if (modifier.type !== "set" || !modifier.field) return false;
+    const results = [
+      ...(modifier.conditions || []).map(condition =>
+        evaluateSelectionCondition(condition,unitEntryId)
+      ),
+      ...(modifier.conditionGroups || []).map(group =>
+        evaluateConditionGroup(group,unitEntryId)
+      )
+    ];
+    // Unconditional "set" modifiers are valid catalogue data too.
+    return results.length === 0 || results.every(Boolean);
+  }
+
+  function applySelectionModifiers(constraints,modifiers,unitEntryId) {
+    return (constraints || []).map(constraint => {
+      let effective = constraint;
+      for (const modifier of modifiers || []) {
+        if (modifier.field !== constraint.id || !modifierApplies(modifier,unitEntryId)) continue;
+        const value = Number(modifier.value);
+        if (!Number.isFinite(value)) continue;
+        effective = { ...effective, value };
+      }
+      return effective;
+    });
+  }
 
   function collectOptions(model) {
     const options = [...(model?.directOptions || [])];
@@ -1111,8 +1174,13 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
     return options;
   }
 
-  function register(record, recordIndex, option, constraints, kind) {
-    for (const constraint of constraints || []) {
+  function register(record, recordIndex, option, constraints, kind, modifiers = []) {
+    const effectiveConstraints = applySelectionModifiers(
+      constraints,
+      modifiers,
+      record.model?.catalogueUnitEntryId || ""
+    );
+    for (const constraint of effectiveConstraints) {
       const value = Number(constraint.value);
       if (constraint.field !== "selections" || constraint.scope !== "unit" ||
           !["min","max"].includes(constraint.type) || !Number.isFinite(value) || value < 0) continue;
@@ -1192,7 +1260,12 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
       record.model?.targetEntryId ||
       normalizeCatalogueName(record.model?.name)
     );
-    for (const constraint of record.model?.constraints || []) {
+    const modelConstraints = applySelectionModifiers(
+      record.model?.constraints || [],
+      record.model?.modifiers || [],
+      record.model?.catalogueUnitEntryId || ""
+    );
+    for (const constraint of modelConstraints) {
       const value = Number(constraint.value);
       if (constraint.field !== "selections" || constraint.scope !== "unit" ||
           !["min","max"].includes(constraint.type) || !Number.isFinite(value) || value < 0) continue;
@@ -1223,10 +1296,25 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
         recordIndex,
         option,
         option.parentSelectionConstraints ?? option.constraints ?? [],
-        "parent"
+        "parent",
+        option.parentSelectionModifiers || []
       );
-      register(record,recordIndex,option,option.targetConstraints || [],"target");
-      register(record,recordIndex,option,option.linkConstraints || [],"target");
+      register(
+        record,
+        recordIndex,
+        option,
+        option.targetConstraints || [],
+        "target",
+        option.targetModifiers || []
+      );
+      register(
+        record,
+        recordIndex,
+        option,
+        option.linkConstraints || [],
+        "target",
+        option.linkModifiers || []
+      );
     }
   });
 
