@@ -80,14 +80,14 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 
 | Source selection(s) | Count | Why the resolver keeps them blocked |
 |---|---:|---|
-| Mozrog Skragbad | 1 | The ALN model profile and equipment do not establish a unique compatible model/loadout against the pinned Mozrog entry. |
-| Boss de Guerre | 3 | The ALN Boss de Guerre statline conflicts with the pinned Warboss model profile; its Kustom Shoota / Kustom Choppa equipment therefore cannot be safely assigned to that model. |
-| Gros Mek avec Kanon Shokk | 1 | The ALN Kanon Shokk weapon profile differs from the pinned Shokk Attack Gun profile (notably its attacks and Strength), so the equipment name cannot override the profile contradiction. |
-| Boyz | 3 | The special Boss Nob row does not match the pinned Nob profile. Without that model, the resolver cannot satisfy the catalogue's ten-model minimum; the older Rokkit Launcha / Choppa profiles also do not match the current options. |
+| Mozrog Skragbad | 1 | The ALN model profile is T8 / W8, while the pinned catalogue profile is T9 / W10. The mismatch is a hard statline conflict, so a name match cannot make the model ready. |
+| Boss de Guerre | 3 | All three ALN copies use T5, while the pinned Warboss profile uses T6. The model mismatch blocks safe assignment of the Kustom Shoota / Kustom Choppa loadout. |
+| Gros Mek avec Kanon Shokk | 1 | ALN `Kanon Shokk`: A D6+1 / S9 / AP-4 / D D6. Catalogue `Shokk Attack Gun`: A D3+3 / S12 / AP-4 / D D6+1. Attacks, Strength and Damage differ, so the name alone cannot authorize this equipment mapping. |
+| Boyz | 3 | The ALN Boss Nob has W2, while the pinned catalogue Nob has W3 (the ordinary Boy profile has W1). The special model row cannot be forced onto the Nob entry, and the catalogue squad minimum remains unsatisfied; older Rokkit Launcha / Choppa profiles also differ from current options. |
 | Kamion | 3 | The source `Gros fling'` profile is A3 / BS5+ / S5 / AP0 / D1, while the catalogue `Dual Big Shoota` profile is A6 / BS5+ / S5 / AP0 / D1 (two guns aggregated by the catalogue choice). The source `Roues kloutées` is A3 / WS4+ / S6 / AP0 / D1, while `Spiked Ram` is A3 / WS3+ / S6 / AP0 / D1. The source rows therefore do not prove either catalogue selection; all three Kamion entries remain blocked. |
 | Gretchins avec Fouettard | 2 | The ALN Gretchin profile is SV 7+ / OC 2, versus the catalogue Gretchin model at SV 6+ / OC 1. The ALN Fouettard profile matches the Gretchin unit's separate Runtherd Unit profile (including W2), but the selectable Models group contains only Gretchin. The catalogue's standalone Runtherd model is a separate W3 / 32mm entry and is not linked into this unit's composition. |
-| Boyz sur Squigliers | 3 | The ALN unit/model profiles conflict with the pinned Squighog Boy and Nob on Smasha Squig profiles; several weapon labels and the Squig-bomb allocation also remain unresolved. |
-| Boit'kitu | 1 | The source Toughness value conflicts with the pinned Killa Kan model profile. Weapon name candidates do not override the statline contradiction. |
+| Boyz sur Squigliers | 3 | All ALN model rows use T7, while the pinned Squighog Boy and Nob on Smasha Squig profiles use T6. Several weapon labels and the Squig-bomb allocation also remain unresolved. |
+| Boit'kitu | 1 | The ALN profile uses T6, while the pinned Killa Kan profile uses T7. Even the profile-verified `Pince de Boit'` → `Kan klaw` alias cannot make the unit ready while this statline conflict remains. |
 | Dred eud' la Mort | 1 | The Deff Dread unit/model route is recognized, but the older Rokkit Launcha, Mega-klateur, dread-claw and feet profiles do not map one-to-one to current options; Gros fling' also has more than one candidate parent. |
 | Kopters d'la Mort | 2 | Kalibr' remains ambiguous between parent bundles, while the rokkit, mega-klateur and spinning-blade profiles differ from the pinned options. |
 
@@ -103,7 +103,7 @@ The 11-model ALN card explicitly separates ten Gretchins from one Fouettard. Its
 
 The Fouettard profile itself matches the `Runtherd` Unit profile stored on the catalogue Gretchin unit (M6 / T5 / Sv5+ / W2 / LD7+ / OC1). However, the unit's selectable Models group contains only Gretchin. The separate root `Runtherd` model entry has W3 and a 32mm base, and is not a selectable child of this Gretchin unit. The resolver must therefore keep the mixed composition blocked rather than silently substitute a separate model entry or treat a unit-level profile as a selected model.
 
-The integration regression compares both ALN profiles against the pinned catalogue profiles and confirms the exact selectable model list. It keeps both Gretchins avec Fouettard roster records blocked until the source/catalogue composition can be represented without inventing a model selection.
+The regressions compare the ALN Gretchin statline with the selectable catalogue Gretchin model, verify that the unit's Models group contains no separate Runtherd selection, and compare the ALN Fouettard W2 profile with the standalone catalogue Runtherd model's W3 profile. Both roster records stay blocked until the source/catalogue composition can be represented without inventing a model selection.
 
 ### Profile-verified equipment aliases
 
@@ -126,6 +126,6 @@ Across the two public lists, the fixture-specific outcomes are:
 
 The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
-The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51686767509](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51686767509), on code/test commit `93a84b5a05cc1504cee09ab32702956f1bafc124`, completed successfully with **260 tests passed, 0 failed** across 32 test files. The documentation commits that follow do not change the tested source or tests.
+The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51687806798](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51687806798), on code/test commit `7b43dc5530ea1829d8289c490348043eac569a3a`, completed successfully with **263 tests passed, 0 failed** across 32 test files. The documentation commit that follows does not change the tested source or tests.
 
 Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
