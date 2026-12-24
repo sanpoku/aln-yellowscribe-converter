@@ -127,7 +127,7 @@ function renderCost(costType, points) {
     esc(costType.id) + '" value="' + value + '"/></costs>';
 }
 
-function renderResolvedUnit({ alnUnit, resolvedEntry, loadout }, gameSystem, costType) {
+function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoadout }, gameSystem, costType) {
   if (!alnUnit || !resolvedEntry?.entryId || !resolvedEntry?.target) {
     throw new Error("Each resolved ALN unit must include its parsed unit and catalogue entry.");
   }
