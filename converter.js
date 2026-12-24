@@ -655,6 +655,25 @@ function parseAlnHtml(html) {
     return lines.length;
   }
 
+  function precedingHeadingAnnotations(headingIndex) {
+    const annotations = {};
+    for (let cursor = headingIndex - 1; cursor >= 0 && headingIndex - cursor <= 4; cursor--) {
+      const line = String(lines[cursor] || "").trim();
+      const warlord = line.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]$/i);
+      if (warlord) {
+        annotations.warlordLabel = annotations.warlordLabel || warlord[1];
+        continue;
+      }
+      const role = line.match(/^(Meneur|Leader|Appui|Support)\s*:?$/i);
+      if (role) {
+        annotations.roleLabel = annotations.roleLabel || role[1];
+        continue;
+      }
+      break;
+    }
+    return annotations;
+  }
+
   for (let i = 0; i < lines.length; i++) {
     if (sectionNames.has(lines[i])) category = lines[i];
     const factionMatch = lines[i].match(/Mots-clés de faction\s*:\s*(.+)$/i);
@@ -679,6 +698,16 @@ function parseAlnHtml(html) {
       if (parsed) { heading = parsed; headingIndex = i - back; break; }
     }
     if (!heading) continue;
+    const annotations = precedingHeadingAnnotations(headingIndex);
+    if (!heading.warlordLabel && annotations.warlordLabel) {
+      heading.warlordLabel = annotations.warlordLabel;
+      heading.isWarlord = true;
+    }
+    if (!heading.roleLabel && annotations.roleLabel) {
+      heading.roleLabel = annotations.roleLabel;
+      heading.isLeader = /^(Meneur|Leader)$/i.test(annotations.roleLabel);
+      heading.isSupport = /^(Appui|Support)$/i.test(annotations.roleLabel);
+    }
     const dataEnd = lineAfterTokens(i, 12);
     if (!starts.some(s => s.index === headingIndex)) starts.push({ index: headingIndex, dataEnd, heading, stats, category });
   }
@@ -705,8 +734,23 @@ function parseAlnHtml(html) {
     if (!abilities.length) unitWarnings.push("Aucune aptitude détectée.");
     const unitName = s.heading.name.replace(/\s+\\[.*\\]$/, "");
     const parsedUnit = {
-      name: unitName, points: s.heading.points, models: parseUnitCount(unitName), category: s.category,
-      stats: s.stats, weapons, abilities: [...new Set(abilities)], equipment, keywords: [...new Set(keywords)], factionKeywords: [...new Set(factionKeywords)], enhancements: [...new Set(enhancements)], warnings: unitWarnings
+      name: unitName,
+      points: s.heading.points,
+      models: parseUnitCount(unitName),
+      category: s.category,
+      roleLabel:s.heading.roleLabel || "",
+      isLeader:/^(Meneur|Leader)$/i.test(s.heading.roleLabel || ""),
+      isSupport:/^(Appui|Support)$/i.test(s.heading.roleLabel || ""),
+      warlordLabel:s.heading.warlordLabel || "",
+      isWarlord:Boolean(s.heading.warlordLabel) || s.heading.isWarlord === true,
+      stats: s.stats,
+      weapons,
+      abilities: [...new Set(abilities)],
+      equipment,
+      keywords: [...new Set(keywords)],
+      factionKeywords: [...new Set(factionKeywords)],
+      enhancements: [...new Set(enhancements)],
+      warnings: unitWarnings
     };
     for (let copy = 0; copy < s.heading.copies; copy++) units.push({ ...parsedUnit, warnings: [...unitWarnings] });
   }
