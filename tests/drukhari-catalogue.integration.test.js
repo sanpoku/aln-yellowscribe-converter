@@ -101,15 +101,21 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
 
   const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
   assert.equal(catalogueResult.reports.length, parsed.units.length);
-  console.log("DRUKHARI_NARZALION_RESOLUTION", JSON.stringify({
-    ready: catalogueResult.ready,
-    reports: catalogueResult.reports.map(report => ({
-      unit: report.unit,
-      ready: report.ready,
-      models: (report.models || []).map(model => [model.name, model.count]),
-      issues: report.issues || []
-    })).filter(report => !report.ready)
-  }));
+  const kabaliteReports = catalogueResult.reports.filter(report => report.unit === "Guerriers Kabalites");
+  assert.equal(kabaliteReports.length, 4);
+  assert.ok(kabaliteReports.every(report => !report.ready));
+  assert.ok(kabaliteReports.every(report => report.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.modelName === "Sybarite" && detail.name === "Arme énergétique")
+  )), "The pinned Sybarite catalogue has no Power weapon option; the ALN selection must remain blocked.");
+
+  const incubiReports = catalogueResult.reports.filter(report => report.unit === "Incubes");
+  assert.equal(incubiReports.length, 2);
+  assert.equal(incubiReports.filter(report => report.ready).length, 1);
+  assert.ok(incubiReports.some(report => report.issues.some(issue =>
+    issue.code === "unit_level_catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("Wargear 3") && detail.includes("max 1"))
+  )), "A second Incubi Shrine Token must violate the catalogue's max-one constraint.");
 });
 
 test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and Hellion leaders", () => {
@@ -154,15 +160,34 @@ test("second public Drukhari ALN roster preserves Wyches, Wracks, Reavers and He
 
   const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
   assert.equal(catalogueResult.reports.length, parsed.units.length);
-  console.log("DRUKHARI_GRIOSHKA_RESOLUTION", JSON.stringify({
-    ready: catalogueResult.ready,
-    reports: catalogueResult.reports.map(report => ({
-      unit: report.unit,
-      ready: report.ready,
-      models: (report.models || []).map(model => [model.name, model.count]),
-      issues: report.issues || []
-    })).filter(report => !report.ready)
-  }));
+  assert.equal(catalogueResult.reports.filter(report => report.ready).length, 14);
+
+  const wycheReports = catalogueResult.reports.filter(report => report.unit === "Cérastes");
+  assert.equal(wycheReports.length, 3);
+  assert.ok(wycheReports.every(report => !report.ready));
+  assert.ok(wycheReports.every(report =>
+    report.models.some(model => model.name === "Hekatrix" && model.count === 1) &&
+    report.models.some(model => model.name === "Wych" && model.count === 9) &&
+    !report.issues.some(issue => issue.code === "unresolved_models")
+  ));
+  assert.ok(wycheReports.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("Wargear 3"))
+  )), "Wych weapon quantities must remain blocked when they do not form valid catalogue parent choices.");
+
+  const wrackReports = catalogueResult.reports.filter(report => report.unit === "Gorgones");
+  assert.equal(wrackReports.length, 3);
+  assert.ok(wrackReports.every(report => report.ready), "All source-backed Wracks selections should resolve.");
+
+  const reaverReport = catalogueResult.reports.find(report => report.unit === "Ecumeurs");
+  assert.ok(reaverReport);
+  assert.deepEqual(
+    reaverReport.models.map(model => [model.name, model.count]),
+    [["Arena Champion", 1], ["Reaver", 2]]
+  );
+  assert.ok(!reaverReport.ready);
+  assert.ok(reaverReport.issues.some(issue => issue.code === "ambiguous_equipment"),
+    "Heat lance and Cluster caltrops ownership must remain unresolved without model evidence.");
 });
 
 test("source-backed Drukhari entries resolve supported units and block ambiguous Hellion wargear", () => {
