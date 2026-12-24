@@ -1922,6 +1922,33 @@ test("ALN unit loadout resolver refuses ambiguous squad equipment allocation unl
     warning.includes("2 selections")
   ));
 
+  const unitEntryScopeModel = {
+    name:"Unit-limited model",
+    entryId:"unit::unit-limited-model",
+    targetEntryId:"shared::unit-limited-model",
+    constraints:[{
+      field:"selections",
+      scope:"unit",
+      type:"max",
+      value:0
+    }],
+    directOptions:[],
+    selectionGroups:[]
+  };
+  const modelEntryUnitLimit = resolveAlnModelLoadout([unitEntryScopeModel],{
+    name:"Unit-limited roster",
+    models:1,
+    modelBreakdown:[{name:"Unit-limited model",count:1}],
+    equipmentItems:[],
+    modelEquipment:[]
+  });
+  assert.equal(modelEntryUnitLimit.ready,false);
+  assert.ok(modelEntryUnitLimit.warnings.some(warning =>
+    warning.includes("unit equipment constraint max 0") &&
+    warning.includes("Unit-limited model") &&
+    warning.includes("1 selections")
+  ));
+
   const duplicateModel = {
     name:"Generic Warrior",
     entryId:"unit::generic-warrior",
