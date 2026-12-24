@@ -213,6 +213,34 @@ test("source-backed Drukhari entries resolve through the pinned catalogue and pr
     assert.ok(model.equipment.some(item=>item.name==="Glimmersteel blade"));
   }
 
+  // Removing the per-model limits makes multiple splits possible. The
+  // resolver must then preserve the unresolved model record rather than
+  // inventing a Nightfiend/Mandrake ratio.
+  const ambiguousPack = makeDrukhariPack();
+  const mandrakeLink = ambiguousPack.rootCatalogue.entryLinks.find(link =>
+    link.name === "Mandrakes"
+  );
+  const { findCatalogueEntry } = require("../catalogue-resolver");
+  const mandrakeEntry = findCatalogueEntry(
+    [ambiguousPack.rootCatalogue,...ambiguousPack.catalogues],
+    mandrakeLink?.targetId
+  );
+  assert.ok(mandrakeEntry);
+  const modelGroup = mandrakeEntry.selectionEntryGroups.find(group => group.name === "Models");
+  const nightfiendEntry = modelGroup.selectionEntries.find(entry => entry.name === "Nightfiend");
+  const mandrakeEntryModel = modelGroup.selectionEntries.find(entry => entry.name === "Mandrake");
+  assert.ok(nightfiendEntry && mandrakeEntryModel);
+  nightfiendEntry.constraints = [];
+  mandrakeEntryModel.constraints = [];
+  const ambiguousMandrakes = resolveAlnCatalogueUnits({
+    units:[units.find(unit => unit.name === "Mandragores")]
+  },ambiguousPack);
+  assert.equal(ambiguousMandrakes.ready,false);
+  assert.equal(ambiguousMandrakes.reports[0].ready,false);
+  assert.ok(ambiguousMandrakes.reports[0].issues.some(issue =>
+    issue.code === "unresolved_models"
+  ));
+
   const cronos = findReport(result, "Cronos");
   assert.deepEqual(cronos.models.map(model => model.count).sort(), [1,1]);
   assert.ok(cronos.models.some(model =>
