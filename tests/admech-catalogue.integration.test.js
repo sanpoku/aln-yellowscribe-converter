@@ -76,6 +76,15 @@ test("public Adeptus Mechanicus V11 roster is inspected against its pinned catal
     catalogueUnit: report.catalogueUnitName,
     matched: Boolean(report.matched),
     ready: Boolean(report.ready),
-    issues: (report.issues || []).map(issue => issue.code)
+    models: report.models,
+    unitEquipment: report.unitEquipment,
+    enhancements: report.enhancements,
+    warnings: report.warnings,
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      details: issue.details,
+      enhancement: issue.enhancement,
+      message: issue.message
+    }))
   }))));
 });
