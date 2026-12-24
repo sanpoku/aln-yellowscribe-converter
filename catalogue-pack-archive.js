@@ -1,6 +1,6 @@
 const JSZip = require("jszip");
 const { Readable } = require("node:stream");
-const zlib = require("node:zlib");
+const zlib = require("zlib");
 const { StringDecoder } = require("node:string_decoder");
 const {
   parseCatalogueXml,
