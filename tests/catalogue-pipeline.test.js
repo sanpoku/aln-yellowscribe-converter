@@ -2911,6 +2911,54 @@ test("non-applicable ALN hit values match catalogue N/A without relaxing other w
   assert.deepEqual(changedDamage.unmatched,["Lance-flammes"]);
 });
 
+test("numeric ALN melee hit values match catalogue WS values with a plus sign", () => {
+  const { matchModelEquipmentOptions } = require("../catalogue-resolver");
+  const model = {
+    name:"Chaos Spawn",
+    directOptions:[{
+      name:"Hideous mutations",
+      entryId:"hideous-mutations",
+      profiles:[{
+        typeName:"Melee Weapons",
+        characteristics:{A:"D6+2",WS:"4+",S:"5",AP:"-1",D:"2"}
+      }]
+    }],
+    selectionGroups:[]
+  };
+  const matched = matchModelEquipmentOptions(
+    model,
+    [{name:"Hideuses Mutations",count:1}],
+    {"Hideuses Mutations":"Hideous mutations"},
+    {"hideuses mutations":{
+      name:"Hideuses Mutations",
+      Range:"Melee",
+      A:"D6+2",
+      BSWS:"4",
+      S:"5",
+      AP:"-1",
+      D:"2"
+    }}
+  );
+  assert.equal(matched.matches.length,1);
+  assert.deepEqual(matched.unmatched,[]);
+  const changedStrength = matchModelEquipmentOptions(
+    model,
+    [{name:"Hideuses Mutations",count:1}],
+    {"Hideuses Mutations":"Hideous mutations"},
+    {"hideuses mutations":{
+      name:"Hideuses Mutations",
+      Range:"Melee",
+      A:"D6+2",
+      BSWS:"4",
+      S:"6",
+      AP:"-1",
+      D:"2"
+    }}
+  );
+  assert.equal(changedStrength.matches.length,0);
+  assert.deepEqual(changedStrength.unmatched,["Hideuses Mutations"]);
+});
+
 test("negative max selection sentinels do not invalidate otherwise legal equipment", () => {
   const {
     resolveAlnModelLoadout,
