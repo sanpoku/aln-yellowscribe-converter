@@ -241,8 +241,21 @@ test("parsed five-model ALN Plague Marine card resolves its Champion and all fou
     }
   });
 
-  console.log("PLAGUE_RESOLVER_DIAGNOSTIC", JSON.stringify({modelBreakdown:unit.modelBreakdown,equipmentItems:unit.equipmentItems,modelEquipment:unit.modelEquipment,loadout}));
-  assert.equal(loadout.ready,true,JSON.stringify(loadout.issues));
+  if (!loadout.ready) {
+    throw new Error("PLAGUE_RESOLVER_DIAGNOSTIC " + JSON.stringify({
+      modelCompositionKnown:unit.modelCompositionKnown,
+      modelBreakdown:unit.modelBreakdown,
+      equipmentItems:unit.equipmentItems,
+      modelEquipment:unit.modelEquipment,
+      issues:loadout.issues,
+      warnings:loadout.warnings,
+      unmatchedEquipment:loadout.unmatchedEquipment,
+      ambiguousEquipment:loadout.ambiguousEquipment,
+      unresolvedModels:loadout.unresolvedModels,
+      models:loadout.models
+    }));
+  }
+  assert.equal(loadout.ready,true);
   assert.deepEqual(loadout.models.map(item=>[item.model.name,item.number]),[
     ["Plague Champion",1],
     ["Plague Marine",3],
