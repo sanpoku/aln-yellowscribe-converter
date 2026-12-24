@@ -51,9 +51,9 @@ async function readCatalogueXmlFile(file, limits, totalXmlBytes = 0, onStream = 
     }
   })());
   let stream;
-  if (compressionMagic === "\\x08\\x00") {
+  if (compressionMagic === "\x08\x00") {
     stream = source.pipe(zlib.createInflateRaw({ chunkSize: 16 * 1024 }));
-  } else if (compressionMagic === "\\x00\\x00") {
+  } else if (compressionMagic === "\x00\x00") {
     stream = source;
   } else {
     source.destroy();
