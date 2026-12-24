@@ -1,6 +1,7 @@
 const {
   resolveTopLevelEntry,
   resolveModelEntries,
+  resolveUnitSelectionOptions,
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
   buildCatalogueEntryIndex,
@@ -115,14 +116,80 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       continue;
     }
 
-    const loadout = resolveAlnModelLoadout(models, alnUnit, {
-      modelAliases: mergeRecords(settings.modelAliases, scoped.modelAliases),
-      equipmentAliases: mergeRecords(settings.equipmentAliases, scoped.equipmentAliases),
-      equipmentProfileAliases: mergeRecords(settings.equipmentProfileAliases, scoped.equipmentProfileAliases),
+    const modelAliases = mergeRecords(settings.modelAliases, scoped.modelAliases);
+    const equipmentAliases = mergeRecords(settings.equipmentAliases, scoped.equipmentAliases);
+    const equipmentProfileAliases = mergeRecords(
+      settings.equipmentProfileAliases,
+      scoped.equipmentProfileAliases
+    );
+    const unitSelectionModel = resolvedEntry.target.type === "unit"
+      ? resolveUnitSelectionOptions(
+          resolvedEntry.entryId,
+          resolvedEntry.target,
+          catalogueContext,
+          catalogueEntryIndex
+        )
+      : null;
+    const unitEquipmentItems = [];
+    const unitAssignmentIssues = [];
+    const modelEquipmentItems = [];
+    for (const item of alnUnit.equipmentItems || []) {
+      if (!unitSelectionModel) {
+        modelEquipmentItems.push(item);
+        continue;
+      }
+      const unitMatch = matchModelEquipmentOptions(
+        unitSelectionModel,
+        [item],
+        equipmentAliases
+      );
+      const modelCandidates = models.filter(model => {
+        const match = matchModelEquipmentOptions(model,[item],equipmentAliases);
+        return match.matches.length > 0 || match.ambiguous.length > 0;
+      });
+      const hasUnitCandidate = unitMatch.matches.length > 0 || unitMatch.ambiguous.length > 0;
+      if (hasUnitCandidate && modelCandidates.length) {
+        unitAssignmentIssues.push({
+          name:item.name,
+          candidateModels:modelCandidates.map(model => model.name),
+          message:"This ALN equipment label matches both a unit-level catalogue option and one or more model-level options; its ownership cannot be inferred safely."
+        });
+      } else if (hasUnitCandidate) {
+        unitEquipmentItems.push(item);
+      } else {
+        modelEquipmentItems.push(item);
+      }
+    }
+
+    const modelAlnUnit = {
+      ...alnUnit,
+      equipmentItems:modelEquipmentItems
+    };
+    const loadout = resolveAlnModelLoadout(models, modelAlnUnit, {
+      modelAliases,
+      equipmentAliases,
+      equipmentProfileAliases,
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases)
     });
+
+    let unitSelectionLoadout = null;
+    if (unitSelectionModel &&
+        ((unitSelectionModel.directOptions || []).length ||
+         (unitSelectionModel.selectionGroups || []).length)) {
+      unitSelectionLoadout = resolveAlnModelLoadout([unitSelectionModel],{
+        name:unitSelectionModel.name,
+        models:1,
+        modelBreakdown:[{name:unitSelectionModel.name,count:1,stats:null}],
+        equipmentItems:unitEquipmentItems,
+        modelEquipment:[],
+        weapons:[]
+      },{
+        equipmentAliases,
+        equipmentProfileAliases
+      });
+    }
 
     // Enhancements are selected through the catalogue too. Resolve each named
     // enhancement against the actual model options and accept it only when one
@@ -191,6 +258,13 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     loadout.enhancementWarnings = enhancementWarnings;
     const unitIssues = [];
     const displayIssues = [...enhancementWarnings];
+    if (unitAssignmentIssues.length) {
+      unitIssues.push({
+        code:"ambiguous_unit_equipment_assignment",
+        unit:unitName,
+        details:unitAssignmentIssues
+      });
+    }
     if (!loadout.ready) {
       if (loadout.unresolvedModels.length) {
         unitIssues.push({
@@ -229,10 +303,33 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }
     }
 
+    if (unitSelectionLoadout && !unitSelectionLoadout.ready) {
+      unitIssues.push({
+        code:"unit_level_catalogue_constraints_or_warnings",
+        unit:unitName,
+        details:[
+          ...(unitSelectionLoadout.unresolvedModels || []),
+          ...(unitSelectionLoadout.unmatchedEquipment || []),
+          ...(unitSelectionLoadout.ambiguousEquipment || []),
+          ...(unitSelectionLoadout.warnings || [])
+        ]
+      });
+    }
+
     const optionNames = new Map();
     for (const model of models) {
       for (const [id, name] of collectOptionNames(model)) optionNames.set(id, name);
     }
+    const unitOptionNames = unitSelectionModel
+      ? collectOptionNames(unitSelectionModel)
+      : new Map();
+    const unitEquipmentReport = unitSelectionLoadout?.models?.[0]
+      ? unitSelectionLoadout.models[0].selectedOptionIds.map(id => ({
+          entryId:id,
+          name:unitOptionNames.get(id) || id,
+          count:unitSelectionLoadout.models[0].selectedOptionCounts[id] || 1
+        }))
+      : [];
     const modelReport = loadout.models.map(record => ({
       name: record.model.name,
       count: record.number,
@@ -243,13 +340,16 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }))
     }));
 
-    const ready = unitIssues.length === 0 && loadout.ready;
+    const ready = unitIssues.length === 0 &&
+      loadout.ready &&
+      (!unitSelectionLoadout || unitSelectionLoadout.ready);
     reports.push({
       unit: unitName,
       catalogueUnitName: matchedCatalogueUnitName,
       matched: true,
       ready,
       models: modelReport,
+      unitEquipment:unitEquipmentReport,
       ...(Array.isArray(alnUnit.modelComponents) && alnUnit.modelComponents.length
         ? {
             modelComponents: alnUnit.modelComponents,
@@ -265,7 +365,12 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     });
 
     if (ready) {
-      resolvedUnits.push({ alnUnit, resolvedEntry, loadout });
+      resolvedUnits.push({
+        alnUnit,
+        resolvedEntry,
+        loadout,
+        ...(unitSelectionLoadout ? {unitSelectionLoadout} : {})
+      });
     } else {
       issues.push(...unitIssues);
     }
