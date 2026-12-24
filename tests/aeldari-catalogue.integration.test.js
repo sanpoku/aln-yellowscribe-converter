@@ -146,10 +146,37 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   ), "The ten infantry melee weapons must not be copied onto the separate platform model.");
 
   const spiders = result.reports.find(report => report.unit === "Araignées Spectrales");
-  assert.ok(spiders && !spiders.ready);
-  assert.ok(spiders.issues.some(issue =>
-    issue.code === "unmatched_equipment" &&
-    issue.details.some(detail => detail.name === "Pion de Temple Aspect")
+  assert.ok(spiders && spiders.ready, "The Aspect Shrine Token is a selectable Warp Spiders unit option.");
+  const sourceSpiders = parsed.units.find(unit => unit.name === "Araignées Spectrales");
+  assert.ok(sourceSpiders);
+  assert.equal(
+    sourceSpiders.equipmentItems.find(item => item.name === "Pion de Temple Aspect")?.count,
+    1
+  );
+  const warpSpidersUnit = catalogueIndex.get("57ec-47a8-a59a-6a46");
+  assert.equal(warpSpidersUnit?.name,"Warp Spiders");
+  const spiderTokenGroup = warpSpidersUnit.selectionEntryGroups.find(group =>
+    group.name === "Wargear 3"
+  );
+  assert.ok(spiderTokenGroup);
+  assert.deepEqual(
+    spiderTokenGroup.selectionEntries.map(entry => entry.name),
+    ["None","Aspect Shrine Token"]
+  );
+  assert.equal(
+    spiderTokenGroup.constraints.find(constraint => constraint.type === "min")?.value,
+    2
+  );
+  assert.equal(
+    spiderTokenGroup.constraints.find(constraint => constraint.type === "max")?.value,
+    2
+  );
+  const aspectTokenOption = spiderTokenGroup.selectionEntries.find(entry =>
+    entry.name === "Aspect Shrine Token"
+  );
+  assert.ok(aspectTokenOption);
+  assert.ok(aspectTokenOption.entryLinks.some(link =>
+    link.name === "Aspect Shrine Token" && link.targetId === "5e81-c897-bf93-0c1f"
   ));
 
   const shroudRunners = result.reports.find(report => report.unit === "Coureurs Mirages");
