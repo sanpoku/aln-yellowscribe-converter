@@ -326,6 +326,18 @@ const DEFAULT_FACTION_ALIASES = {
           "Canon désintégrateur": "Disintegrator cannon",
           "Ailerons acérés": "Bladevanes"
         }
+      },
+      "Hellions": {
+        equipmentAliases: {
+          "Modules éclateurs": "Splinter pods",
+          "Vouge infernal": "Hellglaive",
+          "Griffe étourdissante": "Stunclaw",
+          "Lance-grenades phantasme": "Phantasm Grenade Launcher"
+        },
+        unitEquipmentAssignments: {
+          "Modules éclateurs": "Hellion",
+          "Vouge infernal": "Hellion"
+        }
       }
     }
   },
