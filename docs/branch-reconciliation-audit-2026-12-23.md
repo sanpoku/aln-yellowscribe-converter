@@ -508,3 +508,11 @@ A follow-up check found a narrow fallback path in the equipment-profile index: w
 The resolver now installs the unresolved marker even when a raw row with the equipment label is present. A valid explicit profile set still takes precedence; an invalid or ambiguous configured set blocks name-only fallback. The existing profile-alias regression now includes a raw row named exactly like the equipment label while omitting its configured melee row, and expects the option to remain unresolved.
 
 Source and assertion changes only; no automated tests have been executed.
+
+## Enhancements resolve on unit or model scope and revalidate catalogue constraints
+
+The shared linked-group work also exposed a scope mismatch in the enhancement pipeline. It searched only child-model options, even though the resolver can now expose selection groups attached directly to a unit entry. An enhancement linked at unit scope would therefore remain a note despite having one valid unit-level catalogue option.
+
+Enhancement matching now searches both resolved child-model records and the separate unit-selection record. A unique match is attached to exactly one scope, while matches in both scopes remain ambiguous and are preserved as notes. When an enhancement is added, both serialized and per-model constraint quantities are updated and the affected selection groups are validated again. This prevents a post-resolution enhancement from silently creating a second selection in a max-one group.
+
+The existing shared-group pipeline regression now covers a model-level enhancement, a unit-level enhancement alongside a unit-level equipment option, and a conflicting model-level enhancement that must fail a max-one group. These assertions are authored only; no automated test was executed.
