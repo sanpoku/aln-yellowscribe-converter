@@ -203,7 +203,8 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
     entryIndex
   );
   assert.equal(abaddonModels.length, 1);
-  const abaddonUnitProfile = abaddonModels[0].matchingProfiles.find(profile =>
+  const abaddonProfiles = abaddonModels[0].matchingProfiles || abaddonModels[0].profiles;
+  const abaddonUnitProfile = abaddonProfiles.find(profile =>
     profile.typeName === "Unit"
   );
   assert.equal(abaddonSource.modelBreakdown[0].stats.T, "5");
@@ -211,7 +212,7 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   assert.equal(
     unitProfileMatches(
       abaddonSource.modelBreakdown[0].stats,
-      abaddonModels[0].matchingProfiles
+      abaddonProfiles
     ),
     false
   );
