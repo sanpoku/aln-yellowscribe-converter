@@ -185,12 +185,17 @@ function extractAlnListJson(html) {
       $candidate.find(".cout").length === 1 &&
       $candidate.find(".options").length > 0
     );
-    // Some ALN layouts place .figs beside .options rather than inside it.
-    // Prefer the smallest containing card that preserves that model-specific
-    // sibling block, otherwise use the smallest regular card container.
-    const withModelEquipment = valid.find($candidate => $candidate.find(".figs").length > 0);
-    if (withModelEquipment) return withModelEquipment;
-    if (valid.length) return valid[0];
+    // Do not rely on the traversal order returned by Cheerio's parents().
+    // ALN pages often omit table wrappers, and an outer roster container can
+    // otherwise become the first candidate and lend its first .cout/.options
+    // block to every card. Choose the smallest valid card explicitly.
+    const bySize = (left,right) =>
+      left.find("*").length - right.find("*").length;
+    const withModelEquipment = valid
+      .filter($candidate => $candidate.find(".figs").length > 0)
+      .sort(bySize);
+    if (withModelEquipment.length) return withModelEquipment[0];
+    if (valid.length) return valid.sort(bySize)[0];
     const $row = $heading.closest("tr");
     if ($row.length && $row.find(".nom").length === 1 && $row.find(".cout").length === 1) {
       return $row;
