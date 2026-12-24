@@ -100,6 +100,17 @@ test("public Drukhari ALN list fixture preserves roster totals and named model c
   );
 
   const catalogueResult = resolveAlnCatalogueUnits({ units: parsed.units }, makeDrukhariPack());
+  const cronosReport = catalogueResult.reports.find(report => report.unit === "Cronos");
+  console.log("CRONOS_DEBUG", JSON.stringify({
+    parsed: {
+      models: cronos.models,
+      modelBreakdown: cronos.modelBreakdown,
+      modelEquipment: cronos.modelEquipment,
+      equipmentItems: cronos.equipmentItems,
+      weapons: cronos.weapons
+    },
+    report: cronosReport
+  }));
   assert.equal(catalogueResult.reports.length, parsed.units.length);
   const kabaliteReports = catalogueResult.reports.filter(report => report.unit === "Guerriers Kabalites");
   assert.equal(kabaliteReports.length, 4);
