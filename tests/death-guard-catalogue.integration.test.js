@@ -341,17 +341,56 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
   );
   const parsed = extractAlnListJson(html);
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
-  const summary = resolution.reports.map(report=>({
-    source:report.unit,
-    catalogue:report.catalogueUnitName,
-    matched:report.matched,
-    ready:report.ready,
-    models:report.models?.map(model=>({name:model.name,count:model.count})),
-    issues:report.issues,
-    warnings:report.warnings
-  }));
-  console.log("DEATH_GUARD_1000_RESOLUTION",JSON.stringify(summary));
   assert.equal(resolution.reports.length,7);
-  assert.ok(resolution.reports.every(report=>report.matched),JSON.stringify(summary));
+  assert.ok(resolution.reports.every(report=>report.matched));
+  assert.equal(resolution.ready,false);
+
+  assert.deepEqual(
+    resolution.reports.filter(report=>report.ready).map(report=>report.catalogueUnitName),
+    [
+      "Biologus Putrifier",
+      "Malignant Plaguecaster",
+      "Daemon Prince of Nurgle",
+      "Lord of Virulence",
+      "Blightlord Terminators",
+      "Plagueburst Crawler"
+    ]
+  );
+
+  const prince=resolution.reports.find(report=>report.catalogueUnitName==="Daemon Prince of Nurgle");
+  assert.equal(prince.ready,true);
+
+  const plagueMarines=resolution.reports.find(report=>report.catalogueUnitName==="Plague Marines");
+  assert.equal(plagueMarines.ready,false);
+  assert.deepEqual(unmatchedEquipmentNames(plagueMarines),["Couteaux de la Peste"]);
+  assert.deepEqual(
+    plagueMarines.models.map(model=>[model.name,model.count]),
+    [
+      ["Plague Champion",1],
+      ["Plague Marine",9]
+    ]
+  );
+  const champion=plagueMarines.models.find(model=>model.name==="Plague Champion");
+  const standardMarines=plagueMarines.models.find(model=>model.name==="Plague Marine");
+  assert.ok(champion.equipment.some(item=>item.name==="Boltgun"&&item.count===1));
+  assert.ok(!champion.equipment.some(item=>item.name==="Plague knives"));
+  assert.ok(standardMarines.equipment.some(item=>item.name==="Boltgun"&&item.count===9));
+  assert.ok(standardMarines.equipment.some(item=>item.name==="Plague knives"&&item.count===9));
+
+  const blightlords=resolution.reports.find(report=>report.catalogueUnitName==="Blightlord Terminators");
+  assert.equal(blightlords.ready,true);
+  assert.deepEqual(
+    blightlords.models.map(model=>[model.name,model.count]),
+    [
+      ["Blightlord Champion",1],
+      ["Blightlord Terminator",4]
+    ]
+  );
+  const blightlordChampion=blightlords.models.find(model=>model.name==="Blightlord Champion");
+  const standardBlightlords=blightlords.models.find(model=>model.name==="Blightlord Terminator");
+  assert.ok(blightlordChampion.equipment.some(item=>item.name==="Combi-bolter"&&item.count===1));
+  assert.ok(blightlordChampion.equipment.some(item=>item.name==="Bubotic blade"&&item.count===1));
+  assert.ok(standardBlightlords.equipment.some(item=>item.name==="Combi-bolter"&&item.count===4));
+  assert.ok(standardBlightlords.equipment.some(item=>item.name==="Bubotic blade"&&item.count===4));
 });
 
