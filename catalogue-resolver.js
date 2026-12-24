@@ -711,8 +711,10 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
 
 function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipmentProfilesByName = {}) {
   const available = [];
+  const groupsById = new Map();
   function visitGroups(groups) {
     for (const group of groups || []) {
+      if (group?.entryGroupId) groupsById.set(group.entryGroupId, group);
       available.push(...(group.options || []));
       visitGroups(group.selectionGroups || []);
     }
@@ -898,8 +900,75 @@ function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipme
     }
   }
 
+  // A repeated composite choice can appear in separate mandatory catalogue
+  // groups with identical child names and profiles. If ALN supplies exactly one
+  // copy per distinct group, and each group independently requires exactly one
+  // selection, distribute the aggregate quantity across those groups. The
+  // parent bundle identity must also match; otherwise the duplicate paths stay
+  // ambiguous.
   for (const request of requestedByTarget.values()) {
-    if (request.candidates.length === 1) {
+    if (request.candidates.length < 2 || request.items.length !== 1) continue;
+    const candidateGroups = new Set(request.candidates.map(option => option.entryGroupId));
+    if (candidateGroups.size !== request.candidates.length) continue;
+    if (request.count !== request.candidates.length ||
+        request.constraintCount !== request.candidates.length) continue;
+
+    const singleParentName = new Set(request.candidates.map(option =>
+      normalizeCatalogueName(option.parentOptionName || "")
+    ));
+    if (singleParentName.size !== 1 || !singleParentName.has(
+      normalizeCatalogueName(request.candidates[0].parentOptionName || "")
+    )) continue;
+
+    const everyGroupRequiresOne = [...candidateGroups].every(groupId => {
+      const group = groupsById.get(groupId);
+      if (!group) return false;
+      const constraints = (group.constraints || []).filter(constraint =>
+        constraint.field === "selections" &&
+        constraint.scope === "parent" &&
+        ["min","max"].includes(constraint.type)
+      );
+      const minimums = [...new Set(constraints
+        .filter(constraint => constraint.type === "min")
+        .map(constraint => Number(constraint.value)))];
+      const maximums = [...new Set(constraints
+        .filter(constraint => constraint.type === "max")
+        .map(constraint => Number(constraint.value)))];
+      return minimums.length === 1 && maximums.length === 1 &&
+        minimums[0] === 1 && maximums[0] === 1;
+    });
+    if (!everyGroupRequiresOne) continue;
+
+    const item = request.items[0].item;
+    const itemCount = item.count === undefined ? 1 : Number(item.count);
+    const itemConstraintCount = item.constraintCount === undefined
+      ? itemCount
+      : Number(item.constraintCount);
+    if (itemCount !== request.candidates.length ||
+        itemConstraintCount !== request.candidates.length) continue;
+
+    request.groupAllocations = request.candidates.map(option => ({
+      option,
+      count: 1,
+      constraintCount: 1,
+      sourceName: request.items[0].sourceName
+    }));
+  }
+
+  for (const request of requestedByTarget.values()) {
+    if (Array.isArray(request.groupAllocations)) {
+      for (const allocation of request.groupAllocations) {
+        const { option, count, constraintCount, sourceName } = allocation;
+        result.matches.push({ sourceName, option, count });
+        if (!result.selectedOptionIds.includes(option.entryId)) {
+          result.selectedOptionIds.push(option.entryId);
+        }
+        result.selectedOptionCounts[option.entryId] =
+          (result.selectedOptionCounts[option.entryId] || 0) + count;
+        result.selectedOptionConstraintCounts[option.entryId] =
+          (result.selectedOptionConstraintCounts[option.entryId] || 0) + constraintCount;
+      }
+    } else if (request.candidates.length === 1) {
       const option = request.candidates[0];
       for (const {item,sourceName} of request.items) {
         const count = item.count === undefined ? 1 : Number(item.count);

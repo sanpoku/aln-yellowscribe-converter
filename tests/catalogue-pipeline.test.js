@@ -810,6 +810,72 @@ test("equipment resolver keeps duplicate standalone parent options ambiguous", (
 });
 
 
+test("equipment resolver distributes an exact repeated composite choice across mandatory groups", () => {
+  const makeGroup = (groupId, parentId, gatlingId, flamerId) => ({
+    name: groupId,
+    entryGroupId: groupId,
+    constraints: [
+      { field: "selections", scope: "parent", type: "min", value: 1 },
+      { field: "selections", scope: "parent", type: "max", value: 1 }
+    ],
+    options: [
+      {
+        name: "Despoiler gatling cannon",
+        entryId: gatlingId,
+        entryGroupId: groupId,
+        parentOptionName: "Despoiler gatling cannon, Heavy darkflamer",
+        parentOptionId: parentId,
+        linkConstraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ]
+      },
+      {
+        name: "Heavy darkflamer",
+        entryId: flamerId,
+        entryGroupId: groupId,
+        parentOptionName: "Despoiler gatling cannon, Heavy darkflamer",
+        parentOptionId: parentId,
+        linkConstraints: [
+          { field: "selections", scope: "parent", type: "min", value: 1 },
+          { field: "selections", scope: "parent", type: "max", value: 1 }
+        ]
+      }
+    ],
+    selectionGroups: []
+  });
+  const model = {
+    directOptions: [],
+    selectionGroups: [
+      makeGroup("wargear-3", "gatling-bundle-3", "gatling-3", "flamer-3"),
+      makeGroup("wargear-4", "gatling-bundle-4", "gatling-4", "flamer-4")
+    ]
+  };
+
+  const result = matchModelEquipmentOptions(
+    model,
+    [{ name: "Canon gatling Pillard", count: 2 }],
+    { "Canon gatling Pillard": "Despoiler gatling cannon" }
+  );
+
+  assert.deepEqual(result.ambiguous, []);
+  assert.deepEqual(result.unmatched, []);
+  assert.deepEqual(result.selectedOptionCounts, {
+    "gatling-3": 1,
+    "gatling-4": 1,
+    "flamer-3": 1,
+    "flamer-4": 1
+  });
+  assert.equal(result.matches.length, 4);
+  assert.equal(result.matches.filter(match =>
+    match.option.name === "Despoiler gatling cannon"
+  ).length, 2);
+  assert.equal(result.matches.filter(match =>
+    match.option.name === "Heavy darkflamer" && match.inferredFromCompositeParent
+  ).length, 2);
+});
+
+
 test("resolver splits mixed exclusive Plague Marine wargear into per-loadout model groups", () => {
   const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const model = {

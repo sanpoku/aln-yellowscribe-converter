@@ -118,15 +118,36 @@ test("CK 5.0 routes Chaos Knights and allied Nurglings to separate real catalogu
   const knightReports = result.reports.filter(report =>
     report.factionId === "chaos-knights"
   );
-  const summary = result.reports.map(report => ({
-    unit: report.unit,
-    factionId: report.factionId,
-    matched: report.matched,
-    ready: report.ready,
-    models: report.models || [],
-    issues: report.issues || []
-  }));
-  console.log("CK_MIXED_RESOLUTION=" + JSON.stringify(summary, null, 2));
   assert.equal(knightReports.length, 10);
   assert.ok(result.reports.every(report => report.matched));
+  assert.ok(result.reports.every(report => report.ready));
+  assert.equal(result.ready, true);
+  assert.equal(result.forces.length, 2);
+
+  const despoiler = knightReports.find(report => report.unit === "Chevalier Pillard");
+  assert.ok(despoiler);
+  assert.equal(despoiler.ready, true);
+  const despoilerEquipment = despoiler.models.flatMap(model => model.equipment || []);
+  for (const name of ["Despoiler gatling cannon", "Heavy darkflamer"]) {
+    assert.equal(
+      despoilerEquipment
+        .filter(item => item.name === name)
+        .reduce((sum,item) => sum + item.count,0),
+      2
+    );
+  }
+
+  const castigator = knightReports.find(report =>
+    report.unit === "Chevalier Cerastus Castigateur du Chaos"
+  );
+  assert.equal(castigator.ready, true);
+  assert.ok(castigator.issues.some(issue => issue.code === "unmatched_enhancement"));
+
+  const huntsmen = knightReports.filter(report => report.unit === "Dogue Chasseur");
+  const karnivores = knightReports.filter(report => report.unit === "Dogue Karnivore");
+  const stalkers = knightReports.filter(report => report.unit === "Dogue Rabatteur");
+  assert.equal(huntsmen.length, 2);
+  assert.equal(karnivores.length, 3);
+  assert.equal(stalkers.length, 3);
+  assert.ok([...huntsmen,...karnivores,...stalkers].every(report => report.ready));
 });
