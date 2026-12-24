@@ -10,14 +10,13 @@ const uid = () => crypto.randomUUID();
  * selectedOptionIds is an array of exact composite entry paths chosen by the
  * roster. Empty means no optional upgrades are selected.
  */
-function serializeResolvedModel(model, options = {}) {
-  const number = Number(options.number ?? 1);
-  if (!Number.isInteger(number) || number < 1) throw new Error("Model selection count must be a positive integer.");
-  if (!model?.entryId || !model?.name) throw new Error("Resolved model must include name and entryId.");
+function serializeResolvedOptions(model, options = {}) {
+  if (!model || typeof model !== "object") {
+    throw new Error("Resolved catalogue options require a model or unit entry.");
+  }
   const selected = new Set(options.selectedOptionIds || []);
   const selectedOptionCounts = options.selectedOptionCounts || {};
   const renderProfile = typeof options.renderProfile === "function" ? options.renderProfile : () => "";
-  const type = "model";
 
   function optionCount(option, inheritedCount) {
     const override = selectedOptionCounts instanceof Map
@@ -52,8 +51,19 @@ function serializeResolvedModel(model, options = {}) {
 
   const direct = (model.directOptions || []).map(option => serializeOption(option, option.number || 1)).join("");
   const grouped = (model.selectionGroups || []).map(group => serializeGroup(group)).join("");
-  const children = direct + grouped;
-  const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(renderProfile).join("");
+  return direct + grouped;
+}
+
+/**
+ * Serialize one catalogue-resolved model into the nested selection tree used by
+ * BattleScribe/NewRecruit ROS files.
+ */
+function serializeResolvedModel(model, options = {}) {
+  const number = Number(options.number ?? 1);
+  if (!Number.isInteger(number) || number < 1) throw new Error("Model selection count must be a positive integer.");
+  if (!model?.entryId || !model?.name) throw new Error("Resolved model must include name and entryId.");
+  const children = serializeResolvedOptions(model,options);
+  const profiles = [...(model.profiles || []), ...(options.extraProfiles || [])].map(options.renderProfile || (() => "")).join("");
   const categoryContent = typeof options.renderCategories === "function"
     ? options.renderCategories(model.categoryLinks || [])
     : "";
@@ -65,9 +75,9 @@ function serializeResolvedModel(model, options = {}) {
     ? ' entryGroupId="' + esc(model.entryGroupId || "") + '" group="' + esc(model.group || "") + '"'
     : "";
   return '<selection id="' + uid() + '" name="' + esc(model.name) + '" entryId="' + esc(model.entryId) +
-    '" number="' + number + '" type="' + type + '" from="' + esc(from) + '"' + attrs +
+    '" number="' + number + '" type="model" from="' + esc(from) + '"' + attrs +
     '><profiles>' + profiles + '</profiles>' + categories +
     (children ? '<selections>' + children + '</selections>' : "") + '</selection>';
 }
 
-module.exports = { serializeResolvedModel };
+module.exports = { serializeResolvedModel, serializeResolvedOptions };
