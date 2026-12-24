@@ -28,3 +28,5 @@ Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in ea
 The Drukhari snapshot retains the army-list table only. Its source page identifies Narzalion as the author and states the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 licence (CC BY-NC-SA 3.0); the fixture is retained for parser regression testing with that attribution and licence.
 
 The Grioshka Drukhari snapshot retains the army-list table only. The source page carries the ALN 40K site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0); the fixture is retained for parser regression testing with its author and source URL attributed above.
+
+The five-model Plague Marine regression in `tests/aln-flattened-figures.test.js` uses a minimal structural excerpt based on [Death Guard : 850](https://40k.armylistnetwork.com/liste-1881095-850.html), by Fergus32. The source page displays ALN's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0); the test retains only the relevant card structure and equipment labels, not the complete list HTML.
