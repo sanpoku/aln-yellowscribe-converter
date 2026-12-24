@@ -19,6 +19,7 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
 
   const admech = getDefaultFactionAliases("Imperium - Adeptus Mechanicus");
   assert.equal(admech.unitAliases["Patrouilleurs Skitarii"], "Skitarii Vanguard");
+  assert.equal(admech.modelAliases["Vanguard Alpha"], "Skitarii Vanguard Alpha");
   assert.equal(admech.modelAliases["Rangers Skitarii"], "Skitarii Ranger");
   assert.equal(admech.units["Thulia Ghuld"].equipmentAliases["Résonateur à conversion de classe Jericho"], "Jericho-class conversion resonator");
   assert.equal(admech.units["Brècheurs Kataphron"].equipmentAliases["Electrofusil lourd"], "Heavy arc rifle");

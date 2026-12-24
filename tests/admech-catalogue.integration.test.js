@@ -71,20 +71,27 @@ test("public Adeptus Mechanicus V11 roster is inspected against its pinned catal
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 15);
-  console.log("ADMECH_RESOLUTION", JSON.stringify(resolution.reports.map(report => ({
-    sourceUnit: report.unit,
-    catalogueUnit: report.catalogueUnitName,
-    matched: Boolean(report.matched),
-    ready: Boolean(report.ready),
-    models: report.models,
-    unitEquipment: report.unitEquipment,
-    enhancements: report.enhancements,
-    warnings: report.warnings,
-    issues: (report.issues || []).map(issue => ({
-      code: issue.code,
-      details: issue.details,
-      enhancement: issue.enhancement,
-      message: issue.message
+  assert.ok(
+    resolution.reports.every(report => report.matched),
+    "Every selected AdMech card must route to the pinned catalogue."
+  );
+  const readyReports = resolution.reports.filter(report => report.ready);
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.equal(readyReports.length, 13);
+  assert.deepEqual(blockedReports.map(report => report.unit), ["Destructeurs Kataphron"]);
+  assert.ok(
+    blockedReports[0].issues.some(issue =>
+      issue.code === "catalogue_constraints_or_warnings" &&
+      (issue.details || []).some(detail => /Wargear 2.*max 1/i.test(detail))
+    ),
+    "The source's conflicting Wargear 2 selections must remain blocked."
+  );
+  console.log("ADMECH_COVERAGE", JSON.stringify({
+    ready: readyReports.length,
+    total: resolution.reports.length,
+    blocked: blockedReports.map(report => ({
+      unit: report.unit,
+      issues: (report.issues || []).map(issue => issue.code)
     }))
-  }))));
+  }));
 });

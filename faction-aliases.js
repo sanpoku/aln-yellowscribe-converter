@@ -6,7 +6,6 @@ const DEFAULT_FACTION_ALIASES = {
   "imperium adeptus mechanicus": {
     unitAliases: {
       "Patrouilleurs Skitarii": "Skitarii Vanguard",
-      "Vanguard Alpha": "Skitarii Vanguard Alpha",
       "Rangers Skitarii": "Skitarii Rangers",
       "Technoarchéologue": "Technoarcheologist",
       "Brècheurs Kataphron": "Kataphron Breachers",
@@ -20,6 +19,7 @@ const DEFAULT_FACTION_ALIASES = {
     },
     modelAliases: {
       "Patrouilleurs Skitarii": "Skitarii Vanguard",
+      "Vanguard Alpha": "Skitarii Vanguard Alpha",
       "Rangers Skitarii": "Skitarii Ranger",
       "Ranger Alpha": "Skitarii Ranger Alpha",
       "Technoarchéologue": "Technoarcheologist",
