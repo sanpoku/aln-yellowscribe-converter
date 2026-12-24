@@ -125,8 +125,8 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
       modelCounts(report).sort((a,b) => a[1]-b[1])
     ).sort((a,b) => a[0][1] - b[0][1]),
     [
-      [["Skorpekh Destroyer", 2],["Skorpekh Destroyer", 1]],
-      [["Skorpekh Destroyer", 4],["Skorpekh Destroyer", 2]]
+      [["Skorpekh Destroyer", 1],["Skorpekh Destroyer", 2]],
+      [["Skorpekh Destroyer", 2],["Skorpekh Destroyer", 4]]
     ]
   );
   assert.ok(skorpekhReports.every(report => equipmentNames(report).includes("Skorpekh hyperphase weapons")));
