@@ -2320,7 +2320,7 @@ test("one equipment-profile alias can map ranged and melee ALN rows to one catal
     models: 1,
     modelBreakdown: [{ name: "Custodian Guard", count: 1 }],
     equipmentItems: [{ name: "Lance de gardien", count: 1 }],
-    weapons: [ranged],
+    weapons: [{ ...ranged, name:"Lance de gardien" }],
     modelEquipment: []
   }, {
     equipmentAliases: {
