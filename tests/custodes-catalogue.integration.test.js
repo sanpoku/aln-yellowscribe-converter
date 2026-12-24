@@ -58,12 +58,25 @@ test("Custodes ALN roster resolves compatible units and blocks stale Trajann wea
   );
 
   const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
-  assert.equal(allarus.models[0].count, 3);
-  assert.deepEqual(equipmentNames(allarus), [
-    "Balistus grenade launcher",
-    "Guardian spear",
-    "Vexilla"
-  ]);
+  assert.deepEqual(allarus.models.map(model => model.count).sort((a,b) => a-b), [1,2]);
+  const vexillaBearer = allarus.models.find(model =>
+    model.equipment.some(item => item.name === "Vexilla")
+  );
+  assert.ok(vexillaBearer);
+  assert.equal(vexillaBearer.count, 1);
+  assert.deepEqual(
+    vexillaBearer.equipment.map(item => item.name).sort(),
+    ["Balistus grenade launcher", "Guardian spear", "Vexilla"].sort()
+  );
+  const standardAllarus = allarus.models.find(model =>
+    !model.equipment.some(item => item.name === "Vexilla")
+  );
+  assert.ok(standardAllarus);
+  assert.equal(standardAllarus.count, 2);
+  assert.deepEqual(
+    standardAllarus.equipment.map(item => item.name).sort(),
+    ["Balistus grenade launcher", "Guardian spear"].sort()
+  );
 
   const prosecutors = resolution.reports.find(report => report.catalogueUnitName === "Prosecutor Squad");
   assert.deepEqual(equipmentNames(prosecutors), ["Boltgun", "Gun Stock"]);
