@@ -217,6 +217,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
   const resolveModel = (entry,path,groupInfo = null,linkConstraints = []) => ({
     name: entry.name,
     entryId: path,
+    targetEntryId:entry.id,
     ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group, entryGroupConstraints:groupInfo.constraints || [] } : { from: "entry" }),
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
@@ -412,6 +413,11 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
         name:option.name,
         entryId:linkedChildEntryPath(rootPath,option),
         from:"entry",
+        parentOptionName:option.name,
+        parentOptionId:option.id,
+        targetEntryId:option.id,
+        parentSelectionConstraints:option.constraints || [],
+        targetConstraints:[],
         number:option.defaultAmount ?? 1,
         type:option.type || "upgrade",
         profiles:option.profiles || [],
@@ -424,10 +430,16 @@ function resolveUnitSelectionOptions(unitPath, unitEntry, catalogues = [], entry
         name:link.name || target?.name || "",
         entryId:linkedChildEntryPath(rootPath,{id:link.targetId,link}),
         from:"entry",
+        parentOptionName:link.name || target?.name || "",
+        parentOptionId:link.id,
+        targetEntryId:link.targetId,
+        parentSelectionConstraints:link.constraints || [],
+        targetConstraints:target?.constraints || [],
+        linkConstraints:link.constraints || [],
         number:link.defaultAmount ?? 1,
         type:target?.type || "upgrade",
         profiles:target?.profiles || link.profiles || [],
-        constraints:target?.constraints || []
+        constraints:[...(link.constraints || []),...(target?.constraints || [])]
       }];
     })
   ];
@@ -1116,6 +1128,35 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
   }
 
   (modelRecords || []).forEach((record,recordIndex) => {
+    const modelTarget = String(
+      record.model?.targetEntryId ||
+      normalizeCatalogueName(record.model?.name)
+    );
+    for (const constraint of record.model?.constraints || []) {
+      const value = Number(constraint.value);
+      if (constraint.field !== "selections" || constraint.scope !== "unit" ||
+          !["min","max"].includes(constraint.type) || !Number.isFinite(value)) continue;
+      const signature = [
+        constraint.field,
+        constraint.scope,
+        constraint.type,
+        value,
+        Boolean(constraint.includeChildSelections)
+      ].join("|");
+      const bucketKey = "model::" + modelTarget + "::" + signature;
+      const bucket = buckets.get(bucketKey) || {
+        name:record.model?.name || modelTarget,
+        type:constraint.type,
+        value,
+        parentCounts:new Map()
+      };
+      bucket.parentCounts.set(
+        "model::" + recordIndex + "::" + (record.model?.entryId || modelTarget),
+        Number(record.number || 0)
+      );
+      buckets.set(bucketKey,bucket);
+    }
+
     for (const option of collectOptions(record.model)) {
       register(
         record,
