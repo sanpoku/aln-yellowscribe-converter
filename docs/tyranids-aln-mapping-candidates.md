@@ -16,7 +16,7 @@ The ALN page's visible list totals **2,000 points**, **19 separate selections**,
 
 ## Verified resolver outcome
 
-<badge color="success">18/19 selections ready</badge>
+**18/19 selections ready**
 
 All **19/19** roster selections route to one catalogue entry. **18/19** also pass model, equipment and catalogue-constraint validation. The only blocked entry is Genestealers.
 
