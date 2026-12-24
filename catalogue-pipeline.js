@@ -2,6 +2,7 @@ const {
   resolveTopLevelEntry,
   resolveModelEntries,
   resolveUnitSelectionOptions,
+  buildEquipmentProfilesByName,
   resolveAlnModelLoadout,
   matchModelEquipmentOptions,
   buildCatalogueEntryIndex,
@@ -122,6 +123,10 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       settings.equipmentProfileAliases,
       scoped.equipmentProfileAliases
     );
+    const equipmentProfilesByName = buildEquipmentProfilesByName(
+      alnUnit,
+      equipmentProfileAliases
+    );
     const unitSelectionModel = resolvedEntry.target.type === "unit"
       ? resolveUnitSelectionOptions(
           resolvedEntry.entryId,
@@ -141,10 +146,16 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       const unitMatch = matchModelEquipmentOptions(
         unitSelectionModel,
         [item],
-        equipmentAliases
+        equipmentAliases,
+        equipmentProfilesByName
       );
       const modelCandidates = models.filter(model => {
-        const match = matchModelEquipmentOptions(model,[item],equipmentAliases);
+        const match = matchModelEquipmentOptions(
+          model,
+          [item],
+          equipmentAliases,
+          equipmentProfilesByName
+        );
         return match.matches.length > 0 || match.ambiguous.length > 0;
       });
       const hasUnitCandidate = unitMatch.matches.length > 0 || unitMatch.ambiguous.length > 0;
