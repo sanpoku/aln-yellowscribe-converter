@@ -1918,7 +1918,25 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       });
     }
     if (requestedItems.length) {
-      const matched = matchOptions(record.model,requestedItems);
+      // A single catalogue model type can still have several mutually
+      // exclusive composite wargear bundles. Solve the aggregate quantities
+      // across the squad before the ordinary option matcher sees each child
+      // independently. This is required for lists such as three Allarus:
+      // two launcher+spear loadouts and one launcher+spear+Vexilla loadout.
+      const composite = matchCountedCompositeModelGroup(
+        record.model,
+        requestedItems,
+        record.number,
+        equipmentAliases
+      );
+      if (composite) addMatches(record,composite);
+      const remainingItems = composite
+        ? requestedItems.filter(item => {
+            const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+            return !composite.handledTargets.has(normalizeCatalogueName(aliasName));
+          })
+        : requestedItems;
+      const matched = matchOptions(record.model,remainingItems);
       addMatches(record,matched);
       if (matched.unmatched.length) {
         result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
