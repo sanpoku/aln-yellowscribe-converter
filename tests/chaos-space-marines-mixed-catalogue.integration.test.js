@@ -315,11 +315,16 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   assert.equal(sourceBoltPistol.AP, "0");
 
   const csmLibrary = readFixture(CSM, "Chaos - Chaos Space Marines Library.cat");
-  const boltPistolEntry = csmLibrary.match(
-    /<selectionEntry name="Bolt Pistol" id="804a-d2f5-6e4c-7b74">([\s\S]*?)<\/selectionEntry>/
+  const boltPistolIdIndex = csmLibrary.indexOf('id="804a-d2f5-6e4c-7b74"');
+  assert.notEqual(boltPistolIdIndex, -1);
+  const boltPistolEntryStart = csmLibrary.lastIndexOf("<selectionEntry ", boltPistolIdIndex);
+  const boltPistolEntryEnd = csmLibrary.indexOf("</selectionEntry>", boltPistolIdIndex);
+  assert.ok(boltPistolEntryStart >= 0 && boltPistolEntryEnd > boltPistolEntryStart);
+  const boltPistolEntry = csmLibrary.slice(
+    boltPistolEntryStart,
+    boltPistolEntryEnd + "</selectionEntry>".length
   );
-  assert.ok(boltPistolEntry);
-  const boltPistolProfile = boltPistolEntry[1].match(
+  const boltPistolProfile = boltPistolEntry.match(
     /<profile name="Bolt Pistol"[^>]*>([\s\S]*?)<\/profile>/
   );
   assert.ok(boltPistolProfile);
