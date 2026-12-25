@@ -2156,6 +2156,24 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade Paladin": "Paladin Squad",
       "Escouade Purgator": "Purgation Squad",
       "Escouade Purificator": "Purifier Squad"
+    },
+    modelAliases: {
+      "Grand Maître Voldus": "Grand Master Voldus",
+      "Assassin Eversor": "Eversor Assassin",
+      "Frère-Capitaine": "Brother-Captain",
+      "Grand Maître en Cuirasse Nemesis": "Grand Master in Nemesis Dreadknight"
+    },
+    equipmentAliases: {
+      "Bolter Storm": "Storm bolter",
+      "Flamme Purificatrice": "Purifying Flame",
+      "Épée Noire d'Antwyr": "Black Blade of Antwyr",
+      "Pureté Calcinante": "Searing Purity",
+      "Pistolet Executioner": "Executioner pistol",
+      "Épée énergétique et neuro-gantelet": "Power sword and neuro gauntlet",
+      "Poings de Cuirassier": "Dreadfists",
+      "Psycanon": "Psycannon",
+      "Bannière de Doyen": "Ancient's banner",
+      "Narthecium": "Apothecary's narthecium"
     }
   }
 };
