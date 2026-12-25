@@ -100,4 +100,62 @@ test("Peio Blood Angels V11 source preserves its totals and diagnoses chapter ca
   }));
 
   assert.equal(resolution.reports.length,14);
+
+  const readyNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.unit)
+    .sort();
+  assert.deepEqual(readyNames,[
+    "[BA] Garde Sanguinienne",
+    "[BA] Garde Sanguinienne",
+    "[BA] Maître Archiviste Mephiston",
+    "[BA] Prêtre Sanguinien",
+    "[BA] Predator Baal",
+    "[BA] Predator Baal",
+    "Escouade Scout",
+    "Escouade Scout"
+  ].sort());
+  assert.equal(resolution.ready,false);
+  assert.equal(resolution.reports.filter(report => !report.ready).length,6);
+
+  const reportFor = name => resolution.reports.find(report => report.unit === name);
+  const issueDetails = name => (reportFor(name)?.issues || [])
+    .flatMap(issue => issue.details || []);
+
+  assert.ok(
+    issueDetails("Escouade d'assaut Intercessor").some(detail =>
+      typeof detail === "string" && detail.includes("Wargear 1")
+    ),
+    "the Assault Intercessor Sergeant's two melee choices must not bypass the catalogue max-one constraint"
+  );
+  assert.ok(
+    reportFor("Capitaine à réacteur dorsal")?.issues.some(issue =>
+      issue.code === "ambiguous_equipment"
+    ),
+    "the Captain with Jump Pack's plasma pistol / relic shield / thunder hammer combination must remain unresolved"
+  );
+  assert.ok(
+    issueDetails("[BA] Commandeur Dante").some(detail =>
+      detail.name === "Pistolet de Perdition"
+    ),
+    "Dante's source Perdition Pistol profile must not be accepted against the differing pinned catalogue profile"
+  );
+  assert.ok(
+    issueDetails("[BA] Lemartes").some(detail =>
+      detail.name === "Crozius de Sang"
+    ),
+    "Lemartes' source Crozius profile must not be accepted against the differing pinned catalogue profile"
+  );
+  assert.ok(
+    issueDetails("[BA] Marines de la Compagnie de la Mort à réacteurs dorsaux")
+      .some(detail => typeof detail === "string" &&
+        detail.includes("multiple mutually exclusive equipment groups")),
+    "Death Company pistol and melee totals must not be paired arbitrarily across independent model slots"
+  );
+  assert.ok(
+    issueDetails("Escouade de Vétérans d'Avant-garde à réacteurs dorsaux").some(detail =>
+      detail.name === "Pistolet à plasma"
+    ),
+    "the Vanguard Veteran Sergeant plasma pistol must remain blocked when its profile differs"
+  );
 });
