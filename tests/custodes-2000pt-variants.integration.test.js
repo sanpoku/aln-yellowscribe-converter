@@ -38,14 +38,14 @@ function unmatchedEquipmentNames(report) {
 }
 
 function catalogueProfiles(xml,profileName) {
-  return [...xml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
-    .filter(match=>match[1].match(/\\bname="([^"]*)"/)?.[1]===profileName)
+  return [...xml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
+    .filter(match=>match[1].match(/\bname="([^"]*)"/)?.[1]===profileName)
     .map(match=>({
-      typeName:match[1].match(/\\btypeName="([^"]*)"/)?.[1],
+      typeName:match[1].match(/\btypeName="([^"]*)"/)?.[1],
       characteristics:Object.fromEntries([...match[2].matchAll(
-        /<characteristic\\b([^>]*)>([\\s\\S]*?)<\\/characteristic>/g
+        /<characteristic\b([^>]*)>([\s\S]*?)<\/characteristic>/g
       )].map(item=>[
-        item[1].match(/\\bname="([^"]*)"/)?.[1],
+        item[1].match(/\bname="([^"]*)"/)?.[1],
         item[2].replace(/<[^>]*>/g,"").trim()
       ]))
     }));
