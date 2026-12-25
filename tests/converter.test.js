@@ -3857,6 +3857,79 @@ test("counted composite wargear ignores same-named options in unrelated catalogu
 });
 
 
+test("single-model composite matching selects one unique bundle among duplicate child names", () => {
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const option = (name,id,parentOptionId) => ({
+    name,
+    entryId:id,
+    entryGroupId:"wargear-two",
+    parentOptionId,
+    parentOptionName:parentOptionId,
+    linkConstraints:minMax
+  });
+  const model = [{
+    name:"Intercessor Sergeant",
+    entryId:"intercessor-sergeant",
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:"wargear-one",
+        constraints:minMax,
+        options:[{
+          name:"Bolt Pistol",
+          entryId:"bolt-pistol",
+          entryGroupId:"wargear-one",
+          parentOptionId:"bolt-pistol-parent",
+          parentOptionName:"Bolt Pistol",
+          linkConstraints:minMax
+        }]
+      },
+      {
+        name:"Wargear 2",
+        entryGroupId:"wargear-two",
+        constraints:minMax,
+        options:[
+          option("Bolt Rifle","bolt-rifle-chainsword","bundle-bolt-rifle-chainsword"),
+          option("Chainsword","chainsword-child","bundle-bolt-rifle-chainsword"),
+          option("Bolt Rifle","bolt-rifle-knives","bundle-bolt-rifle-knives"),
+          option("Knives and Fists","knives-child","bundle-bolt-rifle-knives"),
+          option("Bolt Rifle","bolt-rifle-power-fist","bundle-bolt-rifle-power-fist"),
+          option("Power Fist","power-fist-child","bundle-bolt-rifle-power-fist"),
+          option("Bolt Rifle","bolt-rifle-power-weapon","bundle-bolt-rifle-power-weapon"),
+          option("Power Weapon","power-weapon-child","bundle-bolt-rifle-power-weapon"),
+          option("Bolt Rifle","bolt-rifle-hammer","bundle-bolt-rifle-hammer"),
+          option("Thunder Hammer","hammer-child","bundle-bolt-rifle-hammer")
+        ]
+      }
+    ]
+  }];
+  const resolution = resolveAlnModelLoadout(model,{
+    name:"Intercessor Squad",
+    models:1,
+    modelBreakdown:[{name:"Intercessor Sergeant",count:1}],
+    equipmentItems:[],
+    modelEquipment:[{
+      modelName:"Intercessor Sergeant",
+      items:[
+        {name:"Bolt rifle",count:1},
+        {name:"Bolt pistol",count:1},
+        {name:"Knives and fists",count:1}
+      ]
+    }]
+  });
+
+  assert.equal(resolution.ready,true,JSON.stringify(resolution,null,2));
+  assert.deepEqual(resolution.unmatchedEquipment,[]);
+  assert.deepEqual(resolution.ambiguousEquipment,[]);
+  assert.deepEqual(
+    resolution.models[0].selectedOptionIds.sort(),
+    ["bolt-pistol","bolt-rifle-knives","knives-child"].sort()
+  );
+});
 test("Miasmic Malignifier component rule does not collapse unrelated 1+1 units", () => {
   const { extractAlnListJson } = require("../converter");
   const source = [
