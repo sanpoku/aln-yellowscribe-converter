@@ -2205,6 +2205,114 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes salamanders": {
+    unitAliases: {
+      "[SA] Vulkan He'stan": "Vulkan He'stan",
+      "Escouade Infernus": "Infernus Squad",
+      "Archiviste": "Librarian",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran Squad",
+      "Capitaine avec bouclier relique": "Captain",
+      "Escouade Aggressor": "Aggressor Squad",
+      "Apothicaire Biologis": "Apothecary Biologis",
+      "Escouade Eradicator": "Eradicator Squad with melta rifles",
+      "Escouade Infiltrator": "Infiltrator Squad",
+      "Archiviste en Armure Phobos": "Librarian in Phobos Armour",
+      "Dreadnought Brutalis": "Brutalis Dreadnought",
+      "Repulsor Executionner": "Repulsor Executioner"
+    },
+    modelAliases: {
+      "[SA] Vulkan He'stan": "Vulkan He'stan",
+      "Escouade Infernus": "Infernus Marine",
+      "Sergent Vétéran Bladeguard": "Bladeguard Veteran Sergeant",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran",
+      "Capitaine avec bouclier relique": "Captain",
+      "Escouade Aggressor": "Aggressor",
+      "Apothicaire Biologis": "Apothecary Biologis",
+      "Sergent Eradicator": "Eradicator Sergeant",
+      "Escouade Eradicator": "Eradicator",
+      "Escouade Infiltrator": "Infiltrator",
+      "Dreadnought Brutalis": "Brutalis Dreadnought",
+      "Repulsor Executionner": "Repulsor Executioner"
+    },
+    equipmentAliases: {
+      "Gantelet de la Forge": "Gauntlet of the Forge",
+      "Pistolet bolter": "Bolt Pistol",
+      "Lance de Vulkan": "Spear of Vulkan",
+      "Bolter de maître": "Master-crafted bolter",
+      "Arme de corps à corps": "Ceramite Fists",
+      "Pistolet à plasma": "Plasma Pistol",
+      "Gantelet énergétique": "Power fist",
+      "Bouclier Storm (Invu)": "Storm Shield",
+      "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+      "Arme énergétique de maître": "Master-crafted Power Sword",
+      "Pyro-éclateur": "Pyreblaster",
+      "Arme de force": "Force weapon",
+      "Carabine bolter d'élite": "Marksman bolt carbine",
+      "Gantelets Flamestorm": "Flamestorm Gauntlets",
+      "Paire de Gantelets énergétiques": "Twin Power Fists",
+      "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
+      "Fusil fuseur": "Melta rifle",
+      "Multi-fuseur": "Multi-melta",
+      "Canon Flamestorm": "Flamestorm cannon",
+      "Canon d'assaut jumelé": "Twin Assault Cannon",
+      "Bolter Storm": "Storm Bolter",
+      "Missile Traqueur": "Hunter-killer Missile",
+      "Chenilles blindées": "Armoured tracks",
+      "Mitrailleuse Ironhail Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber",
+      "Multi-Fuseur jumelé": "Twin Multi-melta",
+      "Griffes Brutalis": "Brutalis talons",
+      "Bolter lourd jumelé": "Twin Heavy Bolter",
+      "Bordée défensive Repulsor": "Defensive Array",
+      "Canon Gatling Onslaught Lourd": "Heavy onslaught gatling cannon",
+      "Macro Incinérateur à Plasma": "Macro plasma incinerator",
+      "Coque blindée": "Armoured hull"
+    },
+    equipmentProfileAliases: {
+      "Gantelet de la Forge": "Gantelet de la Forge",
+      "Lance de Vulkan": "Lance de Vulkan",
+      "Bolter de maître": "Fusil bolter de maître",
+      "Pistolet à plasma": [
+        "Pistolet à plasma - Standard",
+        "Pistolet à plasma - Surcharge"
+      ],
+      "Pyro-éclateur": "Pyro-éclateur",
+      "Gantelets Flamestorm": "Gantelets Flamestorm",
+      "Paire de Gantelets énergétiques": "Paire de Gantelets énergétiques",
+      "Fusil fuseur": "Fusil fuseur",
+      "Multi-fuseur": "Multi-fuseur",
+      "Mitrailleuse Ironhail Icarus jumelée": "Mitrailleuse Ironhail Icarus jumelée",
+      "Multi-Fuseur jumelé": "Multi-Fuseur jumelé",
+      "Griffes Brutalis": [
+        "Griffes Brutalis - Frappe",
+        "Griffes Brutalis - Balayage"
+      ],
+      "Canon Flamestorm": "Canon Flamestorm",
+      "Canon d'assaut jumelé": "Canon d'assaut jumelé",
+      "Bolter Storm": "Bolter Storm",
+      "Missile Traqueur": "Missile Traqueur",
+      "Chenilles blindées": "Chenilles blindées",
+      "Bolter lourd jumelé": "Bolter lourd jumelé",
+      "Bordée défensive Repulsor": "Bordée défensive Repulsor",
+      "Canon Gatling Onslaught Lourd": "Canon Gatling Onslaught Lourd",
+      "Macro Incinérateur à Plasma": [
+        "Macro Incinérateur à Plasma - Standard",
+        "Macro Incinérateur à Plasma - Surcharge"
+      ],
+      "Coque blindée": "Coque blindée"
+    },
+    units: {
+      "Archiviste": {
+        equipmentAliases: {
+          "Châtiment": "Smite"
+        }
+      },
+      "Archiviste en Armure Phobos": {
+        equipmentAliases: {
+          "Châtiment": "Smite"
+        }
+      }
+    }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
