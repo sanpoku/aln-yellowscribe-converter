@@ -80,20 +80,21 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
 
 
   function summarizeGroups(groups) {
-    return (groups || []).map(group => ({
-      name:group.name,
-      entryGroupId:group.entryGroupId,
-      constraints:group.constraints,
-      options:(group.options || [])
-        .filter(option => /black sword|bolt pistol|multi-melta|grav-chutes|grapnel|bolt carbine|monomolecular|hand flamer|master-crafted|thunder hammer|heavy bolt pistol/i.test(option.name))
-        .map(option => ({
+    return (groups || [])
+      .filter(group => /^Wargear/i.test(group.name))
+      .map(group => ({
+        name:group.name,
+        entryGroupId:group.entryGroupId,
+        constraints:group.constraints,
+        options:(group.options || []).map(option => ({
           name:option.name,
           entryId:option.entryId,
           parentOptionName:option.parentOptionName,
           parentOptionId:option.parentOptionId,
-          linkConstraints:option.linkConstraints
+          linkConstraints:option.linkConstraints,
+          profiles:(option.profiles || []).map(profile => ({name:profile.name,typeName:profile.typeName}))
         }))
-    }));
+      }));
   }
   const selectionDiagnostics = parsed.units
     .filter(unit => /Escouade Reiver|Sword Brethren|Land Raider|Repulsor|Escouade Incursor|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
@@ -118,18 +119,18 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
         : null;
       return {
         unit:unit.name,
-        root: {name:resolved.target.name,id:resolved.target.id,type:resolved.target.type,entryId:resolved.entryId},
-        models:models.map(model => ({
+        root:{name:resolved.target.name,id:resolved.target.id,type:resolved.target.type,entryId:resolved.entryId},
+        models:models.map(model=>({
           name:model.name,
-          id:model.id,
-          entryId:model.entryId,
-          profiles:(model.profiles || []).map(profile => ({name:profile.name,typeName:profile.typeName})),
+          profiles:(model.profiles||[]).map(profile=>({name:profile.name,typeName:profile.typeName})),
           groups:summarizeGroups(model.selectionGroups)
         })),
         unitGroups:summarizeGroups(unitOptions?.selectionGroups)
       };
     });
-  console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC", JSON.stringify(selectionDiagnostics));
+  for (const diagnostic of selectionDiagnostics) {
+    console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC", JSON.stringify(diagnostic));
+  }
   console.log("BLACK_TEMPLARS_SOURCE_DIAGNOSTIC", JSON.stringify({
     points: parsed.points,
     cardCount: parsed.units.length,
