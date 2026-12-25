@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogue id="e0af-67df-9d63-8fb7" name="Imperium - Adeptus Astartes - Space Marines" revision="10602" gameSystemId="sys-352e-adc2-7639-d610" gameSystemRevision="10602" library="false">
+  <entryLinks>
+    <entryLink name="Ballistus Dreadnought" id="1c55-77f8-4abd-1aed" hidden="false" import="true" targetId="5dc7-aa6c-7053-cede" type="selectionEntry"/>
+    <entryLink name="Brutalis Dreadnought" id="0832-8b90-6da9-76ff" hidden="false" import="true" targetId="1c00-9398-b9e7-446a" type="selectionEntry"/>
+  </entryLinks>
+</catalogue>
