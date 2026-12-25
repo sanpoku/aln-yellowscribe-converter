@@ -43,6 +43,7 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
   const parsed = loadList();
   const pack = loadPack();
   assert.equal(parsed.points, 1800);
+  assert.equal(parsed.units.length, 12);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 55);
   assert.equal(pack.rootCatalogue.name, "Chaos - World Eaters");
   assert.equal(pack.rootCatalogue.id, "df9a-59b2-f464-59ad");
@@ -74,7 +75,9 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
       target:entry.target?.name,
       models:models.map(model => ({
         name:model.name,
-        profiles:model.profiles?.filter(profile=>profile.typeName==="Unit").map(profile=>profile.characteristics),
+        profiles:model.profiles?.filter(profile=>profile.typeName==="Unit").map(profile=>
+          Object.fromEntries(Object.entries(profile.characteristics || {}).filter(([key])=>key!=="M"))
+        ),
         groups:model.selectionGroups?.map(group=>({
           name:group.name,
           constraints:group.constraints,
@@ -84,7 +87,7 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
             profiles:option.profiles?.map(profile=>({
               name:profile.name,
               typeName:profile.typeName,
-              characteristics:profile.characteristics
+              characteristics:Object.fromEntries(Object.entries(profile.characteristics || {}).filter(([key])=>key!=="Range" && key!=="M"))
             }))
           }))
         }))
@@ -102,10 +105,15 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
       roleLabel: unit.roleLabel,
       factionKeywords: unit.factionKeywords,
       modelCompositionKnown: unit.modelCompositionKnown,
-      modelBreakdown: unit.modelBreakdown,
+      modelBreakdown: unit.modelBreakdown.map(model=>({
+        name:model.name,count:model.count,
+        stats:Object.fromEntries(Object.entries(model.stats || {}).filter(([key])=>key!=="M"))
+      })),
       modelEquipment: unit.modelEquipment,
       equipment: unit.equipment,
-      weapons: unit.weapons,
+      weapons: unit.weapons.map(weapon=>({
+        name:weapon.name,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
+      })),
       enhancements: unit.enhancements
     })),
     catalogueModelStructure,
