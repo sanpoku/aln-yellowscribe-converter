@@ -98,7 +98,7 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       }));
   }
   const selectionDiagnostics = parsed.units
-    .filter(unit => /Escouade Reiver|Sword Brethren|Land Raider|Repulsor|Escouade Incursor|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
+    .filter(unit => /Escouade Reiver|Sword Brethren|Frères d'Epée|Land Raider|Repulsor|Escouade Incursor|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
     .map(unit => {
       const alias = {
         "[BT] Escouade de Frères d'Epée":"Sword Brethren Squad",
