@@ -32,7 +32,6 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Adeptus Titanicus | `Imperium - Adeptus Titanicus.cat` | Indexed | In progress | Deferred |
 | Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | In progress | Deferred |
 | Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | In progress | Deferred |
-| Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | In progress | Deferred |
 | Black Templars | `Imperium - Black Templars.cat` | Indexed | In progress | Deferred |
 | Blood Angels | `Imperium - Blood Angels.cat` | Indexed | In progress | Deferred |
 | Dark Angels | `Imperium - Dark Angels.cat` | Indexed | In progress | Deferred |
