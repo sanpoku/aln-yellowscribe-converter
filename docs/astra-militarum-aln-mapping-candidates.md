@@ -19,7 +19,7 @@ Catalogue file provenance and the source project's CC BY 4.0 attribution are rec
 
 ## Resolution outcome
 
-All **17/17** source card records route to the pinned Astra Militarum catalogue. **13/17** resolve fully with no issues. The four blocked records are retained as non-exportable pending catalogue/source reconciliation.
+All **17/17** source card records route to the pinned Astra Militarum catalogue. **11/17** resolve fully with no issues. Six blocked records are retained as non-exportable pending catalogue/source reconciliation.
 
 | ALN card | Catalogue target | Outcome |
 |---|---|---|
@@ -27,8 +27,8 @@ All **17/17** source card records route to the pinned Astra Militarum catalogue.
 | Commandant de Leman Russ | Leman Russ Commander | Ready; all selected weapons and upgrades resolve |
 | Commandant de Rogal Dorn | Rogal Dorn Commander | Ready; all selected weapons and upgrades resolve |
 | Pupilles du Tempestus | Tempestus Scions | Ready; one Tempestor plus four Scions, each with a distinct verified loadout |
-| Sapeurs de Krieg (first card) | Krieg Combat Engineers | Ready; Watchmaster plus four Engineers, including one Remote Mine carrier, two shotgun carriers and one Flamer carrier |
-| Sapeurs de Krieg (second card) | Krieg Combat Engineers | Ready; same verified five-model composition and equipment |
+| Sapeurs de Krieg (first card) | Krieg Combat Engineers | Blocked; ALN Fusil à pompe de combat is 18 inches, while the pinned Combat shotgun profile is 12 inches. The profile conflict also prevents the aggregate Autopistol and close-combat equipment from resolving to a unique parent option. |
+| Sapeurs de Krieg (second card) | Krieg Combat Engineers | Blocked by the same 18-inch ALN versus 12-inch catalogue Combat shotgun range conflict and the resulting ambiguous aggregate Autopistol / close-combat parent allocation. |
 | Escouade de Taurogryns (first card) | Bullgryn Squad | Ready; all selected mauls and brute shields resolve |
 | Escouade de Taurogryns (second card) | Bullgryn Squad | Ready; all selected mauls and brute shields resolve |
 | Hellhound | Hellhound | Ready |
@@ -49,7 +49,7 @@ All French-to-catalogue aliases are scoped to the normalized root key `imperium 
 - Gaunt, Corbec, Larkin, Rawne, Mkoll and Bragg each receive their own catalogue loadout. Shared named knife equipment and each character's distinct weapon are checked by the integration test.
 - The Tempestus Scions test checks the Tempestor and each of the four standard Scions separately, including Hot-shot laspistol + Vox-caster, Meltagun, Plasma gun and Hot-shot lasgun loadouts.
 - Krieg unit-level equipment is explicitly assigned to the standard Krieg Combat Engineer model, not to the Watchmaster. The test verifies the exact four standard-engineer loadout groups and their multiplicities.
-- The catalogued composite-option and profile blockers are tested against the underlying model selection groups and weapon characteristics rather than inferred from names alone.
+- The catalogued composite-option and profile blockers are tested against the underlying model selection groups and weapon characteristics rather than inferred from names alone. The two Krieg cards remain blocked because the ALN Combat shotgun range is 18 inches versus 12 inches in the pinned catalogue; the profile refusal also leaves Autopistol and close-combat parent allocation ambiguous.
 
 ## Remaining scope
 
