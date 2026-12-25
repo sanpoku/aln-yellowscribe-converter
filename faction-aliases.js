@@ -1643,6 +1643,19 @@ const DEFAULT_FACTION_ALIASES = {
     modelAliases: {
       "[IF] Tor Garadon": "Tor Garadon",
       "[IF] Darnath Lysander": "Darnath Lysander"
+    },
+    units: {
+      "[IF] Tor Garadon": {
+        equipmentAliases: {
+          "Fusil à gravitons d'artificier": "Artificer grav-gun",
+          "Main de Défi": "Hand of Defiance"
+        }
+      },
+      "[IF] Darnath Lysander": {
+        equipmentAliases: {
+          "Poing de Dorn": "Fist of Dorn"
+        }
+      }
     }
   }
 };

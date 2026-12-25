@@ -26,7 +26,15 @@ Two ALN cards explicitly carry the `Imperial Fists` faction keyword:
 | `[IF] Tor Garadon` | `Tor Garadon` |
 | `[IF] Darnath Lysander` | `Darnath Lysander` |
 
-Both exact chapter-root entries exist in the pinned Imperial Fists catalogue. Their French/ALN display prefixes are mapped using faction-scoped unit and model aliases. The source-backed routing test verifies that these two cards identify the Imperial Fists root and that the other **13** generic `Adeptus Astartes` cards inherit the chapter roster context.
+The Imperial Fists root exposes top-level entry links for both names; their target model entries are in the imported shared Space Marines catalogue. Faction-scoped unit/model aliases remove the ALN `[IF]` prefixes. Direct comparison of the ALN weapon rows with the pinned shared catalogue confirms three exact equipment correspondences:
+
+| ALN equipment | Shared catalogue equipment | Profile comparison |
+|---|---|---|
+| `Fusil à gravitons d'artificier` | `Artificer grav-gun` | 18", A3, BS2+, S5, AP-1, D2, Anti-Vehicle 2+ |
+| `Main de Défi` | `Hand of Defiance` | Melee, A5, WS2+, S12, AP-2, D2 |
+| `Poing de Dorn` | `Fist of Dorn` | Melee, A5, WS2+, S10, AP-3, D3 |
+
+These mappings are registered as unit-scoped equipment aliases so they cannot affect unrelated Astartes units. The source-backed routing test verifies that the two named cards identify the Imperial Fists root and that the other **13** generic `Adeptus Astartes` cards inherit the chapter roster context. The aliases are configuration-tested, but the complete resolver path has not yet been exercised against a checked-in copy of the large shared Space Marines dependency.
 
 ## Shared Space Marines unit candidates
 
@@ -48,6 +56,6 @@ The shared Space Marines catalogue contains the listed English entry names, incl
 
 ## Current boundary
 
-The regression work in this change proves **faction routing**, not catalogue loadout resolution or ROSZ serialization. Only Tor Garadon and Darnath Lysander currently have pinned chapter-specific aliases. The remaining French unit names, model composition, equipment, profile aliases, enhancements and constraints still need to be verified against the complete imported Space Marines dependency pack.
+The regression work currently proves **faction routing** and tests the faction-scoped alias configuration. The three weapon aliases are backed by exact ALN-versus-catalogue profile comparisons, but complete catalogue loadout resolution and ROSZ serialization for the two heroes are not yet regression-tested. The remaining French unit names, model composition, equipment, profile aliases, enhancements and constraints still need verification against the complete imported Space Marines dependency pack.
 
 All Imperial Fists coverage therefore remains **In progress**. YellowScribe and Tabletop Simulator acceptance remains deferred to the final project-wide validation campaign, organized in batches of five units.

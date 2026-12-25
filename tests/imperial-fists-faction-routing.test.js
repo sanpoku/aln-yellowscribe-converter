@@ -70,4 +70,17 @@ test("Imperial Fists named-character aliases target the chapter root's exact ent
   assert.equal(aliases.modelAliases["[IF] Tor Garadon"], "Tor Garadon");
   assert.equal(aliases.unitAliases["[IF] Darnath Lysander"], "Darnath Lysander");
   assert.equal(aliases.modelAliases["[IF] Darnath Lysander"], "Darnath Lysander");
+
+  assert.equal(
+    aliases.units["[IF] Tor Garadon"].equipmentAliases["Fusil à gravitons d'artificier"],
+    "Artificer grav-gun"
+  );
+  assert.equal(
+    aliases.units["[IF] Tor Garadon"].equipmentAliases["Main de Défi"],
+    "Hand of Defiance"
+  );
+  assert.equal(
+    aliases.units["[IF] Darnath Lysander"].equipmentAliases["Poing de Dorn"],
+    "Fist of Dorn"
+  );
 });
