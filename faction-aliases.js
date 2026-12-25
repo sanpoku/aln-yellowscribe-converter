@@ -1896,6 +1896,103 @@ const DEFAULT_FACTION_ALIASES = {
       "Intercessor d'assaut à réacteurs dorsaux": "Assault Intercessors with Jump Packs",
       "[BA] Escouade Outrider": "Outrider Squad",
       "Dreadnought Redemptor": "Redemptor Dreadnought"
+    },
+    modelAliases: {
+      "[BA] Commandeur Dante": "Commander Dante",
+      "[BA] Lemartes": "Lemartes",
+      "[BA] Capitaine des Blood Angels": "Blood Angels Captain",
+      "Lieutenant avec arme combinée": "Lieutenant with Combi-weapon",
+      "Escouade d'assaut Intercessor": "Assault Intercessor",
+      "Sergent Intercessor d'Assaut": "Assault Intercessor Sergeant",
+      "[BA] Garde Sanguinienne": "Sanguinary Guard",
+      "[BA] Marines de la Compagnie de la Mort à réacteurs dorsaux": "Death Company Marines with Jump Packs",
+      "Sergent Eradicator": "Eradicator Sergeant",
+      "Escouade Eradicator": "Eradicator",
+      "Escouade Infiltrator": "Infiltrator",
+      "Escouade Scout": "Scout",
+      "Dreadnought Redemptor": "Redemptor Dreadnought"
+    },
+    equipmentAliases: {
+      "Pistolet de Perdition": "Perdition Pistol",
+      "Hache Mortalis": "The Axe Mortalis",
+      "Pistolet bolter Absolvor": "Absolvor bolt pistol",
+      "Crozius de Sang": "The Blood Crozius",
+      "Pistolet Inferno": "Inferno pistol",
+      "Gantelet énergétique": "Power Fist",
+      "Arme combinée": "Combi-weapon",
+      "Paire de Lames de Combat": "Paired combat blades",
+      "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+      "Epée tronçonneuse Astartes": "Chainsword",
+      "Bolter Angelus": "Angelus boltgun",
+      "Bolter Storm": "Storm Bolters",
+      "Lance Carmin": "Encarmine Weapon",
+      "Eviscerator": "Eviscerator",
+      "Epée tronçonneuse Astartes": "Chainsword",
+      "Fusil fuseur": "Melta rifle",
+      "Pistolet bolter": "Bolt Pistol",
+      "Exterminateur à plasma": "Plasma Exterminators",
+      "Arme de corps à corps": "Ceramite Fists",
+      "Carabine bolter d'élite": "Marksman bolt carbine",
+      "Gantelet Helix": "Helix Gauntlet",
+      "Bolter": "Boltgun",
+      "Fusil de sniper de Scout": "Sniper Rifle",
+      "Lance-missiles": "Missile launcher",
+      "Pistolet à plasma": "Plasma pistol",
+      "Fusil bolter jumelé": "Twin bolt rifle",
+      "Lance-grenades Fragstorm jumelé": "Fragstorm Grenade Launchers",
+      "Bolter Storm jumelé": "Storm Bolters",
+      "Canon Gatling Onslaught": "Onslaught gatling cannon",
+      "Macro Incinérateur à Plasma": "Macro plasma incinerator",
+      "Nacelle lance-roquettes Icarus": "Icarus rocket pod",
+      "Poing de Redemptor": "Redemptor fist",
+      "Destructeur Laser Lancer": "Laser Destroyer",
+      "Lance-grenades Fragstorm": "Fragstorm Grenade Launchers",
+      "Mitrailleuse Ironhail": "Ironhail Heavy Stubber",
+      "Coque blindée": "Armoured Hull"
+    },
+    equipmentProfileAliases: {
+      "Pistolet à plasma": [
+        "Pistolet à plasma - Standard",
+        "Pistolet à plasma - Surcharge"
+      ],
+      "Exterminateur à plasma": [
+        "Exterminateur à plasma - Standard",
+        "Exterminateur à plasma - Surcharge"
+      ],
+      "Macro Incinérateur à Plasma": [
+        "Macro Incinérateur à Plasma - Standard",
+        "Macro Incinérateur à Plasma - Surcharge"
+      ],
+      "Lance-missiles": [
+        "Lance-missiles - Frag",
+        "Lance-missiles - Krak"
+      ]
+    },
+    units: {
+      "Intercessor d'assaut à réacteurs dorsaux": {
+        modelAliases: {
+          "Sergent Intercessor d'Assaut": "Assault Intercessor Sergeant with Jump Pack",
+          "Intercessor d'assaut à réacteurs dorsaux": "Assault Intercessor with Jump Pack"
+        },
+        equipmentAliases: {
+          "Epée tronçonneuse Astartes": "Chainsword"
+        }
+      },
+      "Escouade Scout": {
+        equipmentAliases: {
+          "Arme de corps à corps": "Combat knife"
+        }
+      },
+      "Escouade Infiltrator": {
+        representedAbilityAliases: {
+          "Dispositif de Communications Infiltrator": "Omni-scramblers"
+        }
+      },
+      "[BA] Garde Sanguinienne": {
+        equipmentProfileAliases: {
+          "Lance Carmin": "Lance Carmin"
+        }
+      }
     }
   }
 };
