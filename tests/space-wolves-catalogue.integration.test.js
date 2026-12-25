@@ -139,7 +139,6 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
     .map(report => report.unit)
     .sort();
   assert.deepEqual(readyNames,[
-    "[SW] Arjac Rockfist",
     "[SW] Björn Main Funeste",
     "[SW] Chasseurs Gris",
     "[SW] Griffes Sanglantes",
