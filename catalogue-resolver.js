@@ -709,11 +709,27 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
   return equipmentProfilesByName;
 }
 
-function matchModelEquipmentOptions(model, requestedItems, aliases = {}, equipmentProfilesByName = {}) {
+function matchModelEquipmentOptions(
+  model,
+  requestedItems,
+  aliases = {},
+  equipmentProfilesByName = {},
+  searchOptions = {}
+) {
   const available = [];
   const groupsById = new Map();
+  const includeEnhancements = searchOptions.includeEnhancements === true;
   function visitGroups(groups) {
     for (const group of groups || []) {
+      // Enhancements are army-level character upgrades, not ordinary wargear.
+      // Keep them out of equipment matching unless the caller is explicitly
+      // resolving an ALN enhancement row.
+      if (
+        !includeEnhancements &&
+        normalizeCatalogueName(group?.name) === "enhancements"
+      ) {
+        continue;
+      }
       if (group?.entryGroupId) groupsById.set(group.entryGroupId, group);
       available.push(...(group.options || []));
       visitGroups(group.selectionGroups || []);
