@@ -98,7 +98,7 @@ test("Ultramarines V11 roster resolves five of eleven cards and preserves six bl
   assert.equal(pack.rootCatalogue.revision, "10602");
   assert.equal(pack.catalogues.length, 1);
   assert.equal(pack.catalogues[0].id, "e0af-67df-9d63-8fb7");
-  assert.equal(pack.gameSystem.id, "sys-352e-adc2-7639-d610);
+  assert.equal(pack.gameSystem.id, "sys-352e-adc2-7639-d610");
 
   assert.equal(resolution.reports.filter(report => report.matched).length, 11);
   assert.equal(resolution.reports.filter(report => report.ready).length, 5);
