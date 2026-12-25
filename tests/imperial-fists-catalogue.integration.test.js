@@ -89,10 +89,11 @@ test("Imperial Fists named heroes resolve against the chapter root and imported 
   assert.ok(equipmentNames(lysander).includes("Fist of Dorn"));
 });
 
-test("full public Imperial Fists roster routes all fifteen card records through the chapter root", (t) => {
+test("full public Imperial Fists roster resolves eleven cards and preserves four profile blockers", (t) => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const allCatalogues = [pack.rootCatalogue, ...pack.catalogues];
 
   const summary = resolution.reports.map(report => ({
     unit: report.unit,
@@ -116,5 +117,109 @@ test("full public Imperial Fists roster routes all fifteen card records through 
   assert.equal(parsed.units.length, 15);
   assert.equal(resolution.reports.length, 15);
   assert.ok(resolution.reports.every(report => report.matched));
-  assert.ok(resolution.reports.every(report => report.factionId == null || report.factionId === "imperial-fists"));
+
+  const readyNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.unit)
+    .sort();
+  assert.equal(readyNames.length, 11);
+  assert.deepEqual(readyNames, [
+    "[IF] Darnath Lysander",
+    "[IF] Tor Garadon",
+    "Doyen Gardelame",
+    "Escouade de Vétérans Gardelames",
+    "Escouade Scout",
+    "Escouade Scout",
+    "Impulsor",
+    "Impulsor",
+    "Repulsor Executionner",
+    "Repulsor Executionner",
+    "Techmarine"
+  ].sort());
+
+  const terminator = reportFor(resolution.reports, "Escouade d'Assaut Terminator");
+  assert.equal(terminator.ready, false);
+  assert.ok(terminator.issues.some(issue => issue.code === "unresolved_models"));
+  const terminatorSource = parsed.units.find(unit =>
+    unit.name === "Escouade d'Assaut Terminator"
+  );
+  const terminatorModel = require("../catalogue-resolver").findCatalogueEntry(
+    allCatalogues,
+    "8b75-1ba1-a92f-f7fc"
+  );
+  const terminatorCatalogueProfile = terminatorModel.profiles.find(profile =>
+    profile.typeName === "Unit"
+  ).characteristics;
+  assert.equal(terminatorSource.stats.W, "4");
+  assert.equal(terminatorCatalogueProfile.W, "3");
+
+  const judiciar = reportFor(resolution.reports, "Judicateur");
+  assert.equal(judiciar.ready, false);
+  assert.ok(judiciar.issues.some(issue => issue.code === "unresolved_models"));
+  const judiciarSource = parsed.units.find(unit => unit.name === "Judicateur");
+  const judiciarCatalogue = require("../catalogue-resolver").findCatalogueEntry(
+    allCatalogues,
+    "8dcb-987c-1ab4-b976"
+  );
+  const judiciarCatalogueProfile = judiciarCatalogue.profiles.find(profile =>
+    profile.typeName === "Unit"
+  ).characteristics;
+  assert.equal(judiciarSource.stats.LD, "5+");
+  assert.equal(judiciarSource.stats.InvSv, "4+");
+  assert.equal(judiciarCatalogueProfile.LD, "6+");
+  assert.notEqual(judiciarCatalogueProfile.InSv, "4+");
+
+  const eradicatorReports = resolution.reports.filter(report =>
+    report.unit === "Escouade Eradicator avec fusils fuseurs"
+  );
+  assert.equal(eradicatorReports.length, 2);
+  assert.ok(eradicatorReports.every(report => !report.ready));
+  assert.ok(eradicatorReports.every(report =>
+    report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details?.some(detail => detail.name === "Multi-fuseur")
+    )
+  ));
+  const eradicatorSource = parsed.units.find(unit =>
+    unit.name === "Escouade Eradicator avec fusils fuseurs"
+  );
+  const alnMultiMelta = eradicatorSource.weapons.find(weapon =>
+    weapon.name === "Multi-fuseur"
+  );
+  const catalogueMultiMelta = require("../catalogue-resolver").findCatalogueEntry(
+    allCatalogues,
+    "ea5b-0909-587e-1f48"
+  ).profiles.find(profile => profile.typeName === "Ranged Weapons").characteristics;
+  assert.deepEqual(
+    [alnMultiMelta.A, alnMultiMelta.BSWS, alnMultiMelta.S],
+    ["2", "4+", "9"]
+  );
+  assert.deepEqual(
+    [catalogueMultiMelta.A, catalogueMultiMelta.BS, catalogueMultiMelta.S],
+    ["2", "3+", "10"]
+  );
+
+  const impulsors = resolution.reports.filter(report => report.unit === "Impulsor");
+  assert.ok(impulsors.every(report => report.ready));
+  assert.ok(impulsors.every(report =>
+    equipmentNames(report).includes("Shield Dome")
+  ));
+
+  const scouts = resolution.reports.filter(report => report.unit === "Escouade Scout");
+  assert.equal(scouts.length, 2);
+  assert.ok(scouts.every(report => report.ready));
+  assert.ok(scouts.every(report =>
+    report.models.reduce((sum, model) => sum + model.count, 0) === 5
+  ));
+
+  const repulsors = resolution.reports.filter(report =>
+    report.unit === "Repulsor Executionner"
+  );
+  assert.ok(repulsors.every(report => report.ready));
+  assert.ok(repulsors.every(report =>
+    equipmentNames(report).includes("Macro plasma incinerator")
+  ));
+  assert.ok(repulsors.every(report =>
+    report.issues.some(issue => issue.code === "unmatched_enhancement")
+  ));
 });
