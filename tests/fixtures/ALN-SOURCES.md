@@ -37,6 +37,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-black-templars-dark-crusade-v11.html` | https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html | Thitho |
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
+| `aln-blood-angels-v11-peio.html` | https://40k.armylistnetwork.com/liste-2093124-v11.html | Peio |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -72,3 +73,5 @@ The Thitho Black Templars snapshot preserves the public Dark Crusade roster tabl
 The Amalia Dark Angels snapshot preserves the 12 visible ALN card records, including the `[2X]` Intercessor card, which expands to 13 parsed cards. The listed card costs total **1,965 points**, and the model counts total **39 models**. The source page is retained as a public test input; its visible card structure and source URL are recorded above.
 
 The Danaé17 Blood Angels V11 snapshot captures 15 visible card rows, including a `[2X]` jump-pack Assault Intercessor row, which expands to 16 parser records. The visible card costs total **2,000 points**, and the model counts total **56 models**. The ALN source pages carry the site's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
+
+The Peio Blood Angels V11 snapshot was listed as modified **19 December 2026**. It preserves 14 visible card rows, totaling **1,995 points / 49 models**. Compared with the older Danaé17 sample, its Intercessor Heavy Bolt Pistol and Chainsword profiles use Strength 5, matching the pinned 11th-edition catalogue. This is the preferred current source fixture; the Danaé17 sample remains retained as an older compatibility case.
