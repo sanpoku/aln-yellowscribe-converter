@@ -3804,7 +3804,7 @@ test("counted composite wargear ignores same-named options in unrelated catalogu
       {
         name:"Unrelated unit wargear",
         entryGroupId:"unrelated::wargear",
-        constraints:minMax,
+        constraints:[],
         options:[{
           name:"Heavy bolt pistol",
           entryId:"unrelated::pistol",
