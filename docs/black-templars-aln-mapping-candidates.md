@@ -38,7 +38,7 @@ The parser sees five Sword Brothers as one aggregate model row and these roster-
 | Arme énergétique de maître | 4 |
 | Marteau Tonnerre | 1 |
 
-The ALN card has no model-specific equipment rows or weapon-profile rows for this unit. In the pinned catalogue, the Sword Brethren `Wargear 1` options contain multiple legal paired-weapon parents. At least two different five-model partitions satisfy all five aggregate counts:
+The ALN card does provide six weapon-profile rows, and the parser extracts all six. The scoped profile alias for `Pistolet à plasma` explicitly validates both the `Standard` and `Surcharge` modes against the matching catalogue profiles. What the card does not provide is a model-specific `.figs` equipment block: the five Sword Brothers remain one aggregate model row with no named per-model loadouts. In the pinned catalogue, the Sword Brethren `Wargear 1` options contain multiple legal paired-weapon parents. Even after checking the weapon profiles, at least two different five-model partitions satisfy all five aggregate counts:
 
 1. Two Heavy bolt pistol + Master-crafted power weapon; two Hand flamer + Master-crafted power weapon; one Plasma pistol + Thunder hammer.
 2. One Heavy bolt pistol + Master-crafted power weapon; one Heavy bolt pistol + Thunder hammer; two Hand flamer + Master-crafted power weapon; one Master-crafted power weapon + Plasma pistol.
