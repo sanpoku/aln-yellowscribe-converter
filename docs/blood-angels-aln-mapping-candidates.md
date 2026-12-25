@@ -81,6 +81,6 @@ The Sergeant's Relic Blade and the four Veterans' Heavy Bolt Pistol / Master-cra
 ## Validation boundary
 
 - `tests/blood-angels-peio-catalogue.integration.test.js` validates the source totals, 14-card count, chapter routing, all eight ready records and the six intentional block conditions.
-- Latest completed full-branch run before the new detailed boundary assertions: **288 tests passed, 0 failed**: [workflow run 51833162998](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51833162998).
+- Latest completed full-branch run, including the new readiness and intentional-blocker assertions: **288 tests passed, 0 failed**: [workflow run 51836712185](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51836712185). The run confirms eight ready records and the same six deliberately blocked records.
 - The six blocked records prevent a complete 14-card ROSZ archive from being emitted by the all-or-nothing conversion pipeline. No partial archive is presented as a complete army.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until all card records can be safely serialized and the five-unit manual acceptance batches have been completed.
