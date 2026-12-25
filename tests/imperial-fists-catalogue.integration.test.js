@@ -1,10 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const IMPERIAL_FISTS = path.join(FIXTURES, "imperial-fists-11e");
@@ -222,4 +224,81 @@ test("full public Imperial Fists roster resolves eleven cards and preserves four
   assert.ok(repulsors.every(report =>
     report.issues.some(issue => issue.code === "unmatched_enhancement")
   ));
+});
+
+test("Imperial Fists ready cards serialize into a ROSZ archive while blocked cards stay excluded", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  // The actual automatic-convert endpoint is intentionally all-or-nothing.
+  // This archive covers only the resolved subset so its XML hierarchy can be
+  // inspected independently without pretending that the source roster is complete.
+  assert.equal(parsed.units.length, 15);
+  assert.equal(resolution.reports.length, 15);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 4);
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const exportedUnitNames = [...xml.matchAll(
+    /<selection\\b(?=[^>]*\\btype="unit")(?=[^>]*\\bname="([^"]+)")[^>]*>/g
+  )].map(match => match[1]).sort();
+  assert.deepEqual(exportedUnitNames, [
+    "Bladeguard Ancient",
+    "Bladeguard Veteran Squad",
+    "Darnath Lysander",
+    "Impulsor",
+    "Impulsor",
+    "Repulsor Executioner",
+    "Repulsor Executioner",
+    "Scout Squad",
+    "Scout Squad",
+    "Techmarine",
+    "Tor Garadon"
+  ].sort());
+
+  const modelSelectionCount = [...xml.matchAll(
+    /<selection\\b(?=[^>]*\\btype="model")/g
+  )].length;
+  assert.ok(modelSelectionCount >= 11, "expected the squad and vehicle models to remain nested in the roster");
+
+  // Representative nested choices across character, infantry and vehicle entries.
+  for (const equipmentName of [
+    "Hand of Defiance",
+    "Fist of Dorn",
+    "Shield Dome",
+    "Heavy Bolt Pistol",
+    "Combat knife",
+    "Macro plasma incinerator",
+    "Heavy onslaught gatling cannon"
+  ]) {
+    assert.ok(xml.includes('name="' + equipmentName + '"'), "missing serialized equipment: " + equipmentName);
+  }
+
+  // The four source records with contradictory profiles must not leak into the
+  // diagnostic subset archive as catalogue selections.
+  for (const blockedName of [
+    "Terminator Assault Squad",
+    "Judiciar",
+    "Eradicator Squad with melta rifles"
+  ]) {
+    assert.ok(!exportedUnitNames.includes(blockedName), "blocked unit was exported: " + blockedName);
+  }
 });
