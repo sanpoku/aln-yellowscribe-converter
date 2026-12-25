@@ -285,7 +285,6 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
             (targetMatch.matches.length > 0 || targetMatch.ambiguous.length > 0)
           ) {
             const targetName = targetRows[0].name;
-            const key = normalizeCatalogueName(targetName);
             const sourceAlias = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
             const matchingRosterItem = (alnUnit.equipmentItems || []).find(candidate => {
               const candidateAlias = getConfiguredAlias(equipmentAliases,candidate.name) ?? candidate.name;
@@ -300,7 +299,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
               // this copy on the sergeant would duplicate the composite bundle.
               equipmentRoutingEvidence.push({
                 sourceModelName:line.modelName,
-                targetModelName,
+                targetModelName:targetName,
                 equipment:item.name,
                 itemCount,
                 targetModelCount:Number(targetRows[0].count),
