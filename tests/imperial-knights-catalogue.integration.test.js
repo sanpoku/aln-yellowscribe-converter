@@ -9,8 +9,11 @@ const { resolveFactionCatalogue } = require("../catalogue-source");
 const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
-  resolveModelEntries
+  resolveModelEntries,
+  buildEquipmentProfilesByName,
+  matchModelEquipmentOptions
 } = require("../catalogue-resolver");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const IK = path.join(FIXTURES, "imperial-knights-11e");
@@ -47,6 +50,40 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
   const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[])];
   const entryIndex=buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed,pack);
+  const defaultAliases=getDefaultFactionAliases(pack.rootCatalogue.name);
+  const castellansource=parsed.units.find(unit=>unit.name==="Chevalier Castellan");
+  const sourceProfileMap=buildEquipmentProfilesByName(
+    castellansource,defaultAliases.equipmentProfileAliases
+  );
+  const castellancatalogueEntry=resolveTopLevelEntry(
+    pack.rootCatalogue,catalogueContext,"Knight Castellan",castellansource,
+    pack.topLevelCatalogues,entryIndex
+  );
+  const castellanModels=resolveModelEntries(
+    castellancatalogueEntry.entryId,castellancatalogueEntry.target,
+    catalogueContext,entryIndex
+  );
+  const castellanModel=castellanModels.find(model=>model.name==="Knight Castellan");
+  const decimatorMatch=matchModelEquipmentOptions(
+    castellanModel,
+    castellansource.equipmentItems.filter(item=>item.name==="Décimateur Plasma"),
+    defaultAliases.equipmentAliases,
+    sourceProfileMap
+  );
+  console.log("IMPERIAL_KNIGHTS_PROFILE_DIAGNOSTIC",JSON.stringify({
+    profileRows:sourceProfileMap["décimateur plasma"],
+    equipmentItems:castellansource.equipmentItems,
+    decimatorMatch: {
+      matches:decimatorMatch.matches.map(match=>({
+        name:match.option.name,
+        profiles:match.option.profiles?.map(profile=>({
+          name:profile.name,characteristics:profile.characteristics
+        }))
+      })),
+      unmatched:decimatorMatch.unmatched,
+      ambiguous:decimatorMatch.ambiguous
+    }
+  },null,2));
   const catalogueModelStructure=parsed.units.filter((unit,index,all)=>all.findIndex(item=>item.name===unit.name)===index).map(unit=>{
     const entry=resolveTopLevelEntry(
       pack.rootCatalogue,catalogueContext,unit.name,unit,
