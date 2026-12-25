@@ -472,6 +472,76 @@ function extractAlnListJson(html) {
           if (modelEquipment.length === resolvedLabels.length) return;
         }
 
+        // Some ALN .figs blocks start with a named model loadout that is not
+        // repeated in the Unit-profile table, then list the remaining model
+        // profiles by name. Recover that leading model only when every other
+        // profile has exactly one explicit section and precisely one profile
+        // remains for the arithmetic remainder. The remainder is therefore
+        // assigned to a single, source-declared model type rather than guessed.
+        const firstResolvedLabel = resolvedLabels[0];
+        const unassignedProfiles = statsProfiles.filter(profile =>
+          !resolvedLabels.some(label =>
+            label.profile &&
+            clean(label.profile.modelName).toLowerCase() === clean(profile.modelName).toLowerCase()
+          )
+        );
+        const leadingSection = firstResolvedLabel
+          ? extra.slice(0,firstResolvedLabel.match.index)
+          : "";
+        const leadingEquipmentMatch = leadingSection.match(
+          /^\s*(.*?)\s*(?:Equipement|Équipement)\s*:\s*([\s\S]*)$/i
+        );
+        const leadingModelLabel = clean(leadingEquipmentMatch?.[1] || "");
+        const leadingCountMatch = leadingModelLabel.match(/\s*\((\d+)\)\s*$/);
+        const leadingModelName = clean(
+          leadingCountMatch
+            ? leadingModelLabel.slice(0,leadingCountMatch.index)
+            : leadingModelLabel
+        );
+        const leadingModelCount = Number(leadingCountMatch?.[1] || 1);
+        const leadingEquipmentText = clean(leadingEquipmentMatch?.[2] || "");
+        const canRecoverLeadingModel =
+          equipmentLabels.length === resolvedLabels.length + 1 &&
+          resolvedLabels.length === statsProfiles.length - 1 &&
+          resolvedLabels.every(label => Boolean(label.profile)) &&
+          unassignedProfiles.length === 1 &&
+          firstResolvedLabel &&
+          firstResolvedLabel.match.index > equipmentLabels[0].index &&
+          Boolean(leadingModelName) &&
+          Boolean(leadingEquipmentText) &&
+          Number.isInteger(leadingModelCount) &&
+          leadingModelCount > 0;
+        if (canRecoverLeadingModel) {
+          modelEquipment.push({
+            modelName:leadingModelName,
+            modelCount:leadingModelCount,
+            equipment:leadingEquipmentText,
+            items:parseEquipmentItems(leadingEquipmentText)
+          });
+          for (let index = 0; index < resolvedLabels.length; index++) {
+            const label = resolvedLabels[index];
+            const nextLabel = resolvedLabels[index + 1];
+            const sectionEnd = nextLabel ? nextLabel.match.index : extra.length;
+            const section = extra.slice(label.start,sectionEnd);
+            const metadata = section.search(
+              /\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\s*:/i
+            );
+            const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
+            if (!equipmentText) {
+              modelEquipment.length = 0;
+              break;
+            }
+            modelEquipment.push({
+              modelName:label.profile.modelName,
+              modelCount:label.count,
+              equipment:equipmentText,
+              items:parseEquipmentItems(equipmentText)
+            });
+          }
+          if (modelEquipment.length === resolvedLabels.length + 1) return;
+          modelEquipment.length = 0;
+        }
+
         // If a complete profile-name/count mapping cannot be proven, retain
         // the unresolved record rather than merging equipment across models.
         modelEquipment.length = 0;
@@ -569,6 +639,12 @@ function extractAlnListJson(html) {
       const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
       const unassignedProfiles = [...profileByName.keys()].filter(key=>!explicitCounts.has(key));
       const remaining = totalModels - explicitTotal;
+      const unprofiledExplicitKeys = [...explicitCounts.keys()].filter(key=>!profileByName.has(key));
+      const canUseSingleRemainderProfileForNamedModels =
+        unprofiledExplicitKeys.length > 0 &&
+        unassignedProfiles.length === 1 &&
+        remaining > 0 &&
+        modelEquipment.length === explicitCounts.size;
       // Some ALN multi-model cards add one aggregate Unit profile labelled
       // with the roster unit plus "(SMC)" beside the individual model rows.
       // Ignore that row only when named .figs equipment accounts for every
@@ -585,7 +661,8 @@ function extractAlnListJson(html) {
       if (modelCompositionKnown && remaining >= 0 &&
           ((unassignedProfiles.length === 0 && remaining === 0) ||
            (unassignedProfiles.length === 1 && remaining > 0) ||
-           hasFullyCoveredAggregateSmcProfile)) {
+           hasFullyCoveredAggregateSmcProfile ||
+           canUseSingleRemainderProfileForNamedModels)) {
         // Preserve the model row order used by ALN's characteristic table.
         // Explicit .figs counts override the arithmetic remainder for that
         // model type; the sole unassigned profile receives the remainder.
@@ -599,6 +676,17 @@ function extractAlnListJson(html) {
             stats:profile.stats
           }] : [];
         });
+        if (canUseSingleRemainderProfileForNamedModels) {
+          for (const key of unprofiledExplicitKeys) {
+            const item = modelEquipment.find(line => modelKey(line.modelName) === key);
+            const count = explicitCounts.get(key) || 0;
+            if (item && count > 0) modelBreakdown.push({
+              name:item.modelName,
+              count,
+              stats:null
+            });
+          }
+        }
       } else {
         modelCompositionKnown = false;
       }
