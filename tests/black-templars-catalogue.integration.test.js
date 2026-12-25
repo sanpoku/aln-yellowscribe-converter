@@ -191,6 +191,9 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       ready: report.ready,
       models: report.models,
       unitEquipment: report.unitEquipment,
+      representedAbilities:report.representedAbilities,
+      equipmentRoutingEvidence:report.equipmentRoutingEvidence,
+      unitEquipmentSelectionEvidence:report.unitEquipmentSelectionEvidence,
       issues: report.issues
     }))
   }));
