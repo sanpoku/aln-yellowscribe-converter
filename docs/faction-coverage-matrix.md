@@ -43,7 +43,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Raven Guard | `Imperium - Raven Guard.cat` | Indexed | In progress | Deferred |
 | Salamanders | `Imperium - Salamanders.cat` | Indexed | In progress | Deferred |
 | Space Marines | `Imperium - Space Marines.cat` | Indexed | In progress | Deferred |
-| Space Wolves | `Imperium - Space Wolves.cat` | Indexed | In progress | Deferred |
+| Space Wolves | `Imperium - Space Wolves.cat` | Indexed | [11/16 card records ready; five profile or wargear-allocation blockers documented](space-wolves-aln-mapping-candidates.md) | Deferred |
 | Ultramarines | `Imperium - Ultramarines.cat` | Indexed | In progress | Deferred |
 | White Scars | `Imperium - White Scars.cat` | Indexed | In progress | Deferred |
 | Leagues of Votann | `Leagues of Votann.cat` | Indexed | In progress | Deferred |
