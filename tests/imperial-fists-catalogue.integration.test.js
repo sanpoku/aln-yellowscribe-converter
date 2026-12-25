@@ -255,6 +255,10 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
   assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
 
   const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
   assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
 
