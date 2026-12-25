@@ -2122,6 +2122,86 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes raven guard": {
+    unitAliases: {
+      "Lieutenant en Armure Phobos": "Lieutenant in Phobos Armour",
+      "Escouade Inceptor": "Inceptor Squad"
+    },
+    modelAliases: {
+      "Escouade Infiltrator": "Infiltrator",
+      "Escouade Incursor": "Incursor",
+      "Escouade Reiver": "Reiver",
+      "Escouade Inceptor": "Inceptor",
+      "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": "Vanguard Veteran",
+      "Sergent Vétéran d'Avant-garde": "Vanguard Veteran Sergeant",
+      "Sergent Intercessor d'Assaut": "Assault Intercessor Sergeant with Jump Pack",
+      "Intercessors d'assaut à réacteurs dorsaux": "Assault Intercessor with Jump Pack",
+      "Lieutenant en Armure Phobos": "Lieutenant in Phobos Armour"
+    },
+    units: {
+      "Escouade Infiltrator": {
+        equipmentAliases: {
+          "Carabine bolter d'élite": "Marksman bolt carbine",
+          "Pistolet bolter": "Bolt Pistol",
+          "Poings de Céramite": "Ceramite Fists"
+        }
+      },
+      "Escouade Incursor": {
+        equipmentAliases: {
+          "Carabine bolter Occulus": "Occulus bolt carbine",
+          "Pistolet bolter": "Bolt Pistol",
+          "Paire de Lames de Combat": "Paired Combat Blades"
+        }
+      },
+      "Archiviste en Armure Phobos": {
+        equipmentAliases: {
+          "Châtiment": "Smite"
+        }
+      },
+      "Escouade Reiver": {
+        equipmentAliases: {
+          "Carabine Bolter": "Bolt carbine",
+          "Pistolet bolter spécialisé": "Special-issue bolt pistol",
+          "Couteau de combat monomoléculaire": "Monomolecular Combat Knife"
+        }
+      },
+      "Lieutenant en Armure Phobos": {
+        equipmentAliases: {
+          "Carabine bolter de maître": "Master-crafted bolt carbine",
+          "Pistolet bolter": "Bolt Pistol",
+          "Lames de Combat Monomoléculaires": "Monomolecular Combat Blades"
+        }
+      },
+      "Escouade Inceptor": {
+        equipmentAliases: {
+          "Bolter d'assaut": "Assault Bolters"
+        }
+      },
+      "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": {
+        equipmentAliases: {
+          "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+          "Lame relique": "Relic blade",
+          "Arme énergétique de maître": "Master-crafted power weapon"
+        }
+      },
+      "Intercessors d'assaut à réacteurs dorsaux": {
+        equipmentAliases: {
+          "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+          "Epée tronçonneuse": "Chainsword",
+          "Epée tronçonneuse Astartes": "Chainsword"
+        }
+      },
+      "Exo-harnais tactique Invictor": {
+        equipmentAliases: {
+          "Bolter lourd": "Heavy bolter",
+          "Canon Incendium": "Incendium cannon",
+          "Lance-grenades Tempête à Fragmentation": "Fragstorm Grenade Launcher",
+          "Mitrailleuse Grêle d'Acier jumelée": "Ironhail Heavy Stubbers",
+          "Gantelet Invictor": "Invictor fist"
+        }
+      }
+    }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
