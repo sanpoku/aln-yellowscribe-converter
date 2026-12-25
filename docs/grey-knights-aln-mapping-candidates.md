@@ -47,5 +47,6 @@ The current source's ordinary Storm bolter rows on the other Grey Knights entrie
 
 - `tests/grey-knights-alexandre63-catalogue.integration.test.js` validates the source totals, 12-card count, 45 models, faction routing, the four ready cards, and the eight deliberately blocked cards.
 - `tests/grey-knights-catalogue.integration.test.js` retains the older Pandeus roster as a historical profile-compatibility regression.
+- The full branch suite passed **291/291 tests, 0 failures**, including the current Grey Knights 4/12 readiness boundary: [workflow run 51846178238](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51846178238). This run tested code commit `59f1b6e8ae165ad149c7d5ff7fee191ec0dd29e8`; the subsequent commits only updated this faction report and the coverage matrix.
 - A full 12-card ROSZ export is not produced: the converter correctly rejects this roster while eight cards remain unresolved. No partial roster is presented as YellowScribe-ready.
 - YellowScribe import and model generation in Tabletop Simulator have **not** been manually tested. The faction remains **In progress** until the remaining profile/model-allocation blockers are resolved and the five-unit manual acceptance batches are completed.
