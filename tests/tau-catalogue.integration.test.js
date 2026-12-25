@@ -66,7 +66,7 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
   assert.ok(resolution.reports.every(report => report.unit));
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 12, "Resolved T’au units: " + JSON.stringify(readyReports.map(report => report.unit)));
+  assert.equal(readyReports.length, 12, "Resolved T’au units: " + JSON.stringify(readyReports.map(report => ({ unit: report.unit, unitEquipment: report.unitEquipment, models: report.models, warnings: report.warnings, issues: report.issues })), null, 2));
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
     [
