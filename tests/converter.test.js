@@ -3141,6 +3141,77 @@ test("French ALN melee weapon resolves to an English catalogue option by exact w
   assert.deepEqual(result.selectedOptionCounts,{"unit::marine::knives":9});
 });
 
+test("an empty catalogue weapon profile permits an exact named ALN equipment alias without profile-only guessing", () => {
+  const { matchModelEquipmentOptions } = require("../catalogue-resolver");
+  const emptyProfile = {
+    name:"Encarmine Weapon",
+    typeName:"Melee Weapons",
+    characteristics:{Range:"",A:"",WS:"",S:"",AP:"",D:""}
+  };
+  const model = {
+    name:"Sanguinary Guard",
+    entryId:"sanguinary-guard",
+    directOptions:[{
+      name:"Encarmine Weapon",
+      entryId:"encarmine-weapon",
+      profiles:[emptyProfile]
+    }],
+    selectionGroups:[]
+  };
+  const sourceWeapon = {
+    name:"Arme Carmin",
+    Range:"Mêlée",
+    A:"4",
+    BSWS:"2+",
+    S:"6",
+    AP:"-2",
+    D:"2",
+    weaponType:"melee"
+  };
+
+  const exactAlias = matchModelEquipmentOptions(
+    model,
+    [{name:"Arme Carmin",count:1}],
+    {"Arme Carmin":"Encarmine Weapon"},
+    {"arme carmin":sourceWeapon}
+  );
+  assert.deepEqual(exactAlias.selectedOptionIds,["encarmine-weapon"]);
+  assert.deepEqual(exactAlias.unmatched,[]);
+  assert.deepEqual(exactAlias.ambiguous,[]);
+
+  const profileOnly = matchModelEquipmentOptions(
+    model,
+    [{name:"Arme inconnue",count:1}],
+    {},
+    {"arme inconnue":sourceWeapon}
+  );
+  assert.deepEqual(profileOnly.selectedOptionIds,[]);
+  assert.deepEqual(profileOnly.ambiguous,[]);
+  assert.deepEqual(profileOnly.unmatched,["Arme inconnue"]);
+
+  const contradictoryModel = {
+    ...model,
+    directOptions:[{
+      name:"Encarmine Weapon",
+      entryId:"encarmine-weapon",
+      profiles:[{
+        name:"Encarmine Weapon",
+        typeName:"Melee Weapons",
+        characteristics:{Range:"Mêlée",A:"4",WS:"2+",S:"5",AP:"-2",D:"2"}
+      }]
+    }]
+  };
+  const contradictory = matchModelEquipmentOptions(
+    contradictoryModel,
+    [{name:"Arme Carmin",count:1}],
+    {"Arme Carmin":"Encarmine Weapon"},
+    {"arme carmin":sourceWeapon}
+  );
+  assert.deepEqual(contradictory.selectedOptionIds,[]);
+  assert.deepEqual(contradictory.unmatched,["Arme Carmin"]);
+});
+
+
 test("ALN weapon profile matching refuses catalogue options with identical weapon statistics", () => {
   const { matchModelEquipmentOptions } = require("../catalogue-resolver");
   const profile={
