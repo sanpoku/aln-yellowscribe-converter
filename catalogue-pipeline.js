@@ -242,7 +242,6 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const equipmentRoutingEvidence = [];
     const unitEquipmentSelectionEvidence = [];
     const preparedModelEquipment = [];
-    const routedModelEquipmentByTarget = new Map();
 
     function normalizedModelRowName(name) {
       return normalizeCatalogueName(getConfiguredAlias(modelAliases,name) ?? name);
@@ -287,20 +286,28 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           ) {
             const targetName = targetRows[0].name;
             const key = normalizeCatalogueName(targetName);
-            const bucket = routedModelEquipmentByTarget.get(key) || {
-              modelName:targetName,
-              items:[]
-            };
-            bucket.items.push(item);
-            routedModelEquipmentByTarget.set(key,bucket);
-            equipmentRoutingEvidence.push({
-              sourceModelName:line.modelName,
-              targetModelName:targetName,
-              equipment:item.name,
-              itemCount,
-              targetModelCount:Number(targetRows[0].count)
+            const sourceAlias = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+            const matchingRosterItem = (alnUnit.equipmentItems || []).find(candidate => {
+              const candidateAlias = getConfiguredAlias(equipmentAliases,candidate.name) ?? candidate.name;
+              return normalizeCatalogueName(candidateAlias) === normalizeCatalogueName(sourceAlias) &&
+                Number(candidate.count === undefined ? 1 : candidate.count) === itemCount;
             });
-            continue;
+            if (matchingRosterItem) {
+              // This .figs row is headed by the sergeant, but its parenthetical
+              // count exactly equals the ordinary model row and the same count
+              // is already present in the roster-wide equipment inventory.
+              // Keep the roster-wide inventory as the source of truth; retaining
+              // this copy on the sergeant would duplicate the composite bundle.
+              equipmentRoutingEvidence.push({
+                sourceModelName:line.modelName,
+                targetModelName,
+                equipment:item.name,
+                itemCount,
+                targetModelCount:Number(targetRows[0].count),
+                action:"deduplicated_against_roster_equipment_row"
+              });
+              continue;
+            }
           }
         }
 
@@ -340,14 +347,6 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }
 
       if (keptItems.length) preparedModelEquipment.push({...line,items:keptItems});
-    }
-
-    for (const bucket of routedModelEquipmentByTarget.values()) {
-      preparedModelEquipment.push({
-        modelName:bucket.modelName,
-        equipment:bucket.items.map(item => item.name).join(", "),
-        items:bucket.items
-      });
     }
 
     const normalizedUnitEquipmentItems = [];
