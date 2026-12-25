@@ -1,0 +1,61 @@
+# Thousand Sons ALN mapping candidates
+
+## Source roster and measured totals
+
+- Public list: [Thousand Sons : V11](https://40k.armylistnetwork.com/liste-2114964-v11.html), by Starbonnier.
+- Retained parser fixture: `tests/fixtures/aln-thousand-sons-starbonnier-v11.html`.
+- The page title says **2,000 points**, while the listed card costs and footer measure **1,995 points / 49 models / 13 ALN units**. Tests use the measured 1,995-point total, not the title.
+- The parser retains the attached Sorcerer in Terminator Armour as its own leader card, so the structural input is **14 card records / 49 models**.
+- Five `[2X]` markers are expanded into separate cards: Tzaangors, Chaos Spawn, Tzaangor Enlightened with Fatecaster Greatbows, Mutalith Vortex Beasts and Sekhetar Robots.
+- The original page and author are recorded in `tests/fixtures/ALN-SOURCES.md`. The ALN page carries the site's CC BY-NC-SA 3.0 notice.
+
+## Pinned catalogue
+
+The tests use the Thousand Sons root from [`wn-mitch/40kdc-data`](https://github.com/wn-mitch/40kdc-data), source commit `3020ada1eab676da822502293880cc0828835bc8`, pinned at revision **10602**:
+
+- Root: `Chaos - Thousand Sons.cat`, ID `1069-10ff-3ba9-873b`.
+- Linked dependencies: Thousand Sons Library, Chaos Knights Library, Library - Titans, Library - Astartes Heresy Legends and Unaligned Forces.
+- Matching game system: `Warhammer 40,000.gst`, ID `sys-352e-adc2-7639-d610`.
+
+Catalogue file provenance and the source project's CC BY 4.0 attribution are recorded in `tests/fixtures/thousand-sons-11e/ATTRIBUTION.md`.
+
+## Resolution outcome
+
+All **14/14** card records route to the pinned Thousand Sons root. **13/14** resolve fully with no issues. The only blocked record is the ten-model Scarab Occult Terminators card.
+
+| ALN card | Catalogue target | Outcome |
+|---|---|---|
+| Ahriman | Ahriman | Ready; Transmogrifying Blast, Inferno bolt pistol and Black Staff of Ahriman |
+| Magnus le Rouge | Magnus the Red | Ready; Gaze of Magnus, Tzeentch's Firestorm and Blade of Magnus with both Strike/Sweep profiles |
+| Terminators du Scarabée Occulte (10) | Scarab Occult Terminators | Blocked; see the two independent profile/allocation findings below |
+| Sorcier en Armure Terminator (attached leader) | Sorcerer in Terminator Armour | Ready; Inferno combi-bolter, Gaze of Hate and Force weapon |
+| Tzaangors (first `[2X]` copy) | Tzaangors | Ready; Twistbray and nine Tzaangors, all with Tzaangor blades |
+| Tzaangors (second `[2X]` copy) | Tzaangors | Ready; same verified ten-model composition |
+| Rejetons du Chaos (first `[2X]` copy) | Chaos Spawn | Ready; two Chaos Spawn with Hideous mutations |
+| Rejetons du Chaos (second `[2X]` copy) | Chaos Spawn | Ready; same verified two-model composition |
+| Tzaangors Éclairés avec Grands arcs scelle-destin (first copy) | Tzaangor Enlightened with Fatecaster Greatbows | Ready; one Aviarch and two Enlightened with Fatecaster greatbows and close combat weapons |
+| Tzaangors Éclairés avec Grands arcs scelle-destin (second copy) | Tzaangor Enlightened with Fatecaster Greatbows | Ready; same verified three-model composition |
+| Mutalithe à Vortex (first `[2X]` copy) | Mutalith Vortex Beast | Ready; Mutalith claws, Betentacled maw and Warp vortex with all three ranged modes |
+| Mutalithe à Vortex (second `[2X]` copy) | Mutalith Vortex Beast | Ready; same verified loadout |
+| Robots Sekhetar (first `[2X]` copy) | Sekhetar Robots | Ready; two models with Pyreflux meltaguns, Heavy warpflamers, Hellfyre missile racks and close combat weapons |
+| Robots Sekhetar (second `[2X]` copy) | Sekhetar Robots | Ready; same verified two-model loadout |
+
+## Alias and profile evidence
+
+All six Thousand Sons equipment aliases are scoped to the normalized root key `chaos thousand sons`, so they cannot affect other Chaos factions.
+
+- `Lame de Magnus` maps to `Blade of Magnus`; both ALN profiles (frappe and balayage) are checked against the catalogue's Strike and Sweep profiles.
+- `Vortex Warp` maps to `Warp vortex`; décharge, faisceau and torrent are all retained and checked against the three catalogue modes.
+- `Lame de Tzaangor` maps to `Tzaangor blades`. The catalogue presents three same-named choices, but only one is the standalone parent option. The other two composite options also select a Brayhorn or a Herd banner, neither of which appears in the ALN loadout. The test verifies the standalone choice rather than selecting one of the composites.
+- `Fléau Maléfique`, `Combi-bolter Inferno` and `Khopesh prosperien` are linked to their catalogue names. The global Combi-bolter and Khopesh quantities are assigned to the nine standard Scarab Occult Terminators; the Sorcerer's separate equipment block remains attached to its named model.
+
+## Remaining Scarab Occult Terminator blockers
+
+1. **Fléau Maléfique profile contradiction.** The ALN source lists the Sorcerer's Fléau Maléfique at 18-inch range, 3 attacks, BS 3+, Strength 4, AP -3 and Damage 1. The pinned `Malefic Curse` catalogue profile has a 24-inch range while the other listed characteristics match. This is a genuine profile mismatch; the alias remains blocked.
+2. **Two independent mutually-exclusive equipment groups.** For the nine standard Terminators, ALN lists two Hellfyre missile racks, seven Inferno combi-bolters, two Soulreaper cannons and nine Prosperine khopeshes. The pinned catalogue expresses the missile-rack/None choice in Wargear 3 and the combi-bolter/Soulreaper choice in Wargear 4, each with a maximum of one selection per model. The list supplies aggregate quantities but does not identify whether the two missile-rack bearers are also the two Soulreaper bearers. The resolver therefore refuses to invent the cross-group bearer allocation.
+
+These blockers are intentionally preserved in the integration test. The test checks the source range, the catalogue range, the exact 14-card structure, all 13 ready records and the catalogue constraints on the blocked Terminator entry.
+
+## Remaining scope
+
+This source-backed list is one roster, not proof that every Thousand Sons unit, detachment, enhancement or equipment variant has been covered. **Thousand Sons remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
