@@ -2045,7 +2045,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "[BA] Maître Archiviste Mephiston": {
-        equipmentAliases: {
+        representedAbilityAliases: {
           "Fureur des Anciens": "Fury of the Ancients"
         }
       },
