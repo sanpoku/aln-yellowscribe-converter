@@ -1662,6 +1662,88 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Poing de Dorn": "Fist of Dorn"
         }
+      },
+      "Impulsor": {
+        equipmentAliases: {
+          "Dôme-bouclier": "Shield Dome"
+        }
+      },
+      "Escouade d'Assaut Terminator": {
+        modelAliases: {
+          "Sergent Terminator": "Terminator Sergeant",
+          "Escouade d'Assaut Terminator": "Terminator"
+        },
+        equipmentAliases: {
+          "Marteau Tonnerre": "Thunder Hammer",
+          "Bouclier Tempête (PV)": "Storm Shield"
+        },
+        equipmentProfileAliases: {
+          "Marteau Tonnerre": ["Marteau Thunder"]
+        }
+      },
+      "Escouade de Vétérans Gardelames": {
+        modelAliases: {
+          "Sergent Vétéran Bladeguard": "Bladeguard Veteran Sergeant",
+          "Escouade de Vétérans Gardelames": "Bladeguard Veteran"
+        },
+        equipmentAliases: {
+          "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+          "Arme énergétique de maître": "Master-crafted Power Sword"
+        }
+      },
+      "Judicateur": {
+        modelAliases: {
+          "Judicateur": "Judiciar"
+        },
+        equipmentAliases: {
+          "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
+          "Lame Relique d'Exécuteur": "Executioner relic blade"
+        }
+      },
+      "Escouade Eradicator avec fusils fuseurs": {
+        modelAliases: {
+          "Sergent Eradicator": "Eradicator Sergeant",
+          "Escouade Eradicator avec fusils fuseurs": "Eradicator"
+        },
+        equipmentAliases: {
+          "Fusil fuseur": "Melta rifle",
+          "Pistolet bolter": "Bolt Pistol",
+          "Poings de Céramite": "Ceramite Fists"
+        },
+        equipmentProfileAliases: {
+          "Fusil fuseur": [
+            "Fusil fuseur",
+            "Fusil fuseur - Chasseur: Monstre/Véhicule"
+          ]
+        }
+      },
+      "Escouade Scout": {
+        modelAliases: {
+          "Scout Sergeant": "Scout Sergeant",
+          "Escouade Scout": "Scout"
+        },
+        equipmentAliases: {
+          "Bolter": "Boltgun",
+          "Pistolet bolter": "Bolt Pistol",
+          "Bolter lourd": "Heavy bolter",
+          "Fusil de sniper": "Sniper Rifle",
+          "Couteau de combat": "Combat knife"
+        }
+      },
+      "Repulsor Executionner": {
+        equipmentAliases: {
+          "Bolter lourd jumelé": "Twin Heavy Bolter",
+          "Bordée défensive": "Defensive Array",
+          "Canon Gatling Hécatombe Lourd": "Heavy onslaught gatling cannon",
+          "Macro Incinérateur à Plasma": "Macro plasma incinerator",
+          "Coque blindée": "Armoured hull"
+        },
+        equipmentProfileAliases: {
+          "Macro Incinérateur à Plasma": [
+            "Macro Incinérateur à Plasma - Standard",
+            "Macro Incinérateur à Plasma - Surcharge"
+          ]
+        }
       }
     }
   }
