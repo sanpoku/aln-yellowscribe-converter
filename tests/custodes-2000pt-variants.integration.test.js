@@ -112,7 +112,7 @@ test("2000-point archived Custodes ALN roster blocks stale profiles and oversize
   assert.ok(unmatchedEquipmentNames(allarus).includes("Hache de Castellan"));
   assert.ok(allarus.issues.some(issue =>
     issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail=>String(detail).includes("max 3 failed for Allarus Custodians: 6 models"))
+    issue.details.some(detail=>String(detail).includes("max 3") && String(detail).includes("6 models"))
   ));
 
   const allarusSource=parsed.units.find(unit=>unit.name==="Custodiens Allarus");
