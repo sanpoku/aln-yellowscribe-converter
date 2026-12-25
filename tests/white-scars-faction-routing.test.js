@@ -5,8 +5,10 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const {
   resolveFactionCatalogue,
-  resolveFactionKeyword
+  resolveFactionKeyword,
+  resolveFactionKeywordCandidates
 } = require("../catalogue-source");
+const { determineDefaultFaction } = require("../catalogue-multi-faction");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 
