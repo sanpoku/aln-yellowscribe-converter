@@ -55,7 +55,12 @@ test("Blood Angels V11 ALN roster preserves source totals and produces chapter c
   const entryIndex = buildCatalogueEntryIndex(catalogueContext);
   const debugAliases = {
     "[BA] Commandeur Dante":"Commander Dante",
+    "[BA] Garde Sanguinienne":"Sanguinary Guard",
+    "[BA] Marines de la Compagnie de la Mort à réacteurs dorsaux":"Death Company Marines with Jump Packs",
     "Escouade d'assaut Intercessor":"Assault Intercessor Squad",
+    "Escouade Scout":"Scout Squad",
+    "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux":"Vanguard Veteran Squad with Jump Packs",
+    "Capitaine à réacteur dorsal":"Captain with Jump Pack",
     "Escouade Infiltrator":"Infiltrator Squad",
     "[BA] Escouade Outrider":"Outrider Squad",
     "Dreadnought Redemptor":"Redemptor Dreadnought"
