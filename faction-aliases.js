@@ -1747,6 +1747,73 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes iron hands": {
+    modelAliases: {
+      "Sergent Eliminator": "Eliminator Sergeant",
+      "Escouade Eliminator": "Eliminator",
+      "Sergent Hellblaster": "Hellblaster Sergeant",
+      "Escouade Hellblaster": "Hellblaster",
+      "Sergent Terminator": "Terminator Sergeant",
+      "Escouade Terminator": "Terminator"
+    },
+    units: {
+      "[IH] Caanok Var": {
+        equipmentAliases: {
+          "Bolter Tempête": "Storm bolter"
+        },
+        equipmentProfileAliases: {
+          "Bolter Tempête": "Bolter Storm"
+        }
+      },
+      "Escouade Eliminator": {
+        equipmentAliases: {
+          "Pistolet bolter": "Bolt Pistol",
+          "Carabine bolter Instigator": "Instigator Bolt Carbine",
+          "Poings de Céramite": "Ceramite Fists",
+          "Fusil bolter de sniper": "Bolt Sniper Rifle",
+          "Arquebuse laser": "Las Fusil"
+        }
+      },
+      "Escouade Hellblaster": {
+        equipmentAliases: {
+          "Incinérateur à plasma": "Plasma Incinerator",
+          "Pistolet bolter": "Bolt Pistol",
+          "Poings de Céramite": "Ceramite Fists"
+        },
+        equipmentProfileAliases: {
+          "Incinérateur à plasma": [
+            "Incinérateur à plasma - Standard",
+            "Incinérateur à plasma - Surcharge"
+          ]
+        }
+      },
+      "Escouade Terminator": {
+        equipmentAliases: {
+          "Bolter Tempête": "Storm Bolter",
+          "Canon d'assaut": "Assault Cannon"
+        }
+      },
+      "Dreadnought Brutalis": {
+        equipmentAliases: {
+          "Mitrailleuse Grêle d'Acier Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber"
+        },
+        equipmentProfileAliases: {
+          "Mitrailleuse Grêle d'Acier Icarus jumelée": "Mitrailleuse Ironhail Icarus jumelée"
+        }
+      },
+      "Dreadnought Ballistus": {
+        equipmentAliases: {
+          "Lance-missiles Ballistus": "Ballistus missile launcher"
+        },
+        equipmentProfileAliases: {
+          "Lance-missiles Ballistus": [
+            "Lance-missiles Ballistus - Frag",
+            "Lance-missiles Ballistus - Antichar"
+          ]
+        }
+      }
+    }
+  },
   "imperium adeptus astartes black templars": {
     unitAliases: {
       "[BT] Impulsor": "Impulsor",
