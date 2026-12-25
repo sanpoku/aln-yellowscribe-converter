@@ -814,12 +814,43 @@ function extractAlnListJson(html) {
     warnings.push("Aucun mot-clé de faction n'a été détecté dans les fiches ALN.");
   }
   if (!units.length) warnings.push("Aucune unité détectée à partir des blocs ALN.");
+
+  const baseUnitPoints = units.reduce((sum, unit) => sum + unit.points, 0);
+  const sectionPointTotals = $("td.repart").toArray().map(node => {
+    const sectionText = clean($(node).text());
+    const match = sectionText.match(/(\d[\d\s]*)\s+points?\b/i);
+    return match ? Number(match[1].replace(/\s/g,"")) : null;
+  }).filter(value => Number.isFinite(value) && value >= 0);
+  const sectionPointTotal = sectionPointTotals.length
+    ? sectionPointTotals.reduce((sum,value) => sum + value,0)
+    : null;
+  const points = sectionPointTotal === null ? baseUnitPoints : sectionPointTotal;
+
+  if (sectionPointTotal !== null && sectionPointTotal !== baseUnitPoints) {
+    warnings.push(
+      "La somme des sous-totaux ALN (" + sectionPointTotal +
+      " points) diffère de la somme des coûts de base des cartes (" +
+      baseUnitPoints + " points); des suppléments de points sont affichés dans les fiches."
+    );
+  }
+  const titlePointsMatch = title.match(/\[\s*(\d[\d\s]*)\s*points?\s*\]/i);
+  if (titlePointsMatch) {
+    const titlePoints = Number(titlePointsMatch[1].replace(/\s/g,""));
+    if (titlePoints !== points) {
+      warnings.push(
+        "Le titre ALN annonce " + titlePoints +
+        " points, alors que les sous-totaux des sections totalisent " +
+        points + " points."
+      );
+    }
+  }
+
   return {
     title,
     // ALN exposes faction identity on each unit card, not as a reliable
     // roster-wide faction. Keep this field unset for multi-faction routing.
     faction: "Non spécifiée",
-    points: units.reduce((sum, unit) => sum + unit.points, 0),
+    points,
     units,
     warnings,
     sourceUrl: ""
