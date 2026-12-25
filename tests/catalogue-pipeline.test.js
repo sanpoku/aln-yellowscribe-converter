@@ -135,7 +135,7 @@ test("generic ALN pipeline blocks unknown units instead of inventing catalogue I
   assert.equal(result.issues[0].code, "unit_not_found");
 });
 
-test("generic ALN pipeline maps a French enhancement to the unique character catalogue option", () => {
+test("generic ALN pipeline resolves enhancements separately from ordinary equipment", () => {
   const pack = makePack();
   const hero = pack.catalogues[0].sharedSelectionEntries[0];
   hero.entryLinks = [{
@@ -239,9 +239,13 @@ test("generic ALN pipeline maps a French enhancement to the unique character cat
   });
   assert.equal(conflictingEnhancement.ready,false);
   assert.ok(conflictingEnhancement.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(warning => warning.includes("max 1") && warning.includes("2 selections"))
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(item => item.name === "Other Enhancement")
   ));
+  assert.deepEqual(
+    conflictingEnhancement.reports[0].models[0].equipment.map(item => item.name),
+    ["Example Enhancement"]
+  );
 
   const unitPack = {
     rootCatalogue:{
