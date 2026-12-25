@@ -115,6 +115,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Sergent de Choc": "Shock Trooper Sergeant",
       "Troupes de Choc Cadiennes": "Shock Trooper",
       "Fils du Tempestus": "Tempestus Scion",
+      "Pupilles du Tempestus": "Tempestus Scion",
       "Tempestor Primus": "Tempestor Prime",
       "Tempestor": "Tempestor",
       "Maître du Guet Ingénieur": "Krieg Engineer Watchmaster",
@@ -173,6 +174,24 @@ const DEFAULT_FACTION_ALIASES = {
           "Pistolet Radiant Laser": "Hot-shot laspistol",
           "Arme de corps à corps": "Close combat weapon",
           "Emetteur vox": "Vox-caster"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - Standard",
+            "Pistolet à plasma - Surcharge"
+          ],
+          "Fusil à plasma": [
+            "Fusil à plasma - Standard",
+            "Fusil à plasma - Surcharge"
+          ]
+        },
+        unitEquipmentAssignments: {
+          "Fusil radiant laser": "Tempestus Scion",
+          "Fuseur": "Tempestus Scion",
+          "Fusil à plasma": "Tempestus Scion",
+          "Pistolet Radiant Laser": "Tempestus Scion",
+          "Arme de corps à corps": "Tempestus Scion",
+          "Emetteur vox": "Tempestus Scion"
         }
       },
       "Sapeurs de Krieg": {
