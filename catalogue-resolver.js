@@ -2517,6 +2517,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         }
 
         let selectedModelCopies = 0;
+        let selectedSelectionsPerModel = 0;
         if (selectionEvidenceValid && selectedParents.size) {
           if (maxOne) {
             // Different parent choices in a max-one group must belong to
@@ -2528,6 +2529,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
             item.copies === modelRecord.number
           )) {
             selectedModelCopies = modelRecord.number;
+            selectedSelectionsPerModel = [...selectedParents.values()]
+              .reduce((sum,item) => sum + item.selectionsPerModel,0);
           } else {
             result.warnings.push(
               "Catalogue equipment constraint allocation across models is ambiguous in " +
@@ -2545,17 +2548,30 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
           );
           selectionEvidenceValid = false;
         }
+
+        // A group can require more than one selection per model. If ALN has
+        // explicitly selected only part of those slots for every model, fill
+        // the remaining slots with the catalogue's declared default, rather
+        // than treating the presence of one explicit choice as a full group.
+        const missingSelectionsPerModel = !maxOne &&
+          selectedModelCopies === modelRecord.number
+          ? Math.max(0,groupMinimum - selectedSelectionsPerModel)
+          : 0;
+        const defaultSelectionCount =
+          missingModelCopies * Math.max(1,groupMinimum) +
+          missingSelectionsPerModel * modelRecord.number;
+
         if (groupMinimum > 0 && !group.defaultSelectionEntryId &&
-            missingModelCopies > 0 && selectionEvidenceValid) {
+            defaultSelectionCount > 0 && selectionEvidenceValid) {
           result.warnings.push(
-            "Catalogue equipment constraint selections do not account for all " +
-            modelRecord.number + " models in " + (group.name || "an equipment group") +
+            "Catalogue equipment constraint selections do not account for all required slots in " +
+            (group.name || "an equipment group") +
             " and no default option is available."
           );
         }
 
         const defaultId = group.defaultSelectionEntryId;
-        if (defaultId && missingModelCopies > 0 && selectionEvidenceValid) {
+        if (defaultId && defaultSelectionCount > 0 && selectionEvidenceValid) {
           const defaults = (group.options || []).filter(option =>
             option.parentOptionId === defaultId
           );
@@ -2584,11 +2600,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
             const existingConstraintCount = Number(
               modelRecord.selectedOptionConstraintCounts[option.entryId] || 0
             );
+            const defaultSelectionsForEachModel = missingModelCopies > 0
+              ? Math.max(1,groupMinimum)
+              : missingSelectionsPerModel;
             const defaultConstraintCount =
-              Math.max(1,groupMinimum) * amountPerParent;
+              defaultSelectionsForEachModel * amountPerParent;
             modelRecord.selectedOptionCounts[option.entryId] =
               (modelRecord.selectedOptionCounts[option.entryId] || 0) +
-              missingModelCopies * defaultConstraintCount;
+              defaultSelectionCount * amountPerParent;
             modelRecord.selectedOptionConstraintCounts[option.entryId] =
               Math.max(existingConstraintCount,defaultConstraintCount);
           }
