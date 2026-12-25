@@ -782,7 +782,13 @@ test("BattleScribe XML catalogue pack resolves composite paths, model groups and
   const resolvedUnit = resolveTopLevelEntry(pack.rootCatalogue, pack.catalogues, "Plague Marines");
   assert.equal(resolvedUnit.entryId, "root-plague-link::plague-marines");
   assert.equal(resolvedUnit.target.name, "Plague Marines");
-  assert.deepEqual(resolvedUnit.target.profiles, []);
+  assert.deepEqual(resolvedUnit.target.profiles, [{
+    id:"unit-ability",
+    name:"Infused with the Blessings of Nurgle",
+    typeName:"Abilities",
+    characteristics:{},
+    characteristicTypeIds:{}
+  }]);
 
   const models = resolveModelEntries(resolvedUnit.entryId, resolvedUnit.target, pack.catalogues);
   assert.equal(models.length, 2);
