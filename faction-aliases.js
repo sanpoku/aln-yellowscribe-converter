@@ -1882,6 +1882,14 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "imperium adeptus astartes blood angels": {
     unitAliases: {
+      "[BA] Maître Archiviste Mephiston": "Chief Librarian Mephiston",
+      "Appui : [BA] Prêtre Sanguinien": "Sanguinary Priest",
+      "[BA] Prêtre Sanguinien": "Sanguinary Priest",
+      "Meneur : Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": "Vanguard Veteran Squad with Jump Packs",
+      "Escouade Scout": "Scout Squad",
+      "[BA] Predator Baal": "Baal Predator",
       "[BA] Commandeur Dante": "Commander Dante",
       "[BA] Lemartes": "Lemartes",
       "[BA] Capitaine des Blood Angels": "Blood Angels Captain",
@@ -1898,6 +1906,13 @@ const DEFAULT_FACTION_ALIASES = {
       "Dreadnought Redemptor": "Redemptor Dreadnought"
     },
     modelAliases: {
+      "[BA] Maître Archiviste Mephiston": "Chief Librarian Mephiston",
+      "Appui : [BA] Prêtre Sanguinien": "Sanguinary Priest",
+      "[BA] Prêtre Sanguinien": "Sanguinary Priest",
+      "Meneur : Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "[BA] Predator Baal": "Baal Predator",
+      "[BA] Garde Sanguinienne": "Sanguinary Guard",
       "[BA] Commandeur Dante": "Commander Dante",
       "[BA] Lemartes": "Lemartes",
       "[BA] Capitaine des Blood Angels": "Blood Angels Captain",
@@ -1991,6 +2006,17 @@ const DEFAULT_FACTION_ALIASES = {
       "[BA] Garde Sanguinienne": {
         equipmentProfileAliases: {
           "Lance Carmin": "Lance Carmin"
+        }
+      },
+      "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": {
+        modelAliases: {
+          "Sergent Vétéran d'Avant-garde": "Vanguard Veteran Sergeant"
+        }
+      },
+      "Escouade Scout": {
+        modelAliases: {
+          "Scout Sergeant": "Scout Sergeant",
+          "Escouade Scout": "Scout"
         }
       }
     }
