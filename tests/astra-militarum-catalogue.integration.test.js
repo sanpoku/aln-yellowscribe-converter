@@ -52,7 +52,7 @@ test("public Astra Militarum V11 roster parses its measured footer and pinned ca
       ["Maitre sniper Hlaine Larkin",1],
       ["Major Elim Rawne",1],
       ["Sergent scout Dan Mkoll",1],
-      ["Soldat Bragg \\"Essaye encore\\"",1]
+      ["Soldat Bragg 'Essaye encore'",1]
     ].sort((a,b)=>a[0].localeCompare(b[0]))
   );
   assert.equal(parsed.points,2000);
