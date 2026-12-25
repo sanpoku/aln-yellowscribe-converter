@@ -7,7 +7,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
+const { buildResolvedRosterArchive, buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const IMPERIAL_FISTS = path.join(FIXTURES, "imperial-fists-11e");
@@ -240,6 +240,15 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
   assert.equal(resolution.ready, false);
   assert.equal(resolution.resolvedUnits.length, 11);
   assert.equal(resolution.reports.filter(report => !report.ready).length, 4);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
 
   const archive = await buildResolvedRosterArchive({
     pack,
