@@ -41,7 +41,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Imperial Knights | `Imperium - Imperial Knights.cat` | Indexed | In progress | Deferred |
 | Iron Hands | `Imperium - Iron Hands.cat` | Indexed | [10/14 cards fully ready; 13/14 matched; four explicit blockers remain](iron-hands-aln-mapping-candidates.md) | Deferred |
 | Raven Guard | `Imperium - Raven Guard.cat` | Indexed | [9/14 cards fully ready; 13/14 matched; five explicit blockers documented](raven-guard-aln-mapping-candidates.md) | Deferred |
-| Salamanders | `Imperium - Salamanders.cat` | Indexed | In progress | Deferred |
+| Salamanders | `Imperium - Salamanders.cat` | Indexed | [16/17 cards matched; 0/17 ready; source/catalogue profile conflicts documented](salamanders-aln-mapping-candidates.md) | Deferred |
 | Space Marines | `Imperium - Space Marines.cat` | Indexed | In progress | Deferred |
 | Space Wolves | `Imperium - Space Wolves.cat` | Indexed | [11/16 card records ready; five profile or wargear-allocation blockers documented](space-wolves-aln-mapping-candidates.md) | Deferred |
 | Ultramarines | `Imperium - Ultramarines.cat` | Indexed | In progress | Deferred |
