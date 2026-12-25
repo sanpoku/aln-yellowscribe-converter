@@ -1824,6 +1824,11 @@ const DEFAULT_FACTION_ALIASES = {
         unitEquipmentAssignments: {
           "Pistolet bolter Lourd": "Bladeguard Veteran"
         }
+      },
+      "Escouade Incursor": {
+        representedAbilityAliases: {
+          "Mine Disruptrice": "Haywire Mine"
+        }
       }
     }
   }
