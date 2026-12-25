@@ -437,6 +437,13 @@ function inferChapterRosterContext(data, dependencies) {
   };
 }
 
+function inferFactionFromListTitle(data, resolveFactionKeyword) {
+  const title = String(data?.title || "").trim();
+  if (!title) return null;
+  const heading = title.split(":")[0].trim();
+  return heading ? resolveFactionKeyword(heading) : null;
+}
+
 function determineDefaultFaction(data, config, dependencies) {
   const explicitName = typeof config?.faction === "string" ? config.faction.trim() : "";
   if (explicitName) {
@@ -450,10 +457,24 @@ function determineDefaultFaction(data, config, dependencies) {
     return { faction, forced: true };
   }
 
-  const direct = dependencies.resolveFactionKeyword(data.faction);
+  const direct = dependencies.resolveFactionKeyword(data.faction) ||
+    inferFactionFromListTitle(data,dependencies.resolveFactionKeyword);
   const chapterContext = inferChapterRosterContext(data,dependencies);
 
   if (direct?.id === "unaligned-forces") {
+    return { faction: direct, ...chapterContext, forced: false };
+  }
+
+  // A chapter named by the ALN heading is a useful roster-level signal when
+  // ALN leaves the faction selector unspecified. However, title evidence may
+  // not override contradictory explicit chapter keywords carried by units.
+  if (direct?.chapter) {
+    if (
+      chapterContext.chapterCandidates.length > 1 ||
+      (chapterContext.chapterFallback && chapterContext.chapterFallback.id !== direct.id)
+    ) {
+      return { faction: null, ...chapterContext, forced: false };
+    }
     return { faction: direct, ...chapterContext, forced: false };
   }
 
