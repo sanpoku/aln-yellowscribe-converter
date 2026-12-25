@@ -6,6 +6,7 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries, buildEquipmentProfilesByName, matchModelEquipmentOptions, resolveAlnModelLoadout, getConfiguredAlias } = require("../catalogue-resolver");
+const { normalizeCatalogueName: normalizeKey } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -82,13 +83,25 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
       librarianEquipmentAliases,
       librarianProfiles
     );
+    const nameOnly = matchModelEquipmentOptions(
+      librarianModels[0],
+      [item],
+      librarianEquipmentAliases,
+      {}
+    );
     return {
       sourceName:item.name,
       alias:getConfiguredAlias(librarianEquipmentAliases,item.name),
+      profileEvidence:librarianProfiles[normalizeKey(item.name)] || null,
       selectedOptionIds:result.selectedOptionIds,
       selectedOptionCounts:result.selectedOptionCounts,
       unmatched:result.unmatched,
-      ambiguous:result.ambiguous
+      ambiguous:result.ambiguous,
+      nameOnly:{
+        selectedOptionIds:nameOnly.selectedOptionIds,
+        unmatched:nameOnly.unmatched,
+        ambiguous:nameOnly.ambiguous
+      }
     };
   });
   const librarianDirectLoadout = librarianModels.length
