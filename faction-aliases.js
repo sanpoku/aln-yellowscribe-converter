@@ -1879,6 +1879,24 @@ const DEFAULT_FACTION_ALIASES = {
       ],
       "Ceramite fists": "Poings de Céramite"
     }
+  },
+  "imperium adeptus astartes blood angels": {
+    unitAliases: {
+      "[BA] Commandeur Dante": "Commander Dante",
+      "[BA] Lemartes": "Lemartes",
+      "[BA] Capitaine des Blood Angels": "Blood Angels Captain",
+      "Lieutenant avec arme combinée": "Lieutenant with Combi-weapon",
+      "Escouade d'assaut Intercessor": "Assault Intercessor Squad",
+      "[BA] Garde Sanguinienne": "Sanguinary Guard",
+      "[BA] Marines de la Compagnie de la Mort à réacteurs dorsaux": "Death Company Marines with Jump Packs",
+      "Escouade Eradicator": "Eradicator Squad with melta rifles",
+      "Escouade Inceptor": "Inceptor Squad",
+      "Escouade Infiltrator": "Infiltrator Squad",
+      "Escouade Scout": "Scout Squad",
+      "Intercessor d'assaut à réacteurs dorsaux": "Assault Intercessors with Jump Packs",
+      "[BA] Escouade Outrider": "Outrider Squad",
+      "Dreadnought Redemptor": "Redemptor Dreadnought"
+    }
   }
 };
 
