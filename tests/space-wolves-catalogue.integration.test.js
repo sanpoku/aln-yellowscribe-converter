@@ -44,14 +44,8 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
     pack.rootCatalogue,catalogueContext,"Bjorn the Fell-Handed",parsed.units[0],
     pack.topLevelCatalogues,entryIndex
   );
-  console.log("SPACE_WOLVES_ROOT_CATALOGUE_DEBUG",JSON.stringify({
-    rootName:pack.rootCatalogue.name,
-    rootId:pack.rootCatalogue.id,
-    rootEntryLinks:(pack.rootCatalogue.entryLinks||[]).map(link=>({name:link.name,targetId:link.targetId,type:link.type})),
-    catalogueLinks:(pack.rootCatalogue.catalogueLinks||[]).map(link=>({name:link.name,targetId:link.targetId,importRootEntries:link.importRootEntries})),
-    importedCatalogues:catalogueContext.map(catalogue=>({name:catalogue.name,id:catalogue.id,entryLinks:(catalogue.entryLinks||[]).length})),
-    directBjorn:directBjorn&&{name:directBjorn.name,type:directBjorn.type,entryId:directBjorn.entryId,targetId:directBjorn.target?.id}
-  }));
+  assert.equal(directBjorn?.name,"Bjorn the Fell-Handed");
+  assert.equal(directBjorn?.target?.id,"c35a-6d78-2169-3d23");
 
   assert.equal(parsed.title, "Space wolves : V11 par Alexandre63");
   assert.equal(parsed.points, 1995);
@@ -139,4 +133,75 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
   }));
 
   assert.equal(resolution.reports.length,16);
+
+  const readyNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.unit)
+    .sort();
+  assert.deepEqual(readyNames,[
+    "[SW] Arjac Rockfist",
+    "[SW] Björn Main Funeste",
+    "[SW] Chasseurs Gris",
+    "[SW] Griffes Sanglantes",
+    "[SW] Loups Fenrissiens",
+    "[SW] Loups Fenrissiens",
+    "[SW] Prêtre Loup",
+    "[SW] Preneurs de Têtes Gardes Loups",
+    "[SW] Preneurs de Têtes Gardes Loups",
+    "[SW] Ragnar Blackmane",
+    "Dreadnought Ballistus",
+    "Dreadnought Brutalis"
+  ].sort());
+
+  const reportsFor = name => resolution.reports.filter(report => report.unit === name);
+  const issueDetails = (report,code) => (report?.issues || [])
+    .filter(issue => issue.code === code)
+    .flatMap(issue => issue.details || []);
+
+  const headtakers = reportsFor("[SW] Preneurs de Têtes Gardes Loups");
+  assert.equal(headtakers.length,2);
+  assert.ok(headtakers.every(report => report.ready));
+
+  const scouts = reportsFor("[SW] Scouts Space Wolves");
+  assert.equal(scouts.length,1);
+  assert.equal(scouts[0].matched,true);
+  assert.equal(scouts[0].ready,false);
+  assert.ok(
+    issueDetails(scouts[0],"unmatched_equipment").some(detail =>
+      detail.name === "Couteau de combat"
+    )
+  );
+  assert.ok(
+    issueDetails(scouts[0],"ambiguous_equipment").some(detail =>
+      detail.sourceName === "Pistolet à plasma" &&
+      detail.candidateEntryIds?.length === 2
+    )
+  );
+
+  const terminators = reportsFor("[SW] Terminators Gardes Loups");
+  assert.equal(terminators.length,2);
+  assert.ok(terminators.every(report =>
+    report.matched && !report.ready &&
+    report.issues.some(issue => issue.code === "ambiguous_equipment") &&
+    report.issues.some(issue => issue.code === "catalogue_constraints_or_warnings")
+  ));
+
+  const logan = reportsFor("[SW] Logan Grimnar")[0];
+  assert.ok(
+    issueDetails(logan,"unmatched_equipment").some(detail =>
+      detail.name === "Bolter Tempête"
+    ),
+    "the ALN Storm Bolter profile does not match the pinned catalogue BS characteristic"
+  );
+
+  const arjac = reportsFor("[SW] Arjac Rockfist")[0];
+  assert.ok(
+    issueDetails(arjac,"unmatched_equipment").some(detail =>
+      detail.name === "Marteau à Ennemis"
+    ),
+    "the ALN Foehammer profiles must not bypass the differing catalogue range and Strength values"
+  );
+
+  assert.equal(resolution.reports.filter(report => report.ready).length,11);
+  assert.equal(resolution.reports.filter(report => !report.ready).length,5);
 });
