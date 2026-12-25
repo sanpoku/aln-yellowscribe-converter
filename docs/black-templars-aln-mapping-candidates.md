@@ -1,0 +1,57 @@
+# Black Templars ALN mapping candidates
+
+## Source roster
+
+- Public list: [Dark Crusade](https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html)
+- ALN author: Thitho
+- Displayed total: **1,995 points / 50 models / 11 ALN units**
+- The parser produces **16 card records** because attached leaders and repeated selections are retained as separate records.
+- The fixture and source-page attribution are recorded in `tests/fixtures/ALN-SOURCES.md`.
+
+## Pinned catalogue inputs
+
+- Chapter root: `tests/fixtures/black-templars-11e/Imperium - Black Templars.cat`
+  - Parsed root name: `Imperium - Adeptus Astartes - Black Templars`
+  - Catalogue ID: `36d3-36bc-68dd-40ac`
+- Shared entries: `tests/fixtures/black-templars-11e/Imperium - Space Marines shared subset.cat`
+- Game system: `tests/fixtures/black-templars-11e/Warhammer 40,000.gst`
+- Community source: `wn-mitch/40kdc-data`, release `bsdata-v1.6.2`, commit `3020ada1eab676da822502293880cc0828835bc8`, CC BY 4.0.
+- The Space Marines shared file is a reduced working subset, not the complete Space Marines catalogue. Its provenance and reuse boundary are documented in `tests/fixtures/black-templars-11e/ATTRIBUTION.md`.
+
+## Chapter routing and alias coverage
+
+The ALN roster's Black Templars keyword routes all 16 parsed card records to the Black Templars chapter root. The routing regression checks both direct chapter-keyword matches and the chapter-roster default for cards that carry only shared Adeptus Astartes keywords.
+
+The scoped alias table covers the roster's French unit, model and equipment labels, including Sword Brethren, Emperor's Champion, Judiciar, Bladeguard Veterans, High Marshal Helbrecht, Scouts, Incursors, Reivers, Captain in Phobos Armour, Impulsor and Repulsor Executioner. Chapter-owned vehicle entries are preferred to same-named shared Space Marine entries.
+
+## Resolver outcome
+
+**15 of 16 card records are ready.** The one deliberately blocked card is `[BT] Escouade de Frères d'Epée`, which resolves to `Sword Brethren Squad` but does not have a safely inferable per-model loadout. The other 15 records resolve their model and equipment selections.
+
+The parser sees five Sword Brothers as one aggregate model row and these roster-wide equipment quantities:
+
+| ALN equipment label | Count |
+|---|---:|
+| Pistolet bolter Lourd | 2 |
+| Lance-flammes léger | 2 |
+| Pistolet à plasma | 1 |
+| Arme énergétique de maître | 4 |
+| Marteau Tonnerre | 1 |
+
+The ALN card has no model-specific equipment rows or weapon-profile rows for this unit. In the pinned catalogue, the Sword Brethren `Wargear 1` options contain multiple legal paired-weapon parents. At least two different five-model partitions satisfy all five aggregate counts:
+
+1. Two Heavy bolt pistol + Master-crafted power weapon; two Hand flamer + Master-crafted power weapon; one Plasma pistol + Thunder hammer.
+2. One Heavy bolt pistol + Master-crafted power weapon; one Heavy bolt pistol + Thunder hammer; two Hand flamer + Master-crafted power weapon; one Master-crafted power weapon + Plasma pistol.
+
+Because the ALN source does not identify which model carries which pair, choosing either partition would invent model-level information. The resolver therefore leaves the Sword Brethren card blocked with `ambiguous_equipment`; it must not select a bundle by arbitrary ordering. Additional per-model ALN detail or a corrected source list is needed to resolve it.
+
+A few unattached enhancement labels are preserved as notes where the catalogue does not provide a matching enhancement selection. They do not block the corresponding unit equipment mappings.
+
+## Validation boundary
+
+- Chapter routing and the 16-card source total are covered by `tests/black-templars-faction-routing.test.js`.
+- Unit, model and equipment resolution, including the intentional Sword Brethren ambiguity, are covered by `tests/black-templars-catalogue.integration.test.js`.
+- The generic composite-equipment matcher now ignores same-named options in unrelated imported groups, but only accepts a unique integer partition of the requested counts. Its regression is covered in `tests/converter.test.js`.
+- The latest completed full branch run before the newest assertion-only test commit passed **283/283 tests**: [workflow run 51825873271](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51825873271). Validation for the newest branch head is running separately.
+- A full 16-card ROSZ export is not yet possible because the all-or-nothing conversion gate correctly rejects the remaining ambiguous Sword Brethren card.
+- YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until the source ambiguity is resolved and the five-unit manual acceptance batches are completed.
