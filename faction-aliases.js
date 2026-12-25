@@ -2150,6 +2150,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Assassin Eversor": "Eversor Assassin",
       "Frère-Capitaine": "Brother-Captain",
       "Grand Maître en Cuirasse Nemesis": "Grand Master in Nemesis Dreadknight",
+      "Cuirassier Nemesis": "Nemesis Dreadknight",
+      "Archiviste de Confrérie": "Brotherhood Librarian",
+      "Meneur : Archiviste de Confrérie": "Brotherhood Librarian",
       "Escouade d'Incursion": "Strike Squad",
       "Escouade de Terminators de Confrérie": "Brotherhood Terminator Squad",
       "Escouade Interceptor": "Interceptor Squad",
@@ -2161,7 +2164,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Grand Maître Voldus": "Grand Master Voldus",
       "Assassin Eversor": "Eversor Assassin",
       "Frère-Capitaine": "Brother-Captain",
-      "Grand Maître en Cuirasse Nemesis": "Grand Master in Nemesis Dreadknight"
+      "Grand Maître en Cuirasse Nemesis": "Grand Master in Nemesis Dreadknight",
+      "Cuirassier Nemesis": "Nemesis Dreadknight",
+      "Archiviste de Confrérie": "Brotherhood Librarian"
     },
     equipmentAliases: {
       "Bolter Storm": "Storm bolter",
@@ -2172,6 +2177,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Épée énergétique et neuro-gantelet": "Power sword and neuro gauntlet",
       "Poings de Cuirassier": "Dreadfists",
       "Psycanon": "Psycannon",
+      "Psycanon Lourd": "Heavy psycannon",
+      "Incinerator Lourd": "Heavy incinerator",
+      "Expurgateur Gatling": "Gatling psilencer",
+      "Grand Marteau Tueur de Demons Nemesis": "Nemesis daemon greathammer",
+      "Vortex Funeste": "Vortex of Doom",
+      "Arme de Force Nemesis": "Nemesis force weapon",
       "Bannière de Doyen": "Ancient's banner",
       "Narthecium": "Apothecary's narthecium"
     }
