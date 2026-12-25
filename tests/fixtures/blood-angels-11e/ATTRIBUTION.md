@@ -8,6 +8,6 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 - Shared catalogue: `bsdata/xml/Imperium - Space Marines.cat`
 - Game system: `bsdata/xml/Warhammer 40,000.gst`
 - The shared Space Marines file included here is a reduced working subset, not the complete upstream catalogue.
-- The subset retains the ten shared Space Marines roots used by the Blood Angels ALN sample and their recursively linked model and wargear dependencies. Chapter-specific characters and units remain in the full Blood Angels root catalogue.
+- The subset retains the ten generic Space Marines root entries used by the Blood Angels ALN sample, plus five chapter-specific shared entries (Commander Dante, Lemartes, Blood Angels Captain, Sanguinary Guard and Death Company Marines with Jump Packs) that the Blood Angels root catalogue references by target ID. All recursively linked model and wargear dependencies are retained. The complete chapter root catalogue remains the separate chapter fixture.
 
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
