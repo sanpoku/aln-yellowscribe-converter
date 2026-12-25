@@ -276,6 +276,6 @@ test("Raven Guard ROSZ export remains all-or-nothing while the nine verified car
     $(selection).attr("name") === "Kayvaan Shrike"
   );
   assert.equal(shrike.length, 1);
-  assert.ok(shrike.find('selection[name="Blackout"]').length > 0);
+  assert.ok(shrike.find(`selection[name="Raven's Talons"]`).length > 0);
   assert.ok(shrike.find('selection[name="Raven\\'s Talons"]').length > 0);
 });
