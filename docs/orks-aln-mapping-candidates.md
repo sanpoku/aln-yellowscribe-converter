@@ -63,7 +63,7 @@ These aliases are limited to the Orks catalogue scope and do not weaken catalogu
 
 ## Verification and status
 
-The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51686767509](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51686767509) passed **260/260 tests across 32 test files**, on code/test commit `93a84b5a05cc1504cee09ab32702956f1bafc124`.
+The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51691879261](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51691879261) passed **263/263 tests across 32 test files**, on code/test commit `b790cc079c65026ccf92b1a3850b76bc14e01e72`.
 
 Orks remains **In progress**. This evidence covers one 1,980-point roster and its tested unit/equipment combinations, not every Orks unit, enhancement, option or list shape. Further public lists should exercise additional unit families and validate the unresolved Mek equipment mapping before broader support is claimed. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` was part of this verification.
 
