@@ -201,7 +201,7 @@ test("Raven Guard V11 roster resolves nine of fourteen cards and preserves five 
     catalogue.sharedSelectionEntries || []
   ).filter(entry => entry.name === "Gladiator Lancer");
   assert.equal(lancerCandidates.length, 2);
-  assert.notEqual(lancerCandidates[0].entryId, lancerCandidates[1].entryId);
+  assert.notEqual(lancerCandidates[0].id, lancerCandidates[1].id);
 });
 
 test("Raven Guard ROSZ export remains all-or-nothing while the nine verified cards serialize", async () => {
