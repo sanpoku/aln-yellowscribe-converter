@@ -2336,7 +2336,7 @@ const DEFAULT_FACTION_ALIASES = {
     },
     equipmentAliases: {
       "Gantelets d'Ultramar": "Gauntlets of Ultramar",
-      "Epée de l'Empereur": "Epée de l'Empereur",
+      "Epée de l'Empereur": "Emperor's Sword",
       "Main de Domination": "Hand of Dominion",
       "Marteau Tonnerre": "Thunder Hammer",
       "Bouclier Tempête (PV)": "Storm Shield",
@@ -2362,7 +2362,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Gantelets d'Ultramar - Tir": "➤ Gauntlets of Ultramar",
       "Gantelets d'Ultramar - Mêlée": "➤ Gauntlets of Ultramar",
       "Gantelets d'Ultramar - Coup de Massue": "➤ Gauntlets of Ultramar - Overhead Smash",
-      "Epée de l'Empereur": "Emperor's Sword",
+      "Epée de l'Empereur": "Epée de l'Empereur",
       "Main de Domination - Tir": "Main de Domination - Tir",
       "Main de Domination - Mêlée": "Main de Domination - Mêlée",
       "Macro Incinérateur à Plasma": [
