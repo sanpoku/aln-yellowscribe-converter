@@ -644,6 +644,25 @@ function extractAlnListJson(html) {
       modelCompositionKnown = false;
     }
 
+    // When ALN explicitly labels one distinct equipment section for every
+    // physical model on the card, those named records are a complete model
+    // roster even when the characteristics table uses incompatible model
+    // labels. Only accept this fallback when every record is a single model,
+    // every model name is unique, and the record count exactly equals the
+    // declared unit size. This avoids inferring counts from partial loadouts.
+    const individuallyNamedModelLoadouts =
+      modelEquipment.length === totalModels &&
+      modelEquipment.every(item => Number(item.modelCount || 1) === 1) &&
+      new Set(modelEquipment.map(item => modelKey(item.modelName)).filter(Boolean)).size === totalModels;
+    if (individuallyNamedModelLoadouts) {
+      modelBreakdown = modelEquipment.map(item => ({
+        name:item.modelName,
+        count:1,
+        stats:profileByName.get(modelKey(item.modelName))?.stats || null
+      }));
+      modelCompositionKnown = true;
+    }
+
     if (!modelCompositionKnown || modelBreakdown.reduce((sum,row)=>sum+row.count,0)!==totalModels) {
       modelCompositionKnown = false;
       if (statsProfiles.length === 1) {
