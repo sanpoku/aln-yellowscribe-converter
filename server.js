@@ -7,7 +7,7 @@ const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converte
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 const { resolveAlnMultiFactionCatalogueUnits } = require("./catalogue-multi-faction");
-const { buildResolvedRosterXml, buildResolvedRosterArchive } = require("./catalogue-roster-xml");
+const { buildResolvedRosterXml, buildResolvedRosterArchiveFromResolution } = require("./catalogue-roster-xml");
 const {
   loadFactionCataloguePack,
   getSupportedFactions,
@@ -208,9 +208,9 @@ app.post("/api/catalogue/auto-convert", async (req, res) => {
         issues: resolution.issues
       });
     }
-    const archive = await buildResolvedRosterArchive({
-      title: data.title,
-      forces: resolution.forces
+    const archive = await buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: data.title
     });
     res.set({
       "Content-Type": "application/zip",
@@ -286,10 +286,10 @@ app.post("/api/catalogue/convert", catalogueArchiveUpload, async (req, res) => {
         issues: resolution.issues
       });
     }
-    const archive = await buildResolvedRosterArchive({
+    const archive = await buildResolvedRosterArchiveFromResolution({
+      resolution,
       pack: imported.pack,
       title: data.title,
-      units: resolution.resolvedUnits,
       forceEntryName: config.forceEntryName,
       forceName: config.forceName,
       costTypeName: config.costTypeName || "pts"
