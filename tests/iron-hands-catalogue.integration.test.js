@@ -193,9 +193,9 @@ test("Iron Hands V11 roster resolves ten of fourteen cards and preserves all fou
     allCatalogues,
     "8d6f-4e34-562b-d381"
   );
-  const sergeantMeleeOptions = terminatorSergeant.selectionGroups
+  const sergeantMeleeOptions = terminatorSergeant.selectionEntryGroups
     .find(group => group.name === "Wargear 1")
-    .options.map(option => option.name)
+    .selectionEntries.map(option => option.name)
     .sort();
   assert.deepEqual(
     sergeantMeleeOptions,
@@ -258,8 +258,8 @@ test("Iron Hands V11 roster resolves ten of fourteen cards and preserves all fou
   ).filter(entry => entry.name === "Gladiator Lancer");
   assert.equal(lancerCandidates.length, 2);
   assert.ok(lancerCandidates.some(entry =>
-    (entry.selectionGroups || []).some(group =>
-      (group.options || []).some(option => option.name === "Multi-melta")
+    (entry.selectionEntryGroups || []).some(group =>
+      (group.selectionEntries || []).some(option => option.name === "Multi-melta")
     )
   ));
 
@@ -352,7 +352,7 @@ test("Iron Hands ROSZ export remains all-or-nothing while the ten verified cards
     $(selection).attr("name") === "Ballistus Dreadnought"
   );
   assert.equal(ballistus.length, 2);
-  assert.ok(ballistus.every(selection =>
+  assert.ok(ballistus.toArray().every(selection =>
     $(selection).find('selection[name="Ballistus missile launcher"]').length > 0
   ));
 });
