@@ -6,7 +6,7 @@ const JSZip = require("jszip");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { extractAlnListJson } = require("../converter");
-const { buildResolvedRosterArchive, buildResolvedRosterXml } = require("../catalogue-roster-xml");
+const { buildResolvedRosterArchive, buildResolvedRosterXml, buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
 const { resolveModelEntries, resolveTopLevelEntry, getConfiguredAlias, resolveAlnModelLoadout } = require("../catalogue-resolver");
 
 const SYSTEM_ID = "sys-352e-adc2-7639-d610";
@@ -1958,13 +1958,21 @@ test("multi-faction ROSZ contains one zipped roster XML with separate catalogue-
       entryId: "second-squad-link::test-squad"
     }
   };
-  const archive = await buildResolvedRosterArchive({
-    title: "Mixed faction roster",
-    forces: [
-      { pack, units: resolution.resolvedUnits },
-      { pack: secondPack, units: [secondUnit], forceName: "Second Force" }
-    ]
+  const forces = [
+    { pack, units: resolution.resolvedUnits },
+    { pack: secondPack, units: [secondUnit], forceName: "Second Force" }
+  ];
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    title:"Mixed faction roster",
+    resolution:{ready:true,forces}
   });
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      title:"Incomplete mixed faction roster",
+      resolution:{ready:false,forces}
+    }),
+    /toutes les cartes ALN/
+  );
 
   const zip = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(zip.files).filter(item => !item.dir);
