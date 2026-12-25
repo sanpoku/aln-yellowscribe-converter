@@ -108,7 +108,8 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
       weapons: unit.weapons,
       enhancements: unit.enhancements
     })),
-    catalogueModelStructure,\n    reports: resolution.reports.map(report => ({
+    catalogueModelStructure,
+    reports: resolution.reports.map(report => ({
       unit: report.unit,
       catalogueUnitName: report.catalogueUnitName,
       matched: report.matched,
