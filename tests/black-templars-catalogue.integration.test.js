@@ -78,6 +78,21 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
   assert.equal(pack.rootCatalogue.id, "36d3-36bc-68dd-40ac");
   assert.equal(parsed.points, 1995);
   assert.equal(parsed.units.length, 16);
+  const swordSource = parsed.units.find(unit =>
+    unit.name === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.ok(swordSource);
+  assert.deepEqual(
+    swordSource.weapons.map(weapon => weapon.name).sort(),
+    [
+      "Pistolet bolter Lourd",
+      "Pistolet à plasma - Standard",
+      "Pistolet à plasma - Surcharge",
+      "Arme énergétique de maître",
+      "Marteau Tonnerre",
+      "Lance-flammes léger"
+    ].sort()
+  );
 
 
   function summarizeGroups(groups) {
