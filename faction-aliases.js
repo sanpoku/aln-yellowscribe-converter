@@ -2055,6 +2055,86 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   }
+  "imperium adeptus astartes space wolves": {
+    unitAliases: {
+      "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
+      "[SW] Chasseurs Gris": "Grey Hunters",
+      "[SW] Prêtre Loup": "Wolf Priest",
+      "Meneur : [SW] Prêtre Loup": "Wolf Priest",
+      "[SW] Griffes Sanglantes": "Blood Claws",
+      "[SW] Ragnar Blackmane": "Ragnar Blackmane",
+      "Meneur : [SW] Ragnar Blackmane": "Ragnar Blackmane",
+      "[SW] Preneurs de Têtes Gardes Loups": "Wolf Guard Headtakers",
+      "[SW] Scouts Space Wolves": "Wolf Scouts",
+      "[SW] Terminators Gardes Loups": "Wolf Guard Terminators",
+      "[SW] Logan Grimnar": "Logan Grimnar",
+      "Meneur : [SW] Logan Grimnar": "Logan Grimnar",
+      "[SW] Arjac Rockfist": "Arjac Rockfist",
+      "Meneur : [SW] Arjac Rockfist": "Arjac Rockfist",
+      "[SW] Loups Fenrissiens": "Fenrisian Wolves",
+      "Dreadnought Ballistus": "Ballistus Dreadnought",
+      "Dreadnought Brutalis": "Brutalis Dreadnought"
+    },
+    modelAliases: {
+      "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
+      "[SW] Prêtre Loup": "Wolf Priest",
+      "[SW] Ragnar Blackmane": "Ragnar Blackmane",
+      "[SW] Logan Grimnar": "Logan Grimnar",
+      "[SW] Arjac Rockfist": "Arjac Rockfist",
+      "Chef de Meute Chasseur Gris": "Grey Hunter Pack Leader",
+      "[SW] Chasseurs Gris": "Grey Hunter",
+      "Chef de Meute Griffe Sanglante": "Blood Claw Pack Leader",
+      "[SW] Griffes Sanglantes": "Blood Claw",
+      "[SW] Preneurs de Têtes Gardes Loups": "Wolf Guard Headtaker",
+      "Chef de Meute Terminator Garde Loup": "Wolf Guard Terminator Pack Leader",
+      "[SW] Terminators Gardes Loups": "Wolf Guard Terminator",
+      "[SW] Loups Fenrissiens": "Fenrisian Wolf",
+      "Dreadnought Ballistus": "Ballistus Dreadnought",
+      "Dreadnought Brutalis": "Brutalis Dreadnought"
+    },
+    equipmentAliases: {
+      "Canon d'assaut": "Assault cannon",
+      "Lance-flammes lourd": "Heavy flamer",
+      "Sûregriffe": "Trueclaw",
+      "Carabine Bolter": "Bolt carbine",
+      "Pistolet bolter": "Bolt Pistol",
+      "Epée tronçonneuse": "Chainsword",
+      "Pistolet bolter Absolvor": "Absolvor bolt pistol",
+      "Crozius arcanum": "Crozius arcanum",
+      "Pistolet à plasma": "Plasma pistol",
+      "Couteau de combat": "Combat knife",
+      "Arme énergétique": "Power weapon",
+      "Griffes et crocs": "Teeth and claws",
+      "Bolter Tempête": "Storm Bolter",
+      "Arme énergétique de maître": "Master-crafted power weapon",
+      "Bouclier Tempête (PV)": "Storm Shield",
+      "Hache Morkaï": "Axe Morkai",
+      "Tyrnak et Fenrir": "Tyrnak and Fenrir",
+      "Marteau à Ennemis": "Foehammer",
+      "Bolters Tempête": "Storm Bolters",
+      "Canon laser Ballistus": "Ballistus Lascannon",
+      "Lance-missiles Ballistus": "Ballistus missile launcher",
+      "Pieds blindés": "Armoured feet",
+      "Bolter lourd jumelé": "Twin Heavy Bolter",
+      "Fusils bolters": "Bolt Rifles",
+      "Mitrailleuse Grêle d'Acier Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber",
+      "Poings de Brutalis": "Brutalis fists"
+    },
+    equipmentProfileAliases: {
+      "Hache Morkaï": [
+        "Hache Morkaï - Frappe",
+        "Hache Morkaï - Balayage"
+      ],
+      "Marteau à Ennemis": [
+        "Marteau à Ennemis - Tir",
+        "Marteau à Ennemis - Mêlée"
+      ],
+      "Lance-missiles Ballistus": [
+        "Lance-missiles Ballistus - Frag",
+        "Lance-missiles Ballistus - Antichar"
+      ]
+    }
+  }
 };
 
 function getDefaultFactionAliases(factionName) {
