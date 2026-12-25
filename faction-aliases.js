@@ -2336,7 +2336,7 @@ const DEFAULT_FACTION_ALIASES = {
     },
     equipmentAliases: {
       "Gantelets d'Ultramar": "Gauntlets of Ultramar",
-      "Epée de l'Empereur": "Emperor's Sword",
+      "Epée de l'Empereur": "Epée de l'Empereur",
       "Main de Domination": "Hand of Dominion",
       "Marteau Tonnerre": "Thunder Hammer",
       "Bouclier Tempête (PV)": "Storm Shield",
@@ -2363,12 +2363,22 @@ const DEFAULT_FACTION_ALIASES = {
       "Gantelets d'Ultramar - Mêlée": "➤ Gauntlets of Ultramar",
       "Gantelets d'Ultramar - Coup de Massue": "➤ Gauntlets of Ultramar - Overhead Smash",
       "Epée de l'Empereur": "Emperor's Sword",
-      "Main de Domination - Tir": "➤ Hand of Dominion",
-      "Main de Domination - Mêlée": "➤ Hand of Dominion",
+      "Main de Domination - Tir": "Main de Domination - Tir",
+      "Main de Domination - Mêlée": "Main de Domination - Mêlée",
       "Macro Incinérateur à Plasma": [
-        "➤ Macro plasma incinerator - Standard",
-        "➤ Macro plasma incinerator - Supercharge"
-      ]
+        "Macro Incinérateur à Plasma - Standard",
+        "Macro Incinérateur à Plasma - Surcharge"
+      ],
+      "Mitrailleuse Grêle d'Acier Icarus jumelée": "Mitrailleuse Ironhail Icarus jumelée",
+      "Fusil fuseur": "Fusil fuseur",
+      "Bolter lourd": "Bolter lourd",
+      "Canon d'assaut": "Canon d'assaut",
+      "Marteau Tonnerre": "Marteau Thunder",
+      "Gantelet énergétique": "Gantelet énergétique",
+      "Canon Gatling Hécatombe": "Canon Gatling Hécatombe",
+      "Multi-lance-grenades Tempête à Fragmentation": "Multi-lance-grenades Tempête à Fragmentation",
+      "Nacelle lance-roquettes Icarus": "Nacelle lance-roquettes Icarus",
+      "Poing de Redemptor": "Poing de Redemptor"
     },
     representedAbilityAliases: {
       "Mine Disruptrice": "Haywire Mine"
@@ -2377,11 +2387,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade d'Assaut Terminator": {
         equipmentAliases: {
           "Bouclier Tempête (PV)": "Storm Shield"
-        }
-      },
-      "Escouade de Vétérans d'Appui": {
-        equipmentAliases: {
-          "Arme à feu d'artificier": "Sternguard bolt rifle"
         }
       },
       "Escouade Incursor": {
