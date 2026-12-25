@@ -65,19 +65,29 @@ test("Dark Angels ALN roster preserves source totals, chapter routing and diagno
         resolved.entryId,resolved.target,catalogueContext,entryIndex
       );
       function summarizeGroups(groups) {
-        return (groups || []).map(group => ({
-          name:group.name,
-          entryGroupId:group.entryGroupId,
-          constraints:group.constraints,
-          options:(group.options || []).map(option => ({
-            name:option.name,
-            entryId:option.entryId,
-            parentOptionName:option.parentOptionName,
-            parentOptionId:option.parentOptionId,
-            linkConstraints:option.linkConstraints
-          })),
-          selectionGroups:summarizeGroups(group.selectionGroups)
-        }));
+        return (groups || []).map(group => {
+          const parents = new Map();
+          for (const option of group.options || []) {
+            const id = option.parentOptionId || option.entryId;
+            const parent = parents.get(id) || {
+              id,
+              name:option.parentOptionName || option.name,
+              children:[]
+            };
+            parent.children.push({
+              name:option.name,
+              entryId:option.entryId
+            });
+            parents.set(id,parent);
+          }
+          return {
+            name:group.name,
+            entryGroupId:group.entryGroupId,
+            constraints:(group.constraints || []).map(c=>({type:c.type,scope:c.scope,value:c.value})),
+            parents:[...parents.values()],
+            selectionGroups:summarizeGroups(group.selectionGroups)
+          };
+        });
       }
       return {
         unit:unit.name,
