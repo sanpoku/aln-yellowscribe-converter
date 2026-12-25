@@ -73,13 +73,18 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
     return (groups || []).map(group => ({
       name:group.name,
       entryGroupId:group.entryGroupId,
-      constraints:group.constraints,
+      constraints:(group.constraints || []).map(item=>({
+        field:item.field,
+        scope:item.scope,
+        type:item.type,
+        value:item.value
+      })),
       options:(group.options || []).map(option => ({
         name:option.name,
         entryId:option.entryId,
         parentOptionName:option.parentOptionName,
         parentOptionId:option.parentOptionId,
-        profiles:option.profiles
+        profiles:(option.profiles || []).map(profile=>profile.name)
       })),
       selectionGroups:summarizeGroups(group.selectionGroups)
     }));
@@ -97,7 +102,11 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
     models:librarianModels.map(model=>({
       name:model.name,
       entryId:model.entryId,
-      directOptions:model.directOptions,
+      directOptions:(model.directOptions || []).map(option=>({
+        name:option.name,
+        entryId:option.entryId,
+        profiles:(option.profiles || []).map(profile=>profile.name)
+      })),
       groups:summarizeGroups(model.selectionGroups)
     }))
   }));
