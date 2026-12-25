@@ -112,7 +112,8 @@ test("public World Eaters V11 roster preserves its measured footer, repeated car
     unit.modelBreakdown.some(model => model.name === "Octoliés" && model.count === 2)
   ));
 
-  const kharn = findReport(parsed.units, "Khârn le Félon");
+  const kharn = parsed.units.find(unit => unit.name === "Khârn le Félon");
+  assert.ok(kharn);
   assert.equal(kharn.isLeader, true);
 });
 
