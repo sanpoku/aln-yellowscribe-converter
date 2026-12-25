@@ -2313,6 +2313,84 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes ultramarines": {
+    unitAliases: {
+      "Escouade d'Assaut Terminator": "Terminator Assault Squad",
+      "Escouade de Vétérans d'Appui": "Sternguard Veteran Squad",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran Squad",
+      "Escouade Eradicator avec fusils fuseurs": "Eradicator Squad with melta rifles",
+      "Escouade Incursor": "Incursor Squad",
+      "Escouade Terminator": "Terminator Squad"
+    },
+    modelAliases: {
+      "Sergent Terminator": "Terminator Sergeant",
+      "Escouade d'Assaut Terminator": "Terminator",
+      "Sergent Vétéran Sternguard": "Sternguard Veteran Sergeant",
+      "Escouade de Vétérans d'Appui": "Sternguard Veteran",
+      "Sergent Vétéran Bladeguard": "Bladeguard Veteran Sergeant",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran",
+      "Sergent Eradicator": "Eradicator Sergeant",
+      "Escouade Eradicator avec fusils fuseurs": "Eradicator",
+      "Escouade Incursor": "Incursor",
+      "Escouade Terminator": "Terminator"
+    },
+    equipmentAliases: {
+      "Gantelets d'Ultramar": "Gauntlets of Ultramar",
+      "Epée de l'Empereur": "Emperor's Sword",
+      "Main de Domination": "Hand of Dominion",
+      "Marteau Tonnerre": "Thunder Hammer",
+      "Bouclier Tempête (PV)": "Storm Shield",
+      "Pistolet bolter": "Bolt Pistol",
+      "Epée tronçonneuse": "Chainsword",
+      "Bolter lourd": "Heavy Bolter",
+      "Pistolet bolter Lourd": "Heavy Bolt Pistol",
+      "Arme énergétique de maître": "Master-crafted Power Sword",
+      "Fusil fuseur": "Melta rifle",
+      "Carabine bolter Occulus": "Occulus bolt carbine",
+      "Paire de Lames de Combat": "Paired Combat Blades",
+      "Bolter Tempête": "Storm Bolter",
+      "Canon d'assaut": "Assault Cannon",
+      "Gantelet énergétique": "Power Fist",
+      "Mitrailleuse Grêle d'Acier Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber",
+      "Multi-lance-grenades Tempête à Fragmentation": "Fragstorm Grenade Launchers",
+      "Canon Gatling Hécatombe": "Onslaught gatling cannon",
+      "Macro Incinérateur à Plasma": "Macro plasma incinerator",
+      "Nacelle lance-roquettes Icarus": "Icarus rocket pod",
+      "Poing de Redemptor": "Redemptor fist"
+    },
+    equipmentProfileAliases: {
+      "Gantelets d'Ultramar - Tir": "➤ Gauntlets of Ultramar",
+      "Gantelets d'Ultramar - Mêlée": "➤ Gauntlets of Ultramar",
+      "Gantelets d'Ultramar - Coup de Massue": "➤ Gauntlets of Ultramar - Overhead Smash",
+      "Epée de l'Empereur": "Emperor's Sword",
+      "Main de Domination - Tir": "➤ Hand of Dominion",
+      "Main de Domination - Mêlée": "➤ Hand of Dominion",
+      "Macro Incinérateur à Plasma": [
+        "➤ Macro plasma incinerator - Standard",
+        "➤ Macro plasma incinerator - Supercharge"
+      ]
+    },
+    representedAbilityAliases: {
+      "Mine Disruptrice": "Haywire Mine"
+    },
+    units: {
+      "Escouade d'Assaut Terminator": {
+        equipmentAliases: {
+          "Bouclier Tempête (PV)": "Storm Shield"
+        }
+      },
+      "Escouade de Vétérans d'Appui": {
+        equipmentAliases: {
+          "Arme à feu d'artificier": "Sternguard bolt rifle"
+        }
+      },
+      "Escouade Incursor": {
+        equipmentAliases: {
+          "Mine Disruptrice": "Haywire Mine"
+        }
+      }
+    }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
