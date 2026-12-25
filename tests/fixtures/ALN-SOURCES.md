@@ -38,6 +38,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
 | `aln-blood-angels-v11-peio.html` | https://40k.armylistnetwork.com/liste-2093124-v11.html | Peio |
+| `aln-space-wolves-alexandre63-v11.html` | https://40k.armylistnetwork.com/liste-2092760-v11.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -75,3 +76,5 @@ The Amalia Dark Angels snapshot preserves the 12 visible ALN card records, inclu
 The Danaé17 Blood Angels V11 snapshot captures 15 visible card rows, including a `[2X]` jump-pack Assault Intercessor row, which expands to 16 parser records. The visible card costs total **2,000 points**, and the model counts total **56 models**. The ALN source pages carry the site's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
 
 The Peio Blood Angels V11 snapshot was listed as modified **19 December 2026**. It preserves 14 visible card rows, totaling **1,995 points / 49 models**. Compared with the older Danaé17 sample, its Intercessor Heavy Bolt Pistol and Chainsword profiles use Strength 5, matching the pinned 11th-edition catalogue. This is the preferred current source fixture; the Danaé17 sample remains retained as an older compatibility case.
+
+The Alexandre63 Space Wolves V11 snapshot captures 16 visible card records, totaling **1,995 points / 59 models**. The public ALN page reports that it was modified on **14 October 2026**. Its roster contains chapter-specific characters and units plus Ballistus and Brutalis Dreadnoughts resolved through the shared Space Marines catalogue. The ALN source page carries the site's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
