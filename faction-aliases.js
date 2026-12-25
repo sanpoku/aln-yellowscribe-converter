@@ -1829,6 +1829,18 @@ const DEFAULT_FACTION_ALIASES = {
         representedAbilityAliases: {
           "Mine Disruptrice": "Haywire Mine"
         }
+      },
+      "Escouade Reiver": {
+        modelEquipmentQuantityAssignments: {
+          "Carabine Bolter": {
+            sourceModelName: "Reiver Sergeant",
+            targetModelName: "Escouade Reiver"
+          }
+        },
+        unitEquipmentSelectionCounts: {
+          "Grav-chutes": { selectionCount: 1, requireAllModels: true },
+          "Lance-grappin": { selectionCount: 1, requireAllModels: true }
+        }
       }
     }
   }
