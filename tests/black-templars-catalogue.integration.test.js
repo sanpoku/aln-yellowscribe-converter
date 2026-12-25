@@ -63,9 +63,14 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
   const phobosUnit = parsed.units.find(unit => unit.name === "Capitaine en Armure Phobos");
   const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
   const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const sharedSpaceMarines = pack.catalogues.find(catalogue => catalogue.id === "e0af-67df-9d63-8fb7");
   const phobosRootEntry = resolveTopLevelEntry(
     pack.rootCatalogue, catalogueContext, "Captain in Phobos Armour", phobosUnit,
     pack.topLevelCatalogues, entryIndex
+  );
+  const phobosSharedRootEntry = sharedSpaceMarines && resolveTopLevelEntry(
+    sharedSpaceMarines, catalogueContext, "Captain in Phobos Armour", phobosUnit,
+    [sharedSpaceMarines], entryIndex
   );
 
   assert.equal(pack.rootCatalogue.name, "Imperium - Adeptus Astartes - Black Templars");
@@ -103,9 +108,19 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
     phobosUnit,
     sharedCatalogue: {
       ids: pack.catalogues.map(catalogue => ({id:catalogue.id,name:catalogue.name})),
-      matchingEntries: (pack.catalogues.find(catalogue => catalogue.id === "e0af-67df-9d63-8fb7")?.selectionEntries || [])
+      catalogueLinks:pack.rootCatalogue.catalogueLinks,
+      selectionEntryMatches: (sharedSpaceMarines?.selectionEntries || [])
         .filter(entry => entry.name === "Captain in Phobos Armour")
-        .map(entry => ({id:entry.id,name:entry.name,type:entry.type}))
+        .map(entry => ({id:entry.id,name:entry.name,type:entry.type})),
+      sharedSelectionEntryMatches: (sharedSpaceMarines?.sharedSelectionEntries || [])
+        .filter(entry => entry.name === "Captain in Phobos Armour")
+        .map(entry => ({id:entry.id,name:entry.name,type:entry.type})),
+      entryLinkNames:sharedSpaceMarines?.entryLinks?.filter(link => /Phobos/i.test(link.name)),
+      sharedDirectResult:phobosSharedRootEntry && {
+        id:phobosSharedRootEntry.target.id,
+        name:phobosSharedRootEntry.target.name,
+        type:phobosSharedRootEntry.target.type
+      }
     },
     resolved: phobosRootEntry && {
       id:phobosRootEntry.target.id,
