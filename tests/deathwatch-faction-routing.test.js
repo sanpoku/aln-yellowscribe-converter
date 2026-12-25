@@ -6,8 +6,10 @@ const { extractAlnListJson } = require("../converter");
 const {
   resolveFactionCatalogue,
   resolveFactionForUnit,
-  resolveFactionKeyword
+  resolveFactionKeyword,
+  resolveFactionKeywordCandidates
 } = require("../catalogue-source");
+const { determineDefaultFaction } = require("../catalogue-multi-faction");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 
@@ -45,7 +47,11 @@ test("public Deathwatch V11 roster expands repeated Phobos, Spectrus, Incursor a
   const spectrus = repeatedSpectrus[0];
   assert.deepEqual(
     spectrus.modelBreakdown.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0])),
-    [["Infiltrators de Kill Team", 7], ["Infiltrators de Kill Team avec fusils bolters de sniper", 3]].sort((a,b) => a[0].localeCompare(b[0]))
+    [
+      ["[DW] Kill Team Spectrus", 8],
+      ["Infiltrators de Kill Team (7)", 1],
+      ["Infiltrators de Kill Team avec fusils bolters de sniper (3)", 1]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
   );
 });
 
@@ -53,17 +59,25 @@ test("Deathwatch source list requires an explicit faction choice because ALN omi
   const parsed = loadDeathwatchList();
 
   assert.equal(parsed.faction, "Non spécifiée");
-  assert.throws(
-    () => resolveFactionCatalogue(parsed.faction, parsed.units),
-    /Faction "Non spécifiée" is not recognized/
-  );
-  const chapter = resolveFactionCatalogue("Deathwatch", parsed.units);
-  assert.equal(chapter.id, "deathwatch");
-  assert.equal(chapter.name, "Deathwatch");
+  assert.match(parsed.title, /^Deathwatch\\s*:/);
 
+  const dependencies = {
+    resolveFactionCatalogue,
+    resolveFactionKeyword,
+    resolveFactionKeywordCandidates
+  };
+  const defaultResult = determineDefaultFaction(parsed, {}, dependencies);
+  assert.equal(defaultResult.faction.id, "deathwatch");
+  assert.equal(defaultResult.faction.name, "Deathwatch");
+
+  const chapter = defaultResult.faction;
   const routed = parsed.units.map(unit => ({
     unit,
-    result: resolveFactionForUnit(unit, chapter)
+    result: resolveFactionForUnit(unit, {
+      faction:defaultResult.faction,
+      chapterFallback:defaultResult.chapterFallback,
+      chapterCandidates:defaultResult.chapterCandidates
+    })
   }));
   assert.ok(routed.every(({ result }) => result.faction?.id === "deathwatch"));
   assert.equal(
@@ -86,6 +100,14 @@ test("Deathwatch source list requires an explicit faction choice because ALN omi
     (unit.factionKeywords || []).includes("Adeptus Astartes")
   );
   assert.equal(genericAstartes.length, 15);
+  assert.equal(
+    routed.filter(({ result }) => result.method === "chapter_roster_default").length,
+    15
+  );
+  assert.equal(
+    routed.filter(({ result }) => result.method === "roster_default").length,
+    3
+  );
 
   const spectrus = parsed.units.filter(unit => unit.name === "[DW] Kill Team Spectrus");
   assert.equal(spectrus.length, 3);
