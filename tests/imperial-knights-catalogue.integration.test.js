@@ -1,0 +1,86 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const IK = path.join(FIXTURES, "imperial-knights-11e");
+
+function readFixture(folder,name) {
+  return fs.readFileSync(path.join(folder,name),"utf8");
+}
+
+function loadList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES,"aln-imperial-knights-xiomenak-v11.html")
+  );
+}
+
+function loadPack() {
+  const pack = parseCataloguePack({
+    rootXml: readFixture(IK,"Imperium - Imperial Knights.cat"),
+    libraryXmls: [
+      readFixture(IK,"Imperium - Imperial Knights - Library.cat"),
+      readFixture(IK,"Imperium - Adeptus Mechanicus Library.cat"),
+      readFixture(IK,"Library - Titans.cat"),
+      readFixture(IK,"Imperium - Agents of the Imperium Library.cat"),
+      readFixture(IK,"Unaligned Forces.cat")
+    ],
+    gameSystemXml: readFixture(IK,"Warhammer 40,000.gst")
+  });
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  return pack;
+}
+
+test("public Imperial Knights V11 roster parses its measured footer and pinned catalogue dependencies",()=>{
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed,pack);
+
+  assert.equal(parsed.points,1990);
+  assert.equal(parsed.units.reduce((sum,unit)=>sum+unit.models,0),9);
+  assert.equal(pack.rootCatalogue.name,"Imperium - Imperial Knights");
+  assert.equal(pack.rootCatalogue.id,"25dd-7aa0-6bf4-f2d5");
+  assert.equal(pack.rootCatalogue.revision,"10602");
+  assert.equal(resolveFactionCatalogue("Imperial Knights",parsed.units).id,"imperial-knights");
+
+  console.log("IMPERIAL_KNIGHTS_DIAGNOSTIC",JSON.stringify({
+    points:parsed.points,
+    cardRecords:parsed.units.length,
+    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
+    units:parsed.units.map(unit=>({
+      name:unit.name,
+      models:unit.models,
+      isLeader:unit.isLeader,
+      roleLabel:unit.roleLabel,
+      factionKeywords:unit.factionKeywords,
+      modelCompositionKnown:unit.modelCompositionKnown,
+      modelBreakdown:unit.modelBreakdown.map(model=>({
+        name:model.name,count:model.count,
+        stats:Object.fromEntries(Object.entries(model.stats||{}).filter(([key])=>key!=="M"))
+      })),
+      modelEquipment:unit.modelEquipment,
+      equipment:unit.equipment,
+      weapons:unit.weapons.map(weapon=>({
+        name:weapon.name,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
+      })),
+      enhancements:unit.enhancements
+    })),
+    reports:resolution.reports.map(report=>({
+      unit:report.unit,
+      catalogueUnitName:report.catalogueUnitName,
+      matched:report.matched,
+      ready:report.ready,
+      models:report.models?.map(model=>({
+        name:model.name,count:model.count,
+        equipment:model.equipment?.map(item=>item.name)
+      })),
+      issues:report.issues
+    }))
+  },null,2));
+  assert.equal(resolution.reports.length,parsed.units.length);
+});
