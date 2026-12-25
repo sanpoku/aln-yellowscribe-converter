@@ -136,8 +136,8 @@ test("Raven Guard V11 roster resolves nine of fourteen cards and preserves five 
   );
   assert.ok(issueFor(phobosLieutenant, "unmatched_equipment"));
   assert.ok(
-    issueFor(phobosLieutenant, "unmatched_equipment").details.includes(
-      "Pistolet bolter"
+    issueFor(phobosLieutenant, "unmatched_equipment").details.some(detail =>
+      (typeof detail === "string" ? detail : detail?.name) === "Pistolet bolter"
     )
   );
   const sourcePistol = parsed.units.find(unit =>
@@ -269,7 +269,8 @@ test("Raven Guard ROSZ export remains all-or-nothing while the nine verified car
     $(selection).attr("name") === "Aethon Shaan"
   );
   assert.equal(aethon.length, 1);
-  assert.ok(aethon.find('selection[name="Claws of Severax, Heavy Bolt Pistol"]').length > 0);
+  assert.ok(aethon.find('selection[name="Claws of Severax"]').length > 0);
+  assert.ok(aethon.find('selection[name="Heavy Bolt Pistol"]').length > 0);
 
   const shrike = topLevelSelections.filter((_, selection) =>
     $(selection).attr("name") === "Kayvaan Shrike"
