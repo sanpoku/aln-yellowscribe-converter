@@ -236,6 +236,46 @@ test("public Adepta Sororitas V11 roster is inspected against its pinned catalog
     pack.rootCatalogue,
     ...(pack.catalogues || [])
   ]);
+  const catalogueCanoness = catalogueEntryIndex.get("c338-14f9-4ee-f223");
+  assert.equal(catalogueCanoness?.name,"Canoness");
+  const canonessWargear1 = catalogueCanoness.selectionEntryGroups.find(group =>
+    group.name === "Wargear 1"
+  );
+  assert.ok(canonessWargear1);
+  assert.ok(canonessWargear1.constraints.some(constraint =>
+    constraint.type === "max" && constraint.value === 1
+  ));
+
+  const canonessRodOptions = canonessWargear1.selectionEntries.filter(option =>
+    option.entryLinks.some(link => link.targetId === "c367-262e-0ded-c35c")
+  );
+  assert.deepEqual(
+    canonessRodOptions.map(option => option.name),
+    ["Plasma pistol, Power weapon, Rod of Office"]
+  );
+  const canonessBoltPowerOption = canonessWargear1.selectionEntries.find(option =>
+    option.name === "Bolt Pistol, Power weapon"
+  );
+  assert.ok(canonessBoltPowerOption);
+  assert.deepEqual(
+    canonessBoltPowerOption.entryLinks.map(link => link.targetId).sort(),
+    ["4ef1-dc81-763b-3ac3","73a2-b352-f971-e18d"].sort()
+  );
+  const requiredCanonessLoadoutIds = [
+    "73a2-b352-f971-e18d",
+    "4ef1-dc81-763b-3ac3",
+    "c367-262e-0ded-c35c"
+  ];
+  const completeCanonessLoadoutOptions = canonessWargear1.selectionEntries.filter(option => {
+    const linkedIds = new Set(option.entryLinks.map(link => link.targetId));
+    return requiredCanonessLoadoutIds.every(id => linkedIds.has(id));
+  });
+  assert.equal(
+    completeCanonessLoadoutOptions.length,
+    0,
+    "No single Canoness Wargear 1 parent option represents the ALN Bolt pistol + Power weapon + Rod of Office loadout."
+  );
+
   const catalogueGeminae = catalogueEntryIndex.get("c342-31c0-252f-1b4a");
   assert.equal(catalogueGeminae?.name,"Geminae Superia");
   const catalogueGeminaeProfile = catalogueGeminae.profiles.find(profile =>
