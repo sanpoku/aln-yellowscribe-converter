@@ -38,6 +38,18 @@ function unmatchedEquipmentNames(report) {
     .map(detail => detail.name);
 }
 
+function catalogueProfileFromXml(xml,profileName) {
+  const block=[...xml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+    .find(match=>match[1].match(/\\bname="([^"]*)"/)?.[1]===profileName);
+  assert.ok(block,`Missing pinned catalogue profile ${profileName}`);
+  return Object.fromEntries([...block[2].matchAll(
+    /<characteristic\\b([^>]*)>([\\s\\S]*?)<\\/characteristic>/g
+  )].map(match=>[
+    match[1].match(/\\bname="([^"]*)"/)?.[1],
+    match[2].replace(/<[^>]*>/g,"").trim()
+  ]));
+}
+
 test("source-backed Death Guard V11 ALN roster resolves compatible units and refuses stale weapon profiles", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
@@ -49,7 +61,8 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.ok(parsed.units.some(unit => unit.name.includes("Rejeton du Chaos")));
   assert.ok(parsed.units.some(unit => unit.name.includes("Chenillé Crachepeste")));
 
-  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
   const sourceWeapon = (unitName, weaponName) =>
     parsed.units.find(unit => unit.name === unitName)?.weapons.find(weapon => weapon.name === weaponName);
   const staleMeleeProfiles = [
@@ -82,10 +95,10 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    13,
+    11,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 13);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 11);
 
   const blockedBiologus = resolution.reports.filter(report =>
     report.unit === "Biologus Putréfacteur"
@@ -113,10 +126,27 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
 
   const rhinos = resolution.reports.filter(report => report.catalogueUnitName === "Chaos Rhino");
   assert.equal(rhinos.length, 2);
-  assert.ok(rhinos.every(report => report.ready));
-  assert.ok(rhinos.every(report => report.models.some(model =>
-    model.equipment.some(item => item.name === "Combi-bolter" && item.count === 2)
-  )));
+  assert.ok(rhinos.every(report => !report.ready));
+  assert.ok(rhinos.every(report =>
+    unmatchedEquipmentNames(report).includes("Combi-Bolter de la Peste") &&
+    unmatchedEquipmentNames(report).includes("Combi-Bolter de la Peste additionnel")
+  ));
+  const rhinoSource = parsed.units.find(unit => unit.name === "Rhino du Chaos");
+  const sourceCombi = sourceWeapon("Rhino du Chaos","Combi-Bolter de la Peste");
+  assert.ok(sourceCombi);
+  assert.deepEqual(
+    [sourceCombi.Range,sourceCombi.A,sourceCombi.BSWS,sourceCombi.S,sourceCombi.AP,sourceCombi.D],
+    ["24","2","3+","4","0","1"]
+  );
+  const deathGuardLibrary = fs.readFileSync(
+    path.join(__dirname,"fixtures","death-guard-11e","Chaos - Death Guard Library.cat"),
+    "utf8"
+  );
+  const catalogueCombi = catalogueProfileFromXml(deathGuardLibrary,"Combi-bolter");
+  assert.deepEqual(
+    [catalogueCombi.Range,catalogueCombi.A,catalogueCombi.BS,catalogueCombi.S,catalogueCombi.AP,catalogueCombi.D],
+    ['24"',"2","3+","5","-1","1"]
+  );
 
   const deathshroud = resolution.reports.filter(report =>
     report.catalogueUnitName === "Deathshroud Terminators"
@@ -536,7 +566,7 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
 
   assert.equal(resolution.reports.length,13);
   assert.ok(resolution.reports.every(report=>report.matched));
-  assert.equal(resolution.reports.filter(report=>report.ready).length,11);
+  assert.equal(resolution.reports.filter(report=>report.ready).length,10);
   assert.equal(resolution.ready,false);
 
   const typhus=resolution.reports.find(report=>report.unit==="Typhus");
@@ -544,8 +574,24 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
   assert.deepEqual(equipmentNames(typhus),["Lakrimae"]);
 
   const rhino=resolution.reports.find(report=>report.unit==="Rhino du Chaos");
-  assert.equal(rhino.ready,true);
-  assert.ok(equipmentNames(rhino).includes("Combi-bolter"));
+  assert.equal(rhino.ready,false);
+  assert.ok(unmatchedEquipmentNames(rhino).includes("Combi-Bolter de la Peste"));
+  const sourceRhino = parsed.units.find(unit=>unit.name==="Rhino du Chaos");
+  const sourceCombi=sourceRhino.weapons.find(weapon=>weapon.name==="Combi-Bolter de la Peste");
+  assert.ok(sourceCombi);
+  assert.deepEqual(
+    [sourceCombi.Range,sourceCombi.A,sourceCombi.BSWS,sourceCombi.S,sourceCombi.AP,sourceCombi.D],
+    ["24","2","3+","4","0","1"]
+  );
+  const libraryXml=fs.readFileSync(
+    path.join(__dirname,"fixtures","death-guard-11e","Chaos - Death Guard Library.cat"),
+    "utf8"
+  );
+  const catalogueCombi=catalogueProfileFromXml(libraryXml,"Combi-bolter");
+  assert.deepEqual(
+    [catalogueCombi.Range,catalogueCombi.A,catalogueCombi.BS,catalogueCombi.S,catalogueCombi.AP,catalogueCombi.D],
+    ['24"',"2","3+","5","-1","1"]
+  );
 
   const deathshroud=resolution.reports.find(report=>report.unit==="Terminators du Linceul");
   assert.equal(deathshroud.ready,true);
