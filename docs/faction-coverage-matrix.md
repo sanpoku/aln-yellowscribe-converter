@@ -40,7 +40,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Imperial Fists | `Imperium - Imperial Fists.cat` | Indexed | [11/15 card records ready; full-roster ROSZ gate rejects the four blocked cards](imperial-fists-aln-mapping-candidates.md) | Deferred |
 | Imperial Knights | `Imperium - Imperial Knights.cat` | Indexed | In progress | Deferred |
 | Iron Hands | `Imperium - Iron Hands.cat` | Indexed | [10/14 cards fully ready; 13/14 matched; four explicit blockers remain](iron-hands-aln-mapping-candidates.md) | Deferred |
-| Raven Guard | `Imperium - Raven Guard.cat` | Indexed | In progress | Deferred |
+| Raven Guard | `Imperium - Raven Guard.cat` | Indexed | [9/14 cards fully ready; 13/14 matched; five explicit blockers documented](raven-guard-aln-mapping-candidates.md) | Deferred |
 | Salamanders | `Imperium - Salamanders.cat` | Indexed | In progress | Deferred |
 | Space Marines | `Imperium - Space Marines.cat` | Indexed | In progress | Deferred |
 | Space Wolves | `Imperium - Space Wolves.cat` | Indexed | [11/16 card records ready; five profile or wargear-allocation blockers documented](space-wolves-aln-mapping-candidates.md) | Deferred |
