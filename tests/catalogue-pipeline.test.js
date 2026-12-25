@@ -3143,3 +3143,62 @@ test("additional-model aliases add Plasmacytes without reducing the Destroyer co
     ["Specialist Warrior", 1]
   ]);
 });
+
+test("ordinary equipment matching ignores enhancement groups unless explicitly requested", () => {
+  const model = {
+    directOptions: [],
+    selectionGroups: [
+      {
+        name: "Enhancements",
+        entryGroupId: "enhancement-group",
+        options: [{
+          name: "Example Enhancement",
+          entryId: "enhancement-option",
+          entryGroupId: "enhancement-group",
+          parentOptionName: "Example Enhancement",
+          parentOptionId: "enhancement-option"
+        }],
+        selectionGroups: []
+      },
+      {
+        name: "Wargear 1",
+        entryGroupId: "wargear-group",
+        options: [{
+          name: "Bolt Pistol",
+          entryId: "bolt-pistol",
+          entryGroupId: "wargear-group",
+          parentOptionName: "Bolt Pistol",
+          parentOptionId: "bolt-pistol"
+        }],
+        selectionGroups: []
+      }
+    ]
+  };
+
+  const equipmentOnly = matchModelEquipmentOptions(
+    model,
+    [{ name: "Example Enhancement", count: 1 }]
+  );
+  assert.equal(equipmentOnly.matches.length, 0);
+  assert.deepEqual(equipmentOnly.unmatched, ["Example Enhancement"]);
+  assert.deepEqual(equipmentOnly.ambiguous, []);
+
+  const explicitEnhancement = matchModelEquipmentOptions(
+    model,
+    [{ name: "Example Enhancement", count: 1 }],
+    {},
+    {},
+    { includeEnhancements: true }
+  );
+  assert.equal(explicitEnhancement.matches.length, 1);
+  assert.equal(explicitEnhancement.matches[0].option.entryId, "enhancement-option");
+  assert.deepEqual(explicitEnhancement.unmatched, []);
+  assert.deepEqual(explicitEnhancement.ambiguous, []);
+
+  const ordinaryWeapon = matchModelEquipmentOptions(
+    model,
+    [{ name: "Bolt Pistol", count: 1 }]
+  );
+  assert.equal(ordinaryWeapon.matches.length, 1);
+  assert.equal(ordinaryWeapon.matches[0].option.entryId, "bolt-pistol");
+});
