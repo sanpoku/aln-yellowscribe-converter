@@ -49,6 +49,10 @@ The current mapping resolves **13 of 14 cards to a catalogue unit**, and **9 of 
 
 All French-name and equipment aliases are scoped to the Raven Guard chapter. A similar name is not accepted as proof where the ALN profile or catalogue choice contradicts it.
 
+## Automated validation
+
+The complete branch workflow passed at commit `b1cb5a7ab8cadbd441e8d255d863a269f1f36571`: **297 tests passed, 0 failed**. The Raven Guard integration tests verify the 14-card source totals, the 13 catalogue matches, the nine ready records, the five retained blockers, rejection of full-roster ROSZ export, and successful serialization of the nine-card diagnostic subset.
+
 ## ROSZ export boundary
 
 The full 14-card roster is **not exportable** while these five blockers remain. The production all-or-nothing gate requires every ALN card to resolve without ambiguity or incompatible equipment. A deliberately selected nine-card diagnostic subset can be serialized independently for regression testing; it is not the complete submitted army list.
