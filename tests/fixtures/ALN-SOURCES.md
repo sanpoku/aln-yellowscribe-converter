@@ -35,6 +35,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-imperial-knights-xiomenak-v11.html` | https://40k.armylistnetwork.com/liste-2023500-v11.html | Xiomenak |
 | `aln-imperial-fists-lordstseb-v11.html` | https://40k.armylistnetwork.com/liste-2117351-imperial_fist_decenbre_2026.html | Lordstseb |
 | `aln-black-templars-dark-crusade-v11.html` | https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html | Thitho |
+| `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -66,3 +67,5 @@ The Xiomenak Imperial Knights snapshot measures **1,990 points / 9 models / 9 un
 The Lordstseb Imperial Fists snapshot preserves the public roster table and all 15 displayed ALN card records. The card costs total **1,955 points**, with **36 models across 12 ALN units**; attached leaders and repeated selections are retained as separate card records for resolver testing. The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Thitho Black Templars snapshot preserves the public Dark Crusade roster table. The source page was modified 17 December 2026 and its visible footer confirms **1,995 points / 50 models / 11 units**; the visible card costs also sum to 1,995 points. The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+The Amalia Dark Angels snapshot preserves the 12 visible ALN card records, including the `[2X]` Intercessor card, which expands to 13 parsed cards. The listed card costs total **1,965 points**, and the model counts total **39 models**. The source page is retained as a public test input; its visible card structure and source URL are recorded above.
