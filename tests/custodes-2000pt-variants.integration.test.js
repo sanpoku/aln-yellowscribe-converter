@@ -91,6 +91,11 @@ test("2000-point archived Custodes ALN roster blocks stale profiles and oversize
   )));
 
   const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
+  console.log("CUSTODES_ALLARUS_DIAGNOSTIC",JSON.stringify({
+    models:allarus.models,
+    issues:allarus.issues,
+    equipment:equipmentNames(allarus)
+  },null,2));
   assert.equal(allarus.ready, false);
   assert.deepEqual(allarus.models.map(model => model.count).sort((a,b) => a-b), [3,3]);
   assert.deepEqual(equipmentNames(allarus), [
