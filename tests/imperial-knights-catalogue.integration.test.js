@@ -9,11 +9,7 @@ const { resolveFactionCatalogue } = require("../catalogue-source");
 const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
-  resolveModelEntries,
-  buildEquipmentProfilesByName,
-  matchModelEquipmentOptions,
-  resolveUnitSelectionOptions,
-  resolveAlnModelLoadout
+  resolveModelEntries
 } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
@@ -46,164 +42,141 @@ function loadPack() {
   return pack;
 }
 
-test("public Imperial Knights V11 roster parses its measured footer and pinned catalogue dependencies",()=>{
-  const parsed = loadList();
-  const pack = loadPack();
-  const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[])];
-  const entryIndex=buildCatalogueEntryIndex(catalogueContext);
-  const resolution = resolveAlnCatalogueUnits(parsed,pack);
-  const defaultAliases=getDefaultFactionAliases(pack.rootCatalogue.name);
-  const castellansource=parsed.units.find(unit=>unit.name==="Chevalier Castellan");
-  const sourceProfileMap=buildEquipmentProfilesByName(
-    castellansource,defaultAliases.equipmentProfileAliases
+function reportFor(reports,unitName) {
+  const report=reports.find(item=>item.unit===unitName);
+  assert.ok(report,`Missing Imperial Knights report for ${unitName}`);
+  return report;
+}
+
+function catalogueModelFor(pack,sourceUnit,modelName) {
+  const context=[pack.rootCatalogue,...(pack.catalogues||[])];
+  const index=buildCatalogueEntryIndex(context);
+  const aliases=getDefaultFactionAliases(pack.rootCatalogue.name);
+  const catalogueUnitName=aliases.unitAliases[sourceUnit.name]||sourceUnit.name;
+  const entry=resolveTopLevelEntry(
+    pack.rootCatalogue,context,catalogueUnitName,sourceUnit,
+    pack.topLevelCatalogues,index
   );
-  const castellancatalogueEntry=resolveTopLevelEntry(
-    pack.rootCatalogue,catalogueContext,"Knight Castellan",castellansource,
-    pack.topLevelCatalogues,entryIndex
-  );
-  const castellanModels=resolveModelEntries(
-    castellancatalogueEntry.entryId,castellancatalogueEntry.target,
-    catalogueContext,entryIndex
-  );
-  const castellanModel=castellanModels.find(model=>model.name==="Knight Castellan");
-  const decimatorItems=castellansource.equipmentItems.filter(item=>item.name==="Décimateur Plasma");
-  const decimatorMatch=matchModelEquipmentOptions(
-    castellanModel,decimatorItems,defaultAliases.equipmentAliases,sourceProfileMap
-  );
-  const castellanUnitSelection=resolveUnitSelectionOptions(
-    castellancatalogueEntry.entryId,castellancatalogueEntry.target,
-    catalogueContext,entryIndex
-  );
-  const decimatorUnitMatch=matchModelEquipmentOptions(
-    castellanUnitSelection,decimatorItems,defaultAliases.equipmentAliases,sourceProfileMap
-  );
-  const profileMapDiagnostic=Object.fromEntries(
-    Object.entries(sourceProfileMap).map(([key,value])=>[
-      key,
-      Array.isArray(value)?value.map(profile=>({
-        name:profile.name,Range:profile.Range,S:profile.S,AP:profile.AP,D:profile.D
-      })):value
-    ])
-  );
-  const pipelineCastellan=resolution.resolvedUnits.find(item=>item.alnUnit===castellansource);
-  const directCastellanLoadout=resolveAlnModelLoadout(
-    castellanModels,castellansource, {
-      equipmentAliases:defaultAliases.equipmentAliases,
-      equipmentProfileAliases:defaultAliases.equipmentProfileAliases,
-      modelAliases:defaultAliases.modelAliases
+  assert.ok(entry,`Missing catalogue entry for ${sourceUnit.name}`);
+  const model=resolveModelEntries(entry.entryId,entry.target,context,index)
+    .find(item=>item.name===modelName);
+  assert.ok(model,`Missing catalogue model ${modelName}`);
+  return model;
+}
+
+function catalogueWeaponProfiles(model) {
+  const profiles=[];
+  function visit(groups) {
+    for(const group of groups||[]) {
+      for(const option of group.options||[]) profiles.push(...(option.profiles||[]));
+      visit(group.selectionGroups);
     }
-  );
-  console.log("IMPERIAL_KNIGHTS_PROFILE_DIAGNOSTIC",JSON.stringify({
-    profileAliases:defaultAliases.equipmentProfileAliases,
-    resolvedTargetType:castellancatalogueEntry.target?.type,
-    pipelineLoadout:pipelineCastellan?{
-      ready:pipelineCastellan.loadout.ready,
-      unmatchedEquipment:pipelineCastellan.loadout.unmatchedEquipment,
-      ambiguousEquipment:pipelineCastellan.loadout.ambiguousEquipment,
-      warnings:pipelineCastellan.loadout.warnings,
-      unitSelectionLoadout:pipelineCastellan.unitSelectionLoadout?{
-        ready:pipelineCastellan.unitSelectionLoadout.ready,
-        unmatchedEquipment:pipelineCastellan.unitSelectionLoadout.unmatchedEquipment,
-        ambiguousEquipment:pipelineCastellan.unitSelectionLoadout.ambiguousEquipment
-      }:null
-    }:null,
-    directLoadout:{
-      ready:directCastellanLoadout.ready,
-      unmatchedEquipment:directCastellanLoadout.unmatchedEquipment,
-      ambiguousEquipment:directCastellanLoadout.ambiguousEquipment,
-      warnings:directCastellanLoadout.warnings
-    },
-    profileMapDiagnostic,
-    modelMatch:{matches:decimatorMatch.matches.map(match=>match.option.name),unmatched:decimatorMatch.unmatched,ambiguous:decimatorMatch.ambiguous},
-    unitMatch:{matches:decimatorUnitMatch.matches.map(match=>match.option.name),unmatched:decimatorUnitMatch.unmatched,ambiguous:decimatorUnitMatch.ambiguous},
-    equipmentItems:castellansource.equipmentItems,
-    decimatorMatch: {
-      matches:decimatorMatch.matches.map(match=>({
-        name:match.option.name,
-        profiles:match.option.profiles?.map(profile=>({
-          name:profile.name,characteristics:profile.characteristics
-        }))
-      })),
-      unmatched:decimatorMatch.unmatched,
-      ambiguous:decimatorMatch.ambiguous
-    }
-  },null,2));
-  const catalogueModelStructure=parsed.units.filter((unit,index,all)=>all.findIndex(item=>item.name===unit.name)===index).map(unit=>{
-    const entry=resolveTopLevelEntry(
-      pack.rootCatalogue,catalogueContext,unit.name,unit,
-      pack.topLevelCatalogues,entryIndex
-    );
-    if(!entry) return {unit:unit.name,entry:null};
-    const models=resolveModelEntries(entry.entryId,entry.target,catalogueContext,entryIndex);
-    return {
-      unit:unit.name,target:entry.target?.name,
-      models:models.map(model=>({
-        name:model.name,
-        groups:model.selectionGroups?.map(group=>({
-          name:String(group.name||"").replace(/\s+/g," ").trim(),
-          constraints:group.constraints,
-          options:group.options?.map(option=>({
-            name:String(option.name||"").replace(/\s+/g," ").trim(),
-            parentOptionName:String(option.parentOptionName||"").replace(/\s+/g," ").trim(),
-            profiles:option.profiles?.map(profile=>String(profile.name||"").replace(/\s+/g," ").trim())
-          }))
-        }))
-      }))
-    };
-  });
+  }
+  visit(model.selectionGroups);
+  return profiles;
+}
+
+function unmatchedEquipmentNames(report) {
+  return (report.issues||[])
+    .filter(issue=>issue.code==="unmatched_equipment")
+    .flatMap(issue=>issue.details||[])
+    .map(detail=>detail.name);
+}
+
+test("public Imperial Knights V11 roster preserves its measured footer and pinned catalogue dependencies",()=>{
+  const parsed=loadList();
+  const pack=loadPack();
+  const resolution=resolveAlnCatalogueUnits(parsed,pack);
 
   assert.equal(parsed.points,1990);
+  assert.equal(parsed.units.length,9);
   assert.equal(parsed.units.reduce((sum,unit)=>sum+unit.models,0),9);
   assert.equal(pack.rootCatalogue.name,"Imperium - Imperial Knights");
   assert.equal(pack.rootCatalogue.id,"25dd-7aa0-6bf4-f2d5");
   assert.equal(pack.rootCatalogue.revision,"10602");
+  assert.equal(pack.gameSystem.id,"sys-352e-adc2-7639-d610");
   assert.equal(resolveFactionCatalogue("Imperial Knights",parsed.units).id,"imperial-knights");
 
-  const diagnostic={
-    points:parsed.points,
-    cardRecords:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      models:unit.models,
-      isLeader:unit.isLeader,
-      roleLabel:unit.roleLabel,
-      factionKeywords:unit.factionKeywords,
-      unitStats:unit.stats,
-      unitProfiles:unit.profiles,
-      modelCompositionKnown:unit.modelCompositionKnown,
-      modelBreakdown:unit.modelBreakdown.map(model=>({
-        name:model.name,count:model.count,
-        stats:Object.fromEntries(Object.entries(model.stats||{}).filter(([key])=>key!=="M"))
-      })),
-      modelEquipment:unit.modelEquipment,
-      equipment:unit.equipment,
-      weapons:unit.weapons.map(weapon=>({
-        name:weapon.name,Range:weapon.Range,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
-      })),
-      enhancements:unit.enhancements
-    })),
-    catalogueModelStructure,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models?.map(model=>({
-        name:model.name,count:model.count,
-        equipment:model.equipment?.map(item=>item.name)
-      })),
-      issues:report.issues
-    }))
-  };
-  const sanitize=value=>{
-    if(typeof value==="string") return value.replace(/\s+/g," ").trim();
-    if(Array.isArray(value)) return value.map(sanitize);
-    if(value&&typeof value==="object") return Object.fromEntries(
-      Object.entries(value).map(([key,item])=>[key,sanitize(item)])
-    );
-    return value;
-  };
-  console.log("IMPERIAL_KNIGHTS_DIAGNOSTIC",JSON.stringify(sanitize(diagnostic),null,2));
-  assert.equal(resolution.reports.length,parsed.units.length);
+  assert.equal(resolution.reports.length,9);
+  assert.ok(resolution.reports.every(report=>report.matched));
+  const ready=resolution.reports.filter(report=>report.ready);
+  const blocked=resolution.reports.filter(report=>!report.ready);
+  assert.equal(ready.length,7);
+  assert.deepEqual(
+    blocked.map(report=>report.unit).sort(),
+    ["Chevalier Castellan","Chevalier Destrier"]
+  );
+
+  const castellansource=parsed.units.find(unit=>unit.name==="Chevalier Castellan");
+  const castellan=reportFor(resolution.reports,"Chevalier Castellan");
+  assert.equal(castellan.catalogueUnitName,"Knight Castellan");
+  assert.equal(castellan.ready,false);
+  assert.ok(unmatchedEquipmentNames(castellan).includes("Décimateur Plasma"));
+
+  const decimatorRows=castellansource.weapons.filter(weapon=>
+    weapon.name.startsWith("Décimateur Plasma")
+  );
+  assert.equal(decimatorRows.length,2);
+  assert.deepEqual(
+    decimatorRows.map(weapon=>[
+      weapon.Range,weapon.A,weapon.BSWS,weapon.S,weapon.AP,weapon.D
+    ]),
+    [
+      ["48","D6+3","3+","8","-3","2"],
+      ["48","D6+3","3+","9","-4","3"]
+    ]
+  );
+  const castellanModel=catalogueModelFor(pack,castellansource,"Knight Castellan");
+  const castellanProfiles=catalogueWeaponProfiles(castellanModel);
+  const plasmaStandard=castellanProfiles.find(profile=>
+    profile.name.toLowerCase().includes("plasma decimator - standard")
+  );
+  const plasmaSupercharge=castellanProfiles.find(profile=>
+    profile.name.toLowerCase().includes("plasma decimator - supercharge")
+  );
+  assert.ok(plasmaStandard && plasmaSupercharge);
+  assert.deepEqual(
+    [plasmaStandard.characteristics.Range,plasmaStandard.characteristics.S,
+      plasmaStandard.characteristics.AP,plasmaStandard.characteristics.D],
+    ['36"',"9","-3","2"]
+  );
+  assert.deepEqual(
+    [plasmaSupercharge.characteristics.Range,plasmaSupercharge.characteristics.S,
+      plasmaSupercharge.characteristics.AP,plasmaSupercharge.characteristics.D],
+    ['36"',"10","-4","3"]
+  );
+
+  const destrierSource=parsed.units.find(unit=>unit.name==="Chevalier Destrier");
+  const destrier=reportFor(resolution.reports,"Chevalier Destrier");
+  assert.equal(destrier.catalogueUnitName,"Knight Destrier");
+  assert.equal(destrier.ready,false);
+  assert.ok(unmatchedEquipmentNames(destrier).includes("Pieds titanesques"));
+  const sourceTitanicFeet=destrierSource.weapons.find(weapon=>weapon.name==="Pieds titanesques");
+  assert.ok(sourceTitanicFeet);
+  assert.equal(sourceTitanicFeet.S,"7");
+  const destrierModel=catalogueModelFor(pack,destrierSource,"Knight Destrier");
+  const titanicFeet=catalogueWeaponProfiles(destrierModel)
+    .find(profile=>profile.name==="Titanic feet");
+  assert.ok(titanicFeet);
+  assert.equal(titanicFeet.characteristics.S,"8");
+
+  const lancer=reportFor(resolution.reports,"Chevalier Cerastus Lancier");
+  assert.equal(lancer.catalogueUnitName,"Cerastus Knight Lancer");
+  assert.equal(lancer.ready,true);
+  assert.ok(lancer.issues.some(issue=>issue.code==="unmatched_enhancement"));
+
+  const warglaives=resolution.reports.filter(report=>report.unit==="Armigère Hastaire");
+  assert.equal(warglaives.length,4);
+  assert.ok(warglaives.every(report=>report.ready));
+  assert.ok(warglaives.every(report=>
+    report.models.some(model=>model.equipment.some(item=>item.name==="Reaper chain-cleaver")) &&
+    report.models.some(model=>model.equipment.some(item=>item.name==="Thermal spear"))
+  ));
+
+  const helverins=resolution.reports.filter(report=>report.unit==="Armigère Helvérien");
+  assert.equal(helverins.length,2);
+  assert.ok(helverins.every(report=>report.ready));
+  assert.ok(helverins.every(report=>
+    report.models.some(model=>model.equipment.some(item=>item.name==="Armiger autocannon"))
+  ));
 });
