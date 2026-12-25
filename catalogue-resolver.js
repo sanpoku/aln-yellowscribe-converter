@@ -1451,6 +1451,31 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     return exactParentSelectionAmount(option);
   }
 
+  // Composite parent discovery may use names and quantities to determine one
+  // unique bundle, but the selected child options must still agree with every
+  // ALN weapon profile before the composite is accepted. Validate after the
+  // unique bundle is solved so profile checks do not distort model allocation.
+  function compositeOptionMatchesSourceProfiles(option) {
+    const request = requests.get(normalizeCatalogueName(option.name));
+    if (!request) return true;
+    const profileKeys = request.items.map(({sourceName}) =>
+      normalizeCatalogueName(sourceName)
+    );
+    const unresolvedProfileAlias = profileKeys.some(key =>
+      Object.prototype.hasOwnProperty.call(equipmentProfilesByName,key) &&
+      equipmentProfilesByName[key] === null
+    );
+    if (unresolvedProfileAlias) return false;
+    const alnWeapons = profileKeys.flatMap(key => {
+      const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
+      if (Array.isArray(mapped)) return mapped;
+      return mapped ? [mapped] : [];
+    });
+    return alnWeapons.every(weapon =>
+      (option.profiles || []).some(profile => weaponProfileMatches(weapon,profile))
+    );
+  }
+
   const groups = [];
   function collectGroups(items) {
     for (const group of items || []) {
@@ -1471,25 +1496,9 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
 
     const groupOptions = group.options || [];
     const targetOptions = new Map();
-    for (const [target,request] of requests) {
-      const profileKeys = request.items.map(({sourceName}) =>
-        normalizeCatalogueName(sourceName)
-      );
-      const unresolvedProfileAlias = profileKeys.some(key =>
-        Object.prototype.hasOwnProperty.call(equipmentProfilesByName,key) &&
-        equipmentProfilesByName[key] === null
-      );
-      const alnWeapons = profileKeys.flatMap(key => {
-        const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
-        if (Array.isArray(mapped)) return mapped;
-        return mapped ? [mapped] : [];
-      });
-      if (unresolvedProfileAlias) continue;
+    for (const target of requests.keys()) {
       const matches = groupOptions.filter(option =>
-        normalizeCatalogueName(option.name) === target &&
-        alnWeapons.every(weapon =>
-          (option.profiles || []).some(profile => weaponProfileMatches(weapon,profile))
-        )
+        normalizeCatalogueName(option.name) === target
       );
       if (!matches.length) continue;
       const elsewhere = allOptions.some(option =>
@@ -1586,6 +1595,11 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     if (solutions.length !== 1) continue;
 
     const solution = solutions[0];
+    const profileEvidenceValid = parents.every((parent,index) =>
+      solution[index] === 0 || parent.options.every(compositeOptionMatchesSourceProfiles)
+    );
+    if (!profileEvidenceValid) continue;
+
     for (let index = 0; index < parents.length; index++) {
       const modelCopies = solution[index];
       if (!modelCopies) continue;
