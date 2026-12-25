@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
@@ -257,9 +258,12 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
   assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
 
-  const exportedUnitNames = [...xml.matchAll(
-    /<selection\b(?=[^>]*\btype="unit")(?=[^>]*\bname="([^"]+)")[^>]*>/g
-  )].map(match => match[1]).sort();
+  const $ = cheerio.load(xml, { xmlMode:true });
+  const topLevelSelections = $("force > selections > selection");
+  const exportedUnitNames = topLevelSelections
+    .map((_,selection) => $(selection).attr("name"))
+    .get()
+    .sort();
   assert.deepEqual(exportedUnitNames, [
     "Bladeguard Ancient",
     "Bladeguard Veteran Squad",
@@ -274,23 +278,39 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
     "Tor Garadon"
   ].sort());
 
-  const modelSelectionCount = [...xml.matchAll(
-    /<selection\b(?=[^>]*\btype="model")/g
-  )].length;
+  const modelSelectionCount = $('selection[type="model"]').length;
   assert.ok(modelSelectionCount >= 11, "expected the squad and vehicle models to remain nested in the roster");
 
-  // Representative nested choices across character, infantry and vehicle entries.
-  for (const equipmentName of [
-    "Hand of Defiance",
-    "Fist of Dorn",
-    "Shield Dome",
-    "Heavy Bolt Pistol",
-    "Combat knife",
-    "Macro plasma incinerator",
-    "Heavy onslaught gatling cannon"
-  ]) {
-    assert.ok(xml.includes('name="' + equipmentName + '"'), "missing serialized equipment: " + equipmentName);
-  }
+  // Model and equipment children must remain under their owning root selection.
+  const tor = topLevelSelections.filter((_,selection) =>
+    $(selection).attr("name") === "Tor Garadon"
+  );
+  assert.equal(tor.length, 1);
+  assert.ok(tor.find('selection[name="Hand of Defiance"]').length > 0);
+
+  const impulsors = topLevelSelections.filter((_,selection) =>
+    $(selection).attr("name") === "Impulsor"
+  );
+  assert.equal(impulsors.length, 2);
+  assert.ok(impulsors.first().find('selection[name="Shield Dome"]').length > 0);
+
+  const bladeguard = topLevelSelections.filter((_,selection) =>
+    $(selection).attr("name") === "Bladeguard Veteran Squad"
+  );
+  assert.equal(bladeguard.length, 1);
+  const bladeguardModels = bladeguard.children("selections").children('selection[type="model"]');
+  assert.deepEqual(
+    bladeguardModels.map((_,selection) => $(selection).attr("name")).get().sort(),
+    ["Bladeguard Veteran", "Bladeguard Veteran Sergeant"].sort()
+  );
+  assert.ok(bladeguard.find('selection[name="Heavy Bolt Pistol"]').length > 0);
+
+  const repulsors = topLevelSelections.filter((_,selection) =>
+    $(selection).attr("name") === "Repulsor Executioner"
+  );
+  assert.equal(repulsors.length, 2);
+  assert.ok(repulsors.first().find('selection[name="Macro plasma incinerator"]').length > 0);
+  assert.ok(repulsors.first().find('selection[name="Heavy onslaught gatling cannon"]').length > 0);
 
   // The four source records with contradictory profiles must not leak into the
   // diagnostic subset archive as catalogue selections.
