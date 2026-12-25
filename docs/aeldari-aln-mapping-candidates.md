@@ -34,7 +34,7 @@ The following source selections currently resolve without blocking:
 - Seigneur Fantôme
 - Araignées Spectrales
 
-Guardian Defenders now resolve: the ten ALN close-combat weapons are explicitly assigned to the ten Guardian Defender infantry models, while the Heavy Weapon Platform remains a separate eleventh model and retains only its own catalogue default. The Storm Guardian platform split resolves with the attached Serpent's Scale Platform and its Serpent shield. The Wraithlord's two Missile launchers and two Flamers are accepted by their catalogue groups. The Rangers report an ambiguous enhancement-owner warning, but the current resolver still marks that selection ready; it is not counted among the four blocked selections.
+Guardian Defenders now resolve: the ten ALN close-combat weapons are explicitly assigned to the ten Guardian Defender infantry models, while the Heavy Weapon Platform remains a separate eleventh model and retains only its own catalogue default. The Storm Guardian platform split resolves with the attached Serpent's Scale Platform and its Serpent shield. The Wraithlord's two Missile launchers and two Flamers are accepted by their catalogue groups. The Rangers report an ambiguous enhancement-owner warning, but the current resolver still marks that selection ready; it is not counted among the three blocked selections.
 
 ### Warp Spiders: unit-level Aspect Shrine Token and default slot
 
