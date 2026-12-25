@@ -36,12 +36,12 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
   assert.equal(result.reports.length, parsed.units.length);
 
   assert.equal(parsed.points, 1915);
-  assert.equal(result.reports.filter(report => report.ready).length, 13);
+  assert.equal(result.reports.filter(report => report.ready).length, 14);
 
   const blocked = result.reports.filter(report => !report.ready);
   assert.deepEqual(
     blocked.map(report => report.unit).sort(),
-    ["Araignées Spectrales", "Coureurs Mirages", "Spirite", "Spirite"].sort()
+    ["Coureurs Mirages", "Spirite", "Spirite"].sort()
   );
 
   const spiritseers = result.reports.filter(report => report.unit === "Spirite");
