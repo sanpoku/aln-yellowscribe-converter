@@ -1,11 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries } = require("../catalogue-resolver");
+const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -33,7 +35,18 @@ function loadPack() {
   return pack;
 }
 
-test("Dark Angels ALN roster preserves source totals, chapter routing and diagnostic catalogue matches", () => {
+function modelRows($, unitSelection) {
+  return unitSelection.children("selections")
+    .children('selection[type="model"]')
+    .map((_,node) => ({
+      name:$(node).attr("name"),
+      count:Number($(node).attr("number") || 1),
+      node:$(node)
+    }))
+    .get();
+}
+
+test("Dark Angels ALN roster resolves all 13 cards and serializes the complete ROSZ archive", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
@@ -51,102 +64,135 @@ test("Dark Angels ALN roster preserves source totals, chapter routing and diagno
   assert.equal(chapter.id, "dark-angels");
   assert.equal(chapter.name, "Dark Angels");
 
-  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
-  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
-  const modelSelectionDiagnostics = parsed.units
-    .filter(unit => /Intercessor Squad|Bladeguard Veteran Squad|Hellblaster Squad/.test(unit.name))
-    .map(unit => {
-      const resolved = resolveTopLevelEntry(
-        pack.rootCatalogue,catalogueContext,unit.name,unit,
-        pack.topLevelCatalogues,entryIndex
-      );
-      if (!resolved) return {unit:unit.name,missing:true};
-      const models = resolveModelEntries(
-        resolved.entryId,resolved.target,catalogueContext,entryIndex
-      );
-      function summarizeGroups(groups) {
-        return (groups || []).map(group => {
-          const parents = new Map();
-          for (const option of group.options || []) {
-            const id = option.parentOptionId || option.entryId;
-            const parent = parents.get(id) || {
-              id,
-              name:option.parentOptionName || option.name,
-              children:[]
-            };
-            parent.children.push({
-              name:option.name,
-              entryId:option.entryId
-            });
-            parents.set(id,parent);
-          }
-          return {
-            name:group.name,
-            entryGroupId:group.entryGroupId,
-            constraints:(group.constraints || []).map(c=>({type:c.type,scope:c.scope,value:c.value})),
-            parents:[...parents.values()],
-            selectionGroups:summarizeGroups(group.selectionGroups)
-          };
-        });
-      }
-      return {
-        unit:unit.name,
-        root:resolved.target.name,
-        models:models.map(model=>({
-          name:model.name,
-          entryId:model.entryId,
-          groups:summarizeGroups(model.selectionGroups)
-        }))
-      };
-    });
-  console.log("DARK_ANGELS_MODEL_SELECTION_DIAGNOSTIC",JSON.stringify(modelSelectionDiagnostics));
+  assert.equal(resolution.ready,true);
+  assert.equal(resolution.reports.length,13);
+  assert.equal(resolution.resolvedUnits.length,13);
+  assert.ok(resolution.reports.every(report => report.matched && report.ready));
 
-  console.log("DARK_ANGELS_SOURCE_DIAGNOSTIC", JSON.stringify({
-    points:parsed.points,
-    cardCount:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      models:unit.models,
-      modelCounts:unit.modelCounts,
-      points:unit.points,
-      isLeader:unit.isLeader,
-      isSupport:unit.isSupport,
-      factionKeywords:unit.factionKeywords,
-      equipmentItems:unit.equipmentItems,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment,
-      weapons:(unit.weapons||[]).map(weapon=>({
-        name:weapon.name,
-        Range:weapon.Range,
-        A:weapon.A,
-        BSWS:weapon.BSWS,
-        S:weapon.S,
-        AP:weapon.AP,
-        D:weapon.D,
-        Keywords:weapon.Keywords
-      }))
-    }))
-  }));
+  const bladeguardReports = resolution.reports.filter(report =>
+    report.unit === "Bladeguard Veteran Squad"
+  );
+  assert.equal(bladeguardReports.length,2);
+  assert.ok(bladeguardReports.every(report => report.ready));
+  assert.equal(
+    bladeguardReports.filter(report =>
+      (report.issues || []).some(issue => issue.code === "ambiguous_enhancement")
+    ).length,
+    1,
+    "the second Bladeguard card may preserve an unmatched enhancement note without blocking its unit"
+  );
 
-  console.log("DARK_ANGELS_RESOLUTION_DIAGNOSTIC", JSON.stringify({
-    ready:resolution.ready,
-    resolvedCount:resolution.resolvedUnits.length,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models,
-      unitEquipment:report.unitEquipment,
-      issues:report.issues?.map(issue=>({
-        code:issue.code,
-        message:issue.message,
-        details:issue.details
-      }))
-    }))
-  }));
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title:parsed.title,
+    units:resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename,/\.rosz$/);
 
-  assert.equal(resolution.reports.length, 13);
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  assert.equal(files[0].name,archive.filename.replace(/\.rosz$/i,".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml,/battleScribeVersion="2\.03"/);
+  assert.match(xml,/gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const topLevelSelections = $("force > selections > selection");
+  const unitNames = topLevelSelections.map((_,node)=>$(node).attr("name")).get();
+  assert.equal(unitNames.length,13);
+  assert.deepEqual(unitNames.slice().sort(),[
+    "Apothecary",
+    "Azrael",
+    "Belial",
+    "Bladeguard Ancient",
+    "Bladeguard Veteran Squad",
+    "Bladeguard Veteran Squad",
+    "Chaplain",
+    "Deathwing Knights",
+    "Hellblaster Squad",
+    "Intercessor Squad",
+    "Intercessor Squad",
+    "Lion El'Jonson",
+    "Redemptor Dreadnought"
+  ].sort());
+
+  const allModelSelections = $('selection[type="model"]');
+  const serializedModelTotal = allModelSelections.toArray().reduce(
+    (sum,node)=>sum+Number($(node).attr("number") || 1),0
+  );
+  assert.equal(serializedModelTotal,39);
+
+  const intercessors = topLevelSelections.filter((_,node)=>
+    $(node).attr("name")==="Intercessor Squad"
+  );
+  assert.equal(intercessors.length,2);
+  for(const [,node] of intercessors.toArray().entries()){
+    const models=modelRows($,$(node));
+    assert.deepEqual(models.map(model=>[model.name,model.count]).sort(),[
+      ["Intercessor",4],
+      ["Intercessor Sergeant",1]
+    ].sort());
+    assert.ok($(node).find('selection[name="Bolt Rifle"]').length>0);
+    assert.ok($(node).find('selection[name="Bolt Pistol"]').length>0);
+    assert.ok($(node).find('selection[name="Knives and Fists"]').length>0);
+  }
+
+  const bladeguards=topLevelSelections.filter((_,node)=>
+    $(node).attr("name")==="Bladeguard Veteran Squad"
+  );
+  assert.equal(bladeguards.length,2);
+  for(const [,node] of bladeguards.toArray().entries()){
+    const models=modelRows($,$(node));
+    assert.deepEqual(models.map(model=>[model.name,model.count]).sort(),[
+      ["Bladeguard Veteran",5],
+      ["Bladeguard Veteran Sergeant",1]
+    ].sort());
+    assert.ok($(node).find('selection[name="Heavy Bolt Pistol"]').length>0);
+    assert.ok($(node).find('selection[name="Master-crafted Power Sword"]').length>0);
+  }
+
+  const hellblasters=topLevelSelections.filter((_,node)=>
+    $(node).attr("name")==="Hellblaster Squad"
+  );
+  assert.equal(hellblasters.length,1);
+  assert.deepEqual(
+    modelRows($,hellblasters.first()).map(model=>[model.name,model.count]).sort(),
+    [["Hellblaster",4],["Hellblaster Sergeant",1]].sort()
+  );
+  assert.ok(hellblasters.find('selection[name="Plasma Incinerator"]').length>0);
+
+  const deathwing=topLevelSelections.filter((_,node)=>
+    $(node).attr("name")==="Deathwing Knights"
+  );
+  assert.equal(deathwing.length,1);
+  assert.deepEqual(
+    modelRows($,deathwing.first()).map(model=>[model.name,model.count]).sort(),
+    [["Deathwing Knights",4],["Knight Master",1]].sort()
+  );
+  assert.ok(deathwing.find('selection[name="Great weapon of the Unforgiven"]').length>0);
+
+  const dreadnought=topLevelSelections.filter((_,node)=>
+    $(node).attr("name")==="Redemptor Dreadnought"
+  );
+  assert.equal(dreadnought.length,1);
+  for(const name of [
+    "Heavy onslaught gatling cannon",
+    "Storm Bolters",
+    "Onslaught gatling cannon",
+    "Icarus rocket pod",
+    "Redemptor fist"
+  ]) {
+    assert.ok(dreadnought.find('selection[name="'+name+'"]').length>0,"missing Redemptor selection "+name);
+  }
+
+  for(const name of ["Lion El'Jonson","Azrael","Belial","Bladeguard Ancient","Apothecary","Chaplain"]) {
+    assert.equal(topLevelSelections.filter((_,node)=>$(node).attr("name")===name).length,1);
+  }
 });
