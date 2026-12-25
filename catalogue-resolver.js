@@ -1409,7 +1409,7 @@ function validateUnitScopedEquipmentConstraints(modelRecords) {
   return messages;
 }
 
-function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}) {
+function matchCountedCompositeModelGroup(model, requestedItems, modelCount, aliases = {}, equipmentProfilesByName = {}) {
   if (!Number.isInteger(modelCount) || modelCount < 1) return null;
 
   const requests = new Map();
@@ -1471,9 +1471,25 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
 
     const groupOptions = group.options || [];
     const targetOptions = new Map();
-    for (const target of requests.keys()) {
+    for (const [target,request] of requests) {
+      const profileKeys = request.items.map(({sourceName}) =>
+        normalizeCatalogueName(sourceName)
+      );
+      const unresolvedProfileAlias = profileKeys.some(key =>
+        Object.prototype.hasOwnProperty.call(equipmentProfilesByName,key) &&
+        equipmentProfilesByName[key] === null
+      );
+      const alnWeapons = profileKeys.flatMap(key => {
+        const mapped = equipmentProfilesByName[key] ?? equipmentProfilesByName[key.trim()];
+        if (Array.isArray(mapped)) return mapped;
+        return mapped ? [mapped] : [];
+      });
+      if (unresolvedProfileAlias) continue;
       const matches = groupOptions.filter(option =>
-        normalizeCatalogueName(option.name) === target
+        normalizeCatalogueName(option.name) === target &&
+        alnWeapons.every(weapon =>
+          (option.profiles || []).some(profile => weaponProfileMatches(weapon,profile))
+        )
       );
       if (!matches.length) continue;
       const elsewhere = allOptions.some(option =>
@@ -2019,7 +2035,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       model,
       items,
       1,
-      equipmentAliases
+      equipmentAliases,
+      equipmentProfilesByName
     );
     if (composite) addMatches(perModel.get(model.entryId),composite);
     const remainingItems = composite
@@ -2144,7 +2161,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         record.model,
         requestedItems,
         record.number,
-        equipmentAliases
+        equipmentAliases,
+        equipmentProfilesByName
       );
       if (composite) addMatches(record,composite);
       const remainingItems = composite
@@ -2285,7 +2303,8 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         target.model,
         requestedItems,
         target.number,
-        equipmentAliases
+        equipmentAliases,
+        equipmentProfilesByName
       );
       if (composite) addMatches(target,composite);
       const remainingItems = composite
