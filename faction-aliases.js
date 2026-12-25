@@ -3,7 +3,7 @@
 const { normalizeCatalogueName } = require("./catalogue-resolver");
 
 const DEFAULT_FACTION_ALIASES = {
-  "adepta sororitas": {
+  "imperium adepta sororitas": {
     unitAliases: {
       "Chanoinesse": "Canoness",
       "Hospitalière": "Hospitaller",
