@@ -237,11 +237,10 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
   ), "The ten infantry melee weapons must not be copied onto the separate platform model.");
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
-  assert.equal(warpSpiders.ready, false);
-  assert.ok(warpSpiders.issues.some(issue =>
-    issue.code === "unmatched_equipment" &&
-    issue.details.some(detail => detail.name === "Pion de Temple Aspect")
-  ));
+  assert.equal(warpSpiders.ready, true);
+  assert.ok(warpSpiders.models.some(model =>
+    model.equipment.some(item => item.name === "Aspect Shrine Token" && item.count === 1)
+  ), "The Aspect Shrine Token must resolve in the Warp Spiders unit-level Wargear 3 group.");
 
   const shroudRunners = resolution.reports.find(report => report.catalogueUnitName === "Shroud Runners");
   assert.equal(shroudRunners.ready,false);
