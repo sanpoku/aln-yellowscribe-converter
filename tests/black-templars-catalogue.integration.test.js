@@ -152,6 +152,7 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       isWarlord: unit.isWarlord,
       factionKeywords: unit.factionKeywords,
       equipmentItems: unit.equipmentItems,
+      weapons:unit.weapons,
       modelEquipment: unit.modelEquipment,
       modelBreakdown: unit.modelBreakdown,
       modelComponents: unit.modelComponents,
