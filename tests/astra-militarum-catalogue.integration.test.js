@@ -6,6 +6,11 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const AM = path.join(FIXTURES, "astra-militarum-11e");
@@ -18,6 +23,47 @@ function loadList() {
   return extractAlnListJson(
     readFixture(FIXTURES,"aln-astra-militarum-bobione-v11.html")
   );
+}
+
+function resolveRoster() {
+  const parsed=loadList();
+  const pack=loadPack();
+  const resolution=resolveAlnCatalogueUnits(parsed,pack);
+  return {parsed,pack,resolution};
+}
+
+function reportFor(reports,unitName) {
+  const report=reports.find(item=>item.unit===unitName);
+  assert.ok(report,`Missing report for ${unitName}`);
+  return report;
+}
+
+function reportsFor(reports,unitName) {
+  const found=reports.filter(item=>item.unit===unitName);
+  assert.ok(found.length,`Missing reports for ${unitName}`);
+  return found;
+}
+
+function equipmentFor(report,modelName) {
+  const model=report.models.find(item=>item.name===modelName);
+  assert.ok(model,`Missing model ${modelName} in ${report.unit}`);
+  return model.equipment.map(item=>item.name).filter(name=>name!=="None").sort();
+}
+
+function catalogueModelFor(parsed,pack,sourceUnitName,catalogueUnitName,modelName) {
+  const sourceUnit=parsed.units.find(unit=>unit.name===sourceUnitName);
+  assert.ok(sourceUnit,`Missing source unit ${sourceUnitName}`);
+  const context=[pack.rootCatalogue,...(pack.catalogues||[])];
+  const index=buildCatalogueEntryIndex(context);
+  const entry=resolveTopLevelEntry(
+    pack.rootCatalogue,context,catalogueUnitName,sourceUnit,
+    pack.topLevelCatalogues,index
+  );
+  assert.ok(entry,`Missing catalogue entry ${catalogueUnitName}`);
+  const model=resolveModelEntries(entry.entryId,entry.target,context,index)
+    .find(item=>item.name===modelName);
+  assert.ok(model,`Missing catalogue model ${modelName}`);
+  return model;
 }
 
 function loadPack() {
@@ -107,4 +153,121 @@ test("public Astra Militarum V11 roster parses its measured footer and pinned ca
   };
   console.log("ASTRA_MILITARUM_DIAGNOSTIC",JSON.stringify(sanitize(diagnostic),null,2));
   assert.equal(resolution.reports.length,parsed.units.length);
+});
+
+
+test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve their complete model loadouts",()=>{
+  const {parsed,pack,resolution}=resolveRoster();
+  const reports=resolution.reports;
+  assert.equal(reports.length,17);
+  assert.ok(reports.every(report=>report.matched));
+  const ready=reports.filter(report=>report.ready);
+  assert.equal(ready.length,13);
+  assert.ok(ready.every(report=>report.issues.length===0));
+
+  const ghosts=reportFor(reports,"Fantômes de Gaunt");
+  assert.equal(ghosts.ready,true);
+  assert.deepEqual(equipmentFor(ghosts,"Colm Corbec"),[
+    "Corbec's hot-shot lascarbine","Straight silver knife"
+  ].sort());
+  assert.deepEqual(equipmentFor(ghosts,"Ibram Gaunt"),[
+    "Bolt Pistol","Gaunt's chainsword"
+  ].sort());
+  assert.deepEqual(equipmentFor(ghosts,"Hlaine Larkin"),[
+    "Larkin's long-las","Straight silver knife"
+  ].sort());
+  assert.deepEqual(equipmentFor(ghosts,"Elim Rawne"),[
+    "Rawne's lascarbine","Straight silver knife"
+  ].sort());
+  assert.deepEqual(equipmentFor(ghosts,"Oan Mkoll"),[
+    "Lascarbine","Mkoll's straight silver knife"
+  ].sort());
+  assert.deepEqual(equipmentFor(ghosts,"'Try Again' Bragg"),[
+    "Bragg's autocannon","Straight silver knife"
+  ].sort());
+
+  const scions=reportFor(reports,"Pupilles du Tempestus");
+  assert.equal(scions.ready,true);
+  assert.deepEqual(equipmentFor(scions,"Tempestor"),["Plasma pistol","Power fist"]);
+  assert.deepEqual(
+    equipmentFor(scions,"Tempestus Scion"),
+    ["Close combat weapon","Hot-shot lasgun","Hot-shot laspistol","Vox-caster","Meltagun","Plasma gun"].sort()
+  );
+  assert.equal(scions.models.reduce((sum,model)=>sum+model.count,0),5);
+  assert.equal(scions.models.filter(model=>model.name==="Tempestus Scion").reduce((sum,model)=>sum+model.count,0),4);
+
+  const commandSquad=reportFor(reports,"Escouade d'état-major du Militarum Tempestus");
+  assert.equal(commandSquad.ready,false);
+  assert.ok(commandSquad.issues.some(issue=>
+    issue.code==="catalogue_constraints_or_warnings" &&
+    issue.details.some(detail=>String(detail).includes("max 1 failed for Wargear 1: 2 selections"))
+  ));
+
+  const krieg=reportsFor(reports,"Sapeurs de Krieg");
+  assert.equal(krieg.length,2);
+  for(const report of krieg){
+    assert.equal(report.ready,true);
+    assert.deepEqual(equipmentFor(report,"Krieg Engineer Watchmaster"),["Hand flamer","Power weapon"]);
+    assert.deepEqual(equipmentFor(report,"Krieg Combat Engineer"),[
+      "Autopistol","Close combat weapon","Remote Mine","Combat shotgun","Flamer"
+    ].sort());
+    assert.equal(report.models.find(model=>model.name==="Krieg Combat Engineer").count,1);
+  }
+  assert.equal(krieg[0].models.find(model=>model.name==="Krieg Combat Engineer" && model.equipment.some(item=>item.name==="Combat shotgun")).count,2);
+});
+
+test("Astra Militarum catalogue profile or composite conflicts stay explicitly blocked",()=>{
+  const {parsed,pack,resolution}=resolveRoster();
+  const reports=resolution.reports;
+
+  const psyker=reportFor(reports,"Psyker Primaris");
+  assert.equal(psyker.ready,false);
+  assert.ok(psyker.issues.some(issue=>
+    issue.code==="unmatched_equipment" &&
+    issue.details.some(detail=>detail.name==="Pistolet laser")
+  ));
+  const psykerSource=parsed.units.find(unit=>unit.name==="Psyker Primaris");
+  assert.equal(psykerSource.weapons.find(weapon=>weapon.name==="Pistolet laser").BSWS,"4+");
+  const psykerModel=catalogueModelFor(parsed,pack,"Psyker Primaris","Primaris Psyker","Primaris Psyker");
+  const laspistol=psykerModel.selectionGroups.flatMap(group=>group.options||[])
+    .flatMap(option=>option.profiles||[]).find(profile=>profile.name==="Laspistol");
+  assert.ok(laspistol);
+  assert.equal(laspistol.characteristics.BS,"3+");
+  assert.equal(laspistol.characteristics.A,"1");
+  assert.equal(laspistol.characteristics.S,"3");
+  assert.equal(laspistol.characteristics.AP,"0");
+  assert.equal(laspistol.characteristics.D,"1");
+
+  const cadian=reportFor(reports,"Troupes de Choc Cadiennes");
+  assert.equal(cadian.ready,false);
+  assert.ok(cadian.issues.some(issue=>
+    issue.code==="ambiguous_equipment" &&
+    issue.details.some(detail=>detail.sourceName==="Epée tronçonneuse")
+  ));
+  const sergeant=catalogueModelFor(parsed,pack,"Troupes de Choc Cadiennes","Cadian Shock Troops","Shock Trooper Sergeant");
+  const sergeantOptions=sergeant.selectionGroups.flatMap(group=>group.options||[]).map(option=>option.name);
+  assert.ok(sergeantOptions.includes("Bolt pistol, Chainsword"));
+  assert.ok(sergeantOptions.includes("Chainsword, Laspistol"));
+  assert.ok(sergeantOptions.includes("Close combat weapon, Sergeant's autogun"));
+  assert.equal(
+    sergeantOptions.some(name=>name.includes("Sergeant's autogun")&&name.includes("Chainsword")),
+    false
+  );
+
+  const taurox=reportFor(reports,"Taurox Primus");
+  assert.equal(taurox.ready,false);
+  const tauroxIssues=taurox.issues.find(issue=>issue.code==="unmatched_equipment");
+  assert.ok(tauroxIssues.details.some(detail=>detail.name==="Bolter Storm"));
+  assert.ok(tauroxIssues.details.some(detail=>detail.name==="Canon Gatling Taurox"));
+  const tauroxSource=parsed.units.find(unit=>unit.name==="Taurox Primus");
+  assert.equal(tauroxSource.weapons.find(weapon=>weapon.name==="Bolter Storm").BSWS,"4+");
+  assert.equal(tauroxSource.weapons.find(weapon=>weapon.name==="Canon Gatling Taurox").A,"12");
+  const tauroxModel=catalogueModelFor(parsed,pack,"Taurox Primus","Taurox Prime","Taurox Prime");
+  const tauroxProfiles=tauroxModel.selectionGroups.flatMap(group=>group.options||[])
+    .flatMap(option=>option.profiles||[]);
+  const stormBolter=tauroxProfiles.find(profile=>profile.name==="Storm bolter");
+  const gatling=tauroxProfiles.find(profile=>profile.name==="Taurox gatling cannon");
+  assert.ok(stormBolter && gatling);
+  assert.equal(stormBolter.characteristics.BS,"3+");
+  assert.equal(gatling.characteristics.A,"8");
 });
