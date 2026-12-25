@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const BLACK_TEMPLARS = path.join(FIXTURES, "black-templars-11e");
@@ -30,6 +31,30 @@ function loadPack() {
   pack.topLevelCatalogues = [pack.rootCatalogue];
   return pack;
 }
+
+test("Black Templars chapter-owned vehicle entries outrank same-named imported Space Marine entries", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+
+  const impulsor = parsed.units.find(unit => unit.name === "[BT] Impulsor");
+  const repulsor = parsed.units.find(unit => unit.name === "[BT] Repulsor Executionner");
+  assert.ok(impulsor);
+  assert.ok(repulsor);
+
+  const resolvedImpulsor = resolveTopLevelEntry(
+    pack.rootCatalogue, catalogueContext, "Impulsor", impulsor,
+    pack.topLevelCatalogues, entryIndex
+  );
+  const resolvedRepulsor = resolveTopLevelEntry(
+    pack.rootCatalogue, catalogueContext, "Repulsor Executioner", repulsor,
+    pack.topLevelCatalogues, entryIndex
+  );
+
+  assert.equal(resolvedImpulsor?.target.id, "fa27-4bc1-72c9-894f");
+  assert.equal(resolvedRepulsor?.target.id, "a344-192f-aae2-16e5");
+});
 
 test("Black Templars pinned chapter pack loads and exposes source roster diagnostics", () => {
   const parsed = loadList();
