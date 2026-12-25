@@ -39,6 +39,22 @@ function loadPack() {
 test("public Astra Militarum V11 roster parses its measured footer and pinned catalogue dependencies",()=>{
   const parsed=loadList();
   const pack=loadPack();
+  const gauntGhosts=parsed.units.find(unit=>unit.name==="Fantômes de Gaunt");
+  assert.ok(gauntGhosts);
+  assert.equal(gauntGhosts.models,6);
+  assert.equal(gauntGhosts.modelEquipment.length,6);
+  assert.equal(gauntGhosts.modelCompositionKnown,true);
+  assert.deepEqual(
+    gauntGhosts.modelBreakdown.map(model=>[model.name,model.count]).sort((a,b)=>a[0].localeCompare(b[0])),
+    [
+      ["Colonel Colm Corbec",1],
+      ["Colonel-Commisaire Ibram Gaunt",1],
+      ["Maitre sniper Hlaine Larkin",1],
+      ["Major Elim Rawne",1],
+      ["Sergent scout Dan Mkoll",1],
+      ["Soldat Bragg \\"Essaye encore\\"",1]
+    ].sort((a,b)=>a[0].localeCompare(b[0]))
+  );
   assert.equal(parsed.points,2000);
   assert.equal(parsed.units.reduce((sum,unit)=>sum+unit.models,0),51);
   assert.equal(pack.rootCatalogue.name,"Imperium - Astra Militarum");
