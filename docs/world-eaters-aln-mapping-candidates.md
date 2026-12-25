@@ -20,7 +20,6 @@ Catalogue file provenance and the source project's CC BY 4.0 attribution are rec
 
 ## Resolution outcome
 
-<badge/> 
 
 The complete source roster currently resolves **12/12 card records**, with every record matched to the pinned World Eaters catalogue and no unresolved model, equipment, constraint or enhancement issues.
 
