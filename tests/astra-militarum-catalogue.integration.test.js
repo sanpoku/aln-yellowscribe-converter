@@ -189,10 +189,16 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
   const scions=reportFor(reports,"Pupilles du Tempestus");
   assert.equal(scions.ready,true);
   assert.deepEqual(equipmentFor(scions,"Tempestor"),["Plasma pistol","Power fist"]);
-  assert.deepEqual(
-    equipmentFor(scions,"Tempestus Scion"),
-    ["Close combat weapon","Hot-shot lasgun","Hot-shot laspistol","Vox-caster","Meltagun","Plasma gun"].sort()
-  );
+  const scionLoadouts=scions.models
+    .filter(model=>model.name==="Tempestus Scion")
+    .map(model=>model.equipment.map(item=>item.name).filter(name=>name!=="None").sort())
+    .sort((a,b)=>a.join("|").localeCompare(b.join("|")));
+  assert.deepEqual(scionLoadouts,[
+    ["Close combat weapon","Hot-shot lasgun"],
+    ["Close combat weapon","Hot-shot laspistol","Vox-caster"],
+    ["Close combat weapon","Meltagun"],
+    ["Close combat weapon","Plasma gun"]
+  ].sort((a,b)=>a.join("|").localeCompare(b.join("|"))));
   assert.equal(scions.models.reduce((sum,model)=>sum+model.count,0),5);
   assert.equal(scions.models.filter(model=>model.name==="Tempestus Scion").reduce((sum,model)=>sum+model.count,0),4);
 
@@ -208,12 +214,17 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
   for(const report of krieg){
     assert.equal(report.ready,true);
     assert.deepEqual(equipmentFor(report,"Krieg Engineer Watchmaster"),["Hand flamer","Power weapon"]);
-    assert.deepEqual(equipmentFor(report,"Krieg Combat Engineer"),[
-      "Autopistol","Close combat weapon","Remote Mine","Combat shotgun","Flamer"
-    ].sort());
-    assert.equal(report.models.find(model=>model.name==="Krieg Combat Engineer").count,1);
+    const engineerLoadouts=report.models
+      .filter(model=>model.name==="Krieg Combat Engineer")
+      .map(model=>model.equipment.map(item=>item.name).filter(name=>name!=="None").sort())
+      .sort((a,b)=>a.join("|").localeCompare(b.join("|")));
+    assert.deepEqual(engineerLoadouts,[
+      ["Autopistol","Close combat weapon","Remote Mine"],
+      ["Close combat weapon","Combat shotgun"],
+      ["Close combat weapon","Combat shotgun"],
+      ["Close combat weapon","Flamer"]
+    ].sort((a,b)=>a.join("|").localeCompare(b.join("|"))));
   }
-  assert.equal(krieg[0].models.find(model=>model.name==="Krieg Combat Engineer" && model.equipment.some(item=>item.name==="Combat shotgun")).count,2);
 });
 
 test("Astra Militarum catalogue profile or composite conflicts stay explicitly blocked",()=>{
