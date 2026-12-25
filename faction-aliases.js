@@ -2088,6 +2088,9 @@ const DEFAULT_FACTION_ALIASES = {
       "[SW] Preneurs de Têtes Gardes Loups": "Wolf Guard Headtaker",
       "Chef de Meute Terminator Garde Loup": "Wolf Guard Terminator Pack Leader",
       "[SW] Terminators Gardes Loups": "Wolf Guard Terminator",
+      "Chef de Meute Scout": "Wolf Scout Pack Leader",
+      "Scouts Space Wolves": "Wolf Scout",
+      "Loup de Chasse": "Hunting Wolf",
       "[SW] Loups Fenrissiens": "Fenrisian Wolf",
       "Dreadnought Ballistus": "Ballistus Dreadnought",
       "Dreadnought Brutalis": "Brutalis Dreadnought"
@@ -2119,13 +2122,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Bolter lourd jumelé": "Twin Heavy Bolter",
       "Fusils bolters": "Bolt Rifles",
       "Mitrailleuse Grêle d'Acier Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber",
-      "Poings de Brutalis": "Brut
-      "Tyrnak et Fenrir": "Tymak et Fenrir",alis fists"
+      "Poings de Brutalis": "Brutalis fists"
     },
     equipmentProfileAliases: {
       "Hache Morkaï": [
         "Hache Morkaï - Frappe",
         "Hache Morkaï - Balayage"
+      ],
+      "Tyrnak et Fenrir": "Tymak et Fenrir",
+      "Pistolet à plasma": [
+        "Pistolet à plasma - Standard",
+        "Pistolet à plasma - Surcharge"
       ],
       "Marteau à Ennemis": [
         "Marteau à Ennemis - Tir",
