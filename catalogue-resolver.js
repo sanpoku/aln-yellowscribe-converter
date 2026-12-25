@@ -2969,6 +2969,33 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   const matches = allLinks.filter(record =>
     normalizeCatalogueName(record.link.name) === normalizedName
   );
+
+  // A chapter catalogue may import the shared Space Marines roster while also
+  // exposing a chapter-specific variant under the same display name (for
+  // example an Impulsor or Repulsor Executioner with chapter keywords). When
+  // the owning root catalogue explicitly links that name, prefer that target
+  // over same-named entries imported from its shared dependency.
+  const owningRootMatches = matches.filter(record =>
+    record.sourceCatalogue === rootCatalogue && !record.direct
+  );
+  const owningRootTargetIds = new Set(owningRootMatches.map(record =>
+    record.link.targetId || record.link.id
+  ));
+  if (owningRootMatches.length === 1 ||
+      (owningRootMatches.length > 1 && owningRootTargetIds.size === 1)) {
+    const { sourceCatalogue, link } = owningRootMatches[0];
+    const target = targetForCatalogueLink(sourceCatalogue, catalogues, link, entryIndex);
+    if (target) {
+      return {
+        name:target.name || link.name,
+        type:target.type,
+        entryId:linkedEntryPath(link,target),
+        link,
+        target
+      };
+    }
+  }
+
   const matchingTargetIds = new Set(matches.map(record =>
     record.link.targetId || record.link.id
   ));
