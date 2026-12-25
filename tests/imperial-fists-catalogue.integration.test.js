@@ -88,3 +88,33 @@ test("Imperial Fists named heroes resolve against the chapter root and imported 
   assert.deepEqual(unmatchedEquipmentNames(lysander), []);
   assert.ok(equipmentNames(lysander).includes("Fist of Dorn"));
 });
+
+test("full public Imperial Fists roster routes all fifteen card records through the chapter root", (t) => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  const summary = resolution.reports.map(report => ({
+    unit: report.unit,
+    catalogueUnitName: report.catalogueUnitName,
+    matched: report.matched,
+    ready: report.ready,
+    models: (report.models || []).map(model => ({
+      name: model.name,
+      count: model.count,
+      equipment: (model.equipment || []).map(item => item.name)
+    })),
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      details: (issue.details || []).map(detail => detail.name || detail),
+      message: issue.message
+    }))
+  }));
+  t.diagnostic(JSON.stringify(summary));
+
+  assert.equal(parsed.points, 1955);
+  assert.equal(parsed.units.length, 15);
+  assert.equal(resolution.reports.length, 15);
+  assert.ok(resolution.reports.every(report => report.matched));
+  assert.ok(resolution.reports.every(report => report.factionId == null || report.factionId === "imperial-fists"));
+});
