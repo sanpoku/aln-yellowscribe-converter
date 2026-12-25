@@ -18,9 +18,75 @@ const DEFAULT_FACTION_ALIASES = {
       "Célestes Sacro-saintes": "Celestian Sacresant",
       "Séraphine Supérieure": "Seraphim Superior",
       "Escouade Séraphine": "Seraphim",
+      "Chanoinesse": "Canoness",
       "Chanoinesse à réacteur dorsal": "Canoness with Jump Pack",
+      "Hospitalière": "Hospitaller",
+      "Retributor Supérieure": "Retributor Superior",
       "Escouade Retributor": "Retributor",
-      "Escouade Zéphyrine": "Zephyrim"
+      "Zéphyrine Supérieure": "Zephyrim Superior",
+      "Escouade Zéphyrine": "Zephyrim",
+      "Célestine": "Celestine",
+      "Geminae Superia": "Geminae Superia"
+    },
+    equipmentAliases: {
+      "Bolter": "Boltgun",
+      "Pistolet bolter": "Bolt pistol",
+      "Arme de corps à corps": "Close combat weapon",
+      "Armes de corps à corps": "Close combat weapon",
+      "Arme énergétique": "Power weapon",
+      "Épée énergétique": "Power weapon",
+      "Epée énergétique": "Power weapon",
+      "Masse sanctifiée": "Hallowed mace",
+      "Lance-flammes du Ministorum": "Ministorum flamer",
+      "Lance-flammes lourd du Ministorum": "Ministorum heavy flamer",
+      "Lance-flammes léger du Ministorum": "Ministorum hand flamer",
+      "Bolter lourd": "Heavy bolter",
+      "Bolter storm d'Artificier": "Artificer-crafted storm bolter",
+      "Bolter condemnor": "Condemnor boltgun",
+      "Multi-fuseur": "Multi-melta",
+      "Fouets Neuraux": "Neural whips",
+      "Arco-fléaux": "Arco-flails",
+      "Eviscerator de Pénitent": "Penitent eviscerator",
+      "Hallebarde consacrée": "Blessed halberd",
+      "Sceptre d'office": "Rod of Office",
+      "Outils Chirurgicaux": "Chirurgeon's tools",
+      "Lance d'Illumination": "Lance of Illumination",
+      "Lance-missiles Parangon": "Paragon missile launcher",
+      "La Lame Ardente": "The Ardent Blade"
+    },
+    equipmentProfileAliases: {
+      "Lance d'Illumination": [
+        "➤ Lance of Illumination - Strike",
+        "➤ Lance of Illumination - Sweep"
+      ],
+      "Lance-missiles Parangon": [
+        "➤ Paragon missile launcher - Prioris",
+        "➤ Paragon missile launcher - Sanctorum"
+      ],
+      "La Lame Ardente": [
+        "➤ The Ardent Blade - Ranged",
+        "➤ The Ardent Blade - Melee"
+      ]
+    },
+    units: {
+      "Célestes Sacro-saintes": {
+        unitEquipmentAssignments: {
+          "Pistolet bolter": "Celestian Sacresant",
+          "Masse sanctifiée": "Celestian Sacresant"
+        }
+      },
+      "Escouade de Soeurs de Bataille": {
+        unitEquipmentAssignments: {
+          "Bolter": "Battle Sister",
+          "Pistolet bolter": "Battle Sister",
+          "Arme de corps à corps": "Battle Sister"
+        }
+      },
+      "Escouade Séraphine": {
+        unitEquipmentAssignments: {
+          "Arme de corps à corps": "Seraphim"
+        }
+      }
     }
   },
   "imperium adeptus mechanicus": {
