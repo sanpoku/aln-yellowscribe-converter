@@ -1746,6 +1746,83 @@ const DEFAULT_FACTION_ALIASES = {
         }
       }
     }
+  },
+  "imperium adeptus astartes black templars": {
+    unitAliases: {
+      "[BT] Impulsor": "Impulsor",
+      "[BT] Escouade de Frères d'Epée": "Sword Brethren Squad",
+      "[BT] Champion de l'Empereur": "Emperor's Champion",
+      "Judicateur": "Judiciar",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran Squad",
+      "[BT] Grand Sénéchal Helbrecht": "High Marshal Helbrecht",
+      "Escouade Scout": "Scout Squad",
+      "Escouade Incursor": "Incursor Squad",
+      "Escouade Reiver": "Reiver Squad",
+      "Capitaine en Armure Phobos": "Captain in Phobos Armour",
+      "[BT] Repulsor Executionner": "Repulsor Executioner"
+    },
+    modelAliases: {
+      "[BT] Impulsor": "Impulsor",
+      "[BT] Escouade de Frères d'Epée": "Sword Brother",
+      "[BT] Champion de l'Empereur": "Emperor's Champion",
+      "Judicateur": "Judiciar",
+      "Sergent Vétéran Bladeguard": "Bladeguard Veteran Sergeant",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran",
+      "Scout Sergeant": "Scout Sergeant",
+      "Escouade Scout": "Scout",
+      "Incursor Sergeant": "Incursor Sergeant",
+      "Escouade Incursor": "Incursor",
+      "Reiver Sergeant": "Reiver Sergeant",
+      "Escouade Reiver": "Reiver",
+      "[BT] Grand Sénéchal Helbrecht": "High Marshal Helbrecht",
+      "Capitaine en Armure Phobos": "Captain in Phobos Armour",
+      "[BT] Repulsor Executionner": "Repulsor Executioner"
+    },
+    equipmentAliases: {
+      "Bolters Tempête": "Storm Bolters",
+      "Bolter Tempête": "Storm Bolter",
+      "Multi-fuseur": "Multi-melta",
+      "Coque blindée": "Armoured Hull",
+      "Dispositif de Communications Orbitales": "Orbital Comms Array",
+      "Missile Traqueur": "Hunter-killer Missile",
+      "Chenilles blindées": "Armoured tracks",
+      "Pistolet bolter Lourd": "Heavy bolt pistol",
+      "Lance-flammes léger": "Hand flamer",
+      "Pistolet à plasma": "Plasma pistol",
+      "Pistolet bolter": "Bolt Pistol",
+      "Epée noire": "Black Sword",
+      "Férocité": "Ferocity",
+      "Epée des Grands Sénéchaux": "Sword of the High Marshals",
+      "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
+      "Lame Relique d'Exécuteur": "Executioner relic blade",
+      "Fusil à pompe": "Shotgun",
+      "Couteau de combat": "Combat knife",
+      "Carabine bolter Occulus": "Occulus bolt carbine",
+      "Paire de Lames de Combat": "Paired Combat Blades",
+      "Carabine Bolter": "Bolt carbine",
+      "Pistolet bolter spécialisé": "Special-issue bolt pistol",
+      "Couteau de combat monomoléculaire": "Monomolecular Combat Knife",
+      "Lance-grappin": "Grapnel launcher",
+      "Grav-chutes": "Grav-chutes",
+      "Carabine bolter Instigator": "Instigator bolt carbine",
+      "Canon laser Marteau Céleste": "Godhammer lascannon",
+      "Bolter lourd jumelé": "Twin Heavy Bolter",
+      "Bordée défensive": "Defensive Array",
+      "Canon Gatling Hécatombe Lourd": "Heavy onslaught gatling cannon",
+      "Destructeur laser lourd": "Heavy laser destroyer"
+    },
+    units: {
+      "[BT] Escouade de Frères d'Epée": {
+        equipmentAliases: {
+          "Arme énergétique de maître": "Master-crafted power weapon"
+        }
+      },
+      "Escouade de Vétérans Gardelames": {
+        equipmentAliases: {
+          "Arme énergétique de maître": "Master-crafted Power Sword"
+        }
+      }
+    }
   }
 };
 
