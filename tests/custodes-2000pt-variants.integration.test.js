@@ -37,6 +37,20 @@ function unmatchedEquipmentNames(report) {
     .map(detail => detail.name);
 }
 
+function catalogueProfiles(xml,profileName) {
+  return [...xml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+    .filter(match=>match[1].match(/\\bname="([^"]*)"/)?.[1]===profileName)
+    .map(match=>({
+      typeName:match[1].match(/\\btypeName="([^"]*)"/)?.[1],
+      characteristics:Object.fromEntries([...match[2].matchAll(
+        /<characteristic\\b([^>]*)>([\\s\\S]*?)<\\/characteristic>/g
+      )].map(item=>[
+        item[1].match(/\\bname="([^"]*)"/)?.[1],
+        item[2].replace(/<[^>]*>/g,"").trim()
+      ]))
+    }));
+}
+
 test("2000-point archived Custodes ALN roster blocks stale profiles and oversized Guard and Allarus squads", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
@@ -91,21 +105,62 @@ test("2000-point archived Custodes ALN roster blocks stale profiles and oversize
   )));
 
   const allarus = resolution.reports.find(report => report.catalogueUnitName === "Allarus Custodians");
-  console.log("CUSTODES_ALLARUS_DIAGNOSTIC",JSON.stringify({
-    models:allarus.models,
-    issues:allarus.issues,
-    equipment:equipmentNames(allarus)
-  },null,2));
   assert.equal(allarus.ready, false);
-  assert.deepEqual(allarus.models.map(model => model.count).sort((a,b) => a-b), [3,3]);
-  assert.deepEqual(equipmentNames(allarus), [
-    "Balistus grenade launcher",
-    "Balistus grenade launcher",
-    "Castellan axe",
-    "Guardian spear"
-  ]);
-  assert.ok(!allarus.issues.some(issue => issue.code === "ambiguous_equipment"));
-  assert.ok(allarus.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"));
+  assert.deepEqual(allarus.models.map(model => model.count), [6]);
+  assert.ok(unmatchedEquipmentNames(allarus).includes("Lance-grenades Balistus"));
+  assert.ok(unmatchedEquipmentNames(allarus).includes("Lance de gardien"));
+  assert.ok(unmatchedEquipmentNames(allarus).includes("Hache de Castellan"));
+  assert.ok(allarus.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail=>String(detail).includes("max 3 failed for Allarus Custodians: 6 models"))
+  ));
+
+  const allarusSource=parsed.units.find(unit=>unit.name==="Custodiens Allarus");
+  assert.ok(allarusSource);
+  const balistusSource=allarusSource.weapons.find(weapon=>weapon.name==="Lance-grenades Balistus");
+  const axeSource=allarusSource.weapons.find(weapon=>weapon.name==="Hache de Castellan - Mêlée");
+  const spearSource=allarusSource.weapons.find(weapon=>weapon.name==="Lance de gardien - Mêlée");
+  assert.ok(balistusSource && axeSource && spearSource);
+  assert.deepEqual(
+    [balistusSource.Range,balistusSource.A,balistusSource.BSWS,balistusSource.S,balistusSource.AP,balistusSource.D],
+    ["18","D6","2+","4","-1","1"]
+  );
+  assert.deepEqual(
+    [axeSource.A,axeSource.BSWS,axeSource.S,axeSource.AP,axeSource.D],
+    ["4","2+","9","-1","3"]
+  );
+  assert.deepEqual(
+    [spearSource.A,spearSource.BSWS,spearSource.S,spearSource.AP,spearSource.D],
+    ["5","2+","7","-2","2"]
+  );
+  const catalogueXml=fs.readFileSync(
+    path.join(__dirname,"fixtures","adeptus-custodes-11e","Imperium - Adeptus Custodes.cat"),
+    "utf8"
+  );
+  const balistusCatalogue=catalogueProfiles(catalogueXml,"Balistus Grenade Launcher")[0];
+  const axeCatalogue=catalogueProfiles(catalogueXml,"➤ Castellan Axe")
+    .find(profile=>profile.typeName==="Melee Weapons");
+  const spearCatalogue=catalogueProfiles(catalogueXml,"➤ Guardian Spear")
+    .find(profile=>profile.typeName==="Melee Weapons");
+  assert.ok(balistusCatalogue && axeCatalogue && spearCatalogue);
+  assert.deepEqual(
+    [balistusCatalogue.characteristics.Range,balistusCatalogue.characteristics.A,
+      balistusCatalogue.characteristics.BS,balistusCatalogue.characteristics.S,
+      balistusCatalogue.characteristics.AP,balistusCatalogue.characteristics.D],
+    ['18"',"3","2+","5","-1","1"]
+  );
+  assert.deepEqual(
+    [axeCatalogue.characteristics.A,axeCatalogue.characteristics.WS,
+      axeCatalogue.characteristics.S,axeCatalogue.characteristics.AP,
+      axeCatalogue.characteristics.D],
+    ["3","2+","10","-2","4"]
+  );
+  assert.deepEqual(
+    [spearCatalogue.characteristics.A,spearCatalogue.characteristics.WS,
+      spearCatalogue.characteristics.S,spearCatalogue.characteristics.AP,
+      spearCatalogue.characteristics.D],
+    ["6","2+","8","-2","2"]
+  );
 
   const prosecutors = resolution.reports.filter(report => report.catalogueUnitName === "Prosecutor Squad");
   assert.equal(prosecutors.length, 2);
