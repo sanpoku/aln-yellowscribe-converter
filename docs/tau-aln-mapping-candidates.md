@@ -32,21 +32,25 @@ The files are stored under `tests/fixtures/tau-11e/`. Their CC BY 4.0 provenance
 
 The test suite in `tests/tau-catalogue.integration.test.js` validates the public page parser and resolves every expanded selection against the pinned catalogue.
 
-**12 of 21 selections are ready; 9 remain blocked.** The 12 ready selections are two Devilfish, two Vespid Stingwing units, one Crisis Sunforge unit, Commander Farsight, two Crisis Fireknife units, two Ghostkeel Battlesuits and two Piranhas. This confirms that the resolver can preserve the source's repeated selections and mixed model-level structures while matching several distinct T'au unit families.
+**15 of 21 selections are ready; 6 remain blocked.** The 15 ready selections are two Devilfish, two Vespid Stingwing units, one Crisis Sunforge unit, Commander Farsight, two Crisis Fireknife units, two Ghostkeel Battlesuits, two Stealth Battlesuit units, two Piranhas and one Cadre Fireblade. The default-slot regression now validates the Cadre Fireblade's Shield Drone plus one catalogue `None` choice, and each Stealth Shas'vre's Marker Drone plus one `None` choice. The four Shas'ui in each Stealth unit retain their four Burst cannons and four Battlesuit fists, with the catalogue's declared `None` selection for the optional Homing Beacon slot.
 
 The parser regression also asserts the 2,000-point list total, the 21 expanded selections, the 81-model roster total, both repeated Breacher selections, Pathfinder model records, and the named Broadside Shas'ui / Shas'vre breakdown. The three `[2X]` rows are intentionally treated as separate selections; the 21 count is not a correction to the source page's 18 displayed rows.
 
+### Required group slots: explicit selections plus catalogue defaults
+
+The Cadre Fireblade's `Wargear 2` group requires exactly two selections. ALN explicitly selects one `Shield Drone`; the catalogue's declared default is `None`, which fills the second slot without changing the chosen drone. For each Stealth Shas'vre, `Wargear 7` likewise requires exactly two selections; ALN identifies one `Marker Drone`, and the second slot is filled by the declared `None` default. The four Stealth Shas'ui per unit retain their four `Burst cannon` selections and four `Battlesuit fists`; their optional Homing Beacon slot remains at the catalogue `None` default.
+
+The resolver now fills only the missing slots when the existing selections are clearly assigned to every affected model and the catalogue declares a default. The T'au integration regression checks the actual equipment arrays for the Fireblade, Shas'vre and Shas'ui models, rather than accepting a new readiness count alone.
+
 ## Blocked selections and evidence
 
-The remaining nine selections are preserved as blocked rather than receiving guessed catalogue paths or equipment allocations.
+The remaining six selections are preserved as blocked rather than receiving guessed catalogue paths or equipment allocations.
 
 | ALN selection | Count | Observed catalogue conflict |
 |---|---:|---|
 | Équipe d'attaque | 1 | The ALN Shas'ui block includes `Système de missiles de tourelle d’appui`, but the pinned Fire Warrior Shas'ui model has no matching selectable equipment option. The catalogue's DS8 Support Turret wording is an ability/rule, not a valid substitute for this missing model option. |
 | Équipe de Brècheurs | 2 | The same support-turret equipment line has no matching selectable option on the pinned Breacher Fire Warrior Shas'ui model. |
-| Sabre de Feu | 1 | The ALN loadout records one Shield Drone, while the Cadre Fireblade catalogue Wargear 2 group requires two selections. The missing selection is not inferred. |
 | Équipe de Cibleurs | 1 | Pulse carbine and rail-rifle model blocks are recognized, but the Shas'ui / Pathfinder equipment quantities cannot be split into a unique legal set under the catalogue's Wargear 1 and Wargear 4 limits. The resolver reports model-count and min/max constraint failures. |
-| Exo-armures Stealth | 2 | The Shas'vre and Shas'ui model identities and their equipment are now mapped, including the Shas'ui burst cannons. However, Wargear 7 still fails its catalogue minimum of two selections for each roster entry. |
 | Commandant en Exo-armure Enforcer | 1 | The plasma-rifle choices, Shield Generator and Weapon Support System each lead to multiple candidate parent options. The ALN record does not provide enough evidence to choose one parent bundle uniquely. |
 | Exo-armures Broadside | 1 | The two Broadside Shas'ui and one Shas'vre are recognized, as are the rail rifles, Seeker missiles, Weapon Support Systems and drones. The aggregate Wargear 1 selections still breach the catalogue's maximum of one; no model-specific redistribution is inferred. |
 
@@ -60,6 +64,6 @@ The initial attempt to map the support-turret phrase to `DS8 Support Turret` was
 
 ## Status and next work
 
-T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The branch-wide test suite passed **248/248 tests across 27 test files** in [GitHub Actions run #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on the code/test commit recorded in the branch history.
+T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The branch-wide test suite passed **263/263 tests across 32 test files** in [GitHub Actions run #51691879261](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51691879261), on code/test commit `b790cc079c65026ccf92b1a3850b76bc14e01e72`.
 
 The next T'au work should use another public roster to exercise unit families and equipment options absent from this sample, then add narrow regressions for any newly evidenced mappings. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` is part of this verification.
