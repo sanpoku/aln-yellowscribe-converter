@@ -3,6 +3,26 @@
 const { normalizeCatalogueName } = require("./catalogue-resolver");
 
 const DEFAULT_FACTION_ALIASES = {
+  "adepta sororitas": {
+    unitAliases: {
+      "Chanoinesse": "Canoness",
+      "Hospitalière": "Hospitaller",
+      "Escouade Retributor": "Retributor Squad",
+      "Escouade Zéphyrine": "Zephyrim Squad",
+      "Sainte Célestine": "Saint Celestine"
+    },
+    modelAliases: {
+      "Sœur Supérieure": "Sister Superior",
+      "Escouade de Soeurs de Bataille": "Battle Sister",
+      "Sacro-Sainte Supérieure": "Sacresant Superior",
+      "Célestes Sacro-saintes": "Celestian Sacresant",
+      "Séraphine Supérieure": "Seraphim Superior",
+      "Escouade Séraphine": "Seraphim",
+      "Chanoinesse à réacteur dorsal": "Canoness with Jump Pack",
+      "Escouade Retributor": "Retributor",
+      "Escouade Zéphyrine": "Zephyrim"
+    }
+  },
   "imperium adeptus mechanicus": {
     unitAliases: {
       "Patrouilleurs Skitarii": "Skitarii Vanguard",
