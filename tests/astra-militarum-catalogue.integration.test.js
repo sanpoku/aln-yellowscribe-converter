@@ -271,7 +271,9 @@ test("Astra Militarum catalogue profile or composite conflicts stay explicitly b
     issue.details.some(detail=>detail.sourceName==="Epée tronçonneuse")
   ));
   const sergeant=catalogueModelFor(parsed,pack,"Troupes de Choc Cadiennes","Cadian Shock Troops","Shock Trooper Sergeant");
-  const sergeantOptions=sergeant.selectionGroups.flatMap(group=>group.options||[]).map(option=>option.name);
+  const sergeantOptions=[...new Set(sergeant.selectionGroups
+    .flatMap(group=>group.options||[])
+    .map(option=>option.parentOptionName||option.name))];
   assert.ok(sergeantOptions.includes("Bolt pistol, Chainsword"));
   assert.ok(sergeantOptions.includes("Chainsword, Laspistol"));
   assert.ok(sergeantOptions.includes("Close combat weapon, Sergeant's autogun"));
