@@ -2563,11 +2563,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
         if (groupMinimum > 0 && !group.defaultSelectionEntryId &&
             defaultSelectionCount > 0 && selectionEvidenceValid) {
-          result.warnings.push(
-            "Catalogue equipment constraint selections do not account for all required slots in " +
-            (group.name || "an equipment group") +
-            " and no default option is available."
-          );
+          if (missingModelCopies > 0) {
+            result.warnings.push(
+              "Catalogue equipment constraint selections do not account for all " +
+              modelRecord.number + " models in " + (group.name || "an equipment group") +
+              " and no default option is available."
+            );
+          } else {
+            result.warnings.push(
+              "Catalogue equipment constraint selections do not account for all required slots in " +
+              (group.name || "an equipment group") +
+              " and no default option is available."
+            );
+          }
         }
 
         const defaultId = group.defaultSelectionEntryId;
