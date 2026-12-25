@@ -26,7 +26,7 @@ Two ALN cards explicitly carry the `Imperial Fists` faction keyword:
 | `[IF] Tor Garadon` | `Tor Garadon` |
 | `[IF] Darnath Lysander` | `Darnath Lysander` |
 
-The Imperial Fists root exposes top-level entry links for both names; their target model entries are in the imported shared Space Marines catalogue. Faction-scoped unit/model aliases remove the ALN `[IF]` prefixes. Direct comparison of the ALN weapon rows with the pinned shared catalogue confirms three exact equipment correspondences:
+Both chapter-specific entries resolve through the Imperial Fists root into the shared Space Marines catalogue. Faction-scoped unit/model aliases remove the ALN `[IF]` prefixes, and three weapon aliases are confirmed against the pinned weapon profiles:
 
 | ALN equipment | Shared catalogue equipment | Profile comparison |
 |---|---|---|
@@ -34,28 +34,57 @@ The Imperial Fists root exposes top-level entry links for both names; their targ
 | `Main de Défi` | `Hand of Defiance` | Melee, A5, WS2+, S12, AP-2, D2 |
 | `Poing de Dorn` | `Fist of Dorn` | Melee, A5, WS2+, S10, AP-3, D3 |
 
-These mappings are registered as unit-scoped equipment aliases so they cannot affect unrelated Astartes units. The routing test verifies that the two named cards identify the Imperial Fists root and that the other **13** generic `Adeptus Astartes` cards inherit the chapter roster context. A new resolver integration test uses a compact fixture containing the two model entries and their required weapon targets; **Tor Garadon and Darnath Lysander both resolve completely (2/2 ready)**, including all three selected weapons. The reduced fixture is explicitly limited to these named heroes and is not the complete shared Space Marines catalogue.
+The routing regression also verifies that the other **13** generic `Adeptus Astartes` cards inherit the Imperial Fists roster context.
 
-## Shared Space Marines unit candidates
+## Full-roster resolver outcome
 
-The following ALN names have plausible common-catalogue counterparts, but these are **mapping candidates**, not confirmed unit/equipment resolutions:
+The integration test now sends all **15** parsed card records through the chapter root and the reduced shared Space Marines catalogue fixture:
 
-| ALN display name | Shared catalogue candidate | Remaining verification |
+<badge color="success">11/15 card records fully ready</badge>
+
+All **15/15** records match a unique catalogue unit, so chapter routing and root-entry matching are complete for this particular ALN fixture. Eleven records also resolve their model counts and selected equipment without blocking issues:
+
+| ALN card | Card records | Ready | Verified result |
+|---|---:|---:|---|
+| `[IF] Tor Garadon` | 1 | 1 | Artificer grav-gun and Hand of Defiance |
+| `Techmarine` | 1 | 1 | Forge bolter, Grav-pistol, Omnissian Power Axe and Servo-arm |
+| `Impulsor` | 2 | 2 | Storm Bolters, Armoured Hull and Shield Dome |
+| `[IF] Darnath Lysander` | 1 | 1 | Fist of Dorn |
+| `Escouade de Vétérans Gardelames` | 1 | 1 | One Bladeguard Veteran Sergeant and five Bladeguard Veterans with the correct loadout |
+| `Doyen Gardelame` | 1 | 1 | Bladeguard Ancient with Heavy Bolt Pistol and Relics of Battle |
+| `Escouade Scout` | 2 | 2 | Five models per card, including the Sergeant, Heavy bolter and Sniper Rifle bearers |
+| `Repulsor Executionner` | 2 | 2 | All five equipment choices, including both Macro plasma incinerator modes |
+
+The two Repulsor cards retain the unmatched enhancement `[Déluge d'Acier] Esprit de la Machine redoutable` as a visible note. It is not a catalogue selection and does not block the otherwise valid equipment loadout.
+
+Four card records remain deliberately blocked by source-versus-catalogue differences:
+
+| ALN card | Card records | Blocker |
+|---|---:|---|
+| `Escouade d'Assaut Terminator` | 1 | The ALN Unit profile has **W4**; both matching catalogue model profiles have **W3**. The Sergeant and standard Terminator names are identified, but the contradictory wound characteristic prevents a valid model composition. |
+| `Judicateur` | 1 | ALN lists **LD5+** and **Invulnerable Save 4++**; the pinned Judiciar profile has **LD6+** and no 4++ characteristic. |
+| `Escouade Eradicator avec fusils fuseurs` | 2 | The Sergeant and two Eradicators, their Melta rifles, Bolt pistols and Ceramite Fists resolve. The additional `Multi-fuseur` does not: ALN gives A2 / BS4+ / S9, while the catalogue Multi-melta is A2 / BS3+ / S10. |
+
+These are intentional safety blocks, not missing faction routes. No alias is added where the current pinned catalogue profile contradicts ALN.
+
+## Shared Space Marines mapping status
+
+The following common catalogue entries are now covered by the source-backed fixture and resolver integration test:
+
+| ALN display name | Catalogue entry | Current result |
 |---|---|---|
-| `Techmarine` | `Techmarine` | Model and equipment profile coverage |
-| `Impulsor` | `Impulsor` | Dôme-bouclier selection and weapon profiles |
-| `Escouade d'Assaut Terminator` | `Terminator Assault Squad` | Sergeant composition, Thunder hammer and Storm shield quantities |
-| `Escouade de Vétérans Gardelames` | `Bladeguard Veteran Squad` | Veteran/Sergent model split and wargear allocation |
-| `Doyen Gardelame` | `Bladeguard Ancient` | French model and equipment labels |
-| `Judicateur` | `Judiciar` | Exact weapon-profile confirmation |
-| `Escouade Eradicator avec fusils fuseurs` | `Eradicator Squad with melta rifles` | Confirm complete ALN statline and all member loadouts before aliasing |
-| `Escouade Scout` | `Scout Squad` | Per-model equipment allocation |
-| `Repulsor Executionner` | `Repulsor Executioner` | French weapon labels and all weapon profiles |
-
-The shared Space Marines catalogue contains the listed English entry names, including the two separate Eradicator variants. The ALN label `Escouade Eradicator avec fusils fuseurs` points toward the melta-rifle variant, but an equipment-name resemblance is insufficient to pin an alias without validating its complete profiles and composition.
+| `Techmarine` | `Techmarine` | Ready |
+| `Impulsor` | `Impulsor` | Ready, including Shield Dome |
+| `Escouade d'Assaut Terminator` | `Terminator Assault Squad` | Matched, blocked by W4/W3 |
+| `Escouade de Vétérans Gardelames` | `Bladeguard Veteran Squad` | Ready, model composition and wargear resolved |
+| `Doyen Gardelame` | `Bladeguard Ancient` | Ready |
+| `Judicateur` | `Judiciar` | Matched, blocked by LD and invulnerable-save mismatch |
+| `Escouade Eradicator avec fusils fuseurs` | `Eradicator Squad with melta rifles` | Composition mostly resolved; Multi-melta profile mismatch blocks both cards |
+| `Escouade Scout` | `Scout Squad` | Ready, five-model composition and specialist weapons resolved |
+| `Repulsor Executionner` | `Repulsor Executioner` | Ready; unmatched enhancement retained as a note |
 
 ## Current boundary
 
-The regression work now proves **faction routing and catalogue loadout resolution for the two named heroes**. The compact shared-catalogue fixture resolves their three selected weapons, but it does not yet test the complete shared Space Marines catalogue, full-list multi-unit serialization or ROSZ export. The remaining French unit names, model composition, equipment, profile aliases, enhancements and constraints still need verification for the other 13 card records.
+The current source-backed outcome is **11/15 card records ready**, with all 15 correctly matched to the Imperial Fists/shared Space Marines catalogue hierarchy. The compact catalogue fixture contains the eleven root units needed by this particular list and their selected equipment targets; it is not the complete Space Marines catalogue.
 
-All Imperial Fists coverage therefore remains **In progress**. YellowScribe and Tabletop Simulator acceptance remains deferred to the final project-wide validation campaign, organized in batches of five units.
+Imperial Fists therefore remains **In progress**. This work has not yet validated full ROSZ serialization, YellowScribe import or model generation in Tabletop Simulator. The four blocked card records must remain blocked unless a later, pinned catalogue revision or corrected ALN source provides matching characteristics. The final manual acceptance campaign remains deferred to the project-wide validation phase and will use batches of five units.
