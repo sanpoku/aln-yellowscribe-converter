@@ -121,49 +121,6 @@ test("public Astra Militarum V11 roster parses its measured footer and pinned ca
   assert.equal(resolveFactionCatalogue("Astra Militarum",parsed.units).id,"astra-militarum");
 
   const resolution=resolveAlnCatalogueUnits(parsed,pack);
-  const diagnostic={
-    points:parsed.points,
-    cardRecords:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      models:unit.models,
-      isLeader:unit.isLeader,
-      roleLabel:unit.roleLabel,
-      factionKeywords:unit.factionKeywords,
-      modelCompositionKnown:unit.modelCompositionKnown,
-      modelBreakdown:unit.modelBreakdown.map(model=>({
-        name:model.name,count:model.count,
-        stats:Object.fromEntries(Object.entries(model.stats||{}).filter(([key])=>key!=="M"))
-      })),
-      modelEquipment:unit.modelEquipment,
-      equipment:unit.equipment,
-      weapons:unit.weapons.map(weapon=>({
-        name:weapon.name,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
-      })),
-      enhancements:unit.enhancements
-    })),
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models?.map(model=>({
-        name:model.name,count:model.count,
-        equipment:model.equipment?.map(item=>item.name)
-      })),
-      issues:report.issues
-    }))
-  };
-  const sanitize=value=>{
-    if(typeof value==="string") return value.replace(/\s+/g," ").replace(/"/g,"\\'").trim();
-    if(Array.isArray(value)) return value.map(sanitize);
-    if(value&&typeof value==="object") return Object.fromEntries(
-      Object.entries(value).map(([key,item])=>[key,sanitize(item)])
-    );
-    return value;
-  };
-  console.log("ASTRA_MILITARUM_DIAGNOSTIC",JSON.stringify(sanitize(diagnostic),null,2));
   assert.equal(resolution.reports.length,parsed.units.length);
 });
 
