@@ -60,6 +60,13 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const phobosUnit = parsed.units.find(unit => unit.name === "Capitaine en Armure Phobos");
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const phobosRootEntry = resolveTopLevelEntry(
+    pack.rootCatalogue, catalogueContext, "Captain in Phobos Armour", phobosUnit,
+    pack.topLevelCatalogues, entryIndex
+  );
 
   assert.equal(pack.rootCatalogue.name, "Imperium - Adeptus Astartes - Black Templars");
   assert.equal(pack.rootCatalogue.id, "36d3-36bc-68dd-40ac");
@@ -81,6 +88,8 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       isWarlord: unit.isWarlord,
       factionKeywords: unit.factionKeywords,
       equipmentItems: unit.equipmentItems,
+      modelEquipment: unit.modelEquipment,
+      modelBreakdown: unit.modelBreakdown,
       modelComponents: unit.modelComponents,
       equipmentProfiles: (unit.profiles || []).map(profile => ({
         name: profile.name,
@@ -90,6 +99,20 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
     }))
   }));
 
+  console.log("BLACK_TEMPLARS_PHOBOS_DEBUG", JSON.stringify({
+    phobosUnit,
+    sharedCatalogue: {
+      ids: pack.catalogues.map(catalogue => ({id:catalogue.id,name:catalogue.name})),
+      matchingEntries: (pack.catalogues.find(catalogue => catalogue.id === "e0af-67df-9d63-8fb7")?.selectionEntries || [])
+        .filter(entry => entry.name === "Captain in Phobos Armour")
+        .map(entry => ({id:entry.id,name:entry.name,type:entry.type}))
+    },
+    resolved: phobosRootEntry && {
+      id:phobosRootEntry.target.id,
+      name:phobosRootEntry.target.name,
+      entryId:phobosRootEntry.entryId
+    }
+  }));
   console.log("BLACK_TEMPLARS_RESOLUTION_DIAGNOSTIC", JSON.stringify({
     ready: resolution.ready,
     resolvedCount: resolution.resolvedUnits.length,
