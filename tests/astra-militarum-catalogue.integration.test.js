@@ -66,6 +66,18 @@ function catalogueModelFor(parsed,pack,sourceUnitName,catalogueUnitName,modelNam
   return model;
 }
 
+function catalogueWeaponProfiles(model) {
+  const profiles=[];
+  function visit(groups) {
+    for(const group of groups||[]) {
+      for(const option of group.options||[]) profiles.push(...(option.profiles||[]));
+      visit(group.selectionGroups);
+    }
+  }
+  visit(model.selectionGroups);
+  return profiles;
+}
+
 function loadPack() {
   const pack = parseCataloguePack({
     rootXml: readFixture(AM,"Imperium - Astra Militarum.cat"),
@@ -162,7 +174,7 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
   assert.equal(reports.length,17);
   assert.ok(reports.every(report=>report.matched));
   const ready=reports.filter(report=>report.ready);
-  assert.equal(ready.length,13);
+  assert.equal(ready.length,11);
   assert.ok(ready.every(report=>report.issues.length===0));
 
   const ghosts=reportFor(reports,"Fantômes de Gaunt");
@@ -225,21 +237,31 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
   const krieg=reportsFor(reports,"Sapeurs de Krieg");
   assert.equal(krieg.length,2);
   for(const report of krieg){
-    assert.equal(report.ready,true);
-    assert.deepEqual(equipmentFor(report,"Krieg Engineer Watchmaster"),["Hand flamer","Power weapon"]);
-    const engineerLoadouts=report.models
-      .filter(model=>model.name==="Krieg Combat Engineer")
-      .map(model=>({
-        count:model.count,
-        equipment:model.equipment.map(item=>item.name).filter(name=>name!=="None").sort()
-      }))
-      .sort((a,b)=>a.equipment.join("|").localeCompare(b.equipment.join("|")));
-    assert.deepEqual(engineerLoadouts,[
-      {count:1,equipment:["Autopistol","Close combat weapon","Remote Mine"]},
-      {count:2,equipment:["Close combat weapon","Combat shotgun"]},
-      {count:1,equipment:["Close combat weapon","Flamer"]}
-    ].sort((a,b)=>a.equipment.join("|").localeCompare(b.equipment.join("|"))));
+    assert.equal(report.ready,false);
+    assert.ok(report.issues.some(issue=>
+      issue.code==="unmatched_equipment" &&
+      issue.details.some(detail=>detail.name==="Fusil à pompe de combat")
+    ));
+    assert.ok(report.issues.some(issue=>
+      issue.code==="ambiguous_equipment" &&
+      issue.details.some(detail=>detail.sourceName==="Pistolet mitrailleur")
+    ));
   }
+  const kriegSource=parsed.units.find(unit=>unit.name==="Sapeurs de Krieg");
+  const sourceShotgun=kriegSource.weapons.find(weapon=>weapon.name==="Fusil à pompe de combat");
+  assert.ok(sourceShotgun);
+  assert.equal(sourceShotgun.Range,"18");
+  assert.equal(sourceShotgun.A,"2");
+  assert.equal(sourceShotgun.S,"4");
+  const kriegModel=catalogueModelFor(
+    parsed,pack,"Sapeurs de Krieg","Krieg Combat Engineers","Krieg Combat Engineer"
+  );
+  const catalogueShotgun=catalogueWeaponProfiles(kriegModel)
+    .find(profile=>profile.name==="Combat shotgun");
+  assert.ok(catalogueShotgun);
+  assert.equal(catalogueShotgun.characteristics.Range,'12"');
+  assert.equal(catalogueShotgun.characteristics.A,"2");
+  assert.equal(catalogueShotgun.characteristics.S,"4");
 });
 
 test("Astra Militarum catalogue profile or composite conflicts stay explicitly blocked",()=>{
