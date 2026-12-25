@@ -101,7 +101,8 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       })),
       enhancements: unit.enhancements
     })),
-    catalogueModelStructure,\n    reports: resolution.reports.map(report => ({
+    catalogueModelStructure,
+    reports: resolution.reports.map(report => ({
       unit: report.unit,
       catalogueUnitName: report.catalogueUnitName,
       matched: report.matched,
