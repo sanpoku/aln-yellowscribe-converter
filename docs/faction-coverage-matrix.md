@@ -33,7 +33,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | In progress | Deferred |
 | Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | In progress | Deferred |
 | Black Templars | `Imperium - Black Templars.cat` | Indexed | [15/16 card records ready; Sword Brethren aggregate wargear remains ambiguous](black-templars-aln-mapping-candidates.md) | Deferred |
-| Blood Angels | `Imperium - Blood Angels.cat` | Indexed | In progress | Deferred |
+| Blood Angels | `Imperium - Blood Angels.cat` | Indexed | [8/14 card records ready; six profile or per-model allocation conflicts documented](blood-angels-aln-mapping-candidates.md) | Deferred |
 | Dark Angels | `Imperium - Dark Angels.cat` | Indexed | [13/13 card records resolved; ROSZ archive validation added](dark-angels-aln-mapping-candidates.md) | Deferred |
 | Deathwatch | `Imperium - Deathwatch.cat` | Indexed | In progress | Deferred |
 | Grey Knights | `Imperium - Grey Knights.cat` | Indexed | In progress | Deferred |
