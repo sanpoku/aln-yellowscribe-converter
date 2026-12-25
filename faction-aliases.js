@@ -2093,6 +2093,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Dreadnought Brutalis": "Brutalis Dreadnought"
     },
     equipmentAliases: {
+      "Bouclier Tempête (Invu)": "Storm Shield",
       "Canon d'assaut": "Assault cannon",
       "Lance-flammes lourd": "Heavy flamer",
       "Sûregriffe": "Trueclaw",
@@ -2118,7 +2119,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Bolter lourd jumelé": "Twin Heavy Bolter",
       "Fusils bolters": "Bolt Rifles",
       "Mitrailleuse Grêle d'Acier Icarus jumelée": "Twin Icarus Ironhail Heavy Stubber",
-      "Poings de Brutalis": "Brutalis fists"
+      "Poings de Brutalis": "Brut
+      "Tyrnak et Fenrir": "Tymak et Fenrir",alis fists"
     },
     equipmentProfileAliases: {
       "Hache Morkaï": [
