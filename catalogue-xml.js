@@ -4,7 +4,8 @@ const PROFILE_TYPES = new Set([
   "Unit",
   "Ranged Weapons",
   "Melee Weapons",
-  "Transport"
+  "Transport",
+  "Abilities"
 ]);
 
 function attr($node, name) {
@@ -28,14 +29,19 @@ function parseProfiles($node, $) {
     if (!PROFILE_TYPES.has(typeName)) return [];
     const characteristics = {};
     const characteristicTypeIds = {};
-    $profile.children("characteristics").first().children("characteristic").each((_, characteristic) => {
-      const $characteristic = $(characteristic);
-      const name = attr($characteristic, "name");
-      if (!name) return;
-      characteristics[name] = $characteristic.text().trim();
-      const typeId = attr($characteristic, "typeId");
-      if (typeId) characteristicTypeIds[name] = typeId;
-    });
+    // Ability names are useful for matching ALN equipment rows that are already
+    // represented by catalogue profiles, but the rules prose is intentionally
+    // not copied into the resolver's internal data.
+    if (typeName !== "Abilities") {
+      $profile.children("characteristics").first().children("characteristic").each((_, characteristic) => {
+        const $characteristic = $(characteristic);
+        const name = attr($characteristic, "name");
+        if (!name) return;
+        characteristics[name] = $characteristic.text().trim();
+        const typeId = attr($characteristic, "typeId");
+        if (typeId) characteristicTypeIds[name] = typeId;
+      });
+    }
     const profile = {
       id: attr($profile, "id"),
       name: attr($profile, "name"),
