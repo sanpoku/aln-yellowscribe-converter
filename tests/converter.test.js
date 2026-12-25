@@ -3768,6 +3768,82 @@ test("ALN card labels remain separate when faction keywords and enhancements cha
 });
 
 
+test("counted composite wargear ignores same-named options in unrelated catalogue groups", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const minMax = [
+    { field:"selections", scope:"parent", type:"min", value:1 },
+    { field:"selections", scope:"parent", type:"max", value:1 }
+  ];
+  const groupId = "sword-brethren::wargear";
+  const option = (name,id,parentOptionId) => ({
+    name,
+    entryId:id,
+    entryGroupId:groupId,
+    parentOptionId,
+    parentOptionName:parentOptionId,
+    linkConstraints:minMax
+  });
+  const model = [{
+    name:"Sword Brother",
+    entryId:"sword-brethren::model",
+    directOptions:[],
+    selectionGroups:[
+      {
+        name:"Wargear 1",
+        entryGroupId:groupId,
+        constraints:minMax,
+        options:[
+          option("Heavy bolt pistol","bundle-a::pistol","bundle-a"),
+          option("Master-crafted power weapon","bundle-a::weapon","bundle-a"),
+          option("Hand flamer","bundle-b::flamer","bundle-b"),
+          option("Master-crafted power weapon","bundle-b::weapon","bundle-b"),
+          option("Plasma pistol","bundle-c::pistol","bundle-c"),
+          option("Thunder hammer","bundle-c::hammer","bundle-c")
+        ]
+      },
+      {
+        name:"Unrelated unit wargear",
+        entryGroupId:"unrelated::wargear",
+        constraints:minMax,
+        options:[{
+          name:"Heavy bolt pistol",
+          entryId:"unrelated::pistol",
+          entryGroupId:"unrelated::wargear",
+          parentOptionId:"unrelated::parent",
+          parentOptionName:"Unrelated bolt pistol",
+          linkConstraints:minMax
+        }]
+      }
+    ]
+  }];
+  const resolution = resolveAlnModelLoadout(model,{
+    name:"Sword Brethren Squad",
+    models:5,
+    modelBreakdown:[{name:"Sword Brother",count:5}],
+    equipmentItems:[
+      {name:"Heavy bolt pistol",count:2},
+      {name:"Hand flamer",count:2},
+      {name:"Plasma pistol",count:1},
+      {name:"Master-crafted power weapon",count:4},
+      {name:"Thunder hammer",count:1}
+    ],
+    modelEquipment:[]
+  });
+
+  assert.equal(resolution.ready,true,JSON.stringify(resolution.warnings,null,2));
+  assert.deepEqual(resolution.models[0].selectedOptionCounts,{
+    "bundle-a::pistol":2,
+    "bundle-a::weapon":2,
+    "bundle-b::flamer":2,
+    "bundle-b::weapon":2,
+    "bundle-c::pistol":1,
+    "bundle-c::hammer":1
+  });
+  assert.deepEqual(resolution.unmatchedEquipment,[]);
+  assert.deepEqual(resolution.ambiguousEquipment,[]);
+});
+
+
 test("Miasmic Malignifier component rule does not collapse unrelated 1+1 units", () => {
   const { extractAlnListJson } = require("../converter");
   const source = [
