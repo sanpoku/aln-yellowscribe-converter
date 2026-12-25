@@ -1992,7 +1992,6 @@ const DEFAULT_FACTION_ALIASES = {
         "Lance-missiles - Frag",
         "Lance-missiles - Krak"
       ],
-      "Arme Carmin": "Encarmine Weapon"
     },
     units: {
       "Intercessor d'assaut à réacteurs dorsaux": {
@@ -2032,9 +2031,6 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Arme Carmin": "Encarmine Weapon"
         },
-        equipmentProfileAliases: {
-          "Arme Carmin": "Encarmine Weapon"
-        }
       },
       "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": {
         modelAliases: {
