@@ -1606,28 +1606,32 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
 
   // The same equipment name can legitimately occur in more than one imported
   // chapter/shared-catalogue entry. Such a duplicate must not disqualify an
-  // otherwise complete composite group. Instead, accept the allocation only
-  // when exactly one exclusive group independently explains every requested
-  // equipment count and the full model count.
-  if (validGroupSolutions.length !== 1) return null;
-
-  const [{ targets, parents, solution }] = validGroupSolutions;
-  for (let index = 0; index < parents.length; index++) {
-    const modelCopies = solution[index];
-    if (!modelCopies) continue;
-    for (const option of parents[index].options) {
-      const amount = exactOptionAmount(option) * modelCopies;
-      if (!result.selectedOptionIds.includes(option.entryId)) {
-        result.selectedOptionIds.push(option.entryId);
+  // otherwise complete composite group. Keep independently solved groups when
+  // their request names are disjoint; overlapping successful groups would
+  // represent two catalogue interpretations of the same ALN equipment row.
+  const handledTargets = new Set();
+  for (const { targets, parents, solution } of validGroupSolutions) {
+    if (targets.some(target => handledTargets.has(target))) return null;
+    for (let index = 0; index < parents.length; index++) {
+      const modelCopies = solution[index];
+      if (!modelCopies) continue;
+      for (const option of parents[index].options) {
+        const amount = exactOptionAmount(option) * modelCopies;
+        if (!result.selectedOptionIds.includes(option.entryId)) {
+          result.selectedOptionIds.push(option.entryId);
+        }
+        result.selectedOptionCounts[option.entryId] =
+          (result.selectedOptionCounts[option.entryId] || 0) + amount;
+        result.selectedOptionConstraintCounts[option.entryId] =
+          (result.selectedOptionConstraintCounts[option.entryId] || 0) + exactOptionAmount(option);
+        result.matches.push({ option, count:amount });
       }
-      result.selectedOptionCounts[option.entryId] =
-        (result.selectedOptionCounts[option.entryId] || 0) + amount;
-      result.selectedOptionConstraintCounts[option.entryId] =
-        (result.selectedOptionConstraintCounts[option.entryId] || 0) + exactOptionAmount(option);
-      result.matches.push({ option, count:amount });
+    }
+    for (const target of targets) {
+      handledTargets.add(target);
+      result.handledTargets.add(target);
     }
   }
-  for (const target of targets) result.handledTargets.add(target);
 
   return result.handledTargets.size ? result : null;
 }
