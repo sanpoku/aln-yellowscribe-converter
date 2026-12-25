@@ -2494,8 +2494,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Carabine Bolter": "Carabine Bolter",
       "Pistolet bolter spécialisé": "Pistolet bolter spécialisé",
       "Couteau de combat monomoléculaire": "Couteau de combat monomoléculaire",
-      "Grav-chutes": "Grav-chutes",
-      "Lance-grappin": "Lance-grappin",
       "Carabine bolter d'élite Deathwatch": "Carabine bolter d'élite Deathwatch",
       "Arquebuse laser": "Arquebuse laser",
       "Carabine bolter Occulus": "Carabine bolter Occulus",
@@ -2511,6 +2509,14 @@ const DEFAULT_FACTION_ALIASES = {
     representedAbilityAliases: {
       "Châtiment": "Smite",
       "Mine Disruptrice": "Haywire Mine"
+    },
+    units: {
+      "Escouade Reiver": {
+        unitEquipmentSelectionCounts: {
+          "Grav-chutes": { selectionCount:1, requireAllModels:true },
+          "Lance-grappin": { selectionCount:1, requireAllModels:true }
+        }
+      }
     }
   },
   "imperium adeptus astartes space wolves": {
