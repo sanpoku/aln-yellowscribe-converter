@@ -208,6 +208,19 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
     issue.code==="catalogue_constraints_or_warnings" &&
     issue.details.some(detail=>String(detail).includes("max 1 failed for Wargear 1: 2 selections"))
   ));
+  const tempestorPrime=catalogueModelFor(
+    parsed,pack,"Escouade d'état-major du Militarum Tempestus",
+    "Militarum Tempestus Command Squad","Tempestor Prime"
+  );
+  const tempestorWargear=tempestorPrime.selectionGroups.find(group=>group.name==="Wargear 1");
+  assert.ok(tempestorWargear);
+  assert.ok(tempestorWargear.constraints.some(constraint=>constraint.type==="max"&&constraint.value===1));
+  const tempestorOptions=tempestorWargear.options.map(option=>option.name);
+  assert.deepEqual(tempestorOptions.sort(),["Bolt pistol","Command Rod","Plasma pistol"].sort());
+  assert.equal(
+    tempestorOptions.some(name=>name.includes("Bolt pistol")&&name.includes("Command Rod")),
+    false
+  );
 
   const krieg=reportsFor(reports,"Sapeurs de Krieg");
   assert.equal(krieg.length,2);
