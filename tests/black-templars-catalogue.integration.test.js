@@ -205,4 +205,30 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
   }));
 
   assert.equal(resolution.reports.length, 16);
+  assert.equal(resolution.ready,false);
+  assert.equal(resolution.resolvedUnits.length,15);
+  assert.equal(resolution.reports.filter(report => report.ready).length,15);
+
+  // The aggregate equipment counts do not identify which Sword Brother carries
+  // each paired weapon bundle. Several distinct parent partitions satisfy the
+  // same totals, so this one card must remain blocked rather than guessed.
+  const swordBrethren = resolution.reports.find(report =>
+    report.unit === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.ok(swordBrethren?.matched);
+  assert.equal(swordBrethren.ready,false);
+  const swordAmbiguities = swordBrethren.issues
+    .filter(issue => issue.code === "ambiguous_equipment")
+    .flatMap(issue => issue.details || []);
+  assert.deepEqual(
+    swordAmbiguities.map(item => item.sourceName).sort(),
+    [
+      "Arme énergétique de maître",
+      "Lance-flammes léger",
+      "Marteau Tonnerre",
+      "Pistolet à plasma",
+      "Pistolet bolter Lourd"
+    ].sort()
+  );
+  assert.ok(swordAmbiguities.every(item => item.candidateEntryIds.length > 1));
 });
