@@ -82,7 +82,7 @@ test("public Astra Militarum V11 roster parses its measured footer and pinned ca
     }))
   };
   const sanitize=value=>{
-    if(typeof value==="string") return value.replace(/\s+/g," ").trim();
+    if(typeof value==="string") return value.replace(/\s+/g," ").replace(/"/g,"\\'").trim();
     if(Array.isArray(value)) return value.map(sanitize);
     if(value&&typeof value==="object") return Object.fromEntries(
       Object.entries(value).map(([key,item])=>[key,sanitize(item)])
