@@ -103,7 +103,9 @@ test("Blood Angels V11 ALN roster preserves source totals and produces chapter c
         }))
       };
     });
-  console.log("BLOOD_ANGELS_SELECTION_DIAGNOSTIC",JSON.stringify(selectionDiagnostics));
+  for (const diagnostic of selectionDiagnostics) {
+    console.log("BLOOD_ANGELS_SELECTION_DIAGNOSTIC",diagnostic.unit,JSON.stringify(diagnostic));
+  }
 
   console.log("BLOOD_ANGELS_SOURCE_DIAGNOSTIC",JSON.stringify({
     points:parsed.points,
