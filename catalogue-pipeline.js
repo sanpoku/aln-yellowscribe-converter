@@ -260,7 +260,9 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         const match = matchModelEquipmentOptions(
           target.record.model,
           [{ name:enhancementName, count:1 }],
-          enhancementAliases
+          enhancementAliases,
+          {},
+          { includeEnhancements:true }
         );
         const physicalOwnerUnknown =
           target.scope === "model" && Number(target.record.number) > 1;
