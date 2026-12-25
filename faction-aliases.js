@@ -379,7 +379,57 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
-  "imperium adeptus custodes": {
+  "imperium imperial knights": {
+    unitAliases: {
+      "Chevalier Castellan": "Knight Castellan",
+      "Chevalier Cerastus Lancier": "Cerastus Knight Lancer",
+      "Chevalier Destrier": "Knight Destrier",
+      "Armigère Hastaire": "Armiger Warglaive",
+      "Armigère Helvérien": "Armiger Helverin"
+    },
+    modelAliases: {
+      "Chevalier Castellan": "Knight Castellan",
+      "Chevalier Cerastus Lancier": "Cerastus Knight Lancer",
+      "Chevalier Destrier": "Knight Destrier",
+      "Armigère Hastaire": "Armiger Warglaive",
+      "Armigère Helvérien": "Armiger Helverin"
+    },
+    equipmentAliases: {
+      "Fuseur jumelé": "Twin meltagun",
+      "Lance-missiles Shieldbreaker": "Shieldbreaker missile launcher",
+      "Canon Siegebreaker jumelé": "Twin siegebreaker cannon",
+      "Décimateur Plasma": "Plasma decimator",
+      "Lance Volcano": "Volcano lance",
+      "Pieds titanesques": "Titanic feet",
+      "Cerastus shock lance": "Cerastus shock lance",
+      "Bombarde frag": "Frag bombard",
+      "Canon gatling châtieur": "Chastiser gatling cannon",
+      "Mitrailleuse Questoris": "Questoris heavy stubber",
+      "Lance thermique": "Thermal spear",
+      "Fuseur": "Meltagun",
+      "Bitronçonneur Reaper": "Reaper chain-cleaver",
+      "Autocanon Armigère": "Armiger autocannon",
+      "Pieds blindés": "Armoured feet"
+    },
+    equipmentProfileAliases: {
+      "Décimateur Plasma": [
+        "Décimateur Plasma - Standard",
+        "Décimateur Plasma - Surcharge"
+      ],
+      "Bitronçonneur Reaper": [
+        "Bitronçonneur Reaper - Frappe",
+        "Bitronçonneur Reaper - Balayage"
+      ]
+    },
+    units: {
+      "Chevalier Castellan": {
+        enhancementAliases: {
+          "[Briseurs d'Ennemis Dominus] Autochargeurs archéotechnologiques": "Archeotech Autoloaders"
+        }
+      }
+    }
+  },
+"imperium adeptus custodes": {
     unitAliases: {
       "Custodiens Allarus": "Allarus Custodians",
       "Escouade de Prosecutors": "Prosecutor Squad",
