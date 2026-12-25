@@ -21,36 +21,6 @@ function loadList() {
   );
 }
 
-
-function reportFor(reports, unitName, index = 0) {
-  const matches = reports.filter(item => item.unit === unitName);
-  const report = matches[index];
-  assert.ok(report, "Missing Salamanders report for " + unitName + " (#" + index + ")");
-  return report;
-}
-
-function issueFor(report, code) {
-  return (report.issues || []).find(issue => issue.code === code);
-}
-
-function issueDetails(report, code) {
-  return (report.issues || [])
-    .filter(issue => issue.code === code)
-    .flatMap(issue => issue.Details || [])
-    .map(detail => typeof detail === "string" ? detail : detail?.name || JSON.Stringify(detail));
-}
-
-function catalogueWeapon(pack, entryId, profileName) {
-  const entry = findCatalogueEntry(
-    [pack.rootCatalogue, ...pack.catalogues],
-    entryId
-  );
-  assert.ok(entry, "Missing pinned catalogue entry " + entryId);
-  const profile = (entry.profiles || []).find(item => item.name === profileName);
-  assert.ok(profile, "Missing profile " + profileName + " in " + entryId);
-  return profile.characteristics;
-}
-
 function loadPack() {
   const pack = parseCataloguePack({
     rootXml: readFixture(SALAMANDERS, "Imperium - Salamanders.cat"),
@@ -64,6 +34,28 @@ function loadPack() {
   });
   pack.topLevelCatalogues = [pack.rootCatalogue];
   return pack;
+}
+
+function reportFor(reports, unitName, index = 0) {
+  const matches = reports.filter(item => item.unit === unitName);
+  const report = matches[index];
+  assert.ok(report, "Missing Salamanders report for " + unitName + " (#" + index + ")");
+  return report;
+}
+
+function issueFor(report, code) {
+  return (report.issues || []).find(issue => issue.code === code);
+}
+
+function catalogueWeapon(pack, entryId, profileName) {
+  const entry = findCatalogueEntry(
+    [pack.rootCatalogue, ...pack.catalogues],
+    entryId
+  );
+  assert.ok(entry, "Missing pinned catalogue entry " + entryId);
+  const profile = (entry.profiles || []).find(item => item.name === profileName);
+  assert.ok(profile, "Missing profile " + profileName + " in " + entryId);
+  return profile.characteristics;
 }
 
 test("Salamanders V11 roster is inspected against the pinned chapter/shared catalogue pack", t => {
@@ -84,7 +76,7 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
   assert.equal(pack.catalogues[0].id, "e0af-67df-9d63-8fb7");
   assert.equal(pack.gameSystem.id, "sys-352e-adc2-7639-d610");
 
-  t.Diagnostic(JSON.Stringify({
+  t.diagnostic(JSON.stringify({
     catalogue: {
       id: pack.rootCatalogue.id,
       name: pack.rootCatalogue.name,
@@ -96,9 +88,9 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     },
     parsedUnits: parsed.units.map(unit => ({
       name: unit.name,
-      sourceName: unit.SourceName,
+      sourceName: unit.sourceName,
       models: unit.models,
-      stats: unit.Stats,
+      stats: unit.stats,
       factionKeywords: unit.factionKeywords,
       modelBreakdown: unit.modelBreakdown,
       modelEquipment: unit.modelEquipment,
@@ -117,15 +109,14 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
       })),
       issues: (report.issues || []).map(issue => ({
         code: issue.code,
-        details: (issue.Details || []).map(detail => detail.name || detail),
+        details: (issue.details || []).map(detail => detail.name || detail),
         message: issue.message
       }))
     }))
   }, null, 2));
 
-
-  // The source roster is intentionally not considered exportable merely
-  // because its French labels can be routed to the correct chapter catalogue.
+  // Matching a French ALN label to a catalogue entry is not enough to export:
+  // every model profile and selected weapon still has to agree.
   assert.equal(resolution.reports.filter(report => report.matched).length, 16);
   assert.equal(resolution.reports.filter(report => report.ready).length, 0);
   assert.equal(resolution.resolvedUnits.length, 0);
@@ -151,11 +142,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
   const sourceGauntlet = sourceVulkan.weapons.find(weapon =>
     weapon.name === "Gantelet de la Forge"
   );
-  assert.DeepEqual(
-    [sourceGauntlet.Range, sourceGauntlet.A, sourceGauntlet.S, sourceGauntlet.Ap, sourceGauntlet.D],
+  assert.deepEqual(
+    [sourceGauntlet.Range, sourceGauntlet.A, sourceGauntlet.S, sourceGauntlet.AP, sourceGauntlet.D],
     ["12", "D6+3", "6", "-1", "1"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [vProfile.Range, vProfile.A, vProfile.S, vProfile.AP, vProfile.D],
     ['12"', "D6+3", "6", "-1", "1"]
   );
@@ -163,11 +154,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
   const pyreSourceUnit = parsed.units.find(unit => unit.name === "Escouade Infernus");
   const pyreSource = pyreSourceUnit.weapons.find(weapon => weapon.name === "Pyro-éclateur");
   const pyreCatalogue = catalogueWeapon(pack, "5677-13d2-eaa2-9d92", "Pyreblaster");
-  assert.DeepEqual(
-    [pyreSource.Range, pyreSource.A, pyreSource.S, pyreSource.Ap, pyreSource.D],
+  assert.deepEqual(
+    [pyreSource.Range, pyreSource.A, pyreSource.S, pyreSource.AP, pyreSource.D],
     ["12", "D6", "5", "-1", "1"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [pyreCatalogue.Range, pyreCatalogue.A, pyreCatalogue.S, pyreCatalogue.AP, pyreCatalogue.D],
     ['12"', "3", "5", "-1", "1"]
   );
@@ -180,11 +171,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     weapon.name === "Châtiment - Feu sorcier"
   );
   const catalogueSmite = catalogueWeapon(pack, "4aaa-f353-5fa5-fd92", "➤ Smite - Witchfire");
-  assert.DeepEqual(
-    [sourceSmite.Range, sourceSmite.A, sourceSmite.S, sourceSmite.Ap, sourceSmite.D],
+  assert.deepEqual(
+    [sourceSmite.Range, sourceSmite.A, sourceSmite.S, sourceSmite.AP, sourceSmite.D],
     ["24", "D6", "5", "-1", "D3"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [catalogueSmite.Range, catalogueSmite.A, catalogueSmite.S, catalogueSmite.AP, catalogueSmite.D],
     ['24"', "D6", "6", "-1", "2"]
   );
@@ -219,11 +210,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     "dee9-387d-4e0c-8527",
     "➤ Flamestorm Gauntlets - Close Quarters"
   );
-  assert.DeepEqual(
-    [flamestormSource.Range, flamestormSource.A, flamestormSource.S, flamestormSource.Ap, flamestormSource.D],
+  assert.deepEqual(
+    [flamestormSource.Range, flamestormSource.A, flamestormSource.S, flamestormSource.AP, flamestormSource.D],
     ["12", "D6+1", "4", "0", "1"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [flamestormCatalogue.Range, flamestormCatalogue.A, flamestormCatalogue.S, flamestormCatalogue.AP, flamestormCatalogue.D],
     ['12"', "3", "4", "-1", "1"]
   );
@@ -236,11 +227,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     unit.name === "Escouade Eradicator"
   ).weapons.find(weapon => weapon.name === "Multi-fuseur");
   const catalogueMultiMelta = catalogueWeapon(pack, "59c-91b5-f87b-1395", "Multi-melta");
-  assert.DeepEqual(
-    [sourceMultiMelta.Range, sourceMultiMelta.A, sourceMultiMelta.BSWS, sourceMultiMelta.S, sourceMultiMelta.Ap, sourceMultiMelta.D],
+  assert.deepEqual(
+    [sourceMultiMelta.Range, sourceMultiMelta.A, sourceMultiMelta.BSWS, sourceMultiMelta.S, sourceMultiMelta.AP, sourceMultiMelta.D],
     ["18", "2", "4+", "9", "-4", "D6"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [catalogueMultiMelta.Range, catalogueMultiMelta.A, catalogueMultiMelta.BS, catalogueMultiMelta.S, catalogueMultiMelta.AP, catalogueMultiMelta.D],
     ['18"', "2", "3+", "10", "-3", "D3+2"]
   );
@@ -261,11 +252,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     unit.name === "Dreadnought Brutalis"
   ).weapons.find(weapon => weapon.name === "Mitrailleuse Ironhail Icarus jumelée");
   const catalogueIcarus = catalogueWeapon(pack, "4290-63bb-ab92-09e6", "Twin Icarus Ironhail Heavy Stubber");
-  assert.DeepEqual(
-    [sourceIcarus.Range, sourceIcarus.A, sourceIcarus.BSWS, sourceIcarus.S, sourceIcarus.Ap, sourceIcarus.D],
+  assert.deepEqual(
+    [sourceIcarus.Range, sourceIcarus.A, sourceIcarus.BSWS, sourceIcarus.S, sourceIcarus.AP, sourceIcarus.D],
     ["36", "3", "3+", "4", "0", "1"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [catalogueIcarus.Range, catalogueIcarus.A, catalogueIcarus.BS, catalogueIcarus.S, catalogueIcarus.AP, catalogueIcarus.D],
     ['36"', "3", "3+", "4", "-1", "1"]
   );
@@ -278,11 +269,11 @@ test("Salamanders V11 roster is inspected against the pinned chapter/shared cata
     unit.name === "Land Raider Redeemer"
   ).weapons.find(weapon => weapon.name === "Canon d'assaut jumelé");
   const catalogueAssaultCannon = catalogueWeapon(pack, "7d8e-7138-c424-deaa", "Twin Assault Cannon");
-  assert.DeepEqual(
-    [sourceAssaultCannon.Range, sourceAssaultCannon.A, sourceAssaultCannon.S, sourceAssaultCannon.Ap, sourceAssaultCannon.D],
+  assert.deepEqual(
+    [sourceAssaultCannon.Range, sourceAssaultCannon.A, sourceAssaultCannon.S, sourceAssaultCannon.AP, sourceAssaultCannon.D],
     ["24", "6", "6", "0", "1"]
   );
-  assert.DeepEqual(
+  assert.deepEqual(
     [catalogueAssaultCannon.Range, catalogueAssaultCannon.A, catalogueAssaultCannon.S, catalogueAssaultCannon.AP, catalogueAssaultCannon.D],
     ['24"', "6", "6", "-2", "1"]
   );
