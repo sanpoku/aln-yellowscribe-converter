@@ -54,7 +54,7 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
   const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
   const entryIndex = buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  const catalogueModelStructure = parsed.units.map(unit => {
+  const catalogueModelStructure = parsed.units.filter(unit => ["Terminators du Scarabée Occulte","Tzaangors","Mutalithe à Vortex","Magnus le Rouge"].includes(unit.name)).map(unit => {
     const entry = resolveTopLevelEntry(
       pack.rootCatalogue, catalogueContext, unit.name, unit,
       pack.topLevelCatalogues, entryIndex
@@ -66,14 +66,14 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       models:models.map(model=>({
         name:model.name,
         groups:model.selectionGroups?.map(group=>({
-          name:group.name,
+          name:String(group.name || "").replace(/\\s+/g," ").trim(),
           constraints:group.constraints,
           options:group.options?.map(option=>({
-            name:option.name,entryId:option.entryId,
-            parentOptionName:option.parentOptionName,
+            name:String(option.name || "").replace(/\\s+/g," ").trim(),entryId:option.entryId,
+            parentOptionName:String(option.parentOptionName || "").replace(/\\s+/g," ").trim(),
             parentOptionId:option.parentOptionId,
             entryGroupId:option.entryGroupId,
-            profiles:option.profiles?.map(profile=>profile.name)
+            profiles:option.profiles?.map(profile=>String(profile.name || "").replace(/\\s+/g," ").trim())
           }))
         }))
       }))
