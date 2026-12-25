@@ -2444,6 +2444,75 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes deathwatch": {
+    unitAliases: {
+      "Capitaine en Armure Phobos": "Captain in Phobos Armour",
+      "Lieutenant en Armure Phobos": "Lieutenant in Phobos Armour",
+      "Archiviste en Armure Phobos": "Librarian in Phobos Armour",
+      "Lieutenant avec arme combinée": "Lieutenant with Combi-weapon",
+      "Escouade Reiver": "Reiver Squad",
+      "[DW] Kill Team Spectrus": "Spectrus Kill Team",
+      "Escouade Incursor": "Incursor Squad",
+      "Escouade Scout": "Scout Squad",
+      "Exo-harnais tactique Invictor": "Invictor Tactical Warsuit"
+    },
+    modelAliases: {
+      "Escouade Reiver": "Reiver",
+      "Escouade Incursor": "Incursor",
+      "Escouade Scout": "Scout",
+      "Exo-harnais tactique Invictor": "Invictor Tactical Warsuit"
+    },
+    equipmentAliases: {
+      "Carabine bolter Instigator": "Instigator Bolt Carbine",
+      "Pistolet bolter": "Bolt Pistol",
+      "Couteau de combat": "Combat Knife",
+      "Carabine bolter de maître": "Master-crafted Bolt Carbine",
+      "Lames de Combat Monomoléculaires": "Monomolecular Combat Blades",
+      "Arme de force": "Force Weapon",
+      "Carabine Bolter": "Bolt Carbine",
+      "Pistolet bolter spécialisé": "Special-issue Bolt Pistol",
+      "Couteau de combat monomoléculaire": "Monomolecular Combat Knife",
+      "Grav-chutes": "Grav-chute",
+      "Lance-grappin": "Grapnel Launcher",
+      "Carabine bolter d'élite Deathwatch": "Deathwatch Marksman Bolt Carbine",
+      "Poings de Céramite": "Ceramite Fists",
+      "Arquebuse laser": "Las Fusil",
+      "Carabine bolter Occulus": "Occulus Bolt Carbine",
+      "Paire de Lames de Combat": "Paired Combat Blades",
+      "Bolter": "Boltgun",
+      "Fusil de sniper": "Sniper Rifle",
+      "Lance-missiles": "Missile Launcher",
+      "Bolter lourd": "Heavy Bolter",
+      "Lance-grenades Tempête à Fragmentation": "Fragstorm Grenade Launcher",
+      "Mitrailleuses Grêle d'Acier": "Ironhail Heavy Stubbers",
+      "Autocanon Grêle d'Acier jumelé": "Twin Ironhail Autocannon",
+      "Gantelet Invictor": "Invictor Fist"
+    },
+    equipmentProfileAliases: {
+      "Carabine bolter Instigator": "Carabine bolter Instigator",
+      "Carabine bolter de maître": "Carabine bolter de maître",
+      "Carabine Bolter": "Carabine Bolter",
+      "Pistolet bolter spécialisé": "Pistolet bolter spécialisé",
+      "Couteau de combat monomoléculaire": "Couteau de combat monomoléculaire",
+      "Grav-chutes": "Grav-chutes",
+      "Lance-grappin": "Lance-grappin",
+      "Carabine bolter d'élite Deathwatch": "Carabine bolter d'élite Deathwatch",
+      "Arquebuse laser": "Arquebuse laser",
+      "Carabine bolter Occulus": "Carabine bolter Occulus",
+      "Paire de Lames de Combat": "Paire de Lames de Combat",
+      "Fusil de sniper": "Fusil de sniper",
+      "Lance-missiles": [
+        "Lance-missiles - Frag",
+        "Lance-missiles - Antichar"
+      ],
+      "Mitrailleuses Grêle d'Acier": "Mitrailleuse Grêle d'Acier jumelée",
+      "Autocanon Grêle d'Acier jumelé": "Autocanon Grêle d'Acier jumelé"
+    },
+    representedAbilityAliases: {
+      "Châtiment": "Smite",
+      "Mine Disruptrice": "Haywire Mine"
+    }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
