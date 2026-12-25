@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -37,6 +38,20 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
   const pack = loadPack();
   const chapter = resolveFactionCatalogue("Adeptus Astartes", parsed.units);
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const directBjorn = resolveTopLevelEntry(
+    pack.rootCatalogue,catalogueContext,"Bjorn the Fell-Handed",parsed.units[0],
+    pack.topLevelCatalogues,entryIndex
+  );
+  console.log("SPACE_WOLVES_ROOT_CATALOGUE_DEBUG",JSON.stringify({
+    rootName:pack.rootCatalogue.name,
+    rootId:pack.rootCatalogue.id,
+    rootEntryLinks:(pack.rootCatalogue.entryLinks||[]).map(link=>({name:link.name,targetId:link.targetId,type:link.type})),
+    catalogueLinks:(pack.rootCatalogue.catalogueLinks||[]).map(link=>({name:link.name,targetId:link.targetId,importRootEntries:link.importRootEntries})),
+    importedCatalogues:catalogueContext.map(catalogue=>({name:catalogue.name,id:catalogue.id,entryLinks:(catalogue.entryLinks||[]).length})),
+    directBjorn:directBjorn&&{name:directBjorn.name,type:directBjorn.type,entryId:directBjorn.entryId,targetId:directBjorn.target?.id}
+  }));
 
   assert.equal(parsed.title, "Space wolves : V11 par Alexandre63");
   assert.equal(parsed.points, 1995);
