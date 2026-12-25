@@ -1,0 +1,5 @@
+# Astra Militarum catalogue fixture provenance
+
+The pinned catalogue files in this directory are sourced from [wn-mitch/40kdc-data](https://github.com/wn-mitch/40kdc-data), commit [3020ada1eab676da822502293880cc0828835bc8](https://github.com/wn-mitch/40kdc-data/commit/3020ada1eab676da822502293880cc0828835bc8). The source repository distributes its catalogue data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). The root catalogue is revision 10602 and uses the matching Warhammer 40,000 11th-edition game-system file. All five root-declared linked catalogue dependencies are included for repeatable resolution.
+
+The ALN roster fixture is a public user-created list by Bobione: [Astra Militarum : V11 Briscards V3](https://40k.armylistnetwork.com/liste-2099089-v11_briscards_v3.html). The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). Its page title and footer both measure **2,000 points / 51 models / 17 units**. The fixture retains the army-list table for parser regression testing and does not imply that every card is export-ready.
