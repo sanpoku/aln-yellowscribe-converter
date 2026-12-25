@@ -58,6 +58,8 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       isLeader:unit.isLeader,
       roleLabel:unit.roleLabel,
       factionKeywords:unit.factionKeywords,
+      unitStats:unit.stats,
+      unitProfiles:unit.profiles,
       modelCompositionKnown:unit.modelCompositionKnown,
       modelBreakdown:unit.modelBreakdown.map(model=>({
         name:model.name,count:model.count,
@@ -66,7 +68,7 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       modelEquipment:unit.modelEquipment,
       equipment:unit.equipment,
       weapons:unit.weapons.map(weapon=>({
-        name:weapon.name,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
+        name:weapon.name,Range:weapon.Range,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
       })),
       enhancements:unit.enhancements
     })),
