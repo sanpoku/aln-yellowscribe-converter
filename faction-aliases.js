@@ -1638,7 +1638,14 @@ const DEFAULT_FACTION_ALIASES = {
   "imperium adeptus astartes imperial fists": {
     unitAliases: {
       "[IF] Tor Garadon": "Tor Garadon",
-      "[IF] Darnath Lysander": "Darnath Lysander"
+      "[IF] Darnath Lysander": "Darnath Lysander",
+      "Escouade d'Assaut Terminator": "Terminator Assault Squad",
+      "Escouade de Vétérans Gardelames": "Bladeguard Veteran Squad",
+      "Doyen Gardelame": "Bladeguard Ancient",
+      "Judicateur": "Judiciar",
+      "Escouade Eradicator avec fusils fuseurs": "Eradicator Squad with melta rifles",
+      "Escouade Scout": "Scout Squad",
+      "Repulsor Executionner": "Repulsor Executioner"
     },
     modelAliases: {
       "[IF] Tor Garadon": "Tor Garadon",
