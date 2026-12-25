@@ -347,7 +347,7 @@ function buildResolvedRosterXml(options = {}) {
 
   if (!Number.isFinite(totalPoints)) throw new Error("Roster points total is invalid.");
   const rosterName = title || "Liste ALN";
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n' +
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<roster id="' + uid() + '" name="' + esc(rosterName) +
     '" battleScribeVersion="2.03" generatedBy="ArmyBridge" gameSystemId="' +
     esc(rosterSystemId) + '" gameSystemName="' +
