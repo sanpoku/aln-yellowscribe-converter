@@ -36,6 +36,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-imperial-fists-lordstseb-v11.html` | https://40k.armylistnetwork.com/liste-2117351-imperial_fist_decenbre_2026.html | Lordstseb |
 | `aln-black-templars-dark-crusade-v11.html` | https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html | Thitho |
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
+| `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -69,3 +70,5 @@ The Lordstseb Imperial Fists snapshot preserves the public roster table and all 
 The Thitho Black Templars snapshot preserves the public Dark Crusade roster table. The source page was modified 17 December 2026 and its visible footer confirms **1,995 points / 50 models / 11 units**; the visible card costs also sum to 1,995 points. The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Amalia Dark Angels snapshot preserves the 12 visible ALN card records, including the `[2X]` Intercessor card, which expands to 13 parsed cards. The listed card costs total **1,965 points**, and the model counts total **39 models**. The source page is retained as a public test input; its visible card structure and source URL are recorded above.
+
+The Danaé17 Blood Angels V11 snapshot captures 15 visible card rows, including a `[2X]` jump-pack Assault Intercessor row, which expands to 16 parser records. The visible card costs total **2,000 points**, and the model counts total **56 models**. The ALN source pages carry the site's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
