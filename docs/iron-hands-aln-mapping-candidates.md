@@ -48,6 +48,10 @@ The current mapping resolves **13 of 14 cards to a catalogue unit**, and **10 of
 
 Aliases in `faction-aliases.js` are faction-scoped. Equipment aliases are paired with source weapon-profile evidence where ALN separates an item's profiles; any disagreement between the source and pinned catalogue remains a blocker.
 
+## Automated validation
+
+The branch's complete test workflow passed at commit `010b357e408044e904bd09afcc5a8d0152c40fab`: **294 tests passed, 0 failed**. The Iron Hands integration tests verify the 14-card source totals, the 13 catalogue matches, the ten ready records, the four retained blockers, the all-or-nothing rejection for the full roster, and successful ROSZ serialization of the ten-card diagnostic subset.
+
 ## ROSZ export boundary
 
 The full 14-card roster is **not exportable** while these four blockers remain. The production all-or-nothing gate requires every ALN card to resolve without ambiguity. A consciously selected ten-card diagnostic subset can be serialized independently for regression testing, but it is not the complete submitted army list.
