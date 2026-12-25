@@ -69,7 +69,7 @@ test("Deathwatch source list requires an explicit faction choice because ALN omi
   const parsed = loadDeathwatchList();
 
   assert.equal(parsed.faction, "Non spécifiée");
-  assert.match(parsed.title, /^Deathwatch\\s*:/);
+  assert.match(parsed.title, /^Deathwatch\s*:/);
 
   const dependencies = {
     resolveFactionCatalogue,
