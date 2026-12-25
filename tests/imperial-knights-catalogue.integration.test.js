@@ -11,7 +11,8 @@ const {
   resolveTopLevelEntry,
   resolveModelEntries,
   buildEquipmentProfilesByName,
-  matchModelEquipmentOptions
+  matchModelEquipmentOptions,
+  resolveUnitSelectionOptions
 } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
@@ -64,14 +65,30 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
     catalogueContext,entryIndex
   );
   const castellanModel=castellanModels.find(model=>model.name==="Knight Castellan");
+  const decimatorItems=castellansource.equipmentItems.filter(item=>item.name==="Décimateur Plasma");
   const decimatorMatch=matchModelEquipmentOptions(
-    castellanModel,
-    castellansource.equipmentItems.filter(item=>item.name==="Décimateur Plasma"),
-    defaultAliases.equipmentAliases,
-    sourceProfileMap
+    castellanModel,decimatorItems,defaultAliases.equipmentAliases,sourceProfileMap
+  );
+  const castellanUnitSelection=resolveUnitSelectionOptions(
+    castellancatalogueEntry.entryId,castellancatalogueEntry.target,
+    catalogueContext,entryIndex
+  );
+  const decimatorUnitMatch=matchModelEquipmentOptions(
+    castellanUnitSelection,decimatorItems,defaultAliases.equipmentAliases,sourceProfileMap
+  );
+  const profileMapDiagnostic=Object.fromEntries(
+    Object.entries(sourceProfileMap).map(([key,value])=>[
+      key,
+      Array.isArray(value)?value.map(profile=>({
+        name:profile.name,Range:profile.Range,S:profile.S,AP:profile.AP,D:profile.D
+      })):value
+    ])
   );
   console.log("IMPERIAL_KNIGHTS_PROFILE_DIAGNOSTIC",JSON.stringify({
-    profileRows:sourceProfileMap["décimateur plasma"],
+    profileAliases:defaultAliases.equipmentProfileAliases,
+    profileMapDiagnostic,
+    modelMatch:{matches:decimatorMatch.matches.map(match=>match.option.name),unmatched:decimatorMatch.unmatched,ambiguous:decimatorMatch.ambiguous},
+    unitMatch:{matches:decimatorUnitMatch.matches.map(match=>match.option.name),unmatched:decimatorUnitMatch.unmatched,ambiguous:decimatorUnitMatch.ambiguous},
     equipmentItems:castellansource.equipmentItems,
     decimatorMatch: {
       matches:decimatorMatch.matches.map(match=>({
