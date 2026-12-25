@@ -2381,7 +2381,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Canon Gatling Hécatombe": "Canon Gatling Hécatombe",
       "Multi-lance-grenades Tempête à Fragmentation": "Multi-lance-grenades Tempête à Fragmentation",
       "Nacelle lance-roquettes Icarus": "Nacelle lance-roquettes Icarus",
-      "Poing de Redemptor": "Poing de Redemptor"
+      "Poing de Redemptor": "Poing de Redemptor",
+      "Arme à feu d'artificier": [
+        "Arme à feu d'artificier - Infernus",
+        "Arme à feu d'artificier - Purgatus",
+        "Arme à feu d'artificier - Damnatus"
+      ]
     },
     equipmentProfileAliases: {
       "Gantelets d'Ultramar": [
@@ -2422,6 +2427,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Mine Disruptrice": "Haywire Mine"
     },
     units: {
+      "Escouade de Vétérans d'Appui": {
+        equipmentAliases: {
+          "Arme à feu d'artificier": "Artificer Firearm"
+        }
+      },
       "Escouade d'Assaut Terminator": {
         equipmentAliases: {
           "Bouclier Tempête (PV)": "Storm Shield"
