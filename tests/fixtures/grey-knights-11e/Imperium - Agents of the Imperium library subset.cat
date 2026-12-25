@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogue id="f3d4-14d4-99b2-bd9e" name="Imperium - Agents of the Imperium Library" revision="10602" gameSystemId="sys-352e-adc2-7639-d610" gameSystemRevision="10602" library="true">
+  <categoryEntries>
+<categoryEntry name="Adeptus Arbites" id="1fe2-9841-c085-291c" hidden="false"/>
+<categoryEntry name="Aquila Kill Team" id="6596-ebf9-88dc-59dc" hidden="false"/>
+<categoryEntry name="Callidus Assassin" id="9063-fa49-9ba2-9350" hidden="false"/>
+<categoryEntry name="Captain" id="86bd-edf1-9316-2983" hidden="false"/>
+<categoryEntry name="Corvus Blackstar" id="509b-cfe0-9bcd-f84c" hidden="false"/>
+<categoryEntry name="Coteaz" id="5b1c-f22a-438d-be29" hidden="false"/>
+<categoryEntry name="Culexus Assassin" id="1d30-5c67-e36f-9e55" hidden="false"/>
+<categoryEntry name="Deathwatch Kill Team" id="7623-c153-e150-728d" hidden="false"/>
+<categoryEntry name="Deathwatch Kill Team wargear limit 1 [agents-of-the-imperium]" id="1a3c-ee4f-e27c-139b" hidden="true"/>
+<categoryEntry name="Draxus" id="a782-bf42-a7d8-e578" hidden="false"/>
+<categoryEntry name="Eversor Assassin" id="3494-754d-59d1-1d6c" hidden="false"/>
+<categoryEntry name="Exaction Squad" id="1782-942b-39dd-7e10" hidden="false"/>
+<categoryEntry name="Exaction Squad wargear limit 1 [agents-of-the-imperium]" id="ca5b-6a39-67da-7531" hidden="true"/>
+<categoryEntry name="Explosives" id="e9d4-2743-868a-a219" hidden="false"/>
+<categoryEntry name="Fly" id="da20-d84d-97e2-6eed" hidden="false"/>
+<categoryEntry name="Frame" id="3d5b-4d18-d101-60ca" hidden="false"/>
+<categoryEntry name="Gravis" id="fa83-cb57-5039-7373" hidden="false"/>
+<categoryEntry name="Grenades" id="92d0-c05c-9fa2-6107" hidden="false"/>
+<categoryEntry name="Grey Knights Terminator Squad" id="b934-842e-c724-dc77" hidden="false"/>
+<categoryEntry name="Grey Knights Terminator Squad wargear limit 1 [agents-of-the-imperium]" id="a25b-ce29-3911-040e" hidden="true"/>
+<categoryEntry name="Greyfax" id="e756-cc02-408d-8907" hidden="false"/>
+<categoryEntry name="Imperial Navy Breachers" id="c79c-d8d4-53a1-b7c4" hidden="false"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 1 [agents-of-the-imperium]" id="c180-ae04-ee31-1047" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 2 [agents-of-the-imperium]" id="c213-de14-4b56-04cb" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 3 [agents-of-the-imperium]" id="accc-5f93-befb-2a6e" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 4 [agents-of-the-imperium]" id="6538-0a6a-2b0f-1307" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 5 [agents-of-the-imperium]" id="867a-6a81-4b99-5416" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 6 [agents-of-the-imperium]" id="d17a-d761-ecbd-3dc2" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 7 [agents-of-the-imperium]" id="092b-5042-be28-ad31" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 8 [agents-of-the-imperium]" id="ac74-5cd9-2bc5-c8ba" hidden="true"/>
+<categoryEntry name="Imperial Navy Breachers wargear limit 9 [agents-of-the-imperium]" id="2f7b-19ae-e8f9-3177" hidden="true"/>
+<categoryEntry name="Imperial Rhino" id="c779-37d6-af9a-db1a" hidden="false"/>
+<categoryEntry name="Imperium" id="44c3-286c-f143-a86a" hidden="false"/>
+<categoryEntry name="Inquisitor" id="92d3-447e-a71e-6739" hidden="false"/>
+<categoryEntry name="Inquisitor Coteaz" id="f302-84f9-9b8f-904b" hidden="false"/>
+<categoryEntry name="Inquisitor Draxus" id="0681-008f-3772-80aa" hidden="false"/>
+<categoryEntry name="Inquisitor Greyfax" id="2f8e-d1ba-3af0-b189" hidden="false"/>
+<categoryEntry name="Inquisitor Kroyle" id="a31b-82ce-ce54-1ff5" hidden="false"/>
+<categoryEntry name="Inquisitorial Agents" id="d328-29e2-67d0-2185" hidden="false"/>
+<categoryEntry name="Inquisitorial Chimera" id="3769-650b-539f-dc11" hidden="false"/>
+<categoryEntry name="Kill Team" id="44fe-5d56-2de2-7a19" hidden="false"/>
+<categoryEntry name="Kroyle" id="270f-d684-8c46-00d2" hidden="false"/>
+<categoryEntry name="Ministorum Priest" id="a356-96cc-c382-5961" hidden="false"/>
+<categoryEntry name="Navigator" id="9922-bda1-77ca-84e9" hidden="false"/>
+<categoryEntry name="Officio Assassinorum" id="a4ee-37ff-8c62-fd6b" hidden="false"/>
+<categoryEntry name="Ordo Hereticus" id="cc90-ec2e-cca3-e44d" hidden="false"/>
+<categoryEntry name="Ordo Malleus" id="5ef0-886d-e892-b934" hidden="false"/>
+<categoryEntry name="Ordo Xenos" id="ab1c-1334-d1cc-08df" hidden="false"/>
+<categoryEntry name="Psyker" id="8f56-b710-76dc-78c9" hidden="false"/>
+<categoryEntry name="Requisitioned" id="75f4-93ee-b9a0-bb5f" hidden="false"/>
+<categoryEntry name="Retinue" id="c29c-6bf7-733f-5f68" hidden="false"/>
+<categoryEntry name="Rogue Trader Entourage" id="6c5b-17c8-6475-5a74" hidden="false"/>
+<categoryEntry name="Sanctifiers" id="0799-3503-06fb-5f1c" hidden="false"/>
+<categoryEntry name="Sanctifiers wargear limit 1 [agents-of-the-imperium]" id="4483-be77-d735-d576" hidden="true"/>
+<categoryEntry name="Sanctifiers wargear limit 2 [agents-of-the-imperium]" id="a2bb-6461-bebc-3bbe" hidden="true"/>
+<categoryEntry name="Sanctifiers wargear limit 3 [agents-of-the-imperium]" id="0491-c856-73b9-0ce6" hidden="true"/>
+<categoryEntry name="Sanctifiers wargear limit 4 [agents-of-the-imperium]" id="c62b-f493-f07c-6b77" hidden="true"/>
+<categoryEntry name="Sanctifiers wargear limit 5 [agents-of-the-imperium]" id="8827-3163-0160-2baf" hidden="true"/>
+<categoryEntry name="Sisters of Battle Immolator" id="a860-cde8-a263-dfa0" hidden="false"/>
+<categoryEntry name="Sisters of Battle Squad" id="f710-a22a-34f3-26c0" hidden="false"/>
+<categoryEntry name="Smoke" id="4454-437b-7cec-33e6" hidden="false"/>
+<categoryEntry name="Subductor Squad" id="7abb-71bd-bc2c-408e" hidden="false"/>
+<categoryEntry name="Tacticus" id="17ed-1c02-bf3d-4295" hidden="false"/>
+<categoryEntry name="Terminator" id="e48f-1ff2-4a62-63bc" hidden="false"/>
+<categoryEntry name="Transport" id="c9a7-e7e4-bd61-724a" hidden="false"/>
+<categoryEntry name="Vigilant Squad" id="1d89-841c-d40a-4263" hidden="false"/>
+<categoryEntry name="Vigilant Squad wargear limit 1 [agents-of-the-imperium]" id="8b04-c556-b3f5-8a7e" hidden="true"/>
+<categoryEntry name="Vindicare Assassin" id="bbce-4a66-765f-6f5f" hidden="false"/>
+<categoryEntry name="Voidfarers" id="7aea-df68-2ade-9bd6" hidden="false"/>
+<categoryEntry name="Voidsmen-At-Arms" id="2794-94e0-be59-236d" hidden="false"/>
+<categoryEntry name="Voidsmen-at-Arms" id="d75b-79c6-fe15-a72a" hidden="false"/>
+<categoryEntry name="Watch Captain Artemis" id="4dde-9319-6f3c-0c04" hidden="false"/>
+<categoryEntry name="Watch Master" id="428f-8c3b-d212-3eab" hidden="false"/>
+<categoryEntry name="Allies: Adeptus Titanicus" id="8f13-8307-aa5c-9cbe" hidden="false"/>
+<categoryEntry name="Allies: Adeptus Titanicus: Reaver Titan" id="8ecd-d8b8-c198-38c1" hidden="true">
+      <modifiers>
+        <modifier field="75a8-d689-e61e-1742" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="076b-18e8-9a1b-070a" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="a4d1-59b4-c8d5-a775" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="4e66-e142-2675-10a9" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="75a8-d689-e61e-1742" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
+      </constraints>
+    </categoryEntry>
+<categoryEntry name="Allies: Adeptus Titanicus: Warbringer Nemesis Titan" id="076b-18e8-9a1b-070a" hidden="true">
+      <modifiers>
+        <modifier field="e475-6a70-546c-c718" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="8ecd-d8b8-c198-38c1" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="a4d1-59b4-c8d5-a775" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="4e66-e142-2675-10a9" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="e475-6a70-546c-c718" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
+      </constraints>
+    </categoryEntry>
+<categoryEntry name="Allies: Adeptus Titanicus: Warhound Titan" id="a4d1-59b4-c8d5-a775" hidden="true">
+      <modifiers>
+        <modifier field="2199-b733-b123-085f" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="8ecd-d8b8-c198-38c1" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="076b-18e8-9a1b-070a" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="4e66-e142-2675-10a9" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="2199-b733-b123-085f" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
+      </constraints>
+    </categoryEntry>
+<categoryEntry name="Allies: Adeptus Titanicus: Warlord Titan" id="4e66-e142-2675-10a9" hidden="true">
+      <modifiers>
+        <modifier field="0512-9d49-d2bd-0f6a" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="8ecd-d8b8-c198-38c1" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="076b-18e8-9a1b-070a" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                <condition childId="a4d1-59b4-c8d5-a775" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="0512-9d49-d2bd-0f6a" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
+      </constraints>
+    </categoryEntry>
+<categoryEntry name="Allies: Questoris Allies" id="42fb-c475-8806-0bef" hidden="false"/>
+<categoryEntry name="Allies: Questoris Allies: Armiger" id="f9e1-3383-5d2b-5767" hidden="true">
+      <modifiers>
+        <modifier field="2164-d4a6-ef63-6985" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="6ac3-8c9e-a305-fe99" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="2164-d4a6-ef63-6985" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="3"/>
+      </constraints>
+    </categoryEntry>
+<categoryEntry name="Allies: Questoris Allies: Titanic" id="6ac3-8c9e-a305-fe99" hidden="true">
+      <modifiers>
+        <modifier field="a7cd-635e-f71e-770c" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="f9e1-3383-5d2b-5767" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="a7cd-635e-f71e-770c" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
+      </constraints>
+    </categoryEntry>
+  </categoryEntries>
+  <sharedSelectionEntries>
+<selectionEntry name="Eversor Assassin" id="f201-1f4a-b907-d9d1" hidden="false" import="true" type="model">
+      <modifiers>
+        <modifier field="51b2-306e-1021-d207" type="set" value="110">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="b39e-4401-8f3e-fdf7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="e0af-67df-9d63-8fb7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="1f19-6509-d906-ca10" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="77b9-2f66-3f9b-5cf3" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="bdc0-c0d-72d7-87e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="b0ae-12a5-c84-ea45" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="36d3-36bc-68dd-40ac" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4ef9-15ce-e3e6-36de" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="470a-6daa-9014-12df" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f89b-84e0-6e3b-f1e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="50c4-3e83-fe54-97c4" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="5d6e-fd3-330a-11dd" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="25dd-7aa0-6bf4-f2d5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f27e-18c0-b73e-748e" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="6e59-e1ee-47ad-6ce5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="2261-79a5-19d9-1668" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="94bb-3284-ee14-57a1" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4029-9237-e8db-af55" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="67c1-fc13-f9a1-cbbf" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="51b2-306e-1021-d207" type="set" value="105">
+          <conditions>
+            <condition childId="e203-73dc-18d9-f390" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+          </conditions>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="f456-730a-bbb5-e6cb" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="max" value="1"/>
+      </constraints>
+      <profiles>
+        <profile name="Eversor Assassin" id="6d0a-3c3e-e6be-e078" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+          <characteristics>
+            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">9"</characteristic>
+            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">4</characteristic>
+            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">6+</characteristic>
+            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">4</characteristic>
+            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+            <characteristic name="Base" typeId="nr-base-size">32mm</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Frenzon" id="d6ea-a364-d688-2bf8" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">Ranged weapons equipped by this model gain [ASSAULT].
+This model is eligible to declare a charge in a turn in which it Advanced.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Overkill" id="61bb-bb5d-90ab-0322" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this model starts a Normal move, you can use this ability, once per battle per unit, during your Movement phase, until the end of the turn:
+  - Add 6" to this model's Move characteristic.
+  - Add 3 to the Attacks characteristic of melee weapons equipped by this model.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Scouts" id="0db6-bf60-1ef9-fe1c" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This unit gains the Scouts X" ability, X being its rating.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Deadly Demise" id="a40f-5661-69d0-639f" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this model is destroyed, after the units embarked within it have made their emergency disembark moves, roll one D6: on a 6+, for each unit: while this unit is within 6" of this model, that unit suffers a number of mortal wounds equal to its rating.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Lone Operative" id="f3ad-6124-fddf-4d88" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">Enemy units cannot target this model with ranged weapons unless the attacking unit is within 12".</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Shadow Assignment" id="0970-f908-3840-35be" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This model cannot be your Warlord.
+Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <infoLinks>
+        <infoLink name="Assigned Agents" id="d5eb-2b99-b5fd-3625" hidden="false" targetId="c2e2-7f4e-5a59-5be3" type="rule"/>
+      </infoLinks>
+      <categoryLinks>
+        <categoryLink name="Epic Hero" id="9962-ff06-1c7c-842d" hidden="false" primary="true" targetId="4f3a-f0f7-6647-348d"/>
+        <categoryLink name="Faction: Agents of the Imperium" id="640a-0e40-9810-586c" hidden="false" primary="false" targetId="5128-90b-e4a5-dcbd"/>
+        <categoryLink name="Infantry" id="9655-7b1b-56ff-73b2" hidden="false" primary="false" targetId="cf47-a0d7-7207-29dc"/>
+        <categoryLink name="Character" id="b06a-a947-5804-48da" hidden="false" primary="false" targetId="9cfd-1c32-585f-7d5c"/>
+        <categoryLink name="Grenades" id="caa3-1094-7e9c-2c0e" hidden="false" primary="false" targetId="92d0-c05c-9fa2-6107"/>
+        <categoryLink name="Imperium" id="e6a1-b091-b0b6-0e54" hidden="false" primary="false" targetId="44c3-286c-f143-a86a"/>
+        <categoryLink name="Officio Assassinorum" id="e2a5-667a-4a5e-0d9a" hidden="false" primary="false" targetId="a4ee-37ff-8c62-fd6b"/>
+        <categoryLink name="Eversor Assassin" id="b59d-3994-d767-99cd" hidden="false" primary="false" targetId="3494-754d-59d1-1d6c"/>
+      </categoryLinks>
+      <selectionEntryGroups>
+        <selectionEntryGroup name="Wargear 1" id="9d4d-08ae-5784-4680" hidden="false" defaultSelectionEntryId="1907-b7c2-d168-6a35">
+          <constraints>
+            <constraint id="4d9f-9ade-60f8-9b87" field="selections" scope="parent" shared="true" type="min" value="1"/>
+            <constraint id="2f14-c58b-2249-4846" field="selections" scope="parent" shared="true" type="max" value="1"/>
+          </constraints>
+          <selectionEntries>
+            <selectionEntry name="Executioner pistol, Power sword and neuro gauntlet" id="1907-b7c2-d168-6a35" hidden="false" collective="true" import="true" type="upgrade">
+              <constraints>
+                <constraint id="8fc5-788d-07fd-fff3" field="selections" scope="parent" shared="true" type="max" value="1"/>
+              </constraints>
+              <entryLinks>
+                <entryLink name="Executioner pistol" id="f6ba-6ce7-3c6c-b1e0" collective="true" hidden="false" import="true" targetId="9b98-dff-2d9a-33cc" type="selectionEntry">
+                  <constraints>
+                    <constraint id="2fac-a4a3-4518-0786" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="d7d8-d135-85a2-a1f7" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+                <entryLink name="Power sword and neuro gauntlet" id="2cd3-7056-66ad-c27a" collective="true" hidden="false" import="true" targetId="3779-dd93-7ef8-d87e" type="selectionEntry">
+                  <constraints>
+                    <constraint id="e9e7-42d2-9a98-f57b" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="fb13-7b4f-07b6-74c6" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+              </entryLinks>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
+          </selectionEntries>
+        </selectionEntryGroup>
+      </selectionEntryGroups>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="90"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Executioner pistol" id="9b98-dff-2d9a-33cc" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Executioner pistol" id="114b-99e9-5df7-c9c7" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">12"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">4</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">2+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">4</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">0</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Anti-Infantry 3+, Pistol, Precision, Sustained Hits 3</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Power sword and neuro gauntlet" id="3779-dd93-7ef8-d87e" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Power sword and neuro gauntlet" id="2db9-f245-ebf3-527e" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">6</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">2+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">5</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Anti-Infantry 3+, Precision, Sustained Hits 3</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+  </sharedSelectionEntries>
+</catalogue>
