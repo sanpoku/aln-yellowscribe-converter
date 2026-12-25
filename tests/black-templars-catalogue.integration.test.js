@@ -84,19 +84,19 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       name:group.name,
       entryGroupId:group.entryGroupId,
       constraints:group.constraints,
-      options:(group.options || []).map(option => ({
-        name:option.name,
-        entryId:option.entryId,
-        parentOptionName:option.parentOptionName,
-        parentOptionId:option.parentOptionId,
-        linkConstraints:option.linkConstraints,
-        profiles:option.profiles
-      })),
-      selectionGroups:summarizeGroups(group.selectionGroups)
+      options:(group.options || [])
+        .filter(option => /black sword|bolt pistol|multi-melta|grav-chutes|grapnel|bolt carbine|monomolecular|hand flamer|master-crafted|thunder hammer|heavy bolt pistol/i.test(option.name))
+        .map(option => ({
+          name:option.name,
+          entryId:option.entryId,
+          parentOptionName:option.parentOptionName,
+          parentOptionId:option.parentOptionId,
+          linkConstraints:option.linkConstraints
+        }))
     }));
   }
   const selectionDiagnostics = parsed.units
-    .filter(unit => /Escouade Reiver|Sword Brethren|Land Raider|Repulsor|Escouade Incursor|Emperor's Champion|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
+    .filter(unit => /Escouade Reiver|Sword Brethren|Land Raider|Repulsor|Escouade Incursor|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
     .map(unit => {
       const alias = {
         "[BT] Escouade de Frères d'Epée":"Sword Brethren Squad",
@@ -120,20 +120,16 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
         unit:unit.name,
         root: {name:resolved.target.name,id:resolved.target.id,type:resolved.target.type,entryId:resolved.entryId},
         models:models.map(model => ({
-          name:model.name,id:model.id,type:model.type,entryId:model.entryId,
-          profiles:model.profiles,
-          directOptions:model.directOptions,
+          name:model.name,
+          id:model.id,
+          entryId:model.entryId,
+          profiles:(model.profiles || []).map(profile => ({name:profile.name,typeName:profile.typeName})),
           groups:summarizeGroups(model.selectionGroups)
         })),
-        unitOptions:unitOptions && {
-          name:unitOptions.name,
-          directOptions:unitOptions.directOptions,
-          groups:summarizeGroups(unitOptions.selectionGroups)
-        }
+        unitGroups:summarizeGroups(unitOptions?.selectionGroups)
       };
     });
-  console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC",JSON.stringify(selectionDiagnostics));
-
+  console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC", JSON.stringify(selectionDiagnostics));
   console.log("BLACK_TEMPLARS_SOURCE_DIAGNOSTIC", JSON.stringify({
     points: parsed.points,
     cardCount: parsed.units.length,
