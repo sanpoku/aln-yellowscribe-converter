@@ -39,6 +39,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
 | `aln-blood-angels-v11-peio.html` | https://40k.armylistnetwork.com/liste-2093124-v11.html | Peio |
 | `aln-space-wolves-alexandre63-v11.html` | https://40k.armylistnetwork.com/liste-2092760-v11.html | Alexandre63 |
+| `aln-space-wolves-v11-nazrix.html` | https://40k.armylistnetwork.com/liste-2118296-liste_2000_tps_11_12_26.html | Nazrix |
 | `aln-grey-knights-pandeus-v11.html` | https://40k.armylistnetwork.com/liste-2021797-gk_v11.html | Pandeus |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
@@ -84,3 +85,5 @@ The Alexandre63 Space Wolves V11 snapshot captures 16 visible card records, tota
 The Pandeus Grey Knights V11 snapshot captures 11 visible card rows, expanding to 14 parsed card records. The visible card totals are **1,975 points / 46 models** and include an Eversor Assassin ally that routes through Agents of the Imperium rather than the Grey Knights chapter catalogue.
 
 The Alexandre63 Grey Knights V11.2 snapshot was listed as modified **15 December 2026**. It preserves 12 visible card rows, totaling **2,000 points / 45 models**. Its Storm Bolter profiles use the current Strength 5 / AP -1 characteristics from the pinned 11th-edition catalogue. This is the preferred current source fixture; the older Pandeus list remains retained as an historical profile-compatibility case.
+
+The Nazrix Space Wolves V11 snapshot was listed as modified **11 December 2026**. It preserves 11 visible card rows, totaling **1,990 points / 46 models**. This newer list is retained as a second current-profile compatibility fixture; the 14 October Alexandre63 list remains unchanged for its 16-card model-allocation and profile-conflict regressions.
