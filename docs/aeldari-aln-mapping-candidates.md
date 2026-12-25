@@ -40,6 +40,12 @@ Guardian Defenders now resolve: the ten ALN close-combat weapons are explicitly 
 
 The ALN `Araignées Spectrales` selection carries one `Pion de Temple Aspect`. The pinned `Warp Spiders` unit entry (ID `57ec-47a8-a59a-6a46`) exposes the token in its unit-level `Wargear 3` selection group alongside `None`. That group requires exactly two selections, with one Aspect Shrine Token allowed for a five-model unit. The French label now maps to `Aspect Shrine Token`; the resolver keeps the explicit token choice and fills the second mandatory slot with the catalogue's declared `None` default. The unit is now ready, and the token remains assigned at unit level rather than being moved onto the Exarch.
 
+### Shroud Runners: composite wargear exists, but pistol BS conflicts
+
+The pinned Shroud Runner model (ID `a595-f6b8-d31d-eae8`) has exactly one `Wargear 1` composite option: `Close combat weapon, Long rifle, Scatter laser, Shuriken pistol`. The ALN Shuriken pistol profile is A1 / BS3+ / S4 / AP-1 / D1. The linked catalogue pistol (ID `dadf-32c1-035e-61c6`) is A1 / BS2+ / S4 / AP-1 / D1. The option is therefore present and part of the correct composite, but the BS mismatch prevents the source equipment from being treated as an exact profile match.
+
+The ALN enhancement `[Voie de l'errant] Oeil de l'assassin` is attached to the squad-level record, which contains three identical Shroud Runners. No model-specific owner is identified, so the resolver retains the `ambiguous_enhancement` warning rather than assigning the enhancement to an arbitrary rider.
+
 ### Spiritseer: two enhancement outcomes and a weapon-profile conflict
 
 The source Spiritseer group offers the composite `Shuriken pistol, Witch staff`. The catalogue profile for `Shuriken pistol` is A1 / BS2+ / S4 / AP-1 / D1, while the ALN pistol row is A1 / BS3+ / S4 / AP-1 / D1; the BS mismatch keeps both Spiritseer selections blocked. The separate `Stave of Kurnous` enhancement is a valid Spiritseer choice and now resolves through the French alias. `Mistweave` is not a valid replacement for `Rune de Brumes` because its catalogue restrictions point to a Shadowseer and another detachment.
@@ -47,7 +53,7 @@ The source Spiritseer group offers the composite `Shuriken pistol, Witch staff`.
 ### Blocked selections
 
 1. **Spirite (two selections):** `[Conclave Spectral] Sceptre de Kurnos` now resolves to the Spiritseer-only `Stave of Kurnous`. `[Conclave Spectral] Rune de Brumes` remains unresolved because its nearest catalogue candidate, `Mistweave`, is restricted to a Shadowseer in another detachment. Both Spiritseer selections remain blocked because the source Shuriken pistol is BS 3+ while the linked catalogue `Shuriken pistol` profile is BS 2+; the other weapon characteristics match.
-2. **Coureurs Mirages:** the `[Voie de l'errant] Oeil de l'assassin` enhancement has no unique physical owner among the three Shroud Runners, and the source's Shuriken pistol does not match a model equipment option in the pinned pack.
+2. **Coureurs Mirages:** the Shroud Runner has one composite `Wargear 1` option containing Close combat weapon, Long rifle, Scatter laser and Shuriken pistol. The ALN Shuriken pistol is BS3+, while the linked catalogue pistol profile is BS2+; its other characteristics match. The `[Voie de l'errant] Oeil de l'assassin` enhancement is reported at unit level and has no unique physical owner among the three Shroud Runners.
 
 These cases are deliberately fail-closed. No unsupported equipment, enhancement, or model allocation has been invented.
 
