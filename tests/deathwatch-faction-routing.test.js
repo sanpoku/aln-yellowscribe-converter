@@ -25,7 +25,17 @@ function loadDeathwatchList() {
 test("public Deathwatch V11 roster expands repeated Phobos, Spectrus, Incursor and Invictor cards", () => {
   const parsed = loadDeathwatchList();
 
-  assert.equal(parsed.points, 1960);
+  assert.equal(parsed.points, 1995);
+  assert.equal(
+    parsed.units.reduce((sum,unit) => sum + unit.points,0),
+    1960
+  );
+  assert.ok(parsed.warnings.some(warning =>
+    warning.includes("1995 points") && warning.includes("1960 points")
+  ));
+  assert.ok(parsed.warnings.some(warning =>
+    warning.includes("2000 points") && warning.includes("1995 points")
+  ));
   assert.equal(parsed.units.length, 18);
   assert.equal(
     parsed.units.reduce((sum, unit) => sum + unit.models, 0),
