@@ -61,7 +61,7 @@ Four card records remain deliberately blocked by source-versus-catalogue differe
 
 | ALN card | Card records | Blocker |
 |---|---:|---|
-| `Escouade d'Assaut Terminator` | 1 | The ALN Unit profile has **W4**; both matching catalogue model profiles have **W3**. The Sergeant and standard Terminator names are identified, but the contradictory wound characteristic prevents a valid model composition. |
+| `Escouade d'Assaut Terminator` | 1 | The configured model aliases point the Sergeant and standard ALN row toward the catalogue's `Terminator Sergeant` and `Terminator` entries, but the ALN Unit profile has **W4** while both catalogue model profiles have **W3**. The contradictory wound characteristic correctly prevents the model composition from being accepted. |
 | `Judicateur` | 1 | ALN lists **LD5+** and **Invulnerable Save 4++**; the pinned Judiciar profile has **LD6+** and no 4++ characteristic. |
 | `Escouade Eradicator avec fusils fuseurs` | 2 | The Sergeant and two Eradicators, their Melta rifles, Bolt pistols and Ceramite Fists resolve. The additional `Multi-fuseur` does not: ALN gives A2 / BS4+ / S9, while the catalogue Multi-melta is A2 / BS3+ / S10. |
 
