@@ -89,7 +89,116 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
-  "imperium adeptus mechanicus": {
+  "imperium astra militarum": {
+    unitAliases: {
+      "Fantômes de Gaunt": "Gaunt's Ghosts",
+      "Commandant de Leman Russ": "Leman Russ Commander",
+      "Commandant de Rogal Dorn": "Rogal Dorn Commander",
+      "Psyker Primaris": "Primaris Psyker",
+      "Taurox Primus": "Taurox Prime",
+      "Troupes de Choc Cadiennes": "Cadian Shock Troops",
+      "Escouade d'état-major du Militarum Tempestus": "Militarum Tempestus Command Squad",
+      "Pupilles du Tempestus": "Tempestus Scions",
+      "Sapeurs de Krieg": "Krieg Combat Engineers"
+    },
+    modelAliases: {
+      "Colonel Colm Corbec": "Colm Corbec",
+      "Colonel-Commisaire Ibram Gaunt": "Ibram Gaunt",
+      "Maitre sniper Hlaine Larkin": "Hlaine Larkin",
+      "Major Elim Rawne": "Elim Rawne",
+      "Sergent scout Dan Mkoll": "Oan Mkoll",
+      "Soldat Bragg \"Essaye encore\"": "'Try Again' Bragg",
+      "Commandant de Leman Russ": "Leman Russ Commander",
+      "Commandant de Rogal Dorn": "Rogal Dorn Commander",
+      "Psyker Primaris": "Primaris Psyker",
+      "Taurox Primus": "Taurox Prime",
+      "Sergent de Choc": "Shock Trooper Sergeant",
+      "Troupes de Choc Cadiennes": "Shock Trooper",
+      "Fils du Tempestus": "Tempestus Scion",
+      "Tempestor Primus": "Tempestor Prime",
+      "Tempestor": "Tempestor",
+      "Maître du Guet Ingénieur": "Krieg Engineer Watchmaster",
+      "Sapeurs de Krieg": "Krieg Combat Engineer"
+    },
+    equipmentAliases: {
+      "Canon laser": "Lascannon",
+      "Autocanon Exterminator": "Exterminator autocannon",
+      "Bolter lourd": "Heavy bolter",
+      "Missile traqueur": "Hunter-killer missile",
+      "Mitrailleuse": "Heavy stubber",
+      "Chenilles blindées": "Armoured tracks",
+      "Autocanon Coaxial": "Coaxial autocannon",
+      "Canon Opressor": "Oppressor cannon",
+      "Canon Pulveriser": "Pulveriser cannon",
+      "Fuseur": "Meltagun",
+      "Multi-fuseur": "Multi-melta",
+      "Masse de Taurogryn": "Bullgryn maul",
+      "Bouclier de Brute": "Brute Shield",
+      "Fusil laser": "Lasgun",
+      "Fusil à plasma": "Plasma gun",
+      "Arme de corps à corps": "Close combat weapon",
+      "Emetteur vox": "Vox-caster",
+      "Pistolet bolter": "Bolt pistol",
+      "Dague du Tempestus": "Tempestus dagger",
+      "Fusil radiant à salves": "Hot-shot volley gun",
+      "Lance-flammes": "Flamer",
+      "Pistolet laser": "Laspistol",
+      "Arme de Force": "Force weapon",
+      "Maelstrom Psychique": "Psychic Maelstrom",
+      "Canon Gatling Taurox": "Taurox gatling cannon",
+      "Bolter Storm": "Storm bolter",
+      "Autocanon jumelé": "Twin autocannon",
+      "Epée tronçonneuse": "Chainsword",
+      "Épée tronçonneuse": "Chainsword",
+      "Arme énergétique": "Power weapon"
+    },
+    units: {
+      "Escouade d'état-major du Militarum Tempestus": {
+        equipmentAliases: {
+          "Sceptre de commandement": "Command Rod",
+          "Medipac": "Medi-pack",
+          "Pistolet Radiant Laser": "Hot-shot laspistol"
+        },
+        unitEquipmentAssignments: {
+          "Medipac": "Tempestus Scion",
+          "Pistolet Radiant Laser": "Tempestus Scion"
+        }
+      },
+      "Pupilles du Tempestus": {
+        equipmentAliases: {
+          "Pistolet à plasma": "Plasma pistol",
+          "Fusil radiant laser": "Hot-shot lasgun",
+          "Fuseur": "Meltagun",
+          "Fusil à plasma": "Plasma gun",
+          "Pistolet Radiant Laser": "Hot-shot laspistol",
+          "Arme de corps à corps": "Close combat weapon",
+          "Emetteur vox": "Vox-caster"
+        }
+      },
+      "Sapeurs de Krieg": {
+        equipmentAliases: {
+          "Lance-flammes léger": "Flamer",
+          "Pistolet mitrailleur": "Autopistol",
+          "Fusil à pompe de combat": "Combat shotgun",
+          "Mine Télécommandée": "Demolition charge"
+        }
+      },
+      "Psyker Primaris": {
+        equipmentAliases: {
+          "Maelstrom Psychique": "Psychic Maelstrom",
+          "Pistolet laser": "Laspistol",
+          "Arme de Force": "Force weapon"
+        }
+      },
+      "Troupes de Choc Cadiennes": {
+        equipmentAliases: {
+          "Fusil d'assaut de sergent": "Sergeant's autogun",
+          "Epée tronçonneuse": "Chainsword"
+        }
+      }
+    }
+  },
+"imperium adeptus mechanicus": {
     unitAliases: {
       "Patrouilleurs Skitarii": "Skitarii Vanguard",
       "Rangers Skitarii": "Skitarii Rangers",
