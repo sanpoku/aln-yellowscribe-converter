@@ -5,7 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries } = require("../catalogue-resolver");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries, buildEquipmentProfilesByName, matchModelEquipmentOptions, resolveAlnModelLoadout, getConfiguredAlias } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -69,6 +69,33 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
         librarianEntry.entryId,librarianEntry.target,catalogueContext,entryIndex
       )
     : [];
+  const librarianEquipmentAliases = {
+    "Bolter Storm":"Storm bolter",
+    "Vortex Funeste":"Vortex of Doom",
+    "Arme de Force Nemesis":"Nemesis force weapon"
+  };
+  const librarianProfiles = buildEquipmentProfilesByName(librarianSource,{});
+  const librarianDirectMatches = librarianSource?.equipmentItems.map(item=>{
+    const result = matchModelEquipmentOptions(
+      librarianModels[0],
+      [item],
+      librarianEquipmentAliases,
+      librarianProfiles
+    );
+    return {
+      sourceName:item.name,
+      alias:getConfiguredAlias(librarianEquipmentAliases,item.name),
+      selectedOptionIds:result.selectedOptionIds,
+      selectedOptionCounts:result.selectedOptionCounts,
+      unmatched:result.unmatched,
+      ambiguous:result.ambiguous
+    };
+  });
+  const librarianDirectLoadout = librarianModels.length
+    ? resolveAlnModelLoadout(librarianModels,librarianSource,{
+        equipmentAliases:librarianEquipmentAliases
+      })
+    : null;
   function summarizeGroups(groups) {
     return (groups || []).map(group => ({
       name:group.name,
@@ -99,6 +126,17 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
       weapons:librarianSource.weapons
     },
     catalogue:librarianEntry && {name:librarianEntry.name,type:librarianEntry.target.type,id:librarianEntry.target.id},
+    directMatches:librarianDirectMatches,
+    directLoadout:librarianDirectLoadout && {
+      ready:librarianDirectLoadout.ready,
+      unmatchedEquipment:librarianDirectLoadout.unmatchedEquipment,
+      ambiguousEquipment:librarianDirectLoadout.ambiguousEquipment,
+      models:librarianDirectLoadout.models?.map(record=>({
+        name:record.model.name,
+        number:record.number,
+        selectedOptionCounts:record.selectedOptionCounts
+      }))
+    },
     models:librarianModels.map(model=>({
       name:model.name,
       entryId:model.entryId,
