@@ -86,4 +86,15 @@ test("White Scars list refuses automatic chapter routing when Suboden Khan is ta
     () => resolveFactionCatalogue("Adeptus Astartes", parsed.units),
     /Several Space Marine chapter catalogues were detected.*White Scars.*Iron Hands/
   );
+
+  const defaultResult = determineDefaultFaction(parsed, {}, {
+    resolveFactionCatalogue,
+    resolveFactionKeyword,
+    resolveFactionKeywordCandidates
+  });
+  assert.equal(defaultResult.faction, null);
+  assert.deepEqual(
+    defaultResult.chapterCandidates.map(item => item.id).sort(),
+    ["iron-hands", "white-scars"]
+  );
 });
