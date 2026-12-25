@@ -1543,7 +1543,11 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
       }
       if (completeParent) parents.push({ parentId, options:parentOptions, coefficients });
     }
-    if (parents.length < 2) continue;
+    // A single complete parent is sufficient when the requested loadout is
+    // fully explained by that bundle; the integer solver below still rejects
+    // zero or multiple allocations. This matters for sergeants whose catalogue
+    // group exposes one exact composite bundle alongside unrelated choices.
+    if (parents.length < 1) continue;
 
     const targets = [...targetOptions.keys()];
     const wanted = targets.map(target => requests.get(target).count);
