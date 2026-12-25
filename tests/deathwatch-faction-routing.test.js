@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const {
   resolveFactionCatalogue,
+  resolveFactionForUnit,
   resolveFactionKeyword
 } = require("../catalogue-source");
 
@@ -22,7 +23,7 @@ function loadDeathwatchList() {
 test("public Deathwatch V11 roster expands repeated Phobos, Spectrus, Incursor and Invictor cards", () => {
   const parsed = loadDeathwatchList();
 
-  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.points, 1960);
   assert.equal(parsed.units.length, 18);
   assert.equal(
     parsed.units.reduce((sum, unit) => sum + unit.models, 0),
@@ -48,13 +49,31 @@ test("public Deathwatch V11 roster expands repeated Phobos, Spectrus, Incursor a
   );
 });
 
-test("Deathwatch roster heading selects its chapter root when all ordinary unit keywords are generic Astartes", () => {
+test("Deathwatch source list requires an explicit faction choice because ALN omits Deathwatch faction context", () => {
   const parsed = loadDeathwatchList();
 
-  assert.equal(parsed.faction, "Deathwatch");
-  const chapter = resolveFactionCatalogue(parsed.faction, parsed.units);
+  assert.equal(parsed.faction, "Non spécifiée");
+  assert.throws(
+    () => resolveFactionCatalogue(parsed.faction, parsed.units),
+    /Faction "Non spécifiée" is not recognized/
+  );
+  const chapter = resolveFactionCatalogue("Deathwatch", parsed.units);
   assert.equal(chapter.id, "deathwatch");
   assert.equal(chapter.name, "Deathwatch");
+
+  const routed = parsed.units.map(unit => ({
+    unit,
+    result: resolveFactionForUnit(unit, chapter)
+  }));
+  assert.ok(routed.every(({ result }) => result.faction?.id === "deathwatch"));
+  assert.equal(
+    routed.filter(({ result }) => result.method === "chapter_roster_default").length,
+    15
+  );
+  assert.equal(
+    routed.filter(({ result }) => result.method === "roster_default").length,
+    3
+  );
 
   const explicitDeathwatchTags = parsed.units.filter(unit =>
     (unit.factionKeywords || []).some(keyword =>
@@ -66,7 +85,7 @@ test("Deathwatch roster heading selects its chapter root when all ordinary unit 
   const genericAstartes = parsed.units.filter(unit =>
     (unit.factionKeywords || []).includes("Adeptus Astartes")
   );
-  assert.equal(genericAstartes.length, 17);
+  assert.equal(genericAstartes.length, 15);
 
   const spectrus = parsed.units.filter(unit => unit.name === "[DW] Kill Team Spectrus");
   assert.equal(spectrus.length, 3);
