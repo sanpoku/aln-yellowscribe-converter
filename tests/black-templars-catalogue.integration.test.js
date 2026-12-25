@@ -6,6 +6,7 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries, resolveUnitSelectionOptions } = require("../catalogue-resolver");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const BLACK_TEMPLARS = path.join(FIXTURES, "black-templars-11e");
@@ -117,9 +118,14 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
       const unitOptions = resolved.target.type === "unit"
         ? resolveUnitSelectionOptions(resolved.entryId,resolved.target,catalogueContext,entryIndex)
         : null;
+      const factionDefaults = getDefaultFactionAliases(pack.rootCatalogue.name);
+      const abilityAliases = factionDefaults.units?.[unit.name]?.representedAbilityAliases || {};
       return {
         unit:unit.name,
         root:{name:resolved.target.name,id:resolved.target.id,type:resolved.target.type,entryId:resolved.entryId},
+        rootProfiles:(resolved.target.profiles || []).map(profile=>({name:profile.name,typeName:profile.typeName})),
+        configuredAbilityAliases:abilityAliases,
+        equipmentItems:unit.equipmentItems,
         models:models.map(model=>({
           name:model.name,
           profiles:(model.profiles||[]).map(profile=>({name:profile.name,typeName:profile.typeName})),
