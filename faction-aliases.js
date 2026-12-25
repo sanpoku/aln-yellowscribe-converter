@@ -1849,6 +1849,36 @@ const DEFAULT_FACTION_ALIASES = {
         }
       }
     }
+  },
+  "imperium adeptus astartes dark angels": {
+    modelAliases: {
+      "Intercessor Squad": "Intercessor",
+      "Bladeguard Veteran Sergent": "Bladeguard Veteran Sergeant",
+      "Bladeguard Veteran Squad": "Bladeguard Veteran",
+      "Hellblaster Squad": "Hellblaster"
+    },
+    equipmentAliases: {
+      "Absolvor bolt pisto": "Absolvor Bolt Pistol",
+      "Icarus rocket launcher": "Icarus rocket pod",
+      "Master-crafted power weapon": "Master-crafted Power Sword"
+    },
+    equipmentProfileAliases: {
+      "Bolt rifle": [
+        "Fusil bolter - Tir Concentré",
+        "Fusil bolter - Saturation"
+      ],
+      "Bolt pistol": "Pistolet bolter",
+      "Knives and fists": "Couteaux et poings",
+      "Heavy Bolt Pistol": "Pistolet bolter Lourd",
+      "Master-crafted power weapon": "Arme énergétique de maître",
+      "Absolvor bolt pisto": "Pistolet bolter Absolvor",
+      "Icarus rocket launcher": "Nacelle lance-roquettes Icarus",
+      "Plasma incinerator": [
+        "Incinérateur à plasma - Standard",
+        "Incinérateur à plasma - Surcharge"
+      ],
+      "Ceramite fists": "Poings de Céramite"
+    }
   }
 };
 
