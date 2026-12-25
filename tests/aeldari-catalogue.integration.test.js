@@ -187,6 +187,60 @@ test("public Aeldari ALN roster parses and resolves against the pinned Craftworl
     issue.details.some(detail => detail.name === "Pistolet shuriken")
   ));
 
+  const sourceShroudRunners = parsed.units.find(unit =>
+    unit.name === "Coureurs Mirages"
+  );
+  assert.ok(sourceShroudRunners);
+  const sourceRunnerPistol = sourceShroudRunners.weapons.find(weapon =>
+    weapon.name === "Pistolet shuriken"
+  );
+  assert.ok(sourceRunnerPistol);
+  assert.deepEqual(
+    {
+      A: sourceRunnerPistol.A,
+      BSWS: sourceRunnerPistol.BSWS,
+      S: sourceRunnerPistol.S,
+      AP: sourceRunnerPistol.AP,
+      D: sourceRunnerPistol.D
+    },
+    { A:"1", BSWS:"3+", S:"4", AP:"-1", D:"1" }
+  );
+
+  const shroudRunnerModel = catalogueIndex.get("a595-f6b8-d31d-eae8");
+  assert.equal(shroudRunnerModel?.name,"Shroud Runner");
+  const runnerWargear = shroudRunnerModel.selectionEntryGroups.find(group =>
+    group.name === "Wargear 1"
+  );
+  assert.ok(runnerWargear);
+  assert.deepEqual(
+    runnerWargear.selectionEntries.map(entry => entry.name),
+    ["Close combat weapon, Long rifle, Scatter laser, Shuriken pistol"]
+  );
+  const runnerComposite = runnerWargear.selectionEntries[0];
+  const runnerPistolLink = runnerComposite.entryLinks.find(link =>
+    link.name === "Shuriken pistol"
+  );
+  assert.ok(runnerPistolLink);
+  const runnerCataloguePistol = catalogueIndex.get(runnerPistolLink.targetId);
+  const runnerCataloguePistolProfile = runnerCataloguePistol.profiles.find(profile =>
+    profile.name === "Shuriken pistol" && profile.typeName === "Ranged Weapons"
+  );
+  assert.ok(runnerCataloguePistolProfile);
+  assert.deepEqual(
+    {
+      A: runnerCataloguePistolProfile.characteristics.A,
+      BS: runnerCataloguePistolProfile.characteristics.BS,
+      S: runnerCataloguePistolProfile.characteristics.S,
+      AP: runnerCataloguePistolProfile.characteristics.AP,
+      D: runnerCataloguePistolProfile.characteristics.D
+    },
+    { A:"1", BS:"2+", S:"4", AP:"-1", D:"1" }
+  );
+  assert.notEqual(sourceRunnerPistol.BSWS,runnerCataloguePistolProfile.characteristics.BS);
+  assert.ok(shroudRunners.issues.some(issue =>
+    issue.code === "ambiguous_enhancement"
+  ), "The enhancement remains unassigned to any one of the three Shroud Runners.");
+
   assert.ok(result.reports.find(report => report.unit === "Gardiens de Choc")?.ready);
   assert.ok(result.reports.find(report => report.unit === "Seigneur Fantôme")?.ready);
 });
