@@ -5,7 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { resolveTopLevelEntry, buildCatalogueEntryIndex } = require("../catalogue-resolver");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries, resolveUnitSelectionOptions } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const BLACK_TEMPLARS = path.join(FIXTURES, "black-templars-11e");
@@ -77,6 +77,62 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
   assert.equal(pack.rootCatalogue.id, "36d3-36bc-68dd-40ac");
   assert.equal(parsed.points, 1995);
   assert.equal(parsed.units.length, 16);
+
+
+  function summarizeGroups(groups) {
+    return (groups || []).map(group => ({
+      name:group.name,
+      entryGroupId:group.entryGroupId,
+      constraints:group.constraints,
+      options:(group.options || []).map(option => ({
+        name:option.name,
+        entryId:option.entryId,
+        parentOptionName:option.parentOptionName,
+        parentOptionId:option.parentOptionId,
+        linkConstraints:option.linkConstraints,
+        profiles:option.profiles
+      })),
+      selectionGroups:summarizeGroups(group.selectionGroups)
+    }));
+  }
+  const selectionDiagnostics = parsed.units
+    .filter(unit => /Escouade Reiver|Sword Brethren|Land Raider|Repulsor|Escouade Incursor|Emperor's Champion|Champion de l'Empereur|Capitaine en Armure Phobos/.test(unit.name))
+    .map(unit => {
+      const alias = {
+        "[BT] Escouade de Frères d'Epée":"Sword Brethren Squad",
+        "Escouade Reiver":"Reiver Squad",
+        "Escouade Incursor":"Incursor Squad",
+        "[BT] Repulsor Executionner":"Repulsor Executioner",
+        "[BT] Champion de l'Empereur":"Emperor's Champion",
+        "Capitaine en Armure Phobos":"Captain in Phobos Armour"
+      }[unit.name] || unit.name;
+      const resolved = resolveTopLevelEntry(
+        pack.rootCatalogue,catalogueContext,alias,unit,pack.topLevelCatalogues,entryIndex
+      );
+      if (!resolved) return {unit:unit.name,missing:true};
+      const models = resolveModelEntries(
+        resolved.entryId,resolved.target,catalogueContext,entryIndex
+      );
+      const unitOptions = resolved.target.type === "unit"
+        ? resolveUnitSelectionOptions(resolved.entryId,resolved.target,catalogueContext,entryIndex)
+        : null;
+      return {
+        unit:unit.name,
+        root: {name:resolved.target.name,id:resolved.target.id,type:resolved.target.type,entryId:resolved.entryId},
+        models:models.map(model => ({
+          name:model.name,id:model.id,type:model.type,entryId:model.entryId,
+          profiles:model.profiles,
+          directOptions:model.directOptions,
+          groups:summarizeGroups(model.selectionGroups)
+        })),
+        unitOptions:unitOptions && {
+          name:unitOptions.name,
+          directOptions:unitOptions.directOptions,
+          groups:summarizeGroups(unitOptions.selectionGroups)
+        }
+      };
+    });
+  console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC",JSON.stringify(selectionDiagnostics));
 
   console.log("BLACK_TEMPLARS_SOURCE_DIAGNOSTIC", JSON.stringify({
     points: parsed.points,
