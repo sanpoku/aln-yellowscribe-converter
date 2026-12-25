@@ -1882,6 +1882,8 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "imperium adeptus astartes blood angels": {
     unitAliases: {
+      "Meneur : [BA] Commandeur Dante": "Commander Dante",
+      "Meneur : [BA] Lemartes": "Lemartes",
       "[BA] Maître Archiviste Mephiston": "Chief Librarian Mephiston",
       "Appui : [BA] Prêtre Sanguinien": "Sanguinary Priest",
       "[BA] Prêtre Sanguinien": "Sanguinary Priest",
