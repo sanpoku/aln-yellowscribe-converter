@@ -165,7 +165,7 @@ test("full public Imperial Fists roster resolves eleven cards and preserves four
     profile.typeName === "Unit"
   ).characteristics;
   assert.equal(judiciarSource.stats.LD, "5+");
-  assert.equal(judiciarSource.stats.InvSv, "4+");
+  assert.equal(judiciarSource.stats.InvSv, "4++");
   assert.equal(judiciarCatalogueProfile.LD, "6+");
   assert.notEqual(judiciarCatalogueProfile.InSv, "4+");
 
