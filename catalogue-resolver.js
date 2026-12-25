@@ -646,6 +646,16 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
   const expectedType = melee ? "Melee Weapons" : "Ranged Weapons";
   if (catalogueProfile.typeName && catalogueProfile.typeName !== expectedType) return false;
   const actual = catalogueProfile.characteristics;
+  const comparisonKeys = melee
+    ? ["A","WS","WS/BS","WS/CT","S","AP","D"]
+    : ["Range","A","BS","BS/WS","CT/WS","S","AP","D"];
+  const hasCatalogueWeaponData = comparisonKeys.some(key =>
+    actual[key] != null && String(actual[key]).trim() !== ""
+  );
+  // Some BSData entries are valid named wargear options with intentionally
+  // empty characteristics. An empty profile is unknown evidence, not a
+  // contradictory statline; the caller may still accept an exact name match.
+  if (!hasCatalogueWeaponData) return null;
   const hit = melee
     ? (actual.WS || actual["WS/BS"] || actual["WS/CT"])
     : (actual.BS || actual["BS/WS"] || actual["CT/WS"]);
@@ -807,7 +817,10 @@ function matchModelEquipmentOptions(
       const profileCandidates = available.filter(option => {
         const optionProfiles = option.profiles || [];
         return alnWeapons.every(weapon =>
-          optionProfiles.some(profile => weaponProfileMatches(weapon,profile))
+          optionProfiles.some(profile => {
+            const match = weaponProfileMatches(weapon,profile);
+            return namedCandidates.includes(option) ? match !== false : match === true;
+          })
         );
       });
       if (namedCandidates.length) {
@@ -1478,7 +1491,9 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
       return mapped ? [mapped] : [];
     });
     return alnWeapons.every(weapon =>
-      (option.profiles || []).some(profile => weaponProfileMatches(weapon,profile))
+      (option.profiles || []).some(profile =>
+        weaponProfileMatches(weapon,profile) !== false
+      )
     );
   }
 
