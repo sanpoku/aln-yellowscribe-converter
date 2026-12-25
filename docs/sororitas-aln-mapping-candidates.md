@@ -5,10 +5,10 @@
 This report records one source-backed Adepta Sororitas roster against the pinned 11th-edition catalogue. It is a mapping-progress report, not a declaration of complete faction support.
 
 - ALN source: [2000 v11 soeur](https://40k.armylistnetwork.com/liste-2019903-2000_v11_soeur.html), author AVOIR.
-- Captured fixture: \`tests/fixtures/aln-sororitas-avoir-v11.html\`.
-- Fixture provenance and attribution: \`tests/fixtures/ALN-SOURCES.md\`.
-- Pinned root catalogue: \`tests/fixtures/sororitas-11e/Imperium - Adepta Sororitas.cat\`.
-- Root catalogue ID / revision: \`b39e-4401-8f3e-fdf7\` / \`10602\`.
+- Captured fixture: `tests/fixtures/aln-sororitas-avoir-v11.html`.
+- Fixture provenance and attribution: `tests/fixtures/ALN-SOURCES.md`.
+- Pinned root catalogue: `tests/fixtures/sororitas-11e/Imperium - Adepta Sororitas.cat`.
+- Root catalogue ID / revision: `b39e-4401-8f3e-fdf7` / `10602`.
 - Shared catalogue dependencies: the pinned Agents of the Imperium, Imperial Knights and Titans libraries, plus the matching Warhammer 40,000 game-system catalogue.
 
 The parsed page measures **1,995 points / 16 card records / 82 models**. The two Battle Sisters cards and two Arco-Flagellant cards remain separate selections. Four records are attached leaders and one record is a support attachment.
@@ -49,16 +49,16 @@ The first two Battle Sisters cards and the Seraphim card therefore remain blocke
 
 ## Alias and parser work included
 
-Faction-scoped aliases are registered under the normalized pinned catalogue name \`imperium adepta sororitas\`. They cover the observed French unit and model labels, including Canoness, Hospitaller, Battle Sister, Sacresant Superior, Celestian Sacresant, Seraphim Superior, Retributor Superior, Zephyrim Superior, Celestine and Geminae Superia.
+Faction-scoped aliases are registered under the normalized pinned catalogue name `imperium adepta sororitas`. They cover the observed French unit and model labels, including Canoness, Hospitaller, Battle Sister, Sacresant Superior, Celestian Sacresant, Seraphim Superior, Retributor Superior, Zephyrim Superior, Celestine and Geminae Superia.
 
 Equipment aliases cover verified labels including Boltgun, Bolt pistol, Close combat weapon, Power weapon, Hallowed mace, the Ministorum flamer variants, Heavy bolter, Artificer-crafted storm bolter, Condemnor boltgun, Multi-melta, Neural whips, Arco-flails, Penitent eviscerator, Blessed halberd, Rod of Office and Chirurgeon's tools. Morvenn Vahl's Paragon missile launcher, Lance of Illumination and The Ardent Blade use explicit profile aliases so their distinct firing or melee modes are retained.
 
 Model-specific unit assignments are deliberately narrow: the Battle Sisters' aggregate Boltgun / Bolt pistol / close-combat equipment is assigned to the standard Battle Sister model, while the Sacresant pistol and mace totals are assigned to the Celestian Sacresant model. These assignments do not relax the catalogue's mutually exclusive selection constraints.
 
-The Saint Celestine fixture exposed a parser issue: ALN uses \`<br/>\` separators inside one flattened \`.figs\` block. Reading only the concatenated text joined the Célestine equipment with the following keywords and the Geminae Superia section. The parser now retains those separators when extracting the block, and a regression asserts the distinct model breakdown and the exact equipment counts for Célestine (one Ardent Blade) and Geminae Superia (two Bolt pistols and two Power weapons).
+The Saint Celestine fixture exposed a parser issue: ALN uses `<br/>` separators inside one flattened `.figs` block. Reading only the concatenated text joined the Célestine equipment with the following keywords and the Geminae Superia section. The parser now retains those separators when extracting the block, and a regression asserts the distinct model breakdown and the exact equipment counts for Célestine (one Ardent Blade) and Geminae Superia (two Bolt pistols and two Power weapons).
 
 ## Verification and completion boundary
 
-The Sororitas suite is in \`tests/sororitas-catalogue.integration.test.js\`. It covers the page's 1,995-point / 16-card / 82-model structure, the pinned root and library dependencies, the ten ready records, the six blockers, and the Geminae Wounds/Leadership comparison. The full branch suite passed **263/263 tests** on the parser and source-model regression commit before the latest assertion-only refinement; a fresh full-suite run is being used to verify this final Sororitas assertion set.
+The Sororitas suite is in `tests/sororitas-catalogue.integration.test.js`. It covers the page's 1,995-point / 16-card / 82-model structure, the pinned root and library dependencies, the ten ready records, the six blockers, and the Geminae Wounds/Leadership comparison. Full GitHub Actions run [#51693505915](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51693505915), on final assertion commit `8974fa6769fc0dd3d204bd075c243a68b8b72ae0`, passed **263/263 tests across 32 test files, with 0 failures**.
 
-Adepta Sororitas remains **In progress** in \`docs/faction-coverage-matrix.md\`. This single roster does not cover every Sororitas unit or equipment option. Faction-wide mapping, export/ROSZ audit and the final YellowScribe / Tabletop Simulator acceptance campaign remain open.
+Adepta Sororitas remains **In progress** in `docs/faction-coverage-matrix.md`. This single roster does not cover every Sororitas unit or equipment option. Faction-wide mapping, export/ROSZ audit and the final YellowScribe / Tabletop Simulator acceptance campaign remain open.
