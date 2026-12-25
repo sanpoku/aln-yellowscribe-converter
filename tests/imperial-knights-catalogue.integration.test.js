@@ -59,12 +59,12 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       models:models.map(model=>({
         name:model.name,
         groups:model.selectionGroups?.map(group=>({
-          name:String(group.name||"").replace(/\\s+/g," ").trim(),
+          name:String(group.name||"").replace(/\s+/g," ").trim(),
           constraints:group.constraints,
           options:group.options?.map(option=>({
-            name:String(option.name||"").replace(/\\s+/g," ").trim(),
-            parentOptionName:String(option.parentOptionName||"").replace(/\\s+/g," ").trim(),
-            profiles:option.profiles?.map(profile=>String(profile.name||"").replace(/\\s+/g," ").trim())
+            name:String(option.name||"").replace(/\s+/g," ").trim(),
+            parentOptionName:String(option.parentOptionName||"").replace(/\s+/g," ").trim(),
+            profiles:option.profiles?.map(profile=>String(profile.name||"").replace(/\s+/g," ").trim())
           }))
         }))
       }))
@@ -102,7 +102,8 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       })),
       enhancements:unit.enhancements
     })),
-    catalogueModelStructure,\n    reports:resolution.reports.map(report=>({
+    catalogueModelStructure,
+    reports:resolution.reports.map(report=>({
       unit:report.unit,
       catalogueUnitName:report.catalogueUnitName,
       matched:report.matched,
