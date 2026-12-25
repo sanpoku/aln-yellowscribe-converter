@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -49,6 +50,59 @@ test("Blood Angels V11 ALN roster preserves source totals and produces chapter c
   assert.equal(pack.rootCatalogue.id, "4ef9-15ce-e3e6-36de");
   assert.equal(chapter.id, "blood-angels");
   assert.equal(chapter.name, "Blood Angels");
+
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const debugAliases = {
+    "[BA] Commandeur Dante":"Commander Dante",
+    "Escouade d'assaut Intercessor":"Assault Intercessor Squad",
+    "Escouade Infiltrator":"Infiltrator Squad",
+    "[BA] Escouade Outrider":"Outrider Squad"
+  };
+  const selectionDiagnostics = parsed.units
+    .filter(unit => Object.prototype.hasOwnProperty.call(debugAliases,unit.name))
+    .map(unit => {
+      const resolved = resolveTopLevelEntry(
+        pack.rootCatalogue,catalogueContext,debugAliases[unit.name],unit,
+        pack.topLevelCatalogues,entryIndex
+      );
+      if (!resolved) return {unit:unit.name,missing:true};
+      const models = resolveModelEntries(
+        resolved.entryId,resolved.target,catalogueContext,entryIndex
+      );
+      return {
+        unit:unit.name,
+        root:resolved.target.name,
+        models:models.map(model=>({
+          name:model.name,
+          directOptions:(model.directOptions||[]).map(option=>({
+            name:option.name,
+            parent:option.parentOptionName,
+            profiles:(option.profiles||[]).map(profile=>({
+              name:profile.name,typeName:profile.typeName,characteristics:profile.characteristics
+            }))
+          })),
+          groups:(model.selectionGroups||[]).map(group=>({
+            name:group.name,
+            parents:[...new Map((group.options||[]).map(option=>[
+              option.parentOptionId||option.entryId,
+              {
+                name:option.parentOptionName||option.name,
+                children:(group.options||[]).filter(child=>
+                  (child.parentOptionId||child.entryId)===(option.parentOptionId||option.entryId)
+                ).map(child=>({
+                  name:child.name,
+                  profiles:(child.profiles||[]).map(profile=>({
+                    name:profile.name,typeName:profile.typeName,characteristics:profile.characteristics
+                  }))
+                }))
+              }
+            ])).values()]
+          }))
+        }))
+      };
+    });
+  console.log("BLOOD_ANGELS_SELECTION_DIAGNOSTIC",JSON.stringify(selectionDiagnostics));
 
   console.log("BLOOD_ANGELS_SOURCE_DIAGNOSTIC",JSON.stringify({
     points:parsed.points,
