@@ -3858,6 +3858,7 @@ test("counted composite wargear ignores same-named options in unrelated catalogu
 
 
 test("single-model composite matching selects one unique bundle among duplicate child names", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
   const minMax = [
     { field:"selections", scope:"parent", type:"min", value:1 },
     { field:"selections", scope:"parent", type:"max", value:1 }
