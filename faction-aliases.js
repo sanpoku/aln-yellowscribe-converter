@@ -1820,6 +1820,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade de Vétérans Gardelames": {
         equipmentAliases: {
           "Arme énergétique de maître": "Master-crafted Power Sword"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet bolter Lourd": "Bladeguard Veteran"
         }
       }
     }
