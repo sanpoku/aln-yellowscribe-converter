@@ -33,6 +33,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-thousand-sons-starbonnier-v11.html` | https://40k.armylistnetwork.com/liste-2114964-v11.html | Starbonnier |
 | `aln-astra-militarum-bobione-v11.html` | https://40k.armylistnetwork.com/liste-2099089-v11_briscards_v3.html | Bobione |
 | `aln-imperial-knights-xiomenak-v11.html` | https://40k.armylistnetwork.com/liste-2023500-v11.html | Xiomenak |
+| `aln-imperial-fists-lordstseb-v11.html` | https://40k.armylistnetwork.com/liste-2117351-imperial_fist_decenbre_2026.html | Lordstseb |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -59,3 +60,6 @@ The Starbonnier Thousand Sons snapshot has a 2,000-point title, but its listed c
 The Bobione Astra Militarum snapshot has matching title and footer totals of **2,000 points / 51 models / 17 units**. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Xiomenak Imperial Knights snapshot measures **1,990 points / 9 models / 9 units**. Its four Armiger Warglaives and two Armiger Helverins are retained as individual cards; the source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+
+The Lordstseb Imperial Fists snapshot preserves the public roster table and all 15 displayed ALN card records. The card costs total **1,955 points**, with **36 models across 12 ALN units**; attached leaders and repeated selections are retained as separate card records for resolver testing. The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).

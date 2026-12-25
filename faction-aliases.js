@@ -1634,6 +1634,16 @@ const DEFAULT_FACTION_ALIASES = {
         }
       }
     }
+  },
+  "imperium adeptus astartes imperial fists": {
+    unitAliases: {
+      "[IF] Tor Garadon": "Tor Garadon",
+      "[IF] Darnath Lysander": "Darnath Lysander"
+    },
+    modelAliases: {
+      "[IF] Tor Garadon": "Tor Garadon",
+      "[IF] Darnath Lysander": "Darnath Lysander"
+    }
   }
 };
 

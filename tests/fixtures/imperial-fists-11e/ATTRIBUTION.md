@@ -1,0 +1,5 @@
+# Imperial Fists catalogue fixture provenance
+
+The root catalogue file in this directory is sourced from [wn-mitch/40kdc-data](https://github.com/wn-mitch/40kdc-data), commit [3020ada1eab676da822502293880cc0828835bc8](https://github.com/wn-mitch/40kdc-data/commit/3020ada1eab676da822502293880cc0828835bc8). The source repository distributes its catalogue data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). The Imperial Fists root is catalogue ID `5d6e-fd3-330a-11dd`, revision **10602**, with game-system ID `sys-352e-adc2-7639-d610`. Attribution is to Alpaca Software and 40kdc community contributors.
+
+The chapter root imports its common Space Marines entries from the shared `Imperium - Space Marines.cat` catalogue. This fixture directory currently retains the Imperial Fists root only; it is not a self-contained dependency pack. Production loading uses the complete pinned source archive, and end-to-end integration tests must include the imported catalogue and every other linked dependency before claiming full resolution coverage.
