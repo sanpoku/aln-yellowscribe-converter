@@ -746,6 +746,35 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+"chaos thousand sons": {
+    equipmentAliases: {
+      "Lame de Magnus": "Blade of Magnus",
+      "Fléau Maléfique": "Malefic Curse",
+      "Combi-bolter Inferno": "Inferno combi-bolter",
+      "Khopesh prosperien": "Prosperine khopesh",
+      "Lame de Tzaangor": "Tzaangor blades",
+      "Vortex Warp": "Warp vortex"
+    },
+    equipmentProfileAliases: {
+      "Lame de Magnus": [
+        "Lame de Magnus - frappe",
+        "Lame de Magnus - balayage"
+      ],
+      "Vortex Warp": [
+        "Vortex Warp - décharge",
+        "Vortex Warp - faisceau",
+        "Vortex Warp - torrent"
+      ]
+    },
+    units: {
+      "Terminators du Scarabée Occulte": {
+        unitEquipmentAssignments: {
+          "Combi-bolter Inferno": "Scarab Occult Terminator",
+          "Khopesh prosperien": "Scarab Occult Terminator"
+        }
+      }
+    }
+  },
 "chaos world eaters": {
     unitAliases: {
       "Prince Démon de Khorne": "Daemon Prince of Khorne",
