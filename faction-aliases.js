@@ -1935,6 +1935,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Pistolet bolter Absolvor": "Absolvor bolt pistol",
       "Crozius de Sang": "The Blood Crozius",
       "Pistolet Inferno": "Inferno pistol",
+      "Pistolet Infernus": "Inferno pistol",
       "Gantelet énergétique": "Power Fist",
       "Arme combinée": "Combi-weapon",
       "Paire de Lames de Combat": "Paired combat blades",
