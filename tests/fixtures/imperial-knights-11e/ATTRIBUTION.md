@@ -1,0 +1,5 @@
+# Imperial Knights catalogue fixture provenance
+
+The pinned catalogue files in this directory are sourced from [wn-mitch/40kdc-data](https://github.com/wn-mitch/40kdc-data), commit [3020ada1eab676da822502293880cc0828835bc8](https://github.com/wn-mitch/40kdc-data/commit/3020ada1eab676da822502293880cc0828835bc8). The source repository distributes its catalogue data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). The Imperial Knights root is revision 10602 and uses the matching Warhammer 40,000 11th-edition game-system file. All linked library catalogues are included so the integration fixture can resolve the full declared dependency set.
+
+The ALN roster fixture is a public user-created list by Xiomenak: [Imperial Knights : V11](https://40k.armylistnetwork.com/liste-2023500-v11.html). The source page carries Army List Network's site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). Its title and explicit card costs/footer show a **1,990-point roster**, not 2,000 points. The fixture retains the army-list table for parser regression testing and does not imply that every card is export-ready.
