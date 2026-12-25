@@ -82,10 +82,10 @@ test("source-backed Death Guard V11 ALN roster resolves compatible units and ref
   assert.equal(resolution.ready,false);
   assert.equal(
     resolution.resolvedUnits.length,
-    13,
+    14,
     JSON.stringify(resolution.reports.filter(report => !report.ready),null,2)
   );
-  assert.equal(resolution.reports.filter(report => report.ready).length, 13);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 14);
 
   const blockedBiologus = resolution.reports.filter(report =>
     report.unit === "Biologus Putréfacteur"
