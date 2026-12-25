@@ -23,6 +23,13 @@ function makePack() {
     <catalogue id="test-library" name="Test Faction Library" revision="1" gameSystemId="${SYSTEM_ID}" library="true">
       <selectionEntries>
         <selectionEntry id="test-squad" name="Test Squad" type="unit">
+          <profiles>
+            <profile id="test-squad-ability" name="Test Ability" typeId="ability-type" typeName="Abilities">
+              <characteristics>
+                <characteristic name="Description" typeId="description-id">Rules text must remain out of the parsed ability profile.</characteristic>
+              </characteristics>
+            </profile>
+          </profiles>
           <selectionEntryGroups>
             <selectionEntryGroup id="test-models" name="Models">
               <selectionEntries>
@@ -125,6 +132,11 @@ function makeAlnHtml() {
 
 test("complete ALN-to-catalogue pipeline resolves a real-shaped squad and generates a readable ROSZ archive", async () => {
   const pack = makePack();
+  const parsedAbility = pack.catalogues[0].selectionEntries.find(entry => entry.id === "test-squad")
+    .profiles.find(profile => profile.name === "Test Ability");
+  assert.ok(parsedAbility);
+  assert.equal(parsedAbility.typeName,"Abilities");
+  assert.deepEqual(parsedAbility.characteristics,{});
   const data = extractAlnListJson(makeAlnHtml());
   assert.equal(data.faction, "Non spécifiée");
   assert.deepEqual(data.units[0].factionKeywords, ["Test Faction"]);
