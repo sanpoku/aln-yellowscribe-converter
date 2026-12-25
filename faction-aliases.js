@@ -746,6 +746,118 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+"chaos world eaters": {
+    unitAliases: {
+      "Prince Démon de Khorne": "Daemon Prince of Khorne",
+      "Berzerks de Khorne": "Khorne Berzerkers",
+      "Seigneur sur Juggernaut": "Lord on Juggernaut",
+      "Khârn le Félon": "Khârn the Betrayer",
+      "Chakhals": "Jakhals",
+      "Octoliés": "Eightbound",
+      "Octoliés Exaltés": "Exalted Eightbound",
+      "Occilié": "Slaughterbound",
+      "Ferrocerberus": "Maulerfiend"
+    },
+    modelAliases: {
+      "Prince Démon de Khorne": "Daemon Prince of Khorne",
+      "Champion Berzerk": "Khorne Berzerker Champion",
+      "Berzerks de Khorne": "Khorne Berzerker",
+      "Seigneur sur Juggernaut": "Lord on Juggernaut",
+      "Khârn le Félon": "Khârn the Betrayer",
+      "Déshonoré": "Dishonoured",
+      "Chakhals": "Jakhal",
+      "Champion Octolié": "Eightbound Champion",
+      "Octoliés": "Eightbound",
+      "Champion Octolié Exalté": "Exalted Eightbound Champion",
+      "Octoliés Exaltés": "Exalted Eightbound",
+      "Occilié": "Slaughterbound",
+      "Ferrocerberus": "Maulerfiend"
+    },
+    units: {
+      "Prince Démon de Khorne": {
+        equipmentAliases: {
+          "Canon Infernal": "Infernal cannon",
+          "Armes infernales": "Hellforged weapons"
+        },
+        equipmentProfileAliases: {
+          "Armes infernales": [
+            "Armes infernales - Balayage",
+            "Armes infernales - Frappe"
+          ]
+        },
+        enhancementAliases: {
+          "[Vaisseaux de la Colère] Portail vers la Gloire": "Gateways to Glory"
+        }
+      },
+      "Berzerks de Khorne": {
+        equipmentAliases: {
+          "Pistolet bolter": "Bolt pistol",
+          "Tronçonneuse de Berzerk": "Chainblade"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet bolter": "Khorne Berzerker",
+          "Tronçonneuse de Berzerk": "Khorne Berzerker"
+        }
+      },
+      "Seigneur sur Juggernaut": {
+        equipmentAliases: {
+          "Pistolet à plasma": "Plasma pistol"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - Standard",
+            "Pistolet à plasma - Surcharge"
+          ]
+        },
+        enhancementAliases: {
+          "[Vaisseaux de la Colère] Archi-Massacreur": "Archslaughterer"
+        }
+      },
+      "Khârn le Félon": {
+        equipmentAliases: {
+          "Pistolet à plasma": "Plasma pistol"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - Standard",
+            "Pistolet à plasma - Surcharge"
+          ]
+        }
+      },
+      "Chakhals": {
+        equipmentAliases: {
+          "Pistolet-mitrailleur": "Autopistol",
+          "Lames tronçonneuses de Chakhal": "Chainblades",
+          "Paire de mutilateurs": "Paired manglers"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet-mitrailleur": "Jakhal",
+          "Lames tronçonneuses de Chakhal": "Jakhal"
+        }
+      },
+      "Octoliés": {
+        equipmentAliases: {
+          "Lames tronçonneuses": "Chainblades"
+        },
+        unitEquipmentAssignments: {
+          "Lames tronçonneuses": "Eightbound"
+        }
+      },
+      "Octoliés Exaltés": {
+        equipmentAliases: {
+          "Lames tronçonneuses": "Chainblades"
+        },
+        unitEquipmentAssignments: {
+          "Lames tronçonneuses": "Exalted Eightbound"
+        }
+      },
+      "Occilié": {
+        enhancementAliases: {
+          "[Bande de Berzerks] Vouge de Berzerk": "Berzerker Glaive"
+        }
+      }
+    }
+  },
 "chaos chaos space marines": {
     unitAliases: {
       "Abaddon le Fléau": "Abaddon the Despoiler",
