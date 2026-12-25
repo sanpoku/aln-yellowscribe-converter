@@ -40,7 +40,7 @@ The routing regression also verifies that the other **13** generic `Adeptus Asta
 
 The integration test now sends all **15** parsed card records through the chapter root and the reduced shared Space Marines catalogue fixture:
 
-<badge color="success">11/15 card records fully ready</badge>
+**11/15 card records fully ready**
 
 All **15/15** records match a unique catalogue unit, so chapter routing and root-entry matching are complete for this particular ALN fixture. Eleven records also resolve their model counts and selected equipment without blocking issues:
 
