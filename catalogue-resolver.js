@@ -1443,16 +1443,6 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
   }
   if (requests.size < 2) return null;
 
-  const allOptions = [];
-  function collect(groups) {
-    for (const group of groups || []) {
-      allOptions.push(...(group.options || []));
-      collect(group.selectionGroups || []);
-    }
-  }
-  allOptions.push(...(model?.directOptions || []));
-  collect(model?.selectionGroups || []);
-
   const result = {
     selectedOptionIds:[],
     selectedOptionCounts:{},
@@ -1501,6 +1491,7 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
   }
   collectGroups(model?.selectionGroups || []);
 
+  const validGroupSolutions = [];
   for (const group of groups) {
     const exclusive = (group.constraints || []).some(constraint =>
       constraint.field === "selections" &&
@@ -1516,13 +1507,7 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
       const matches = groupOptions.filter(option =>
         normalizeCatalogueName(option.name) === target
       );
-      if (!matches.length) continue;
-      const elsewhere = allOptions.some(option =>
-        normalizeCatalogueName(option.name) === target &&
-        option.entryGroupId !== group.entryGroupId
-      );
-      if (elsewhere) continue;
-      targetOptions.set(target,matches);
+      if (matches.length) targetOptions.set(target,matches);
     }
     if (targetOptions.size < 2) continue;
     const hasSharedChoice = [...targetOptions.values()].some(options =>
@@ -1616,23 +1601,33 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     );
     if (!profileEvidenceValid) continue;
 
-    for (let index = 0; index < parents.length; index++) {
-      const modelCopies = solution[index];
-      if (!modelCopies) continue;
-      for (const option of parents[index].options) {
-        const amount = exactOptionAmount(option) * modelCopies;
-        if (!result.selectedOptionIds.includes(option.entryId)) {
-          result.selectedOptionIds.push(option.entryId);
-        }
-        result.selectedOptionCounts[option.entryId] =
-          (result.selectedOptionCounts[option.entryId] || 0) + amount;
-        result.selectedOptionConstraintCounts[option.entryId] =
-          (result.selectedOptionConstraintCounts[option.entryId] || 0) + exactOptionAmount(option);
-        result.matches.push({ option, count:amount });
-      }
-    }
-    for (const target of targets) result.handledTargets.add(target);
+    validGroupSolutions.push({ targets, parents, solution });
   }
+
+  // The same equipment name can legitimately occur in more than one imported
+  // chapter/shared-catalogue entry. Such a duplicate must not disqualify an
+  // otherwise complete composite group. Instead, accept the allocation only
+  // when exactly one exclusive group independently explains every requested
+  // equipment count and the full model count.
+  if (validGroupSolutions.length !== 1) return null;
+
+  const [{ targets, parents, solution }] = validGroupSolutions;
+  for (let index = 0; index < parents.length; index++) {
+    const modelCopies = solution[index];
+    if (!modelCopies) continue;
+    for (const option of parents[index].options) {
+      const amount = exactOptionAmount(option) * modelCopies;
+      if (!result.selectedOptionIds.includes(option.entryId)) {
+        result.selectedOptionIds.push(option.entryId);
+      }
+      result.selectedOptionCounts[option.entryId] =
+        (result.selectedOptionCounts[option.entryId] || 0) + amount;
+      result.selectedOptionConstraintCounts[option.entryId] =
+        (result.selectedOptionConstraintCounts[option.entryId] || 0) + exactOptionAmount(option);
+      result.matches.push({ option, count:amount });
+    }
+  }
+  for (const target of targets) result.handledTargets.add(target);
 
   return result.handledTargets.size ? result : null;
 }
