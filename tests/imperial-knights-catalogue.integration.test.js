@@ -12,7 +12,8 @@ const {
   resolveModelEntries,
   buildEquipmentProfilesByName,
   matchModelEquipmentOptions,
-  resolveUnitSelectionOptions
+  resolveUnitSelectionOptions,
+  resolveAlnModelLoadout
 } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
@@ -84,8 +85,34 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       })):value
     ])
   );
+  const pipelineCastellan=resolution.resolvedUnits.find(item=>item.alnUnit===castellansource);
+  const directCastellanLoadout=resolveAlnModelLoadout(
+    castellanModels,castellansource, {
+      equipmentAliases:defaultAliases.equipmentAliases,
+      equipmentProfileAliases:defaultAliases.equipmentProfileAliases,
+      modelAliases:defaultAliases.modelAliases
+    }
+  );
   console.log("IMPERIAL_KNIGHTS_PROFILE_DIAGNOSTIC",JSON.stringify({
     profileAliases:defaultAliases.equipmentProfileAliases,
+    resolvedTargetType:castellancatalogueEntry.target?.type,
+    pipelineLoadout:pipelineCastellan?{
+      ready:pipelineCastellan.loadout.ready,
+      unmatchedEquipment:pipelineCastellan.loadout.unmatchedEquipment,
+      ambiguousEquipment:pipelineCastellan.loadout.ambiguousEquipment,
+      warnings:pipelineCastellan.loadout.warnings,
+      unitSelectionLoadout:pipelineCastellan.unitSelectionLoadout?{
+        ready:pipelineCastellan.unitSelectionLoadout.ready,
+        unmatchedEquipment:pipelineCastellan.unitSelectionLoadout.unmatchedEquipment,
+        ambiguousEquipment:pipelineCastellan.unitSelectionLoadout.ambiguousEquipment
+      }:null
+    }:null,
+    directLoadout:{
+      ready:directCastellanLoadout.ready,
+      unmatchedEquipment:directCastellanLoadout.unmatchedEquipment,
+      ambiguousEquipment:directCastellanLoadout.ambiguousEquipment,
+      warnings:directCastellanLoadout.warnings
+    },
     profileMapDiagnostic,
     modelMatch:{matches:decimatorMatch.matches.map(match=>match.option.name),unmatched:decimatorMatch.unmatched,ambiguous:decimatorMatch.ambiguous},
     unitMatch:{matches:decimatorUnitMatch.matches.map(match=>match.option.name),unmatched:decimatorUnitMatch.unmatched,ambiguous:decimatorUnitMatch.ambiguous},
