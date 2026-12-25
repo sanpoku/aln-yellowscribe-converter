@@ -2356,7 +2356,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Canon Gatling Hécatombe": "Onslaught gatling cannon",
       "Macro Incinérateur à Plasma": "Macro plasma incinerator",
       "Nacelle lance-roquettes Icarus": "Icarus rocket pod",
-      "Poing de Redemptor": "Redemptor fist"
+      "Poing de Redemptor": "Redemptor fist",
+      "Fusils bolters": "Bolt Rifles",
+      "Bolter lourd jumelé": "Twin Heavy Bolter",
+      "Poings de Brutalis": "Brutalis fists"
     },
     equipmentProfileAliases: {
       "Gantelets d'Ultramar - Tir": "➤ Gauntlets of Ultramar",
@@ -2377,6 +2380,41 @@ const DEFAULT_FACTION_ALIASES = {
       "Gantelet énergétique": "Gantelet énergétique",
       "Canon Gatling Hécatombe": "Canon Gatling Hécatombe",
       "Multi-lance-grenades Tempête à Fragmentation": "Multi-lance-grenades Tempête à Fragmentation",
+      "Nacelle lance-roquettes Icarus": "Nacelle lance-roquettes Icarus",
+      "Poing de Redemptor": "Poing de Redemptor"
+    },
+    equipmentProfileAliases: {
+      "Gantelets d'Ultramar": [
+        "Gantelets d'Ultramar - Tir",
+        "Gantelets d'Ultramar - Mêlée",
+        "Gantelets d'Ultramar - Coup de Massue"
+      ],
+      "Epée de l'Empereur": "Epée de l'Empereur",
+      "Main de Domination": [
+        "Main de Domination - Tir",
+        "Main de Domination - Mêlée"
+      ],
+      "Marteau Tonnerre": "Marteau Thunder",
+      "Bolter Tempête": "Bolter Storm",
+      "Canon d'assaut": "Canon d'assaut",
+      "Gantelet énergétique": "Gantelet énergétique",
+      "Arme énergétique de maître": "Arme énergétique de maître",
+      "Pistolet bolter": "Pistolet bolter",
+      "Pistolet bolter Lourd": "Pistolet bolter Lourd",
+      "Bolter lourd": "Bolter lourd",
+      "Bolter lourd jumelé": "Bolter lourd jumelé",
+      "Fusil fuseur": "Fusil fuseur",
+      "Carabine bolter Occulus": "Carabine bolter Occulus",
+      "Paire de Lames de Combat": "Paire de Lames de Combat",
+      "Mitrailleuse Grêle d'Acier Icarus jumelée": "Mitrailleuse Ironhail Icarus jumelée",
+      "Fusils bolters": "Fusils bolters",
+      "Poings de Brutalis": "Poings de Brutalis",
+      "Multi-lance-grenades Tempête à Fragmentation": "Multi-lance-grenades Tempête à Fragmentation",
+      "Canon Gatling Hécatombe": "Canon Gatling Hécatombe",
+      "Macro Incinérateur à Plasma": [
+        "Macro Incinérateur à Plasma - Standard",
+        "Macro Incinérateur à Plasma - Surcharge"
+      ],
       "Nacelle lance-roquettes Icarus": "Nacelle lance-roquettes Icarus",
       "Poing de Redemptor": "Poing de Redemptor"
     },
