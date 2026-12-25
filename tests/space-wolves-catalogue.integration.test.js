@@ -65,6 +65,30 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
   assert.equal(chapter.id, "space-wolves");
   assert.equal(chapter.name, "Space Wolves");
 
+  const wolfScoutsSource = parsed.units.find(unit =>
+    unit.name === "[SW] Scouts Space Wolves"
+  );
+  assert.ok(wolfScoutsSource);
+  assert.deepEqual(
+    wolfScoutsSource.modelBreakdown
+      .map(row => [row.name,row.count])
+      .sort((left,right) => left[0].localeCompare(right[0])),
+    [
+      ["Chef de Meute Scout",1],
+      ["Loup de Chasse",1],
+      ["Scouts Space Wolves",4]
+    ].sort((left,right) => left[0].localeCompare(right[0]))
+  );
+  assert.deepEqual(
+    wolfScoutsSource.modelEquipment
+      .map(item => [item.modelName,item.modelCount,item.items.map(entry => entry.name).sort()])
+      .sort((left,right) => left[0].localeCompare(right[0])),
+    [
+      ["Chef de Meute Scout",1,["Arme énergétique","Pistolet à plasma"].sort()],
+      ["Loup de Chasse",1,["Griffes et crocs"]]
+    ].sort((left,right) => left[0].localeCompare(right[0]))
+  );
+
   console.log("SPACE_WOLVES_SOURCE_DIAGNOSTIC",JSON.stringify({
     points:parsed.points,
     cardCount:parsed.units.length,
