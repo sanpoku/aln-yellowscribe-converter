@@ -31,6 +31,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
 | `aln-world-eaters-hull-v11.html` | https://40k.armylistnetwork.com/liste-2027815-2000_we_v11_1ere.html | Hull |
 | `aln-thousand-sons-starbonnier-v11.html` | https://40k.armylistnetwork.com/liste-2114964-v11.html | Starbonnier |
+| `aln-astra-militarum-bobione-v11.html` | https://40k.armylistnetwork.com/liste-2099089-v11_briscards_v3.html | Bobione |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
 
@@ -53,3 +54,5 @@ The Hardal Emperor's Children snapshot contains the nine-card 980-point roster t
 The Hull World Eaters snapshot preserves a table with a 2,000-point title, while the actual card costs and footer total **1,800 points / 55 models / 9 units**. The parser expands the two `[2X]` selections into four separate card records, resulting in 12 card records when attached leaders and other individual cards are preserved. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Starbonnier Thousand Sons snapshot has a 2,000-point title, but its listed costs and footer measure **1,995 points / 49 models / 13 ALN units**. The parser expands five `[2X]` selections into separate card records and retains the attached Sorcerer in Terminator Armour as its own leader card, giving 14 card records. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+The Bobione Astra Militarum snapshot has matching title and footer totals of **2,000 points / 51 models / 17 units**. The source page carries the ALN site-wide Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
