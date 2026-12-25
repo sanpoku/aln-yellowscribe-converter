@@ -406,7 +406,7 @@ function extractAlnListJson(html) {
         return;
       }
 
-      const extra = clean($figs.text());
+      const extra = clean(textWithSeparators(figsNode));
       const equipmentLabels = [...extra.matchAll(/(?:Equipement|Équipement)\s*:/gi)];
       if (equipmentLabels.length > 1) {
         // Some ALN pages flatten several named model loadouts into one text
