@@ -57,10 +57,11 @@ test("Blood Angels V11 ALN roster preserves source totals and produces chapter c
     "[BA] Commandeur Dante":"Commander Dante",
     "Escouade d'assaut Intercessor":"Assault Intercessor Squad",
     "Escouade Infiltrator":"Infiltrator Squad",
-    "[BA] Escouade Outrider":"Outrider Squad"
+    "[BA] Escouade Outrider":"Outrider Squad",
+    "Dreadnought Redemptor":"Redemptor Dreadnought"
   };
   const selectionDiagnostics = parsed.units
-    .filter(unit => Object.prototype.hasOwnProperty.call(debugAliases,unit.name))
+    .filter(unit => Object.prototype.hasOwnProperty.call(debugAliases,unit.name) || unit.name === "Gladiator Lancer")
     .map(unit => {
       const resolved = resolveTopLevelEntry(
         pack.rootCatalogue,catalogueContext,debugAliases[unit.name],unit,
