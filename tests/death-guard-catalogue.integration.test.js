@@ -238,9 +238,9 @@ test("source-backed Aeldari V11 ALN roster resolves supported units and refuses 
 
   const warpSpiders = resolution.reports.find(report => report.catalogueUnitName === "Warp Spiders");
   assert.equal(warpSpiders.ready, true);
-  assert.ok(warpSpiders.models.some(model =>
-    model.equipment.some(item => item.name === "Aspect Shrine Token" && item.count === 1)
-  ), "The Aspect Shrine Token must resolve in the Warp Spiders unit-level Wargear 3 group.");
+  assert.ok(warpSpiders.unitEquipment.some(item =>
+    item.name === "Aspect Shrine Token" && item.count === 1
+  ), "The Aspect Shrine Token must remain unit-level equipment, not be assigned to an individual model.");
 
   const shroudRunners = resolution.reports.find(report => report.catalogueUnitName === "Shroud Runners");
   assert.equal(shroudRunners.ready,false);
