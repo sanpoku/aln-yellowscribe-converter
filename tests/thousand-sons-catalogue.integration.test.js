@@ -79,7 +79,7 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       }))
     };
   });
-  console.log("THOUSAND_SONS_DIAGNOSTIC", JSON.stringify({
+  const diagnostic = {
     points: parsed.points,
     cardRecords: parsed.units.length,
     models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
@@ -114,6 +114,15 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       })),
       issues: report.issues
     }))
-  }, null, 2));
+  };
+  const sanitizeDiagnostic = value => {
+    if (typeof value === "string") return value.replace(/\\s+/g," ").trim();
+    if (Array.isArray(value)) return value.map(sanitizeDiagnostic);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,sanitizeDiagnostic(item)]));
+    }
+    return value;
+  };
+  console.log("THOUSAND_SONS_DIAGNOSTIC", JSON.stringify(sanitizeDiagnostic(diagnostic), null, 2));
   assert.equal(resolution.reports.length, parsed.units.length);
 });
