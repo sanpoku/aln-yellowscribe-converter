@@ -377,11 +377,43 @@ async function buildResolvedRosterArchive(options = {}) {
   return { buffer, filename:baseName + ".rosz", xml };
 }
 
+/**
+ * Build a ROSZ archive only from a complete, already-resolved ALN roster.
+ * Diagnostic callers may still use buildResolvedRosterArchive directly for a
+ * consciously selected subset, but production conversion must pass the full
+ * resolution object through this gate.
+ */
+async function buildResolvedRosterArchiveFromResolution(options = {}) {
+  const { resolution, ...archiveOptions } = options;
+  if (!resolution || resolution.ready !== true) {
+    throw new Error("Impossible de créer un ROSZ complet : toutes les cartes ALN doivent être résolues sans ambiguïté.");
+  }
+
+  if (Array.isArray(resolution.forces)) {
+    if (!resolution.forces.length) {
+      throw new Error("Impossible de créer un ROSZ complet : aucune force résolue n'est disponible.");
+    }
+    return buildResolvedRosterArchive({
+      ...archiveOptions,
+      forces:resolution.forces
+    });
+  }
+
+  if (!Array.isArray(resolution.resolvedUnits) || !resolution.resolvedUnits.length) {
+    throw new Error("Impossible de créer un ROSZ complet : aucune unité résolue n'est disponible.");
+  }
+  return buildResolvedRosterArchive({
+    ...archiveOptions,
+    units:resolution.resolvedUnits
+  });
+}
+
 module.exports = {
   renderProfile,
   renderAbilityName,
   renderCategories,
   renderResolvedUnit,
   buildResolvedRosterXml,
-  buildResolvedRosterArchive
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
 };
