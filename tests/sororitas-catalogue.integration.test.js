@@ -53,6 +53,21 @@ test("public Adepta Sororitas V11 roster preserves its source totals, duplicate 
   const celestine = parsed.units.find(unit => unit.name === "Sainte Célestine");
   assert.ok(celestine);
   assert.equal(celestine.models, 3);
+  assert.deepEqual(
+    celestine.modelBreakdown.map(model => [model.name,model.count]).sort(),
+    [["Célestine",1],["Geminae Superia",2]].sort()
+  );
+  assert.deepEqual(
+    celestine.modelEquipment.map(model => [
+      model.modelName,
+      model.modelCount ?? 1,
+      model.items.map(item => [item.name,item.count]).sort()
+    ]),
+    [
+      ["Célestine",1,[["La Lame Ardente",1]]],
+      ["Geminae Superia",2,[["Arme énergétique",2],["Pistolet bolter",2]]]
+    ]
+  );
 
   assert.equal(resolveFactionCatalogue("Adepta Sororitas", parsed.units).id, "adepta-sororitas");
 });
