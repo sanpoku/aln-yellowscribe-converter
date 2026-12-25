@@ -38,6 +38,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-raven-guard-dbunny-v11.html` | https://40k.armylistnetwork.com/liste-2087319-raven_guard.html | D.Bunny |
 | `aln-salamanders-thurim-greenlight-v11.html` | https://40k.armylistnetwork.com/liste-2031788-salamanders_v11.html | Thurim-Greenlight |
 | `aln-ultramarines-maxime6juninho-v11.html` | https://40k.armylistnetwork.com/liste-2059498-v11_ultramarines.html | Maxime6juninho |
+| `aln-white-scars-strangerguys-v11.html` | https://40k.armylistnetwork.com/liste-2030070-white_scar_v11.html | Strangerguys |
 | `aln-black-templars-dark-crusade-v11.html` | https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html | Thitho |
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
