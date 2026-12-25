@@ -47,7 +47,7 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
   const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[])];
   const entryIndex=buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed,pack);
-  const catalogueModelStructure=parsed.units.map(unit=>{
+  const catalogueModelStructure=parsed.units.filter((unit,index,all)=>all.findIndex(item=>item.name===unit.name)===index).map(unit=>{
     const entry=resolveTopLevelEntry(
       pack.rootCatalogue,catalogueContext,unit.name,unit,
       pack.topLevelCatalogues,entryIndex
@@ -78,7 +78,7 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
   assert.equal(pack.rootCatalogue.revision,"10602");
   assert.equal(resolveFactionCatalogue("Imperial Knights",parsed.units).id,"imperial-knights");
 
-  console.log("IMPERIAL_KNIGHTS_DIAGNOSTIC",JSON.stringify({
+  const diagnostic={
     points:parsed.points,
     cardRecords:parsed.units.length,
     models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
@@ -113,6 +113,15 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       })),
       issues:report.issues
     }))
-  },null,2));
+  };
+  const sanitize=value=>{
+    if(typeof value==="string") return value.replace(/\s+/g," ").trim();
+    if(Array.isArray(value)) return value.map(sanitize);
+    if(value&&typeof value==="object") return Object.fromEntries(
+      Object.entries(value).map(([key,item])=>[key,sanitize(item)])
+    );
+    return value;
+  };
+  console.log("IMPERIAL_KNIGHTS_DIAGNOSTIC",JSON.stringify(sanitize(diagnostic),null,2));
   assert.equal(resolution.reports.length,parsed.units.length);
 });
