@@ -180,7 +180,14 @@ const DEFAULT_FACTION_ALIASES = {
           "Lance-flammes léger": "Flamer",
           "Pistolet mitrailleur": "Autopistol",
           "Fusil à pompe de combat": "Combat shotgun",
-          "Mine Télécommandée": "Demolition charge"
+          "Mine Télécommandée": "Remote Mine"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet mitrailleur": "Krieg Combat Engineer",
+          "Fusil à pompe de combat": "Krieg Combat Engineer",
+          "Lance-flammes": "Krieg Combat Engineer",
+          "Arme de corps à corps": "Krieg Combat Engineer",
+          "Mine Télécommandée": "Krieg Combat Engineer"
         }
       },
       "Psyker Primaris": {
