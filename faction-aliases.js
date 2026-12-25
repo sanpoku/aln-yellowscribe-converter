@@ -2127,6 +2127,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Lieutenant en Armure Phobos": "Lieutenant in Phobos Armour",
       "Escouade Inceptor": "Inceptor Squad"
     },
+    representedAbilityAliases: {
+      "Mine Disruptrice": "Haywire Mine"
+    },
     modelAliases: {
       "Escouade Infiltrator": "Infiltrator",
       "Escouade Incursor": "Incursor",
