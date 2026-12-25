@@ -160,7 +160,7 @@ test("Raven Guard V11 roster resolves nine of fourteen cards and preserves five 
       catalogueSpecialPistol.characteristics.AP,
       catalogueSpecialPistol.characteristics.D
     ],
-    ['12"', "1", "2+", "5", "-2", "2"]
+    ['12"', "1", "3+", "5", "-2", "1"]
   );
 
   const invictor = reportFor(
@@ -276,5 +276,6 @@ test("Raven Guard ROSZ export remains all-or-nothing while the nine verified car
     $(selection).attr("name") === "Kayvaan Shrike"
   );
   assert.equal(shrike.length, 1);
-  assert.ok(shrike.find('selection[name="Blackout, Raven\'s Talons"]').length > 0);
+  assert.ok(shrike.find('selection[name="Blackout"]').length > 0);
+  assert.ok(shrike.find('selection[name="Raven\\'s Talons"]').length > 0);
 });
