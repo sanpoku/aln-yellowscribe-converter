@@ -3831,14 +3831,27 @@ test("counted composite wargear ignores same-named options in unrelated catalogu
   });
 
   assert.equal(resolution.ready,true,JSON.stringify(resolution.warnings,null,2));
-  assert.deepEqual(resolution.models[0].selectedOptionCounts,{
-    "bundle-a::pistol":2,
-    "bundle-a::weapon":2,
-    "bundle-b::flamer":2,
-    "bundle-b::weapon":2,
-    "bundle-c::pistol":1,
-    "bundle-c::hammer":1
-  });
+  const variants = resolution.models.map(record => ({
+    count:record.number,
+    optionIds:Object.keys(record.selectedOptionCounts).sort()
+  })).sort((left,right) => left.count - right.count ||
+    left.optionIds.join("|").localeCompare(right.optionIds.join("|"))
+  );
+  assert.deepEqual(variants,[
+    {
+      count:1,
+      optionIds:["bundle-c::hammer","bundle-c::pistol"]
+    },
+    {
+      count:2,
+      optionIds:["bundle-a::pistol","bundle-a::weapon"]
+    },
+    {
+      count:2,
+      optionIds:["bundle-b::flamer","bundle-b::weapon"]
+    }
+  ]);
+  assert.equal(resolution.models.reduce((sum,record)=>sum+record.number,0),5);
   assert.deepEqual(resolution.unmatchedEquipment,[]);
   assert.deepEqual(resolution.ambiguousEquipment,[]);
 });
