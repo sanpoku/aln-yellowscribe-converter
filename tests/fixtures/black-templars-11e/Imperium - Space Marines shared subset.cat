@@ -170,7 +170,7 @@
                         <constraint id="c0de-ce38-1f47-a5ba" field="selections" scope="parent" shared="true" type="max" value="1"/>
                       </constraints>
                     </entryLink>
-                    <entryLink name="Captain in Phobos Armour" id="94c8-9c69-cfa2-db6c" hidden="false" import="true" targetId="a976-7cd5-9657-d91a" type="selectionEntry"/>
+                    
 </entryLinks>
                   <costs>
                     <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
@@ -11296,4 +11296,7 @@ Add 1 to the Strength characteristic of melee weapons equipped by models in this
       <description>At the start of the battle round, while this model has the Transhuman Strategist ability and this model is the Warlord, you gain 1 CP.</description>
     </rule>
 </sharedRules>
+  <entryLinks>
+    <entryLink name="Captain in Phobos Armour" id="94c8-9c69-cfa2-db6c" hidden="false" import="true" targetId="a976-7cd5-9657-d91a" type="selectionEntry"/>
+  </entryLinks>
 </catalogue>
