@@ -246,19 +246,19 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
     units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
-  assert.match(archive.filename, /\\.rosz$/);
+  assert.match(archive.filename, /\.rosz$/);
 
   const opened = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
-  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
 
   const xml = await files[0].async("string");
-  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
 
   const exportedUnitNames = [...xml.matchAll(
-    /<selection\\b(?=[^>]*\\btype="unit")(?=[^>]*\\bname="([^"]+)")[^>]*>/g
+    /<selection\b(?=[^>]*\btype="unit")(?=[^>]*\bname="([^"]+)")[^>]*>/g
   )].map(match => match[1]).sort();
   assert.deepEqual(exportedUnitNames, [
     "Bladeguard Ancient",
@@ -275,7 +275,7 @@ test("Imperial Fists ready cards serialize into a ROSZ archive while blocked car
   ].sort());
 
   const modelSelectionCount = [...xml.matchAll(
-    /<selection\\b(?=[^>]*\\btype="model")/g
+    /<selection\b(?=[^>]*\btype="model")/g
   )].length;
   assert.ok(modelSelectionCount >= 11, "expected the squad and vehicle models to remain nested in the roster");
 
