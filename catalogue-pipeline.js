@@ -7,6 +7,7 @@ const {
   matchModelEquipmentOptions,
   validateResolvedModelEquipmentGroups,
   buildCatalogueEntryIndex,
+  normalizeCatalogueName,
   getConfiguredAlias
 } = require("./catalogue-resolver");
 const { getDefaultFactionAliases } = require("./faction-aliases");
@@ -171,10 +172,38 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           catalogueEntryIndex
         )
       : null;
+    const representedAbilityAliases = mergeRecords(
+      settings.representedAbilityAliases,
+      scoped.representedAbilityAliases
+    );
+    const catalogueAbilityProfiles = [
+      ...(resolvedEntry.target.profiles || []),
+      ...models.flatMap(model => model.profiles || [])
+    ].filter(profile => /abilities/i.test(String(profile.typeName || "")));
+    const representedAbilityItems = [];
+    const ordinaryEquipmentItems = [];
+    for (const item of alnUnit.equipmentItems || []) {
+      const expectedAbilityName = getConfiguredAlias(representedAbilityAliases,item.name);
+      const representedProfile = expectedAbilityName
+        ? catalogueAbilityProfiles.find(profile =>
+            normalizeCatalogueName(profile.name) === normalizeCatalogueName(expectedAbilityName)
+          )
+        : null;
+      if (representedProfile) {
+        representedAbilityItems.push({
+          sourceName:item.name,
+          catalogueProfileName:representedProfile.name,
+          count:Number(item.count || 1)
+        });
+      } else {
+        ordinaryEquipmentItems.push(item);
+      }
+    }
+
     const unitEquipmentItems = [];
     const unitAssignmentIssues = [];
     const modelEquipmentItems = [];
-    for (const item of alnUnit.equipmentItems || []) {
+    for (const item of ordinaryEquipmentItems) {
       if (!unitSelectionModel) {
         modelEquipmentItems.push(item);
         continue;
@@ -455,6 +484,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         importedAsCatalogueSelections: (alnUnit.enhancements || []).length - loadout.unresolvedEnhancements.length,
         preservedAsNotes: loadout.unresolvedEnhancements
       },
+      representedAbilities:representedAbilityItems,
       warnings: enhancementWarnings,
       issues: [...displayIssues, ...unitIssues]
     });
