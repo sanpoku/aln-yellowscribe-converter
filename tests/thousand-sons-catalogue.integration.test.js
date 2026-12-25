@@ -1,0 +1,86 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveFactionCatalogue } = require("../catalogue-source");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const TS = path.join(FIXTURES, "thousand-sons-11e");
+
+function readFixture(folder, name) {
+  return fs.readFileSync(path.join(folder, name), "utf8");
+}
+
+function loadList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-thousand-sons-starbonnier-v11.html")
+  );
+}
+
+function loadPack() {
+  const pack = parseCataloguePack({
+    rootXml: readFixture(TS, "Chaos - Thousand Sons.cat"),
+    libraryXmls: [
+      readFixture(TS, "Chaos - Thousand Sons Library.cat"),
+      readFixture(TS, "Chaos - Chaos Knights Library.cat"),
+      readFixture(TS, "Library - Titans.cat"),
+      readFixture(TS, "Library - Astartes Heresy Legends.cat"),
+      readFixture(TS, "Unaligned Forces.cat")
+    ],
+    gameSystemXml: readFixture(TS, "Warhammer 40,000.gst")
+  });
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  return pack;
+}
+
+test("public Thousand Sons V11 roster has its measured footer and a valid pinned catalogue pack", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 49);
+  assert.equal(pack.rootCatalogue.name, "Chaos - Thousand Sons");
+  assert.equal(pack.rootCatalogue.id, "1069-10ff-3ba9-873b");
+  assert.equal(pack.rootCatalogue.revision, "10602");
+  assert.equal(resolveFactionCatalogue("Thousand Sons", parsed.units).id, "thousand-sons");
+
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  console.log("THOUSAND_SONS_DIAGNOSTIC", JSON.stringify({
+    points: parsed.points,
+    cardRecords: parsed.units.length,
+    models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
+    units: parsed.units.map(unit => ({
+      name: unit.name,
+      models: unit.models,
+      isLeader: unit.isLeader,
+      roleLabel: unit.roleLabel,
+      factionKeywords: unit.factionKeywords,
+      modelCompositionKnown: unit.modelCompositionKnown,
+      modelBreakdown: unit.modelBreakdown.map(model=>({
+        name:model.name,count:model.count,
+        stats:Object.fromEntries(Object.entries(model.stats || {}).filter(([key])=>key!=="M"))
+      })),
+      modelEquipment: unit.modelEquipment,
+      equipment: unit.equipment,
+      weapons: unit.weapons.map(weapon=>({
+        name:weapon.name,A:weapon.A,BSWS:weapon.BSWS,S:weapon.S,AP:weapon.AP,D:weapon.D,Keywords:weapon.Keywords
+      })),
+      enhancements: unit.enhancements
+    })),
+    reports: resolution.reports.map(report => ({
+      unit: report.unit,
+      catalogueUnitName: report.catalogueUnitName,
+      matched: report.matched,
+      ready: report.ready,
+      models: report.models?.map(model => ({
+        name: model.name,
+        count: model.count,
+        equipment: model.equipment?.map(item=>item.name)
+      })),
+      issues: report.issues
+    }))
+  }, null, 2));
+  assert.equal(resolution.reports.length, parsed.units.length);
+});
