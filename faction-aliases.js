@@ -1815,6 +1815,12 @@ const DEFAULT_FACTION_ALIASES = {
       "[BT] Escouade de Frères d'Epée": {
         equipmentAliases: {
           "Arme énergétique de maître": "Master-crafted power weapon"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - Standard",
+            "Pistolet à plasma - Surcharge"
+          ]
         }
       },
       "Escouade de Vétérans Gardelames": {
