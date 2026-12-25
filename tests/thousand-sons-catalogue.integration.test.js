@@ -6,6 +6,11 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const TS = path.join(FIXTURES, "thousand-sons-11e");
@@ -46,7 +51,34 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
   assert.equal(pack.rootCatalogue.revision, "10602");
   assert.equal(resolveFactionCatalogue("Thousand Sons", parsed.units).id, "thousand-sons");
 
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const catalogueModelStructure = parsed.units.map(unit => {
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue, catalogueContext, unit.name, unit,
+      pack.topLevelCatalogues, entryIndex
+    );
+    if (!entry) return {unit:unit.name,entry:null};
+    const models = resolveModelEntries(entry.entryId,entry.target,catalogueContext,entryIndex);
+    return {
+      unit:unit.name,target:entry.target?.name,
+      models:models.map(model=>({
+        name:model.name,
+        groups:model.selectionGroups?.map(group=>({
+          name:group.name,
+          constraints:group.constraints,
+          options:group.options?.map(option=>({
+            name:option.name,entryId:option.entryId,
+            parentOptionName:option.parentOptionName,
+            parentOptionId:option.parentOptionId,
+            entryGroupId:option.entryGroupId,
+            profiles:option.profiles?.map(profile=>profile.name)
+          }))
+        }))
+      }))
+    };
+  });
   console.log("THOUSAND_SONS_DIAGNOSTIC", JSON.stringify({
     points: parsed.points,
     cardRecords: parsed.units.length,
@@ -69,7 +101,7 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       })),
       enhancements: unit.enhancements
     })),
-    reports: resolution.reports.map(report => ({
+    catalogueModelStructure,\n    reports: resolution.reports.map(report => ({
       unit: report.unit,
       catalogueUnitName: report.catalogueUnitName,
       matched: report.matched,
