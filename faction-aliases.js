@@ -2143,7 +2143,7 @@ const DEFAULT_FACTION_ALIASES = {
         "Lance-missiles Ballistus - Antichar"
       ]
     }
-  }
+  },
   "imperium grey knights": {
     unitAliases: {
       "Grand Maître Voldus": "Grand Master Voldus",
