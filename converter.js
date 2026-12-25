@@ -630,10 +630,14 @@ function extractAlnListJson(html) {
       const explicitCounts = new Map();
       for (const item of modelEquipment) {
         const key = modelKey(item.modelName);
-        if (!key || !profileByName.has(key)) {
+        if (!key) {
           modelCompositionKnown = false;
           continue;
         }
+        // A named .figs model may be more specific than the Unit-profile row
+        // (for example a Scout Pack Leader inside the aggregate Scouts row).
+        // Keep its explicit count; the single-remainder guard below decides
+        // whether one remaining profile can account for the other models.
         explicitCounts.set(key,(explicitCounts.get(key)||0)+Number(item.modelCount || 1));
       }
       const explicitTotal = [...explicitCounts.values()].reduce((sum,count)=>sum+count,0);
