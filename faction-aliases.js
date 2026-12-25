@@ -2144,6 +2144,20 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     }
   }
+  "imperium grey knights": {
+    unitAliases: {
+      "Grand Maître Voldus": "Grand Master Voldus",
+      "Assassin Eversor": "Eversor Assassin",
+      "Frère-Capitaine": "Brother-Captain",
+      "Grand Maître en Cuirasse Nemesis": "Grand Master in Nemesis Dreadknight",
+      "Escouade d'Incursion": "Strike Squad",
+      "Escouade de Terminators de Confrérie": "Brotherhood Terminator Squad",
+      "Escouade Interceptor": "Interceptor Squad",
+      "Escouade Paladin": "Paladin Squad",
+      "Escouade Purgator": "Purgation Squad",
+      "Escouade Purificator": "Purifier Squad"
+    }
+  }
 };
 
 function getDefaultFactionAliases(factionName) {
