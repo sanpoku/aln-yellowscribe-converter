@@ -66,14 +66,14 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
       models:models.map(model=>({
         name:model.name,
         groups:model.selectionGroups?.map(group=>({
-          name:String(group.name || "").replace(/\\s+/g," ").trim(),
+          name:String(group.name || "").replace(/\s+/g," ").trim(),
           constraints:group.constraints,
           options:group.options?.map(option=>({
-            name:String(option.name || "").replace(/\\s+/g," ").trim(),entryId:option.entryId,
-            parentOptionName:String(option.parentOptionName || "").replace(/\\s+/g," ").trim(),
+            name:String(option.name || "").replace(/\s+/g," ").trim(),entryId:option.entryId,
+            parentOptionName:String(option.parentOptionName || "").replace(/\s+/g," ").trim(),
             parentOptionId:option.parentOptionId,
             entryGroupId:option.entryGroupId,
-            profiles:option.profiles?.map(profile=>String(profile.name || "").replace(/\\s+/g," ").trim())
+            profiles:option.profiles?.map(profile=>String(profile.name || "").replace(/\s+/g," ").trim())
           }))
         }))
       }))
@@ -116,7 +116,7 @@ test("public Thousand Sons V11 roster has its measured footer and a valid pinned
     }))
   };
   const sanitizeDiagnostic = value => {
-    if (typeof value === "string") return value.replace(/\\s+/g," ").trim();
+    if (typeof value === "string") return value.replace(/\s+/g," ").trim();
     if (Array.isArray(value)) return value.map(sanitizeDiagnostic);
     if (value && typeof value === "object") {
       return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,sanitizeDiagnostic(item)]));
