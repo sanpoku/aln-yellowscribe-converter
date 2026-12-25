@@ -39,13 +39,13 @@ function unmatchedEquipmentNames(report) {
 }
 
 function catalogueProfileFromXml(xml,profileName) {
-  const block=[...xml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
-    .find(match=>match[1].match(/\\bname="([^"]*)"/)?.[1]===profileName);
+  const block=[...xml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
+    .find(match=>match[1].match(/\bname="([^"]*)"/)?.[1]===profileName);
   assert.ok(block,`Missing pinned catalogue profile ${profileName}`);
   return Object.fromEntries([...block[2].matchAll(
-    /<characteristic\\b([^>]*)>([\\s\\S]*?)<\\/characteristic>/g
+    /<characteristic\b([^>]*)>([\s\S]*?)<\/characteristic>/g
   )].map(match=>[
-    match[1].match(/\\bname="([^"]*)"/)?.[1],
+    match[1].match(/\bname="([^"]*)"/)?.[1],
     match[2].replace(/<[^>]*>/g,"").trim()
   ]));
 }
