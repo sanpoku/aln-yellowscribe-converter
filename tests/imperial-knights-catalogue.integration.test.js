@@ -6,6 +6,11 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const IK = path.join(FIXTURES, "imperial-knights-11e");
@@ -39,7 +44,32 @@ function loadPack() {
 test("public Imperial Knights V11 roster parses its measured footer and pinned catalogue dependencies",()=>{
   const parsed = loadList();
   const pack = loadPack();
+  const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[])];
+  const entryIndex=buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed,pack);
+  const catalogueModelStructure=parsed.units.map(unit=>{
+    const entry=resolveTopLevelEntry(
+      pack.rootCatalogue,catalogueContext,unit.name,unit,
+      pack.topLevelCatalogues,entryIndex
+    );
+    if(!entry) return {unit:unit.name,entry:null};
+    const models=resolveModelEntries(entry.entryId,entry.target,catalogueContext,entryIndex);
+    return {
+      unit:unit.name,target:entry.target?.name,
+      models:models.map(model=>({
+        name:model.name,
+        groups:model.selectionGroups?.map(group=>({
+          name:String(group.name||"").replace(/\\s+/g," ").trim(),
+          constraints:group.constraints,
+          options:group.options?.map(option=>({
+            name:String(option.name||"").replace(/\\s+/g," ").trim(),
+            parentOptionName:String(option.parentOptionName||"").replace(/\\s+/g," ").trim(),
+            profiles:option.profiles?.map(profile=>String(profile.name||"").replace(/\\s+/g," ").trim())
+          }))
+        }))
+      }))
+    };
+  });
 
   assert.equal(parsed.points,1990);
   assert.equal(parsed.units.reduce((sum,unit)=>sum+unit.models,0),9);
@@ -72,7 +102,7 @@ test("public Imperial Knights V11 roster parses its measured footer and pinned c
       })),
       enhancements:unit.enhancements
     })),
-    reports:resolution.reports.map(report=>({
+    catalogueModelStructure,\n    reports:resolution.reports.map(report=>({
       unit:report.unit,
       catalogueUnitName:report.catalogueUnitName,
       matched:report.matched,
