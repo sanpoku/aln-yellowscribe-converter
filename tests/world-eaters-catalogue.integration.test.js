@@ -6,6 +6,11 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const WE = path.join(FIXTURES, "world-eaters-11e");
@@ -44,7 +49,48 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
   assert.equal(pack.rootCatalogue.revision, "10602");
   assert.equal(resolveFactionCatalogue("World Eaters", parsed.units).id, "world-eaters");
 
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const catalogueModelStructure = parsed.units.map(unit => {
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue,
+      catalogueContext,
+      unit.name,
+      unit,
+      pack.topLevelCatalogues,
+      entryIndex
+    );
+    if (!entry) return {unit:unit.name, entry:null};
+    const models = resolveModelEntries(
+      entry.entryId,
+      entry.target,
+      catalogueContext,
+      entryIndex
+    );
+    return {
+      unit:unit.name,
+      target:entry.target?.name,
+      models:models.map(model => ({
+        name:model.name,
+        profiles:model.profiles?.filter(profile=>profile.typeName==="Unit").map(profile=>profile.characteristics),
+        groups:model.selectionGroups?.map(group=>({
+          name:group.name,
+          constraints:group.constraints,
+          options:group.options?.map(option=>({
+            name:option.name,
+            parentOptionName:option.parentOptionName,
+            profiles:option.profiles?.map(profile=>({
+              name:profile.name,
+              typeName:profile.typeName,
+              characteristics:profile.characteristics
+            }))
+          }))
+        }))
+      }))
+    };
+  });
   console.log("WORLD_EATERS_DIAGNOSTIC", JSON.stringify({
     points: parsed.points,
     cardRecords: parsed.units.length,
@@ -62,7 +108,7 @@ test("public World Eaters V11 roster parses its measured footer and catalogue de
       weapons: unit.weapons,
       enhancements: unit.enhancements
     })),
-    reports: resolution.reports.map(report => ({
+    catalogueModelStructure,\n    reports: resolution.reports.map(report => ({
       unit: report.unit,
       catalogueUnitName: report.catalogueUnitName,
       matched: report.matched,
