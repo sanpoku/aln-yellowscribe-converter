@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -49,6 +50,46 @@ test("Dark Angels ALN roster preserves source totals, chapter routing and diagno
   assert.equal(pack.rootCatalogue.id, "470a-6daa-9014-12df");
   assert.equal(chapter.id, "dark-angels");
   assert.equal(chapter.name, "Dark Angels");
+
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const modelSelectionDiagnostics = parsed.units
+    .filter(unit => /Intercessor Squad|Bladeguard Veteran Squad|Hellblaster Squad/.test(unit.name))
+    .map(unit => {
+      const resolved = resolveTopLevelEntry(
+        pack.rootCatalogue,catalogueContext,unit.name,unit,
+        pack.topLevelCatalogues,entryIndex
+      );
+      if (!resolved) return {unit:unit.name,missing:true};
+      const models = resolveModelEntries(
+        resolved.entryId,resolved.target,catalogueContext,entryIndex
+      );
+      function summarizeGroups(groups) {
+        return (groups || []).map(group => ({
+          name:group.name,
+          entryGroupId:group.entryGroupId,
+          constraints:group.constraints,
+          options:(group.options || []).map(option => ({
+            name:option.name,
+            entryId:option.entryId,
+            parentOptionName:option.parentOptionName,
+            parentOptionId:option.parentOptionId,
+            linkConstraints:option.linkConstraints
+          })),
+          selectionGroups:summarizeGroups(group.selectionGroups)
+        }));
+      }
+      return {
+        unit:unit.name,
+        root:resolved.target.name,
+        models:models.map(model=>({
+          name:model.name,
+          entryId:model.entryId,
+          groups:summarizeGroups(model.selectionGroups)
+        }))
+      };
+    });
+  console.log("DARK_ANGELS_MODEL_SELECTION_DIAGNOSTIC",JSON.stringify(modelSelectionDiagnostics));
 
   console.log("DARK_ANGELS_SOURCE_DIAGNOSTIC", JSON.stringify({
     points:parsed.points,
