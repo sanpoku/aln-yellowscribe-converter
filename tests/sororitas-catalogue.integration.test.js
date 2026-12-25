@@ -6,6 +6,7 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const SORORITAS = path.join(FIXTURES, "sororitas-11e");
@@ -90,20 +91,158 @@ test("public Adepta Sororitas V11 roster is inspected against its pinned catalog
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 16);
-  console.log("SORORITAS_RESOLUTION", JSON.stringify(resolution.reports.map(report => ({
-    sourceUnit: report.unit,
-    catalogueUnit: report.catalogueUnitName,
-    matched: Boolean(report.matched),
-    ready: Boolean(report.ready),
-    models: report.models,
-    unitEquipment: report.unitEquipment,
-    enhancements: report.enhancements,
-    warnings: report.warnings,
-    issues: (report.issues || []).map(issue => ({
-      code: issue.code,
-      details: issue.details,
-      enhancement: issue.enhancement,
-      message: issue.message
-    }))
-  }))));
+  assert.ok(
+    resolution.reports.every(report => report.matched),
+    JSON.stringify(resolution.reports.filter(report => !report.matched),null,2)
+  );
+
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length,10);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    [
+      "Arco-Flagellants",
+      "Arco-Flagellants",
+      "Célestes Sacro-saintes",
+      "Escouade Repentia",
+      "Escouade Retributor",
+      "Escouade Zéphyrine",
+      "Exo-harnais Parangon",
+      "Exorcist",
+      "Hospitalière",
+      "Morvenn Vahl"
+    ].sort()
+  );
+
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.equal(blockedReports.length,6);
+  assert.deepEqual(
+    blockedReports.map(report => report.unit).sort(),
+    [
+      "Chanoinesse",
+      "Chanoinesse à réacteur dorsal",
+      "Escouade de Soeurs de Bataille",
+      "Escouade de Soeurs de Bataille",
+      "Escouade Séraphine",
+      "Sainte Célestine"
+    ].sort()
+  );
+
+  const sacresants = readyReports.find(report => report.unit === "Célestes Sacro-saintes");
+  assert.ok(sacresants);
+  assert.deepEqual(
+    sacresants.models.map(model => [model.name,model.count]).sort(),
+    [["Celestian Sacresant",9],["Sacresant Superior",1]].sort()
+  );
+  for (const model of sacresants.models) {
+    assert.deepEqual(
+      model.equipment.map(item => [item.name,item.count]).sort(),
+      [["Bolt pistol",model.count],["Hallowed mace",model.count]].sort()
+    );
+  }
+
+  const hospitaller = readyReports.find(report => report.unit === "Hospitalière");
+  assert.ok(hospitaller);
+  assert.deepEqual(
+    hospitaller.models[0].equipment.map(item => [item.name,item.count]).sort(),
+    [["Bolt pistol",1],["Chirurgeon's tools",1]].sort()
+  );
+
+  const repentia = readyReports.find(report => report.unit === "Escouade Repentia");
+  assert.ok(repentia);
+  assert.deepEqual(
+    repentia.models.map(model => [model.name,model.count]).sort(),
+    [["Repentia Superior",1],["Sister Repentia",9]].sort()
+  );
+
+  const retributors = readyReports.find(report => report.unit === "Escouade Retributor");
+  assert.ok(retributors);
+  const retributorSuperior = retributors.models.find(model => model.name === "Retributor Superior");
+  const regularRetributors = retributors.models.find(model => model.name === "Retributor");
+  assert.equal(retributorSuperior?.count,1);
+  assert.equal(regularRetributors?.count,4);
+  assert.ok(regularRetributors.equipment.some(item =>
+    item.name === "Multi-melta" && item.count === 4
+  ));
+
+  const zephyrim = readyReports.find(report => report.unit === "Escouade Zéphyrine");
+  assert.ok(zephyrim);
+  assert.deepEqual(
+    zephyrim.models.map(model => [model.name,model.count]).sort(),
+    [["Zephyrim",9],["Zephyrim Superior",1]].sort()
+  );
+
+  const morvenn = readyReports.find(report => report.unit === "Morvenn Vahl");
+  assert.ok(morvenn);
+  assert.deepEqual(
+    morvenn.models[0].equipment.map(item => item.name).sort(),
+    ["Fidelis","Lance of Illumination","Paragon missile launcher"].sort()
+  );
+
+  const battleSisters = blockedReports.filter(report =>
+    report.unit === "Escouade de Soeurs de Bataille"
+  );
+  assert.equal(battleSisters.length,2);
+  assert.ok(battleSisters.every(report =>
+    report.issues.some(issue =>
+      issue.code === "catalogue_constraints_or_warnings" &&
+      issue.details.some(detail =>
+        String(detail).includes("Wargear 1") || String(detail).includes("Wargear 4")
+      )
+    )
+  ), "Mutually exclusive Battle Sister weapon groups must not be inferred from aggregate counts.");
+
+  const canoness = blockedReports.find(report => report.unit === "Chanoinesse");
+  assert.ok(canoness);
+  assert.ok(canoness.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail => detail.sourceName === "Pistolet bolter") &&
+    issue.details.some(detail => detail.sourceName === "Arme énergétique")
+  ));
+
+  const seraphim = blockedReports.find(report => report.unit === "Escouade Séraphine");
+  assert.ok(seraphim);
+  assert.ok(seraphim.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Pistolet bolter" &&
+      String(detail.reason || "").includes("cannot be distributed evenly")
+    )
+  ));
+
+  const jumpCanoness = blockedReports.find(report =>
+    report.unit === "Chanoinesse à réacteur dorsal"
+  );
+  assert.ok(jumpCanoness);
+  assert.ok(jumpCanoness.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => String(detail).includes("Wargear 1") &&
+      String(detail).includes("max 1"))
+  ));
+
+  const saintCelestine = blockedReports.find(report => report.unit === "Sainte Célestine");
+  assert.ok(saintCelestine);
+  assert.ok(saintCelestine.issues.some(issue =>
+    issue.code === "unresolved_models" &&
+    issue.details.some(detail => detail.sourceName === "Geminae Superia")
+  ));
+  const sourceCelestine = parsed.units.find(unit => unit.name === "Sainte Célestine");
+  const sourceGeminae = sourceCelestine.modelBreakdown.find(model => model.name === "Geminae Superia");
+  assert.ok(sourceGeminae);
+  assert.equal(sourceGeminae.stats.W,"2");
+  assert.equal(sourceGeminae.stats.LD,"6+");
+
+  const catalogueEntryIndex = buildCatalogueEntryIndex([
+    pack.rootCatalogue,
+    ...(pack.catalogues || [])
+  ]);
+  const catalogueGeminae = catalogueEntryIndex.get("c342-31c0-252f-1b4a");
+  assert.equal(catalogueGeminae?.name,"Geminae Superia");
+  const catalogueGeminaeProfile = catalogueGeminae.profiles.find(profile =>
+    profile.name === "Geminae Superia" && profile.typeName === "Unit"
+  );
+  assert.ok(catalogueGeminaeProfile);
+  assert.equal(catalogueGeminaeProfile.characteristics.W,"2");
+  assert.equal(catalogueGeminaeProfile.characteristics.LD,"7+");
+  assert.notEqual(sourceGeminae.stats.LD,catalogueGeminaeProfile.characteristics.LD);
 });
