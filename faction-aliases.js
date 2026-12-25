@@ -1885,8 +1885,8 @@ const DEFAULT_FACTION_ALIASES = {
       "[BA] Maître Archiviste Mephiston": "Chief Librarian Mephiston",
       "Appui : [BA] Prêtre Sanguinien": "Sanguinary Priest",
       "[BA] Prêtre Sanguinien": "Sanguinary Priest",
-      "Meneur : Capitaine à réacteur dorsal": "Blood Angels Captain",
-      "Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "Meneur : Capitaine à réacteur dorsal": "Captain with Jump Pack",
+      "Capitaine à réacteur dorsal": "Captain with Jump Pack",
       "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": "Vanguard Veteran Squad with Jump Packs",
       "Escouade Scout": "Scout Squad",
       "[BA] Predator Baal": "Baal Predator",
@@ -1909,8 +1909,8 @@ const DEFAULT_FACTION_ALIASES = {
       "[BA] Maître Archiviste Mephiston": "Chief Librarian Mephiston",
       "Appui : [BA] Prêtre Sanguinien": "Sanguinary Priest",
       "[BA] Prêtre Sanguinien": "Sanguinary Priest",
-      "Meneur : Capitaine à réacteur dorsal": "Blood Angels Captain",
-      "Capitaine à réacteur dorsal": "Blood Angels Captain",
+      "Meneur : Capitaine à réacteur dorsal": "Captain with Jump Pack",
+      "Capitaine à réacteur dorsal": "Captain with Jump Pack",
       "[BA] Predator Baal": "Baal Predator",
       "[BA] Garde Sanguinienne": "Sanguinary Guard",
       "[BA] Commandeur Dante": "Commander Dante",
@@ -1938,6 +1938,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Paire de Lames de Combat": "Paired combat blades",
       "Pistolet bolter Lourd": "Heavy Bolt Pistol",
       "Epée tronçonneuse Astartes": "Chainsword",
+      "Epée tronçonneuse": "Chainsword",
+      "Arme énergétique de maître": "Master-crafted power weapon",
+      "Arme Carmin": "Encarmine Weapon",
+      "Fureur des Anciens": "Fury of the Ancients",
+      "Lame relique": "Relic blade",
+      "Couteau de combat": "Combat knife",
+      "Marteau Tonnerre": "Thunder hammer",
+      "Bouclier Relique": "Relic Shield",
       "Bolter Angelus": "Angelus boltgun",
       "Bolter Storm": "Storm Bolters",
       "Lance Carmin": "Encarmine Weapon",
@@ -1981,7 +1989,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-missiles": [
         "Lance-missiles - Frag",
         "Lance-missiles - Krak"
-      ]
+      ],
+      "Arme Carmin": "Encarmine Weapon"
     },
     units: {
       "Intercessor d'assaut à réacteurs dorsaux": {
@@ -1993,9 +2002,23 @@ const DEFAULT_FACTION_ALIASES = {
           "Epée tronçonneuse Astartes": "Chainsword"
         }
       },
+      "Escouade d'assaut Intercessor": {
+        unitEquipmentAssignments: {
+          "Pistolet bolter Lourd": "Assault Intercessor",
+          "Epée tronçonneuse": "Assault Intercessor"
+        }
+      },
       "Escouade Scout": {
         equipmentAliases: {
-          "Arme de corps à corps": "Combat knife"
+          "Arme de corps à corps": "Combat knife",
+          "Couteau de combat": "Combat knife"
+        },
+        modelAliases: {
+          "Scout Sergeant": "Scout Sergeant",
+          "Escouade Scout": "Scout"
+        },
+        unitEquipmentAssignments: {
+          "Couteau de combat": "Scout"
         }
       },
       "Escouade Infiltrator": {
@@ -2004,19 +2027,31 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "[BA] Garde Sanguinienne": {
+        equipmentAliases: {
+          "Arme Carmin": "Encarmine Weapon"
+        },
         equipmentProfileAliases: {
-          "Lance Carmin": "Lance Carmin"
+          "Arme Carmin": "Encarmine Weapon"
         }
       },
       "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": {
         modelAliases: {
-          "Sergent Vétéran d'Avant-garde": "Vanguard Veteran Sergeant"
+          "Sergent Vétéran d'Avant-garde": "Vanguard Veteran Sergeant",
+          "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux": "Vanguard Veteran"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet bolter Lourd": "Vanguard Veteran",
+          "Arme énergétique de maître": "Vanguard Veteran"
         }
       },
-      "Escouade Scout": {
-        modelAliases: {
-          "Scout Sergeant": "Scout Sergeant",
-          "Escouade Scout": "Scout"
+      "[BA] Maître Archiviste Mephiston": {
+        equipmentAliases: {
+          "Fureur des Anciens": "Fury of the Ancients"
+        }
+      },
+      "[BA] Marines de la Compagnie de la Mort à réacteurs dorsaux": {
+        equipmentAliases: {
+          "Epée tronçonneuse": "Chainsword"
         }
       }
     }
