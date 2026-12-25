@@ -2054,7 +2054,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       }
     }
-  }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
