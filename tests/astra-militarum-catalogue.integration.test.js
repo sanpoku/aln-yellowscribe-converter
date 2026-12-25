@@ -229,14 +229,16 @@ test("Astra Militarum named Ghosts, Scion squads and Krieg Engineers resolve the
     assert.deepEqual(equipmentFor(report,"Krieg Engineer Watchmaster"),["Hand flamer","Power weapon"]);
     const engineerLoadouts=report.models
       .filter(model=>model.name==="Krieg Combat Engineer")
-      .map(model=>model.equipment.map(item=>item.name).filter(name=>name!=="None").sort())
-      .sort((a,b)=>a.join("|").localeCompare(b.join("|")));
+      .map(model=>({
+        count:model.count,
+        equipment:model.equipment.map(item=>item.name).filter(name=>name!=="None").sort()
+      }))
+      .sort((a,b)=>a.equipment.join("|").localeCompare(b.equipment.join("|")));
     assert.deepEqual(engineerLoadouts,[
-      ["Autopistol","Close combat weapon","Remote Mine"],
-      ["Close combat weapon","Combat shotgun"],
-      ["Close combat weapon","Combat shotgun"],
-      ["Close combat weapon","Flamer"]
-    ].sort((a,b)=>a.join("|").localeCompare(b.join("|"))));
+      {count:1,equipment:["Autopistol","Close combat weapon","Remote Mine"]},
+      {count:2,equipment:["Close combat weapon","Combat shotgun"]},
+      {count:1,equipment:["Close combat weapon","Flamer"]}
+    ].sort((a,b)=>a.equipment.join("|").localeCompare(b.equipment.join("|"))));
   }
 });
 
