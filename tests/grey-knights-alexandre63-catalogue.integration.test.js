@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -49,6 +50,57 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
   assert.equal(pack.rootCatalogue.id, "50c4-3e83-fe54-97c4");
   assert.equal(chapter.id, "grey-knights");
   assert.equal(chapter.name, "Grey Knights");
+
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const librarianSource = parsed.units.find(unit =>
+    unit.name === "Archiviste de Confrérie"
+  );
+  const librarianEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Brotherhood Librarian",
+    librarianSource,
+    pack.topLevelCatalogues,
+    entryIndex
+  );
+  const librarianModels = librarianEntry
+    ? resolveModelEntries(
+        librarianEntry.entryId,librarianEntry.target,catalogueContext,entryIndex
+      )
+    : [];
+  function summarizeGroups(groups) {
+    return (groups || []).map(group => ({
+      name:group.name,
+      entryGroupId:group.entryGroupId,
+      constraints:group.constraints,
+      options:(group.options || []).map(option => ({
+        name:option.name,
+        entryId:option.entryId,
+        parentOptionName:option.parentOptionName,
+        parentOptionId:option.parentOptionId,
+        profiles:option.profiles
+      })),
+      selectionGroups:summarizeGroups(group.selectionGroups)
+    }));
+  }
+  console.log("GREY_KNIGHTS_ALEXANDRE63_LIBRARIAN_MODEL_DIAGNOSTIC",JSON.stringify({
+    source:librarianSource && {
+      name:librarianSource.name,
+      sourceName:librarianSource.sourceName,
+      modelBreakdown:librarianSource.modelBreakdown,
+      modelEquipment:librarianSource.modelEquipment,
+      equipmentItems:librarianSource.equipmentItems,
+      weapons:librarianSource.weapons
+    },
+    catalogue:librarianEntry && {name:librarianEntry.name,type:librarianEntry.target.type,id:librarianEntry.target.id},
+    models:librarianModels.map(model=>({
+      name:model.name,
+      entryId:model.entryId,
+      directOptions:model.directOptions,
+      groups:summarizeGroups(model.selectionGroups)
+    }))
+  }));
 
   console.log("GREY_KNIGHTS_ALEXANDRE63_SOURCE_DIAGNOSTIC",JSON.stringify({
     points:parsed.points,
