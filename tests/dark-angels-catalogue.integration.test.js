@@ -7,7 +7,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildResolvedRosterArchive } = require("../catalogue-roster-xml");
+const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -82,10 +82,10 @@ test("Dark Angels ALN roster resolves all 13 cards and serializes the complete R
     "the second Bladeguard card may preserve an unmatched enhancement note without blocking its unit"
   );
 
-  const archive = await buildResolvedRosterArchive({
+  const archive = await buildResolvedRosterArchiveFromResolution({
     pack,
     title:parsed.title,
-    units:resolution.resolvedUnits
+    resolution
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
   assert.match(archive.filename,/\.rosz$/);
