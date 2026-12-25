@@ -237,9 +237,173 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       }
     }
 
+    const unitEquipmentSelectionCounts = plainRecord(scoped.unitEquipmentSelectionCounts);
+    const modelEquipmentQuantityAssignments = plainRecord(scoped.modelEquipmentQuantityAssignments);
+    const equipmentRoutingEvidence = [];
+    const unitEquipmentSelectionEvidence = [];
+    const preparedModelEquipment = [];
+    const routedModelEquipmentByTarget = new Map();
+
+    function normalizedModelRowName(name) {
+      return normalizeCatalogueName(getConfiguredAlias(modelAliases,name) ?? name);
+    }
+
+    for (const line of alnUnit.modelEquipment || []) {
+      const sourceRows = (alnUnit.modelBreakdown || []).filter(row =>
+        normalizedModelRowName(row.name) === normalizedModelRowName(line.modelName)
+      );
+      const sourceRow = sourceRows.length === 1 ? sourceRows[0] : null;
+      const keptItems = [];
+
+      for (const item of Array.isArray(line.items) ? line.items : []) {
+        const quantityRule = getConfiguredAlias(modelEquipmentQuantityAssignments,item.name);
+        if (
+          quantityRule &&
+          typeof quantityRule === "object" &&
+          sourceRow &&
+          normalizeCatalogueName(line.modelName) === normalizeCatalogueName(quantityRule.sourceModelName)
+        ) {
+          const itemCount = Number(item.count === undefined ? 1 : item.count);
+          const targetRows = (alnUnit.modelBreakdown || []).filter(row =>
+            normalizedModelRowName(row.name) === normalizedModelRowName(quantityRule.targetModelName) &&
+            Number(row.count) === itemCount &&
+            normalizedModelRowName(row.name) !== normalizedModelRowName(sourceRow.name)
+          );
+          const targetModel = targetRows.length === 1
+            ? models.find(model =>
+                normalizeCatalogueName(model.name) === normalizedModelRowName(targetRows[0].name)
+              )
+            : null;
+          const targetMatch = targetModel
+            ? matchModelEquipmentOptions(targetModel,[item],equipmentAliases,equipmentProfilesByName)
+            : null;
+          if (
+            targetRows.length === 1 &&
+            Number(sourceRow.count) !== itemCount &&
+            targetModel &&
+            targetMatch &&
+            !targetMatch.unmatched.length &&
+            (targetMatch.matches.length > 0 || targetMatch.ambiguous.length > 0)
+          ) {
+            const targetName = targetRows[0].name;
+            const key = normalizeCatalogueName(targetName);
+            const bucket = routedModelEquipmentByTarget.get(key) || {
+              modelName:targetName,
+              items:[]
+            };
+            bucket.items.push(item);
+            routedModelEquipmentByTarget.set(key,bucket);
+            equipmentRoutingEvidence.push({
+              sourceModelName:line.modelName,
+              targetModelName:targetName,
+              equipment:item.name,
+              itemCount,
+              targetModelCount:Number(targetRows[0].count)
+            });
+            continue;
+          }
+        }
+
+        const unitSelectionRule = getConfiguredAlias(unitEquipmentSelectionCounts,item.name);
+        if (unitSelectionRule && typeof unitSelectionRule === "object" && unitSelectionModel) {
+          const unitMatch = matchModelEquipmentOptions(
+            unitSelectionModel,[item],equipmentAliases,equipmentProfilesByName
+          );
+          const modelCandidates = models.filter(model => {
+            const match = matchModelEquipmentOptions(
+              model,[item],equipmentAliases,equipmentProfilesByName
+            );
+            return match.matches.length > 0 || match.ambiguous.length > 0;
+          });
+          if (
+            unitMatch.matches.length === 1 &&
+            !unitMatch.unmatched.length &&
+            !unitMatch.ambiguous.length &&
+            modelCandidates.length === 0
+          ) {
+            unitEquipmentItems.push({
+              ...item,
+              sourceModelName:line.modelName,
+              sourceModelEquipment:true
+            });
+            equipmentRoutingEvidence.push({
+              sourceModelName:line.modelName,
+              targetModelName:"Unit selection",
+              equipment:item.name,
+              itemCount:Number(item.count || 1)
+            });
+            continue;
+          }
+        }
+
+        keptItems.push(item);
+      }
+
+      if (keptItems.length) preparedModelEquipment.push({...line,items:keptItems});
+    }
+
+    for (const bucket of routedModelEquipmentByTarget.values()) {
+      preparedModelEquipment.push({
+        modelName:bucket.modelName,
+        equipment:bucket.items.map(item => item.name).join(", "),
+        items:bucket.items
+      });
+    }
+
+    const normalizedUnitEquipmentItems = [];
+    const consumedUnitEquipmentIndexes = new Set();
+    for (let index = 0; index < unitEquipmentItems.length; index++) {
+      if (consumedUnitEquipmentIndexes.has(index)) continue;
+      const item = unitEquipmentItems[index];
+      const rule = getConfiguredAlias(unitEquipmentSelectionCounts,item.name);
+      if (!rule || typeof rule !== "object") {
+        normalizedUnitEquipmentItems.push(item);
+        continue;
+      }
+
+      const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+      const targetName = normalizeCatalogueName(aliasName);
+      const related = unitEquipmentItems
+        .map((candidate,candidateIndex) => ({candidate,candidateIndex}))
+        .filter(({candidate,candidateIndex}) => {
+          if (consumedUnitEquipmentIndexes.has(candidateIndex)) return false;
+          const candidateRule = getConfiguredAlias(unitEquipmentSelectionCounts,candidate.name);
+          const candidateAlias = getConfiguredAlias(equipmentAliases,candidate.name) ?? candidate.name;
+          return Boolean(candidateRule) &&
+            normalizeCatalogueName(candidateAlias) === targetName;
+        });
+      const sourceCount = related.reduce((sum,{candidate}) =>
+        sum + Number(candidate.count === undefined ? 1 : candidate.count),0
+      );
+      for (const {candidateIndex} of related) consumedUnitEquipmentIndexes.add(candidateIndex);
+      const selectionCount = Number(rule.selectionCount);
+      const requireAllModels = rule.requireAllModels === true;
+      const completeCoverage = requireAllModels
+        ? sourceCount === Number(alnUnit.models)
+        : true;
+      const canNormalize = Number.isInteger(selectionCount) &&
+        selectionCount > 0 &&
+        completeCoverage;
+      normalizedUnitEquipmentItems.push({
+        ...item,
+        count:canNormalize ? selectionCount : sourceCount,
+        sourceCount
+      });
+      unitEquipmentSelectionEvidence.push({
+        sourceName:item.name,
+        catalogueOptionName:aliasName,
+        sourceModelCount:sourceCount,
+        unitModelCount:Number(alnUnit.models),
+        selectionCount:canNormalize ? selectionCount : null,
+        completeCoverage,
+        normalized:canNormalize
+      });
+    }
+
     const modelAlnUnit = {
       ...alnUnit,
-      equipmentItems:modelEquipmentItems
+      equipmentItems:modelEquipmentItems,
+      modelEquipment:preparedModelEquipment
     };
     const loadout = resolveAlnModelLoadout(models, modelAlnUnit, {
       modelAliases,
@@ -258,7 +422,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         name:unitSelectionModel.name,
         models:1,
         modelBreakdown:[{name:unitSelectionModel.name,count:1,stats:null}],
-        equipmentItems:unitEquipmentItems,
+        equipmentItems:normalizedUnitEquipmentItems,
         modelEquipment:[],
         weapons:[]
       },{
@@ -485,6 +649,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         preservedAsNotes: loadout.unresolvedEnhancements
       },
       representedAbilities:representedAbilityItems,
+      equipmentRoutingEvidence,
+      unitEquipmentSelectionEvidence,
       warnings: enhancementWarnings,
       issues: [...displayIssues, ...unitIssues]
     });
