@@ -66,7 +66,7 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
   assert.ok(resolution.reports.every(report => report.unit));
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 12, "Resolved T’au units: " + JSON.stringify(readyReports.map(report => ({ unit: report.unit, unitEquipment: report.unitEquipment, models: report.models, warnings: report.warnings, issues: report.issues })), null, 2));
+  assert.equal(readyReports.length, 15);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
     [
@@ -78,12 +78,53 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
       "Exo-armures Crisis Fireknife",
       "Exo-armures Crisis Fireknife",
       "Exo-armures Crisis Sunforge",
+      "Exo-armures Stealth",
+      "Exo-armures Stealth",
       "Frelons Vespides",
       "Frelons Vespides",
       "Piranha",
-      "Piranha"
+      "Piranha",
+      "Sabre de Feu"
     ].sort()
   );
+
+  const fireblade = readyReports.find(report => report.unit === "Sabre de Feu");
+  assert.ok(fireblade);
+  assert.deepEqual(
+    fireblade.models[0].equipment.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Close combat weapon",1],
+      ["Fireblade pulse rifle",1],
+      ["None",1],
+      ["Shield Drone",1]
+    ]
+  );
+  const stealthReports = readyReports.filter(report => report.unit === "Exo-armures Stealth");
+  assert.equal(stealthReports.length,2);
+  for (const stealth of stealthReports) {
+    const shasVre = stealth.models.find(model => model.name === "Stealth Shas'vre");
+    const shasUi = stealth.models.find(model => model.name === "Stealth Shas'ui");
+    assert.equal(shasVre?.count,1);
+    assert.deepEqual(
+      shasVre.equipment.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+      [
+        ["Battlesuit fists",1],
+        ["Fusion blaster",1],
+        ["Marker Drone",1],
+        ["None",1],
+        ["Pulse pistol",1]
+      ]
+    );
+    assert.equal(shasUi?.count,4);
+    assert.deepEqual(
+      shasUi.equipment.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+      [
+        ["Battlesuit fists",4],
+        ["Burst cannon",4],
+        ["None",4]
+      ]
+    );
+  }
 
   const blockedReports = resolution.reports.filter(report => !report.ready);
   assert.deepEqual(
@@ -92,10 +133,7 @@ test("source-backed T'au V11 roster resolves against the pinned 11th-edition cat
       "Équipe d'attaque",
       "Équipe de Brècheurs",
       "Équipe de Brècheurs",
-      "Sabre de Feu",
       "Équipe de Cibleurs",
-      "Exo-armures Stealth",
-      "Exo-armures Stealth",
       "Commandant en Exo-armure Enforcer",
       "Exo-armures Broadside"
     ].sort()
