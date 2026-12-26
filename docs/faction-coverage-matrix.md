@@ -20,7 +20,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Chaos Daemons | `Chaos - Chaos Daemons.cat` | Indexed | [15/21 ready; six Leadership profile conflicts; 15-card ROSZ subset validated](chaos-daemons-aln-mapping-candidates.md) | Deferred |
 | Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | [CK 5.0 11/11 ready; full Daemons mix and partial CSM ally ROSZ validated with separate roots](chaos-knights-aln-mapping-candidates.md) | Deferred |
 | Chaos Space Marines | `Chaos - Chaos Space Marines.cat` | Indexed | [V11 10/13 ready; Fandolita mixed 4/15 ready; both partial ROSZ paths validated](chaos-space-marines-aln-mapping-candidates.md) | Deferred |
-| Death Guard | `Chaos - Death Guard.cat` | Indexed | In progress | Deferred |
+| Death Guard | `Chaos - Death Guard.cat` | Indexed | [Test v11 11/18 ready; TestDG 16/16 full ROSZ; Mortar et Ions 10/13 ready; source lists distinguished](death-guard-aln-mapping-candidates.md) | Deferred |
 | Emperor's Children | `Chaos - Emperor's Children.cat` | Indexed | In progress | Deferred |
 | Thousand Sons | `Chaos - Thousand Sons.cat` | Indexed | In progress | Deferred |
 | Chaos Titanicus Traitoris | `Chaos - Titanicus Traitoris.cat` | Indexed | In progress | Deferred |
