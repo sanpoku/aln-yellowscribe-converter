@@ -758,6 +758,11 @@ test("ANT-MAN Voidsmen-at-Arms remains blocked when ALN totals exceed the catalo
   assert.ok(sourceUnit);
   assert.equal(sourceUnit.points, 50);
   assert.equal(sourceUnit.models, 6);
+  const sourceEquipmentCounts = Object.fromEntries(
+    sourceUnit.equipmentItems.map(item => [item.name,item.count])
+  );
+  assert.equal(sourceEquipmentCounts["Fusil laser"],4);
+  assert.equal(sourceEquipmentCounts["Canon rotor de Cosmomarin"],1);
 
   const parsed = {
     ...sourceRoster,
@@ -782,18 +787,19 @@ test("ANT-MAN Voidsmen-at-Arms remains blocked when ALN totals exceed the catalo
   assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
-  console.log("VOIDSMEN-POSTFIX-DIAG " + JSON.stringify({
-    issues:report.issues,
-    models:report.models,
-    ready:report.ready
-  }));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
   assert.equal(report.ready, false);
   assert.equal(report.catalogueUnitName, "Voidsmen-at-Arms");
+  const catalogueIssue = report.issues.find(
+    issue => issue.code === "catalogue_constraints_or_warnings"
+  );
+  assert.ok(catalogueIssue,"the ALN loadout must retain its catalogue constraint blocker");
   assert.ok(
-    report.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"),
-    "the ALN model equipment totals must not exceed the four-model catalogue group"
+    catalogueIssue.details.some(detail =>
+      String(detail).includes("selections exceed the 4 models in Wargear 3")
+    ),
+    "the four-model Wargear 3 group must reject the source's incompatible gear totals"
   );
   assert.equal(resolution.groups.length, 1);
   assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
