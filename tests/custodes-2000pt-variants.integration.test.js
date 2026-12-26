@@ -1,11 +1,17 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 
 function loadList() {
   return extractAlnListJson(fs.readFileSync(
@@ -183,3 +189,67 @@ test("2000-point archived Custodes ALN roster blocks stale profiles and oversize
   assert.ok(unmatchedEquipmentNames(praetors).includes("Lanceur à salves"));
   assert.ok(unmatchedEquipmentNames(praetors).includes("Lance d'intercepteur"));
 });
+
+test("2000-point Custodes ROSZ export rejects the full roster but preserves both verified Venatari cards", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.units.length, 13);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 43);
+  assert.equal(resolution.reports.length, 13);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 2);
+  assert.equal(resolution.resolvedUnits.length, 2);
+
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.ok(readyReports.every(report =>
+    report.catalogueUnitName === "Venatari with Verutum Lances"
+  ));
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "1f19-6509-d906-ca10");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  assert.deepEqual(exportedNames, [
+    "Venatari with Verutum Lances",
+    "Venatari with Verutum Lances"
+  ]);
+});
+
