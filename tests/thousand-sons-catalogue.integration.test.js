@@ -270,19 +270,19 @@ test("Thousand Sons ROSZ export rejects the full roster but serializes its thirt
     units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
-  assert.match(archive.filename, /\\.rosz$/);
+  assert.match(archive.filename, /\.rosz$/);
 
   const opened = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
-  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
 
   const xml = await files[0].async("string");
   assert.ok(
-    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '),
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
     "the ROS document must begin with a valid XML declaration and whitespace"
   );
-  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
 
   const $ = cheerio.load(xml, { xmlMode: true });
