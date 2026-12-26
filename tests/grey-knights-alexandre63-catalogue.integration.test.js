@@ -60,10 +60,10 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
   // Catalogue conflicts and aggregate model allocations remain visible blocks.
   assert.equal(resolution.ready,false);
   assert.equal(resolution.reports.length,12);
+  const readyReports = resolution.reports.filter(report => report.ready);
   assert.equal(readyReports.length,4);
   assert.equal(resolution.resolvedUnits.length,4);
   assert.equal(resolution.reports.filter(report => !report.ready).length,8);
-  const readyReports = resolution.reports.filter(report => report.ready);
   assert.deepEqual(
     readyReports.map(report=>report.unit).sort(),
     [
