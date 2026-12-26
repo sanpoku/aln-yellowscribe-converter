@@ -55,8 +55,16 @@ The remaining blockers are source- or catalogue-constrained, not unresolved spel
 
 These are deliberately retained as fail-closed cases. The tests validate the exact source records and the pinned catalogue; they do not prove every Necrons datasheet, weapon option, enhancement or list layout is covered.
 
+## ROSZ export boundary
+
+The complete Bigbess roster is **not exportable** while the Tetrarch's Wargear 1 combination remains ambiguous and constraint-invalid. The production all-or-nothing gate rejects the 18-card roster rather than dropping the blocked character silently.
+
+A deliberately selected diagnostic subset containing the **17 verified cards** serializes successfully into a ROSZ archive. The integration test opens the archive, checks the embedded `.ros` document and game-system metadata, confirms the Necrons root catalogue ID/revision, and compares all exported top-level selections with the 17 ready resolver reports. This subset is a regression artefact, not a replacement for the complete submitted army list.
+
+The older Champêtre 500-point source remains a separate compatibility case: its Tetrarch variants and Plasmancer resolve, while its Immortals and Lychguard compositions remain blocked because the source omits per-model equipment allocation. The Warlord flag remains preserved in the resolved shroud-Tetrarch record.
+
 ## Verification
 
-The full branch test suite includes the Necron parser/resolver tests. The latest verified run is [GitHub Actions #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on test commit `972aaf4c14fb271495a8804cd62bd63fa1c4d2f3`: **248 tests passed, 0 failed**.
+The full branch workflow passed on commit `04e67acf1b1f816d170a4e6b2e47f44202d1e94b`: **310 tests passed, 0 failed** ([GitHub Actions #51870355006](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51870355006)). The Necrons tests now cover the 1,995-point / 18-selection / 54-model roster, 17/18 ready results, the Tetrarch's deliberate block, preservation of Plasmacyte model composition, and the partial-ROSZ versus full-list export boundary.
 
 Necrons remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide catalogue coverage and manual YellowScribe / Tabletop Simulator acceptance remain open.
