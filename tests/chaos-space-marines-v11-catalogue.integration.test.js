@@ -7,6 +7,12 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { getSupportedFactions } = require("../catalogue-source");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const CSM = path.join(FIXTURES, "chaos-space-marines-11e");
@@ -206,4 +212,82 @@ test("Wulfrik_pastis CSM V11 roster routes to the pinned CSM root and records pe
     issue.code === "unmatched_equipment" &&
     issue.details?.some(detail => detail.name === "Pinces cisailleuses")
   ));
+});
+
+
+test("Wulfrik_pastis CSM V11 ROSZ export rejects the full roster but serializes ten verified selections", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-chaos-space-marines-v11-2000pt.html")
+  );
+  const imported = makeChaosSpaceMarinesPack();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "chaos-space-marines"
+  );
+
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      assert.equal(name, "Chaos Space Marines");
+      return imported;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(parsed.points, 1990);
+  assert.equal(parsed.units.length, 13);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 3);
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 10);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack: imported.pack,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+
+  const group = resolution.groups[0];
+  const archive = await buildResolvedRosterArchive({
+    title: parsed.title,
+    forces: [{
+      pack: group.imported.pack,
+      units: group.resolution.resolvedUnits,
+      forceName: group.faction.name
+    }]
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "c8da-e875-58f7-f6d6");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = group.resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 10);
+  assert.deepEqual(exportedNames, expectedNames);
 });
