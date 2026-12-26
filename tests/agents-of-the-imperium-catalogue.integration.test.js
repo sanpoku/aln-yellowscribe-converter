@@ -1625,13 +1625,61 @@ test("Lolo Deathwatch Kill Team card is routed and its mixed model loadout is in
   assert.ok(report);
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
-  console.log("DEATHWATCH KILL TEAM DIAGNOSTIC", JSON.stringify({
-    sourceBreakdown: sourceUnit.modelBreakdown,
-    sourceModelEquipment: sourceUnit.modelEquipment,
-    equipmentItems: sourceUnit.equipmentItems,
-    routingMethod: report.routingMethod,
-    ready: report.ready,
-    models: report.models,
-    issues: report.issues
-  }));
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.ready, false);
+  assert.deepEqual(
+    sourceUnit.modelBreakdown.map(({ name, count, stats }) => ({
+      name,
+      count,
+      toughness: stats.T
+    })),
+    [
+      { name: "Kill Team de la Deathwatch", count: 9, toughness: "5" },
+      { name: "Sergent du Guet", count: 1, toughness: "4" }
+    ]
+  );
+  assert.deepEqual(sourceUnit.modelEquipment, [{
+    modelName: "Sergent du Guet",
+    equipment: "Arme combinée, Lame de Xenophase",
+    items: [
+      { name: "Arme combinée", count: 1 },
+      { name: "Lame de Xenophase", count: 1 }
+    ]
+  }]);
+
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved);
+  assert.deepEqual(unresolved.details, [{
+    sourceName: "Sergent du Guet",
+    count: 1,
+    reason: "no unique catalogue model match"
+  }]);
+
+  const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(unmatched);
+  assert.deepEqual(
+    unmatched.details.map(detail => detail.equipment || detail.name),
+    [
+      "Arme combinée, Lame de Xenophase",
+      "Bolter",
+      "Canon Frag",
+      "Fusil à pompe Deathwatch"
+    ]
+  );
+
+  const ambiguous = report.issues.find(issue => issue.code === "ambiguous_equipment");
+  assert.ok(ambiguous);
+  assert.deepEqual(
+    ambiguous.details.map(detail => detail.sourceName),
+    ["Arme énergétique", "Couteaux et poings"]
+  );
+
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: isolated.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
 });
