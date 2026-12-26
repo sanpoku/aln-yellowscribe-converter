@@ -48,7 +48,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | White Scars | `Imperium - White Scars.cat` | Indexed | [Routing blocked by conflicting White Scars / Iron Hands tags; 2,030 pts, 19 expanded records, 64 models verified](white-scars-aln-mapping-candidates.md) | Deferred |
 | Leagues of Votann | `Leagues of Votann.cat` | Indexed | In progress | Deferred |
 | Necrons | `Necrons.cat` | Indexed | [17/18 ready; Bigbess 17-card subset and legacy Warlord ROSZ serialization validated](necrons-aln-mapping-candidates.md) | Deferred |
-| Orks | `Orks.cat` | Indexed | In progress | Deferred |
+| Orks | `Orks.cat` | Indexed | [Vulkan48 13/15 and Cocotier62 1/21 ready; both partial ROSZ archives validated](orks-aln-mapping-candidates.md) | Deferred |
 | T'au Empire | `T'au Empire.cat` | Indexed | In progress | Deferred |
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
 | Unaligned Forces (library only) | `Unaligned Forces.cat` | Per-unit routing; not a force root | In progress | Deferred |
