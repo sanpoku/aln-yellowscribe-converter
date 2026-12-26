@@ -56,6 +56,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-deathwatch-gnoblare-kroyle.html` | https://40k.armylistnetwork.com/liste-2102830-deathwatch.html | Gnoblare |
 | `aln-agents-antman-500.html` | https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html | ANT-MAN |
 | `aln-agents-davout-1000.html` | https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html | Davout |
+| `aln-agents-lucifer-abites.html` | https://40k.armylistnetwork.com/liste-2060628-abites.html | Lucifer |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
@@ -123,3 +124,6 @@ The ANT-MAN Agents of the Imperium list was modified on 8 November (the captured
 
 
 The Davout Agents 1,000-point snapshot was captured on 26 December 2026 from the public ALN page. It contains nine visible card rows, including a ten-model Imperial Navy Breachers unit labelled `Sapeurs de la Marine Impériale` (90 points), Inquisitor Coteaz (75 points), two Grey Knights Terminator squads, transports and a Battle Sisters squad. The fixture is retained as a card-level source for expanding Imperial Navy Breachers and Inquisitor coverage; the entire mixed roster is not asserted to be exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+
+The Lucifer "Abites" snapshot was captured on 26 December 2026 from the public ALN page. It provides a 65-point Inquisitrice Greyfax card with a named statline and the three-part Castigation / Condemnor stake / Master-crafted power sword loadout. The page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). The fixture is used only for the isolated Greyfax card test; the mixed list's repeated Arbites and other cards are not implied to be exportable.
