@@ -5,6 +5,12 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const { resolveTopLevelEntry, buildCatalogueEntryIndex, resolveModelEntries, resolveUnitSelectionOptions } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
@@ -179,46 +185,7 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
     }))
   }));
 
-  console.log("BLACK_TEMPLARS_PHOBOS_DEBUG", JSON.stringify({
-    phobosUnit,
-    sharedCatalogue: {
-      ids: pack.catalogues.map(catalogue => ({id:catalogue.id,name:catalogue.name})),
-      catalogueLinks:pack.rootCatalogue.catalogueLinks,
-      selectionEntryMatches: (sharedSpaceMarines?.selectionEntries || [])
-        .filter(entry => entry.name === "Captain in Phobos Armour")
-        .map(entry => ({id:entry.id,name:entry.name,type:entry.type})),
-      sharedSelectionEntryMatches: (sharedSpaceMarines?.sharedSelectionEntries || [])
-        .filter(entry => entry.name === "Captain in Phobos Armour")
-        .map(entry => ({id:entry.id,name:entry.name,type:entry.type})),
-      entryLinkNames:sharedSpaceMarines?.entryLinks?.filter(link => /Phobos/i.test(link.name)),
-      sharedDirectResult:phobosSharedRootEntry && {
-        id:phobosSharedRootEntry.target.id,
-        name:phobosSharedRootEntry.target.name,
-        type:phobosSharedRootEntry.target.type
-      }
-    },
-    resolved: phobosRootEntry && {
-      id:phobosRootEntry.target.id,
-      name:phobosRootEntry.target.name,
-      entryId:phobosRootEntry.entryId
-    }
-  }));
-  console.log("BLACK_TEMPLARS_RESOLUTION_DIAGNOSTIC", JSON.stringify({
-    ready: resolution.ready,
-    resolvedCount: resolution.resolvedUnits.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      matched: report.matched,
-      ready: report.ready,
-      models: report.models,
-      unitEquipment: report.unitEquipment,
-      representedAbilities:report.representedAbilities,
-      equipmentRoutingEvidence:report.equipmentRoutingEvidence,
-      unitEquipmentSelectionEvidence:report.unitEquipmentSelectionEvidence,
-      issues: report.issues
-    }))
-  }));
+
 
   assert.equal(resolution.reports.length, 16);
   assert.equal(resolution.ready,false);
@@ -247,4 +214,72 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
     ].sort()
   );
   assert.ok(swordAmbiguities.every(item => item.candidateEntryIds.length > 1));
+});
+
+
+test("Black Templars Dark Crusade ROSZ export rejects the full roster but serializes fifteen verified selections", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.length, 16);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 15);
+  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 1);
+
+  const swordBrethren = resolution.reports.find(report =>
+    report.unit === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.ok(swordBrethren?.matched);
+  assert.equal(swordBrethren.ready, false);
+  assert.ok(swordBrethren.issues.some(issue => issue.code === "ambiguous_equipment"));
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "36d3-36bc-68dd-40ac");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 15);
+  assert.deepEqual(exportedNames, expectedNames);
 });
