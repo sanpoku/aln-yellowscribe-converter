@@ -235,7 +235,7 @@ test("Space Wolves ROSZ export rejects the full roster but serializes its eleven
     $(selection).attr("name") === "Wolf Guard Headtakers"
   );
   assert.equal(headtakers.length, 2);
-  assert.ok(headtakers.every(selection =>
+  assert.ok(headtakers.toArray().every(selection =>
     $(selection).find('selection[type="model"]').length > 0
   ));
 
