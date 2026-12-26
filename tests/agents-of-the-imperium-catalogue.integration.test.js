@@ -1291,7 +1291,7 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
 });
 
 
-test("Morzath Sanctifiers recover their explicit specialist roles without inventing the four unnamed models", async () => {
+test("Morzath Sanctifiers resolve both distinct Missionary catalogue loadouts and export a complete ROSZ", async () => {
   const sourceRoster = loadMorzathRadicauxList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Sanctificateurs"
@@ -1305,28 +1305,20 @@ test("Morzath Sanctifiers recover their explicit specialist roles without invent
     [
       { name: "Assassin du Culte de la Mort", count: 1 },
       { name: "Miraculiste", count: 1 },
-      { name: "Missionnaire", count: 2 },
+      { name: "Missionnaire - Fusil à plasma", count: 1 },
+      { name: "Missionnaire - Lance-flammes", count: 1 },
       { name: "Salvationniste", count: 1 },
       { name: "Sanctificateurs", count: 4 }
     ].sort((a,b) => a.name.localeCompare(b.name))
   );
-  assert.equal(sourceUnit.modelEquipment.length, 4);
-  assert.deepEqual(
-    sourceUnit.modelEquipment.map(line => ({ name: line.modelName, count: line.modelCount || 1 })).sort((a,b) => a.name.localeCompare(b.name)),
-    [
-      { name: "Assassin du Culte de la Mort", count: 1 },
-      { name: "Miraculiste", count: 1 },
-      { name: "Missionnaire", count: 2 },
-      { name: "Salvationniste", count: 1 }
-    ].sort((a,b) => a.name.localeCompare(b.name))
-  );
+  assert.equal(sourceUnit.modelEquipment.length, 5);
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
   ));
 
   const parsed = {
     ...sourceRoster,
-    title: "Morzath Sanctifiers catalogue boundary",
+    title: "Morzath Sanctifiers catalogue validation",
     units: [sourceUnit],
     points: sourceUnit.points
   };
@@ -1344,28 +1336,54 @@ test("Morzath Sanctifiers recover their explicit specialist roles without invent
     resolveAlnCatalogueUnits
   });
 
-  assert.equal(resolution.ready, false);
+  assert.equal(resolution.ready, true);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
-  console.log("SANCTIFIER_DIAGNOSTIC", JSON.stringify({ready:report.ready,models:report.models,issues:report.issues,loadout:report.loadout}));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
-  assert.equal(report.ready, false);
+  assert.equal(report.ready, true);
   assert.equal(report.catalogueUnitName, "Sanctifiers");
-  assert.ok(report.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail =>
-      String(detail).includes("model") || String(detail).includes("équipement")
-    )
-  ));
-  assert.equal(resolution.groups.length, 1);
-  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
-  await assert.rejects(
-    () => buildResolvedRosterArchiveFromResolution({
-      resolution,
-      title: parsed.title
-    }),
-    /Impossible de créer un ROSZ complet/
+  assert.equal(report.models.filter(model => model.name === "Missionary").length, 2);
+  assert.deepEqual(
+    report.models.filter(model => model.name === "Missionary").map(model => model.count).sort(),
+    [1,1]
   );
+  assert.equal(report.models.find(model => model.name === "Sanctifier")?.count, 4);
+  const selectedEquipment = report.models.flatMap(model =>
+    model.equipment.map(item => item.name)
+  );
+  for (const name of [
+    "Death Cult blades",
+    "Burning hands",
+    "Holy fire",
+    "Plasma gun",
+    "Ministorum flamer",
+    "Sanctifier melee weapon",
+    "Salvationist Medikit",
+    "Ministorum hand flamer"
+  ]) {
+    assert.ok(selectedEquipment.includes(name), "the resolved loadout must include " + name);
+  }
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Sanctifiers"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 100);
+  assert.equal(selection.find('selection[name="Missionary"]').length, 2);
+  assert.equal(selection.find('selection[name="Sanctifier"]').length, 1);
 });
