@@ -278,3 +278,57 @@ test("Necrons ROSZ export rejects the full Bigbess roster but serializes the 17 
   assert.equal(exportedNames.length, 17);
   assert.deepEqual(exportedNames, expectedNames);
 });
+
+
+test("legacy Necron partial ROSZ preserves the Translocation Shroud Tetrarch Warlord category", async () => {
+  const parsed = loadLegacyNecronList();
+  const pack = loadNecronPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 500);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 3);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 2);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const selections = $("force > selections > selection");
+  const exportedNames = selections
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  assert.deepEqual(exportedNames, [
+    "Overlord",
+    "Overlord with Translocation Shroud",
+    "Plasmancer"
+  ].sort());
+
+  const shroud = selections.filter((_, selection) =>
+    $(selection).attr("name") === "Overlord with Translocation Shroud"
+  );
+  assert.equal(shroud.length, 1);
+  assert.equal(
+    shroud.children("categories").children('category[name="Warlord"]').length,
+    1
+  );
+});
