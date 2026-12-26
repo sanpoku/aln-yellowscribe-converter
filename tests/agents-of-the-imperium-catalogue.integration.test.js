@@ -90,6 +90,12 @@ function loadSiusSilenceList() {
     readFixture(FIXTURES, "aln-agents-sius-silence.html")
   );
 }
+
+function loadLoloTestPointsList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-lolo-teste-poins.html")
+  );
+}
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -1579,4 +1585,53 @@ test("Sius Corvus Blackstar card routes to Agents and exposes exact catalogue wa
     }),
     /Impossible de créer un ROSZ complet/
   );
+});
+
+
+test("Lolo Deathwatch Kill Team card is routed and its mixed model loadout is inspected", async () => {
+  const parsed = loadLoloTestPointsList();
+  const sourceUnit = parsed.units.find(unit =>
+    unit.name.trim() === "Kill Team de la Deathwatch"
+  );
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.points, 220);
+  assert.equal(sourceUnit.models, 10);
+  assert.ok(sourceUnit.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+
+  const isolated = {
+    ...parsed,
+    title: "Lolo Deathwatch Kill Team card",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const packs = makePacks();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(isolated, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  const report = resolution.reports.find(item =>
+    item.unit === "Kill Team de la Deathwatch"
+  );
+  assert.ok(report);
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.matched, true);
+  console.log("DEATHWATCH KILL TEAM DIAGNOSTIC", JSON.stringify({
+    sourceBreakdown: sourceUnit.modelBreakdown,
+    sourceModelEquipment: sourceUnit.modelEquipment,
+    equipmentItems: sourceUnit.equipmentItems,
+    routingMethod: report.routingMethod,
+    ready: report.ready,
+    models: report.models,
+    issues: report.issues
+  }));
 });
