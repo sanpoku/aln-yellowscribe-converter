@@ -1535,10 +1535,48 @@ test("Sius Corvus Blackstar card routes to Agents and exposes exact catalogue wa
   assert.ok(report);
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
-  console.log("CORVUS BLACKSTAR DIAGNOSTIC", JSON.stringify({
-    routingMethod: report.routingMethod,
-    ready: report.ready,
-    models: report.models,
-    issues: report.issues
-  }));
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.ready, false);
+
+  const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(unmatched);
+  assert.deepEqual(
+    unmatched.details.map(({ name, reason }) => ({ name, reason })),
+    [
+      {
+        name: "Canon d'assaut jumelé",
+        reason: "no matching catalogue equipment option"
+      },
+      {
+        name: "Lance-roquettes Blackstar",
+        reason: "no matching catalogue equipment option"
+      }
+    ]
+  );
+
+  const ambiguous = report.issues.find(issue => issue.code === "ambiguous_equipment");
+  assert.ok(ambiguous);
+  assert.deepEqual(
+    ambiguous.details.map(({ sourceName, reason }) => ({ sourceName, reason })),
+    [{
+      sourceName: "Stormstrike missile launcher",
+      reason: "the selected composite child quantity cannot determine an exact parent-selection count"
+    }]
+  );
+
+  const constraints = report.issues.find(issue =>
+    issue.code === "catalogue_constraints_or_warnings"
+  );
+  assert.ok(constraints);
+  assert.ok(constraints.details.some(detail =>
+    detail.includes("Catalogue equipment constraint min 1 failed for Wargear 3")
+  ));
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: isolated.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
 });
