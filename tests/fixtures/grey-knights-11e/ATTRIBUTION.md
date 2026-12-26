@@ -13,3 +13,5 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
 
 The reduced Agents library subset also includes Inquisitor Kroyle and the linked Stubcarbine, Jindarii tox-cycler, Garralisk's claws and teeth, and Butcher blade entries from the same pinned revision.
+
+The reduced Agents library subset also includes Watch Captain Artemis, Watch Master, Hellfire Extremis, Master-crafted power weapon and Vigil spear entries from the same pinned revision. These catalogue entries are retained for negative profile-compatibility regression tests and are not represented as fully exportable from the current ALN source profiles.
