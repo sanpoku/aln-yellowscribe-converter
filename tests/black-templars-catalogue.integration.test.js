@@ -155,36 +155,6 @@ test("Black Templars pinned chapter pack loads and exposes source roster diagnos
         unitGroups:summarizeGroups(unitOptions?.selectionGroups)
       };
     });
-  for (const diagnostic of selectionDiagnostics) {
-    console.log("BLACK_TEMPLARS_SELECTION_DIAGNOSTIC", JSON.stringify(diagnostic));
-  }
-  console.log("BLACK_TEMPLARS_SOURCE_DIAGNOSTIC", JSON.stringify({
-    points: parsed.points,
-    cardCount: parsed.units.length,
-    models: parsed.units.reduce((sum, unit) => sum + unit.models, 0),
-    units: parsed.units.map(unit => ({
-      name: unit.name,
-      sourceName: unit.sourceName,
-      models: unit.models,
-      modelCounts: unit.modelCounts,
-      points: unit.points,
-      isLeader: unit.isLeader,
-      isSupport: unit.isSupport,
-      isWarlord: unit.isWarlord,
-      factionKeywords: unit.factionKeywords,
-      equipmentItems: unit.equipmentItems,
-      weapons:unit.weapons,
-      modelEquipment: unit.modelEquipment,
-      modelBreakdown: unit.modelBreakdown,
-      modelComponents: unit.modelComponents,
-      equipmentProfiles: (unit.profiles || []).map(profile => ({
-        name: profile.name,
-        type: profile.type,
-        characteristics: profile.characteristics
-      }))
-    }))
-  }));
-
 
 
   assert.equal(resolution.reports.length, 16);
