@@ -169,8 +169,9 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **365/365 tests passed, 0 failures**, [run #52017618421](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52017618421), on commit [`6716ac1`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6716ac15ee84445cede9e29bd341ed3781387f69).
+- Complete branch suite: **366/366 tests passed, 0 failures**, [run #52018276013](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52018276013), on commit [`432a38d`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/432a38da8d4c8b152b4e0250a99508d081ea4746).
 - Morzath Sanctifiers: the integration test verifies the exact nine-model composition, both distinct Missionary loadouts, nested parent-group counts, and a complete 100-point ROSZ export.
+- Lolo Deathwatch Kill Team: the integration test verifies the 10-model / 220-point catalogue match, the 9 Veteran + 1 Watch Sergeant source split, the Sergeant Toughness conflict and unresolved/ambiguous composite equipment; no ROSZ is emitted.
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
