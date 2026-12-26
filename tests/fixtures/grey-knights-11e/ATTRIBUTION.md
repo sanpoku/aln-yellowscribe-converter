@@ -8,6 +8,6 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 - Agents of the Imperium library: `bsdata/xml/Imperium - Agents of the Imperium Library.cat`
 - Game system: `bsdata/xml/Warhammer 40,000.gst`
 - The Grey Knights chapter catalogue is included in full.
-- The Agents of the Imperium library is a reduced working subset. Its selected entry closure covers Eversor Assassin, Callidus Assassin and Inquisitor Draxus, together with the linked weapon options, Warlord option and the two shared rules referenced by Draxus. It is not the complete upstream Agents library, which contains many additional selection entries.
+- The Agents of the Imperium library is a reduced working subset. Its selected entry closure covers Eversor Assassin, Callidus Assassin, Inquisitor Draxus and Vindicare Assassin, together with their linked weapon options, the Warlord option and the shared rules referenced by Draxus and Vindicare. It is not the complete upstream Agents library, which contains many additional selection entries.
 
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
