@@ -218,12 +218,6 @@ test("mixed Chaos Knights and Daemons ROSZ export keeps two independent catalogu
 
   assert.deepEqual(forceMetadata, [
     {
-      name: "Chaos - Chaos Daemons",
-      id: "d265-877b-e03d-30ca",
-      revision: "10602",
-      selections: ["Nurglings"]
-    },
-    {
       name: "Chaos - Chaos Knights",
       id: "46d8-abc8-ef3a-9f85",
       revision: "10602",
@@ -231,6 +225,12 @@ test("mixed Chaos Knights and Daemons ROSZ export keeps two independent catalogu
         .filter(report => report.factionId === "chaos-knights")
         .map(report => report.catalogueUnitName)
         .sort()
+    },
+    {
+      name: "Chaos - Chaos Daemons",
+      id: "d265-877b-e03d-30ca",
+      revision: "10602",
+      selections: ["Nurglings"]
     }
   ]);
 });
