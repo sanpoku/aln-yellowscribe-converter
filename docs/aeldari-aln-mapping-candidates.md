@@ -63,8 +63,14 @@ The faction defaults in `faction-aliases.js` cover the principal French unit and
 
 This list validates those aliases against one real source roster; it does not establish complete unit, option, or enhancement coverage across all Aeldari datasheets.
 
+## ROSZ export boundary
+
+The full 17-selection roster is **not exportable** while both Spiritseer cards and the Shroud Runners remain blocked by weapon-profile or enhancement-owner ambiguity. The production all-or-nothing gate rejects the complete list instead of dropping those three cards.
+
+A deliberately selected diagnostic subset containing the **14 verified selections** serializes successfully into a ROSZ archive. The test reopens the archive, checks the embedded `.ros` document and shared Warhammer 40,000 game-system metadata, verifies the Craftworlds root catalogue ID/revision, and compares the exported top-level selections with the 14 ready resolver reports. This subset is a regression artefact, not a replacement for the complete submitted army list.
+
 ## Verification
 
-Full GitHub Actions run [#51692252759](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51692252759), on code/test commit `9b7848fdae53331186dec0bd6a42a4c0bf372e9e`, reports **263 tests passed, 0 failed**. The latest Guardian Defender allocation test confirms ten infantry close-combat weapons are not copied onto the separate platform model.
+The full branch workflow passed on commit `209c346d4ad75f5cf842e0612181e4aff6431924`: **312 tests passed, 0 failed** ([GitHub Actions #51870746281](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51870746281)). The Aeldari tests cover the 1,915-point / 17-selection source list, 14 ready selections, the three fail-closed Spiritseer/Shroud Runner cases, partial ROSZ serialization, and rejection of the full roster.
 
 Aeldari remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide cataloguing and manual YellowScribe / Tabletop Simulator acceptance remain open.
