@@ -1,10 +1,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
@@ -217,3 +222,79 @@ test("World Eaters aliases are faction-scoped and retain the multi-profile equip
     ["Pistolet à plasma - Standard","Pistolet à plasma - Surcharge"]
   );
 });
+
+test("World Eaters complete ROSZ export preserves all twelve resolved card records", async () => {
+  const { parsed, pack, resolution } = resolveRoster();
+
+  assert.equal(parsed.points, 1800);
+  assert.equal(parsed.units.length, 12);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 55);
+  assert.equal(resolution.reports.length, 12);
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.resolvedUnits.length, 12);
+  assert.ok(resolution.reports.every(report =>
+    report.matched && report.ready && report.issues.length === 0
+  ));
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "df9a-59b2-f464-59ad");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const topLevelSelections = forces.children("selections").children("selection");
+  const exportedNames = topLevelSelections
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  assert.equal(exportedNames.length, 12);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Khorne Berzerkers").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Eightbound").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Maulerfiend").length, 2);
+
+  const daemonPrince = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Daemon Prince of Khorne"
+  );
+  assert.equal(daemonPrince.length, 1);
+  assert.ok(daemonPrince.find('selection[name="Hellforged weapons"]').length > 0);
+
+  const maulerfiends = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Maulerfiend"
+  );
+  assert.equal(maulerfiends.length, 2);
+  assert.ok(maulerfiends.first().find('selection[name="Lasher tendrils"]').length > 0);
+  assert.ok(maulerfiends.first().find('selection[name="Maulerfiend fists"]').length > 0);
+
+  const slaughterbound = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Slaughterbound"
+  );
+  assert.equal(slaughterbound.length, 1);
+  assert.ok(slaughterbound.find('selection[name="Berzerker Glaive"]').length > 0);
+});
+
