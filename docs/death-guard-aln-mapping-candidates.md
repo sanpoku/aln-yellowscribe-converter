@@ -135,6 +135,18 @@ La liste [Death Guard : Mortar et Ions](https://40k.armylistnetwork.com/liste-18
 
 Les régressions Deathshroud et Blightlord sont exécutées dans `tests/catalogue-pipeline.test.js` : elles vérifient le double Plaguespurt gauntlet du Champion, les équipements composites standards et la partition des modèles Blightlord. Elles font partie de la suite complète réussie. Le mapping Death Guard reste en cours, car les deux listes publiques ne démontrent pas toutes les combinaisons possibles et la première conserve cinq blocages de profils historiques.
 
+## Frontière d'export ROSZ sur les trois fixtures V11
+
+Les trois tests d'intégration utilisent le garde-fou de production `buildResolvedRosterArchiveFromResolution`. Ils vérifient que l'archive complète est autorisée uniquement lorsque toutes les cartes sont prêtes et que, lorsqu'un roster est partiellement résolu, un sous-ensemble diagnostic peut être sérialisé sans faire passer celui-ci pour l'armée complète.
+
+| Fixture source | Cartes après expansion | Cartes prêtes | Résultat d'export |
+|---|---:|---:|---|
+| Test v11 par Dylschen | 18 | 11 | Export complet refusé ; sous-ensemble ROSZ de 11 cartes sérialisé |
+| TestDG | 16 | 16 | Export ROSZ complet de 16 cartes accepté |
+| Mortar et Ions | 13 | 10 | Export complet refusé ; sous-ensemble ROSZ de 10 cartes sérialisé |
+
+Chaque archive est rouverte depuis le ZIP ; le test vérifie le document `.ros`, le game system Warhammer 40,000, l'identifiant et la révision du catalogue Death Guard, puis compare les sélections XML aux rapports déclarés prêts. Les cinq blocages de profils de mêlée de l'ancienne liste Vectorium restent des constats distincts et ne sont pas effacés par les résultats des trois fixtures V11 supplémentaires.
+
 ## Limite de validation
 
 La présente fiche est un inventaire de correspondances candidates basé sur une liste publique ALN et le catalogue 40kdc-data épinglé. Elle ne prouve pas qu'un ROSZ complet a été résolu pour les onze unités, que chaque contrainte a été satisfaite, ni que YellowScribe et Tabletop Simulator ont accepté cette liste. La matrice de couverture continue donc d'indiquer Death Guard comme **En cours**. Les régressions automatisées ciblées s'exécutent en continu dans la suite de branche ; le contrôle faction par faction exhaustif, l'import YellowScribe et l'acceptation manuelle Tabletop Simulator restent réservés à la phase finale.
@@ -150,6 +162,14 @@ Le catalogue épinglé contient une seule entrée `Miasmic Malignifier`, de type
 
 Ce correctif corrige le compte de sélection dans le parseur et préserve l'information sur le Pox Furnace. Il ne valide pas encore l'asset TTS correspondant ni son import visuel dans YellowScribe ; ces contrôles restent reportés à la campagne finale.
 
+
+## Provenance distincte des fixtures Death Guard testées
+
+La table de correspondances de référence ci-dessus concerne [Death Guard : Vectorium](https://40k.armylistnetwork.com/liste-2091130-liste_complete_death_guard.html), annoncée à 1 765 points / 39 figurines / 11 unités. Les trois nouvelles régressions ROSZ portent cependant sur des fixtures distinctes et ne doivent pas être confondues avec ce Vectorium.
+
+Le fixture `aln-death-guard-2000pt-v11.html` provient de [Death Guard : Test v11 par Dylschen](https://40k.armylistnetwork.com/liste-2027473-test_v11.html), dont l'en-tête annonce **2 000 points**. Le tableau source comporte 17 lignes visibles ; le marqueur `[2X]` du Rhino produit 18 cartes ALN après expansion, pour **50 modèles**. Le parseur totalise 2 000 points à partir des sous-totaux affichés. Son résolveur trouve 18 entrées catalogue : 11 sont prêtes et 7 restent bloquées.
+
+Les deux autres fixtures sont également indépendantes : `aln-death-guard-second-v11.html` provient de [Death Guard : TestDG](https://40k.armylistnetwork.com/liste-2110904-testdg.html) et contient 16 cartes toutes prêtes ; `aln-death-guard-mortar-ions.html` provient de [Death Guard : Mortar et Ions](https://40k.armylistnetwork.com/liste-1880967-mortar_et_ions.html) et contient 13 cartes, dont 10 prêtes. Les résultats d'export ci-dessous se rapportent exactement à ces trois fixtures.
 
 ## Élargissement du relevé à partir d'autres listes ALN
 
@@ -215,4 +235,4 @@ Le cas de Typhus est particulièrement bien départagé : les lignes ALN Frappe 
 4. **Certaines pages emploient des libellés différents pour une même arme selon le profil ou le modèle.** Les alias restent volontairement limités à une unité ; ils proposent un candidat de nom sans neutraliser la vérification des profils. Dans la première liste Death Guard, les Couteaux de la Peste ALN sont F4 / PA0, tandis que les options `Plague knives` du catalogue épinglé sont F5 / PA-1 ; ces lignes restent bloquées. Le roster 1 000 points montre une autre nuance : le `Couteau de la Peste` des neuf Marines standards est A3, F5, PA-1 et correspond au profil standard `Plague knives`, tandis que les `Couteaux de la Peste` du Champion sont A4 et ne correspondent pas au choix `Plague knives` A3 de `Plague Champion`. Le test conserve donc le blocage de l'escouade au lieu d'imposer le profil d'un autre modèle. Le Porte-icône utilise en revanche l'entrée singulière `Plague knife`, qui reste distincte. De même, `Armoured tracks` ne doit pas devenir une règle globale valable pour toutes les unités Death Guard.
 5. **Les cas insuffisamment déterminés doivent rester bloqués.** Aucun `unitEquipmentAssignments` générique n'a été ajouté pour forcer l'affectation d'une arme à un modèle quand les données ALN ne la précisent pas.
 
-Les tests de configuration et d'intégration présents dans le dépôt sont exécutés par la suite complète. Le dernier contrôle vérifié, [GitHub Actions #51691879261](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51691879261), sur le commit `b790cc079c65026ccf92b1a3850b76bc14e01e72`, rapporte **263 tests réussis, 0 échec**. Cette couverture inclut les régressions Death Guard décrites dans cette fiche, mais elle ne signifie pas que chaque unité et chaque option de la faction sont terminées : les cinq profils de mêlée historiques de la première liste restent volontairement bloqués. La Death Guard reste **En cours** dans la matrice de couverture ; la validation YellowScribe / Tabletop Simulator reste différée.
+Les tests de configuration et d'intégration présents dans le dépôt sont exécutés par la suite complète. Le dernier contrôle complet de la branche, [GitHub Actions #51874044803](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874044803), sur le commit de test `6aca7db6f3171bf023380e7a816cc784c87897d0`, rapporte **326 tests réussis, 0 échec**. Cette couverture inclut les régressions Death Guard décrites dans cette fiche, mais elle ne signifie pas que chaque unité et chaque option de la faction sont terminées : les cinq profils de mêlée historiques de la première liste restent volontairement bloqués. La Death Guard reste **En cours** dans la matrice de couverture ; la validation YellowScribe / Tabletop Simulator reste différée.
