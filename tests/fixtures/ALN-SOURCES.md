@@ -57,6 +57,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-agents-antman-500.html` | https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html | ANT-MAN |
 | `aln-agents-davout-1000.html` | https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html | Davout |
 | `aln-agents-lucifer-abites.html` | https://40k.armylistnetwork.com/liste-2060628-abites.html | Lucifer |
+| `aln-agents-morzath-radicaux.html` | https://40k.armylistnetwork.com/liste-2095651-radicaux.html | Morzath |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
@@ -127,3 +128,6 @@ The Davout Agents 1,000-point snapshot was captured on 26 December 2026 from the
 
 
 The Lucifer "Abites" snapshot was captured on 26 December 2026 from the public ALN page. It provides a 65-point Inquisitrice Greyfax card with a named statline and the three-part Castigation / Condemnor stake / Master-crafted power sword loadout. The page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). The fixture is used only for the isolated Greyfax card test; the mixed list's repeated Arbites and other cards are not implied to be exportable.
+
+
+The Morzath "Radicaux" snapshot was captured on 26 December 2026 from the public ALN page. It includes a 100-point, nine-model Sanctifiers card with named Death Cult Assassin, Miraculist, Missionary (two models) and Salvationist roles, alongside the four-model Sanctifier group. The fixture is retained for isolated composition and wargear resolution tests; the rest of the 1,000-point list is not asserted exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
