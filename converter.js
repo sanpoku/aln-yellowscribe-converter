@@ -367,6 +367,10 @@ function extractAlnListJson(html) {
     let modelCompositionKnown = true;
 
 
+    function modelKeyForParser(value) {
+      return clean(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
+        .replace(/[’‘]/g,"'").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    }
     const modelEquipment = [];
     $scope.find(".figs").each((__, figsNode) => {
       const $figs = $(figsNode);
@@ -614,6 +618,67 @@ function extractAlnListJson(html) {
         });
       }
     });
+
+    // ALN groups the two differently equipped Missionaries into one
+    // "Missionnaire (2)" text section. The pinned Agents catalogue contains
+    // two distinct Missionary entries with mutually exclusive bundles:
+    // Holy fire + Plasma gun + Sanctifier melee weapon, or Ministorum flamer
+    // + Sanctifier melee weapon. Split only when the exact source quantities
+    // and the Holy fire weapon profile are all present; otherwise keep the
+    // original aggregate record so the resolver fails closed.
+    if (parsedHeading.name === "Sanctificateurs") {
+      const missionaryIndex = modelEquipment.findIndex(item =>
+        modelKeyForParser(item.modelName) === modelKeyForParser("Missionnaire") &&
+        Number(item.modelCount || 1) === 2
+      );
+      if (missionaryIndex >= 0) {
+        const missionary = modelEquipment[missionaryIndex];
+        const counts = new Map((missionary.items || []).map(item => [
+          clean(item.name).toLowerCase(),
+          Number(item.count || 1)
+        ]));
+        const exactLoadout =
+          missionary.items?.length === 3 &&
+          counts.get("fusil à plasma") === 1 &&
+          counts.get("lance-flammes du ministorum") === 1 &&
+          counts.get("arme de mêlée de sanctificateur") === 2 &&
+          weapons.some(weapon => clean(weapon.name).toLowerCase() === "feu sacré");
+        if (exactLoadout) {
+          const melee = missionary.items.find(item =>
+            clean(item.name).toLowerCase() === "arme de mêlée de sanctificateur"
+          );
+          const plasma = missionary.items.find(item =>
+            clean(item.name).toLowerCase() === "fusil à plasma"
+          );
+          const flamer = missionary.items.find(item =>
+            clean(item.name).toLowerCase() === "lance-flammes du ministorum"
+          );
+          modelEquipment.splice(
+            missionaryIndex,
+            1,
+            {
+              modelName:"Missionnaire - Fusil à plasma",
+              modelCount:1,
+              equipment:"Feu Sacré, Fusil à plasma, Arme de mêlée de Sanctificateur",
+              items:[
+                { name:"Feu Sacré", count:1 },
+                { ...plasma, count:1 },
+                { ...melee, count:1 }
+              ]
+            },
+            {
+              modelName:"Missionnaire - Lance-flammes",
+              modelCount:1,
+              equipment:"Lance-flammes du Ministorum, Arme de mêlée de Sanctificateur",
+              items:[
+                { ...flamer, count:1 },
+                { ...melee, count:1 }
+              ]
+            }
+          );
+        }
+      }
+    }
 
     // Resolve the ALN model composition conservatively. A model profile row
     // represents a distinct catalogue model type; repeated named .figs blocks
