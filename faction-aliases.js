@@ -2686,13 +2686,15 @@ const DEFAULT_FACTION_ALIASES = {
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
-      "Assassin Culexus": "Culexus Assassin"
+      "Assassin Culexus": "Culexus Assassin",
+      "Inquisiteur Kroyle": "Inquisitor Kroyle"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
-      "Assassin Culexus": "Culexus Assassin"
+      "Assassin Culexus": "Culexus Assassin",
+      "Inquisiteur Kroyle": "Inquisitor Kroyle"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2706,7 +2708,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Pistolet Exitus": "Exitus pistol",
       "Couteau de combat de Vindicare": "Vindicare combat knife",
       "Animus Speculum": "Animus speculum",
-      "Drain de vie": "Life-draining touch"
+      "Drain de vie": "Life-draining touch",
+      "Mitraillette": "Stubcarbine",
+      "Toxocycleur jindarien": "Jindarii tox-cycler",
+      "Griffes et dents de Garralisk": "Garralisk's claws and teeth",
+      "Lame de boucher": "Butcher blade"
     }
   },
   "imperium grey knights": {
