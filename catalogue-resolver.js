@@ -2134,6 +2134,41 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
           (namedModelEquipmentCounts.get(name) || 0) + count
         );
       }
+      // When ALN lists only part of a named model's composite parent choice,
+      // the catalogue still imports every linked child in that bundle. Count
+      // the omitted siblings too, so aggregate squad totals are not assigned
+      // a second time to the remaining model group.
+      if (!composite) {
+        const optionsById = new Map();
+        for (const option of model.directOptions || []) optionsById.set(option.entryId,option);
+        function collectModelOptions(groups) {
+          for (const group of groups || []) {
+            for (const option of group.options || []) optionsById.set(option.entryId,option);
+            collectModelOptions(group.selectionGroups || []);
+          }
+        }
+        collectModelOptions(model.selectionGroups || []);
+        const selectedParentIds = new Set(
+          [...perModel.get(model.entryId).selectedOptionIds]
+            .map(id => optionsById.get(id)?.parentOptionId)
+            .filter(Boolean)
+        );
+        const explicitNames = new Set(items.map(item => {
+          const alias = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+          return normalizeCatalogueName(alias);
+        }));
+        for (const option of optionsById.values()) {
+          if (!selectedParentIds.has(option.parentOptionId) ||
+              explicitNames.has(normalizeCatalogueName(option.name))) continue;
+          const amount = exactParentSelectionAmount(option);
+          if (amount === null) continue;
+          const name = normalizeCatalogueName(option.name);
+          namedModelEquipmentCounts.set(
+            name,
+            (namedModelEquipmentCounts.get(name) || 0) + amount * Number(line.modelCount || 1)
+          );
+        }
+      }
       for (const item of items) {
         const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
         const targetName = normalizeCatalogueName(aliasName);
