@@ -2806,6 +2806,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Cosmomarins en armes": {
+        unitEquipmentCountsIncludeNamedModels: true,
         modelAliases: {
           "Canidé": "Canid",
           "Cosmomaître": "Voidmaster",
