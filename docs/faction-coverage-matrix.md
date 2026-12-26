@@ -49,7 +49,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Leagues of Votann | `Leagues of Votann.cat` | Indexed | In progress | Deferred |
 | Necrons | `Necrons.cat` | Indexed | [17/18 ready; Bigbess 17-card subset and legacy Warlord ROSZ serialization validated](necrons-aln-mapping-candidates.md) | Deferred |
 | Orks | `Orks.cat` | Indexed | [Vulkan48 13/15 and Cocotier62 1/21 ready; both partial ROSZ archives validated](orks-aln-mapping-candidates.md) | Deferred |
-| T'au Empire | `T'au Empire.cat` | Indexed | In progress | Deferred |
+| T'au Empire | `T'au Empire.cat` | Indexed | [15/21 ready; six model/equipment blockers; 15-selection ROSZ subset validated](tau-aln-mapping-candidates.md) | Deferred |
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
 | Unaligned Forces (library only) | `Unaligned Forces.cat` | Per-unit routing; not a force root | In progress | Deferred |
 
