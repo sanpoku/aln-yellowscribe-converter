@@ -50,54 +50,5 @@ test("Pandeus Grey Knights V11 roster preserves totals, chapter routing and cata
   assert.equal(chapter.id, "grey-knights");
   assert.equal(chapter.name, "Grey Knights");
 
-  console.log("GREY_KNIGHTS_SOURCE_DIAGNOSTIC",JSON.stringify({
-    points:parsed.points,
-    cardCount:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      models:unit.models,
-      modelCounts:unit.modelCounts,
-      points:unit.points,
-      isLeader:unit.isLeader,
-      isSupport:unit.isSupport,
-      isWarlord:unit.isWarlord,
-      factionKeywords:unit.factionKeywords,
-      equipmentItems:unit.equipmentItems,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment,
-      enhancements:unit.enhancements,
-      weapons:(unit.weapons||[]).map(weapon=>({
-        name:weapon.name,
-        Range:weapon.Range,
-        A:weapon.A,
-        BSWS:weapon.BSWS,
-        S:weapon.S,
-        AP:weapon.AP,
-        D:weapon.D,
-        Keywords:weapon.Keywords
-      }))
-    }))
-  }));
-
-  console.log("GREY_KNIGHTS_RESOLUTION_DIAGNOSTIC",JSON.stringify({
-    ready:resolution.ready,
-    resolvedCount:resolution.resolvedUnits.length,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models,
-      unitEquipment:report.unitEquipment,
-      issues:report.issues?.map(issue=>({
-        code:issue.code,
-        message:issue.message,
-        details:issue.details
-      }))
-    }))
-  }));
-
   assert.equal(resolution.reports.length,14);
 });
