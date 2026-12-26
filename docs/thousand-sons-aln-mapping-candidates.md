@@ -56,6 +56,16 @@ All six Thousand Sons equipment aliases are scoped to the normalized root key `c
 
 These blockers are intentionally preserved in the integration test. The test checks the source range, the catalogue range, the exact 14-card structure, all 13 ready records and the catalogue constraints on the blocked Terminator entry.
 
+## ROSZ export boundary
+
+The complete 14-card roster is **not exportable** while the Scarab Occult Terminators record remains blocked. The production gate, `buildResolvedRosterArchiveFromResolution`, rejects the full resolution rather than silently dropping that card.
+
+A diagnostic archive containing the **13 fully resolved selections** now serializes and reopens as a `.rosz` with one embedded `.ros` document. The integration test checks the Warhammer 40,000 game-system ID, the Thousand Sons root catalogue ID and revision, all 13 top-level selections (including repeated cards), retention of the Mutalith Warp vortex and Sekhetar Pyreflux meltagun selections, and exclusion of Scarab Occult Terminators. This diagnostic subset is not the complete submitted army.
+
+## Automated validation
+
+The new ROSZ regression is in `tests/thousand-sons-catalogue.integration.test.js`. The complete branch workflow passed **329/329 tests, 0 failures** after the regression was added: [GitHub Actions run #51879345752](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51879345752), on test commit [`a1e1928`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/a1e192836b7f79ae7fbe09b9559df71e676ee6b2).
+
 ## Remaining scope
 
 This source-backed list is one roster, not proof that every Thousand Sons unit, detachment, enhancement or equipment variant has been covered. **Thousand Sons remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
