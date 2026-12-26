@@ -6,6 +6,12 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries } = require("../catalogue-resolver");
 
@@ -459,3 +465,56 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   }
 });
 
+
+test("Cocotier62 Orks ROSZ export rejects the full roster but serializes its sole verified selection", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1960);
+  assert.equal(parsed.units.length, 21);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 1);
+  assert.equal(resolution.resolvedUnits.length, 1);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 20);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get();
+  assert.deepEqual(exportedNames, ["Zodgrod Wortsnagga"]);
+});
