@@ -242,7 +242,17 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
     targetEntryId:entry.id,
     catalogueUnitEntryId:unitEntry?.id || "",
     modifiers:entry.modifiers || [],
-    ...(groupInfo ? { entryGroupId: groupInfo.entryGroupId, from: "group", group: groupInfo.group, entryGroupConstraints:groupInfo.constraints || [] } : { from: "entry" }),
+    ...(groupInfo ? {
+      entryGroupId:groupInfo.entryGroupId,
+      from:"group",
+      group:groupInfo.group,
+      entryGroupConstraints:groupInfo.constraints || [],
+      entryGroupAncestors:groupInfo.ancestors || [{
+        entryGroupId:groupInfo.entryGroupId,
+        group:groupInfo.group,
+        constraints:groupInfo.constraints || []
+      }]
+    } : { from:"entry" }),
     profiles: entry.profiles || [],
     categoryLinks: entry.categoryLinks || [],
     constraints:[...(entry.constraints || []),...linkConstraints],
@@ -355,7 +365,7 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
     }
   }
 
-  function walkLinkedGroups(links,parent,ancestors = [],ancestorIds = new Set()) {
+  function walkLinkedGroups(links,parent,ancestors = [],ancestorIds = new Set(),parentGroupInfos = []) {
     for (const link of links || []) {
       if (link?.type !== "selectionEntryGroup" || !link.id || !link.targetId) continue;
       const target = findCatalogueEntry(catalogues,link.targetId,entryIndex);
@@ -364,42 +374,50 @@ function resolveModelEntries(rootLink, unitEntry, catalogues = [], entryIndex = 
       const groupName = link.name || target.name || "";
       const linkedParent = parentPath(parent) + "::" + link.id;
       const groupPath = linkedGroupPath(linkedParent,target);
-      const groupInfo = {
+      const currentGroupInfo = {
         entryGroupId:groupPath,
         group:[...ancestors,groupName].filter(Boolean).join("::"),
         constraints:[...(target.constraints || []),...(link.constraints || [])]
+      };
+      const groupInfo = {
+        ...currentGroupInfo,
+        ancestors:[...parentGroupInfos,currentGroupInfo]
       };
       addModelsFromGroup(target,groupPath,groupInfo);
 
       const nextAncestors = new Set(ancestorIds);
       nextAncestors.add(target.id);
       const nextNames = [...ancestors,groupName];
-      walkGroups(target.selectionEntryGroups,groupPath,nextNames,nextAncestors);
-      walkLinkedGroups(target.entryLinks,groupPath,nextNames,nextAncestors);
+      walkGroups(target.selectionEntryGroups,groupPath,nextNames,nextAncestors,groupInfo.ancestors);
+      walkLinkedGroups(target.entryLinks,groupPath,nextNames,nextAncestors,groupInfo.ancestors);
     }
   }
 
-  function walkGroups(groups,parent,ancestors = [],ancestorIds = new Set()) {
+  function walkGroups(groups,parent,ancestors = [],ancestorIds = new Set(),parentGroupInfos = []) {
     for (const group of groups || []) {
       if (!group?.id || ancestorIds.has(group.id)) continue;
       const groupPath = linkedGroupPath(parent,group);
-      const groupInfo = {
+      const currentGroupInfo = {
         entryGroupId:groupPath,
         group:[...ancestors,group.name || ""].filter(Boolean).join("::"),
         constraints:group.constraints || []
+      };
+      const groupInfo = {
+        ...currentGroupInfo,
+        ancestors:[...parentGroupInfos,currentGroupInfo]
       };
       addModelsFromGroup(group,groupPath,groupInfo);
 
       const nextAncestors = new Set(ancestorIds);
       nextAncestors.add(group.id);
       const nextNames = [...ancestors,group.name || ""];
-      walkGroups(group.selectionEntryGroups,groupPath,nextNames,nextAncestors);
-      walkLinkedGroups(group.entryLinks,groupPath,nextNames,nextAncestors);
+      walkGroups(group.selectionEntryGroups,groupPath,nextNames,nextAncestors,groupInfo.ancestors);
+      walkLinkedGroups(group.entryLinks,groupPath,nextNames,nextAncestors,groupInfo.ancestors);
     }
   }
   const modelGroupAncestors = new Set(unitEntry?.id ? [unitEntry.id] : []);
-  walkGroups(unitEntry?.selectionEntryGroups,rootPath,[],modelGroupAncestors);
-  walkLinkedGroups(unitEntry?.entryLinks,rootPath,[],modelGroupAncestors);
+  walkGroups(unitEntry?.selectionEntryGroups,rootPath,[],modelGroupAncestors,[]);
+  walkLinkedGroups(unitEntry?.entryLinks,rootPath,[],modelGroupAncestors,[]);
 
   const resolvedModels = [...directModels, ...groupedModels];
 
@@ -2825,14 +2843,26 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   const groupCounts = new Map();
   for (const record of resolvedModelRecords) {
-    if (!record.model.entryGroupId) continue;
-    const current = groupCounts.get(record.model.entryGroupId) || {
-      count:0,
-      name:record.model.group || record.model.entryGroupId,
-      constraints:record.model.entryGroupConstraints || []
-    };
-    current.count += record.number;
-    groupCounts.set(record.model.entryGroupId,current);
+    const ancestors = Array.isArray(record.model.entryGroupAncestors) &&
+      record.model.entryGroupAncestors.length
+      ? record.model.entryGroupAncestors
+      : record.model.entryGroupId
+        ? [{
+            entryGroupId:record.model.entryGroupId,
+            group:record.model.group,
+            constraints:record.model.entryGroupConstraints || []
+          }]
+        : [];
+    for (const ancestor of ancestors) {
+      if (!ancestor.entryGroupId) continue;
+      const current = groupCounts.get(ancestor.entryGroupId) || {
+        count:0,
+        name:ancestor.group || ancestor.entryGroupId,
+        constraints:ancestor.constraints || []
+      };
+      current.count += record.number;
+      groupCounts.set(ancestor.entryGroupId,current);
+    }
   }
   for (const [groupId,group] of groupCounts) {
     for (const constraint of group.constraints) {
