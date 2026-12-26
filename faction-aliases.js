@@ -2711,7 +2711,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Prêtre du Ministorum": "Ministorum Priest",
       "Inquisiteur": "Inquisitor",
       "Sergent d'armes Navis": "Navis Sergeant-at-Arms",
-      "Sapeurs de la Marine Impériale": "Navis Armsman"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2833,21 +2832,6 @@ const DEFAULT_FACTION_ALIASES = {
           "Fusil laser": "Voidsman",
           "Canon rotor de Cosmomarin": "Voidsman",
           "Arme de corps à corps": "Voidsman"
-        }
-      },
-      "Sapeurs de la Marine Impériale": {
-        unitEquipmentAssignments: {
-          "Fusil à pompe Navis": "Navis Armsman",
-          "Caronade laser Navis": "Navis Armsman",
-          "Fusil à pompe lourd Navis": "Navis Armsman",
-          "Charge de démolition": "Navis Armsman",
-          "Fuseur": "Navis Armsman",
-          "Fusil à plasma": "Navis Armsman",
-          "Arme de corps à corps": "Navis Armsman",
-          "Poing tronçonneur": "Navis Armsman",
-          "Bouclier d'Hoplite": "Navis Armsman",
-          "Pistolet bolter": "Navis Sergeant-at-Arms",
-          "Arme énergétique": "Navis Sergeant-at-Arms"
         }
       },
       "Escouade Subductor": {
