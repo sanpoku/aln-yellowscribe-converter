@@ -43,10 +43,18 @@ The other eight records remain blocked:
 
 The current source's ordinary Storm bolter rows on the other Grey Knights entries match the 11th-edition catalogue. The Librarian mismatch is specific to the Brotherhood Librarian profile in the pinned catalogue; the resolver does not weaken profile matching to make the name fit.
 
+## ROSZ export boundary
+
+The full 12-card Alexandre63 V11.2 roster is **not exportable** while eight cards remain blocked by profile contradictions or ambiguous per-model equipment allocations. The production all-or-nothing gate rejects the complete list.
+
+A diagnostic subset containing the **four verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies its embedded ROS document and game-system metadata, checks the Grey Knights root catalogue ID/revision, and compares exported top-level selections with the four ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
+The older Pandeus list remains a historical profile-compatibility fixture. Temporary diagnostic console output has been removed from both Grey Knights test files; the tests now retain explicit source and resolver assertions.
+
 ## Validation boundary
 
 - `tests/grey-knights-alexandre63-catalogue.integration.test.js` validates the source totals, 12-card count, 45 models, faction routing, the four ready cards, and the eight deliberately blocked cards.
 - `tests/grey-knights-catalogue.integration.test.js` retains the older Pandeus roster as a historical profile-compatibility regression.
-- The full branch suite passed **291/291 tests, 0 failures**, including the current Grey Knights 4/12 readiness boundary: [workflow run 51846178238](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51846178238). This run tested code commit `59f1b6e8ae165ad149c7d5ff7fee191ec0dd29e8`; the subsequent commits only updated this faction report and the coverage matrix.
+- The full branch workflow passed on test commit `0c2b145cea2bb03f39030dd3558cfd355a70bfcb`: **319 tests passed, 0 failed** ([GitHub Actions #51872245818](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51872245818)).
 - A full 12-card ROSZ export is not produced: the converter correctly rejects this roster while eight cards remain unresolved. No partial roster is presented as YellowScribe-ready.
 - YellowScribe import and model generation in Tabletop Simulator have **not** been manually tested. The faction remains **In progress** until the remaining profile/model-allocation blockers are resolved and the five-unit manual acceptance batches are completed.
