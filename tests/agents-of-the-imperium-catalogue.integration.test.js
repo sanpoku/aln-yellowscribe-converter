@@ -266,3 +266,87 @@ test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents 
     100
   );
 });
+
+
+test("Morrdred Agents roster resolves Draxus against the pinned Agents catalogue profiles", async () => {
+  const sourceRoster = extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-morrdred-v10.html")
+  );
+  assert.equal(sourceRoster.points, 2005);
+  assert.equal(
+    sourceRoster.units.reduce((sum, unit) => sum + unit.models, 0),
+    77
+  );
+
+  const draxusSource = sourceRoster.units.find(
+    unit => unit.name === "Inquisitrice Draxus"
+  );
+  assert.ok(draxusSource);
+  assert.equal(draxusSource.points, 75);
+  assert.equal(draxusSource.models, 1);
+  assert.ok(draxusSource.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+  assert.deepEqual(
+    draxusSource.equipmentItems.map(item => item.name).sort(),
+    ["Chantedeuil", "Gantelet énergétique", "Tempête psychique"].sort()
+  );
+
+  // Isolate the source card under test; the historical 2,005-point roster
+  // contains unrelated V10-era entries and is not treated as an exportable army.
+  const parsed = {
+    ...sourceRoster,
+    title: "Morrdred Draxus card compatibility",
+    units: [draxusSource],
+    points: draxusSource.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 1);
+  assert.equal(resolution.groups.length, 1);
+  const draxusReport = resolution.reports[0];
+  assert.equal(draxusReport.factionId, "agents-of-the-imperium");
+  assert.equal(draxusReport.routingMethod, "unit_keyword");
+  assert.equal(draxusReport.matched, true);
+  assert.equal(draxusReport.ready, true);
+  assert.deepEqual(
+    draxusReport.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    ["Dirgesinger", "Power fist", "Psychic Tempest"].sort()
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const agentForce = $("roster > forces > force").filter((_, force) =>
+    $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
+  );
+  assert.equal(agentForce.length, 1);
+  const draxusSelection = agentForce.children("selections").children("selection")
+    .filter((_, selection) => $(selection).attr("name") === "Inquisitor Draxus");
+  assert.equal(draxusSelection.length, 1);
+  assert.equal(
+    Number(draxusSelection.children("costs").children("cost").attr("value")),
+    75
+  );
+});

@@ -13,3 +13,5 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
 
 The Agents library subset also includes Inquisitor Draxus, Dirgesinger, Psychic Tempest, Power fist, the Warlord option and the two referenced shared rules, all copied from the same pinned source revision.
+
+The subset also contains the Inquisitor Draxus model, its Dirgesinger, Psychic Tempest and Power fist options, the Warlord option and the Assigned Agents / Strategic Commander shared-rule references, all from the pinned source revision.
