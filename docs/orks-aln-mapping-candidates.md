@@ -134,6 +134,12 @@ Across the two public lists, the fixture-specific outcomes are:
 
 The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
-The current second-list regression file contains no temporary diagnostic output. Full branch GitHub Actions [run #51688096015](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51688096015), on code/test commit `5677c540e5f02021fa96bd7ade21da97a76addad`, completed successfully with **263 tests passed, 0 failed** across 32 test files. The documentation commit that follows does not change the tested source or tests.
+## ROSZ export boundary
+
+The Vulkan48 list is rejected as a complete 15-selection roster while the Big Mek with Shokk Attack Gun and Mek remain blocked. A diagnostic subset of the **13 ready selections** serializes successfully into a ROSZ archive.
+
+The Cocotier62 list is rejected as a complete 21-selection roster while 20 selections remain blocked. Its diagnostic subset serializes the single verified **Zodgrod Wortsnagga** selection. Both tests reopen the generated archive, verify the embedded ROS document and shared game-system metadata, check the Orks root catalogue ID/revision, and compare the exported selections with the ready resolver reports. Neither partial archive is represented as the user's complete army.
+
+The current regression files contain no temporary diagnostic output. The full branch workflow passed on code/test commit `a6d461ae714db32276510bf3706b17192ba0914e`: **315 tests passed, 0 failed** ([GitHub Actions #51871127592](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51871127592)). The two new archive tests verify both partial ROSZ outputs and the all-or-nothing rejection of the full 15-selection and 21-selection rosters.
 
 Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
