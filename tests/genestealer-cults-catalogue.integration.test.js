@@ -38,7 +38,7 @@ test("public Genestealer Cults ALN Bio roster preserves its 2,000-point, 102-mod
 
   assert.equal(parsed.points, 2000);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 102);
-  assert.ok(parsed.units.length >= 16);
+  assert.equal(parsed.units.length, 23); // Includes seven attached character/support rows; ALN footer counts 16 independent units.
   assert.equal(resolveFactionCatalogue("Genestealer Cults", parsed.units).id, "genestealer-cults");
 });
 
