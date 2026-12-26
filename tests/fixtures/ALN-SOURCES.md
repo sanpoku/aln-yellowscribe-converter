@@ -53,6 +53,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-agents-morrdred-v10.html` | https://40k.armylistnetwork.com/liste-1662489-test_imperial_agents_v10_codex.html | Morrdred |
 | `aln-sororitas-dreamis-vindicare-aop-2026.html` | https://40k.armylistnetwork.com/liste-1969635-aop_2026.html | DreamIsCollapsing |
 | `aln-agents-zitrus-amaguedon.html` | https://40k.armylistnetwork.com/liste-2062246-amaguedon.html | Zitrus |
+| `aln-deathwatch-gnoblare-kroyle.html` | https://40k.armylistnetwork.com/liste-2102830-deathwatch.html | Gnoblare |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
@@ -113,3 +114,5 @@ The Morrdred Agents of the Imperium snapshot was modified on 2 September 2024. I
 The DreamIsCollapsing Sororitas AoP 2026 snapshot was modified on 14 February (the captured page does not display a year in the modification line). Its footer reports **2,600 points / 99 models / 22 units**, including 600 points over the nominal limit. The integration isolates its 110-point Vindicare Assassin card and validates it as a single-card Agents-root export; the full Sororitas roster is not claimed to be exportable.
 
 The Zitrus Amaguedon Agents list was modified on 12 August (the captured page does not display a year in the modification line). Its footer records **455 points / 4 models / 4 units**, with 545 points remaining in the 1,000-point format. It includes one Callidus, one Culexus, one Eversor and one Vindicare Assassin. The ALN source page carries the site's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
+
+The Gnoblare Deathwatch list was modified on 3 November (the captured page does not display a year in the modification line). Its footer records **995 points / 25 models / 8 units**. The integration isolates the 100-point Inquisitor Kroyle card, which is marked with the Agents de l'Imperium keyword, and verifies its four equipment profiles against the pinned Agents catalogue. The full Deathwatch list is not treated as an Agents roster export.

@@ -11,3 +11,5 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 - The Agents of the Imperium library is a reduced working subset. Its selected entry closure covers Eversor Assassin, Callidus Assassin, Inquisitor Draxus and Vindicare Assassin, together with their linked weapon options, the Warlord option and the shared rules referenced by Draxus and Vindicare. It is not the complete upstream Agents library, which contains many additional selection entries.
 
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
+
+The reduced Agents library subset also includes Inquisitor Kroyle and the linked Stubcarbine, Jindarii tox-cycler, Garralisk's claws and teeth, and Butcher blade entries from the same pinned revision.
