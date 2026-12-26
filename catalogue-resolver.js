@@ -2121,13 +2121,26 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const ambiguousNames = new Set((matched.ambiguous || []).map(item =>
         normalizeCatalogueName(item.sourceName || item.name)
       ));
+      // A composite catalogue choice can contain mandatory companion gear
+      // that ALN does not list separately (for example the Voidmaster's
+      // shotgun + Laspistol + Close combat weapon bundle). Count every child
+      // selected by that named model before allocating aggregate unit totals.
+      for (const match of composite?.matches || []) {
+        const name = normalizeCatalogueName(match.option?.name);
+        const count = Number(match.count || 0) * Number(line.modelCount || 1);
+        if (!name || !Number.isInteger(count) || count < 1) continue;
+        namedModelEquipmentCounts.set(
+          name,
+          (namedModelEquipmentCounts.get(name) || 0) + count
+        );
+      }
       for (const item of items) {
         const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
         const targetName = normalizeCatalogueName(aliasName);
         const sourceName = normalizeCatalogueName(item.name);
         const handledByComposite = Boolean(composite?.handledTargets?.has(targetName));
-        if (handledByComposite ||
-            (!unmatchedNames.has(sourceName) && !ambiguousNames.has(sourceName))) {
+        if (!handledByComposite &&
+            !unmatchedNames.has(sourceName) && !ambiguousNames.has(sourceName)) {
           const count = Number(item.count || 1) * Number(line.modelCount || 1);
           namedModelEquipmentCounts.set(
             targetName,
