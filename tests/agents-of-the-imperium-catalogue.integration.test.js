@@ -1218,6 +1218,10 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
   assert.ok(sourceUnit, "the ALN source must contain Inquisitor Coteaz");
   assert.equal(sourceUnit.points, 75);
   assert.equal(sourceUnit.models, 1);
+  assert.deepEqual(
+    sourceUnit.equipmentItems.map(item => item.name).sort(),
+    ["Décharge Psychique", "Pistolet bolter", "Marteau tueur de Démons Némésis", "Psyber-aigle Glovodéen"].sort()
+  );
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
   ));
