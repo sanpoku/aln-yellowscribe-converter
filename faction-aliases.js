@@ -2687,7 +2687,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
       "Assassin Culexus": "Culexus Assassin",
-      "Inquisiteur Kroyle": "Inquisitor Kroyle"
+      "Inquisiteur Kroyle": "Inquisitor Kroyle",
+      "Capitaine du Guet Artemis": "Watch Captain Artemis",
+      "Maître du Guet": "Watch Master"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2712,7 +2714,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Mitraillette": "Stubcarbine",
       "Toxocycleur jindarien": "Jindarii tox-cycler",
       "Griffes et dents de Garralisk": "Garralisk's claws and teeth",
-      "Lame de boucher": "Butcher blade"
+      "Lame de boucher": "Butcher blade",
+      "Arme énergétique de maître": "Master-crafted power weapon",
+      "Lance de Veilleur": "Vigil spear"
     }
   },
   "imperium grey knights": {
