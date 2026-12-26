@@ -72,6 +72,12 @@ function loadDavoutList() {
     readFixture(FIXTURES, "aln-agents-davout-1000.html")
   );
 }
+
+function loadLuciferAbitesList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-lucifer-abites.html")
+  );
+}
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -930,4 +936,75 @@ test("Davout Imperial Navy Breachers are recognized but blocked by duplicate Nav
     }),
     /Impossible de créer un ROSZ complet/
   );
+});
+
+
+test("Lucifer Inquisitor Greyfax card resolves and exports with its three verified weapons", async () => {
+  const sourceRoster = loadLuciferAbitesList();
+  const sourceUnit = sourceRoster.units.find(unit =>
+    unit.name === "Inquisitrice Greyfax"
+  );
+  assert.ok(sourceUnit, "the ALN source must contain the Inquisitor Greyfax card");
+  assert.equal(sourceUnit.points, 65);
+  assert.equal(sourceUnit.models, 1);
+  assert.ok(sourceUnit.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+
+  const parsed = {
+    ...sourceRoster,
+    title: "Lucifer Inquisitor Greyfax",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(
+    resolution.ready,
+    true,
+    "Greyfax must resolve without losing her composite weapon selection: " +
+      JSON.stringify(resolution.reports, null, 2)
+  );
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.equal(report.catalogueUnitName, "Inquisitor Greyfax");
+  assert.deepEqual(
+    report.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    ["Castigation", "Condemnor stake", "Master-crafted power sword"].sort()
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Inquisitor Greyfax"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 65);
 });
