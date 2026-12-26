@@ -15,7 +15,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 
 | Faction / catalogue | Root catalogue file | Automatic root selection | ALN unit/model/equipment mapping | Final YellowScribe/TTS acceptance |
 |---|---|---|---|---|
-| Aeldari | `Aeldari - Craftworlds.cat` | Indexed | In progress | Deferred |
+| Aeldari | `Aeldari - Craftworlds.cat` | Indexed | [14/17 ready; three Spiritseer/Shroud Runner blockers; 14-selection ROSZ subset validated](aeldari-aln-mapping-candidates.md) | Deferred |
 | Drukhari | `Aeldari - Drukhari.cat` | Indexed | In progress | Deferred |
 | Chaos Daemons | `Chaos - Chaos Daemons.cat` | Indexed | In progress | Deferred |
 | Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | In progress | Deferred |
