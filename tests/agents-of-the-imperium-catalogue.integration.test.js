@@ -781,6 +781,11 @@ test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear coun
   assert.equal(resolution.ready, true);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
+  console.log("VOIDSMEN-POSTFIX-DIAG " + JSON.stringify({
+    issues:report.issues,
+    models:report.models,
+    ready:report.ready
+  }));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
   assert.equal(report.ready, true);
