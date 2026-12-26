@@ -85,6 +85,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     ...suppliedSettings,
     unitAliases: mergeRecords(defaults.unitAliases, suppliedSettings.unitAliases),
     modelAliases: mergeRecords(defaults.modelAliases, suppliedSettings.modelAliases),
+    modelEntryAliases: mergeRecords(defaults.modelEntryAliases, suppliedSettings.modelEntryAliases),
     equipmentAliases: mergeRecords(defaults.equipmentAliases, suppliedSettings.equipmentAliases),
     equipmentProfileAliases: mergeRecords(defaults.equipmentProfileAliases, suppliedSettings.equipmentProfileAliases),
     enhancementAliases: mergeRecords(defaults.enhancementAliases, suppliedSettings.enhancementAliases),
@@ -155,6 +156,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     }
 
     const modelAliases = mergeRecords(settings.modelAliases, scoped.modelAliases);
+    const modelEntryAliases = mergeRecords(settings.modelEntryAliases, scoped.modelEntryAliases);
     const equipmentAliases = mergeRecords(settings.equipmentAliases, scoped.equipmentAliases);
     const equipmentProfileAliases = mergeRecords(
       settings.equipmentProfileAliases,
@@ -405,6 +407,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     };
     const loadout = resolveAlnModelLoadout(models, modelAlnUnit, {
       modelAliases,
+      modelEntryAliases,
       equipmentAliases,
       equipmentProfileAliases,
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
