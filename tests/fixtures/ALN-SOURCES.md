@@ -134,3 +134,6 @@ The Morzath "Radicaux" snapshot was captured on 26 December 2026 from the public
 
 
 The Sius "Silence" Agents of the Imperium snapshot was captured on 26 December 2026 from the public ALN page (modified 16 September; the page does not display a year). Its footer records **260 points / 2 models / 2 units**: an 80-point Adeptus Astartes Captain and a 180-point Corvus Blackstar carrying the `Agents de l'Imperium` faction keyword. The fixture is used to inspect and test the isolated Corvus Blackstar card; the full mixed-faction roster is not asserted exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+
+The Lolo97 "Teste poins" snapshot was captured on 26 December 2026 from the public ALN page. The captured HTML includes a 220-point, ten-model `Kill Team de la Deathwatch` card, with a named Watch Sergeant loadout and aggregate equipment counts for the nine remaining Veterans. The fixture is used only for isolated Deathwatch Kill Team mapping and does not imply that the other cards in the mixed list are exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
