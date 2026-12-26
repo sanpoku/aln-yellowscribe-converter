@@ -85,7 +85,7 @@ test("Deathwatch V11 Phobos roster resolves six of eighteen records and preserve
   assert.equal(pack.rootCatalogue.revision, "10602");
   assert.equal(pack.catalogues.length, 1);
   assert.equal(pack.catalogues[0].id, "e0af-67df-9d63-8fb7");
-  assert.equal(pack.gameSystem.id, "sys-352e-adc2-7639-d610);
+  assert.equal(pack.gameSystem.id, "sys-352e-adc2-7639-d610");
 
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.reports.filter(report => report.matched).length, 18);
