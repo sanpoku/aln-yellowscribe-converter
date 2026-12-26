@@ -2827,7 +2827,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Mains brûlantes": "Burning hands",
       "Lames du Culte de la Mort": "Death Cult blades",
       "Médikit de Salvationniste": "Salvationist medikit",
-      "Bolter": "Boltgun"
+      "Bolter": "Boltgun",
+      "Canon d'assaut jumelé": "Twin assault cannon",
+      "Lance-roquettes Blackstar": "Blackstar rocket launcher",
+      "Lance-Missiles Stormstrike": "Stormstrike missile launcher",
+      "Coque blindée": "Armoured hull"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
