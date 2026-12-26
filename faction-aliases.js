@@ -2692,7 +2692,13 @@ const DEFAULT_FACTION_ALIASES = {
       "Prêtre du Ministorum": "Ministorum Priest",
       "Inquisiteur": "Inquisitor",
       "Capitaine du Guet Artemis": "Watch Captain Artemis",
-      "Maître du Guet": "Watch Master"
+      "Maître du Guet": "Watch Master",
+      "Escouade Vigilant": "Vigilant Squad",
+      "Agents Inquisitoriaux": "Inquisitorial Agents",
+      "Cosmomarins en armes": "Voidsmen-at-Arms",
+      "Entourage de Libre Marchand": "Rogue Trader Entourage",
+      "Entourage de Libre-Marchand": "Rogue Trader Entourage",
+      "Escouade Subductor": "Subductor Squad"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2729,7 +2735,28 @@ const DEFAULT_FACTION_ALIASES = {
       "Arme combinée": "Combi-weapon",
       "Onde de Choc Psychique": "Psychic Shock Wave",
       "Arme de force": "Force weapon",
-      "Dons Psychiques": "Psychic Gifts"
+      "Dons Psychiques": "Psychic Gifts",
+      "Fusil de combat Arbites": "Arbites combat shotgun",
+      "Pistolet à pompe Arbites": "Arbites shotpistol",
+      "Arme à feu d’agent": "Agent's Firearm",
+      "Arme à feu d'agent": "Agent's Firearm",
+      "Arme de mêlée d'agent": "Agent melee weapon",
+      "Sceptre mystique": "Mystic stave",
+      "Grimoire-Crâne": "Tome-skull",
+      "Multi-fuseur": "Multi-melta",
+      "Fusil laser": "Lasgun",
+      "Canon rotor de Cosmomarin": "Voidsman rotor cannon",
+      "Fusil à pompe d'artificier": "Artificer shotgun",
+      "Morsure cruelle": "Vicious bite",
+      "Masque à aiguilles": "Dartmask",
+      "Lame énergétique du Culte de la Mort": "Death Cult power blade",
+      "Pistolet familial": "Household pistol",
+      "Canne-rapière monomoléculaire": "Monomolecular cane-rapier",
+      "Pistolet voltaïque": "Voltaic pistol",
+      "Sérum de soin": "Healing serum",
+      "Électromasse": "Shock maul",
+      "Electromasse": "Shock maul",
+      "Morsure mécanique": "Mechanical bite"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
