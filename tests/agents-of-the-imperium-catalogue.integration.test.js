@@ -1291,7 +1291,7 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
 });
 
 
-test("Morzath Sanctifiers route to Agents but remain blocked by the flattened unnamed ALN model block", async () => {
+test("Morzath Sanctifiers recover their explicit specialist roles without inventing the four unnamed models", async () => {
   const sourceRoster = loadMorzathRadicauxList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Sanctificateurs"
@@ -1299,10 +1299,26 @@ test("Morzath Sanctifiers route to Agents but remain blocked by the flattened un
   assert.ok(sourceUnit, "the ALN source must contain the Sanctifiers card");
   assert.equal(sourceUnit.points, 100);
   assert.equal(sourceUnit.models, 9);
-  assert.equal(sourceUnit.modelCompositionKnown, false);
-  assert.ok(
-    sourceUnit.modelEquipment.some(line => !line.modelName && line.items.length === 0),
-    "the flattened .figs block must remain explicitly unparsed rather than guessed"
+  assert.equal(sourceUnit.modelCompositionKnown, true);
+  assert.deepEqual(
+    sourceUnit.modelBreakdown.map(model => ({ name: model.name, count: model.count })).sort((a,b) => a.name.localeCompare(b.name)),
+    [
+      { name: "Assassin du Culte de la Mort", count: 1 },
+      { name: "Miraculiste", count: 1 },
+      { name: "Missionnaire", count: 2 },
+      { name: "Salvationniste", count: 1 },
+      { name: "Sanctificateurs", count: 4 }
+    ].sort((a,b) => a.name.localeCompare(b.name))
+  );
+  assert.equal(sourceUnit.modelEquipment.length, 4);
+  assert.deepEqual(
+    sourceUnit.modelEquipment.map(line => ({ name: line.modelName, count: line.modelCount || 1 })).sort((a,b) => a.name.localeCompare(b.name)),
+    [
+      { name: "Assassin du Culte de la Mort", count: 1 },
+      { name: "Miraculiste", count: 1 },
+      { name: "Missionnaire", count: 2 },
+      { name: "Salvationniste", count: 1 }
+    ].sort((a,b) => a.name.localeCompare(b.name))
   );
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
@@ -1339,7 +1355,7 @@ test("Morzath Sanctifiers route to Agents but remain blocked by the flattened un
   assert.ok(report.issues.some(issue =>
     issue.code === "catalogue_constraints_or_warnings" &&
     issue.details.some(detail =>
-      String(detail).includes("reliable per-model breakdown")
+      String(detail).includes("model") || String(detail).includes("équipement")
     )
   ));
   assert.equal(resolution.groups.length, 1);
