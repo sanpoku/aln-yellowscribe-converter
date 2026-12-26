@@ -1439,7 +1439,38 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
     const report = resolution.reports[0];
     assert.equal(report.factionId, "agents-of-the-imperium", JSON.stringify(report, null, 2));
     assert.equal(report.routingMethod, candidate.routingMethod, JSON.stringify(report, null, 2));
-    console.log("AGENTS CANDIDATE DIAGNOSTIC", candidate.sourceName, JSON.stringify(report.issues));
+    const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
+    assert.ok(unmatched, "source-only wargear must remain an explicit blocker");
+    if (candidate.sourceName === "Escouade de Soeurs de Bataille") {
+      assert.deepEqual(unmatched.details, [
+        {
+          modelName: "Sister Superior",
+          name: "Arme de corps à corps",
+          reason: "no matching catalogue equipment option"
+        },
+        {
+          name: "Arme de corps à corps",
+          count: 1,
+          reason: "no matching catalogue model equipment option"
+        }
+      ]);
+    } else {
+      assert.deepEqual(
+        unmatched.details.map(({ name, count, reason }) => ({ name, count, reason })),
+        [
+          {
+            name: "Bolter Storm",
+            count: 4,
+            reason: "no matching catalogue model equipment option"
+          },
+          {
+            name: "Bannière de Doyen",
+            count: 1,
+            reason: "no matching catalogue model equipment option"
+          }
+        ]
+      );
+    }
     assert.equal(report.matched, true, JSON.stringify(report, null, 2));
     assert.equal(report.catalogueUnitName, candidate.catalogueName, JSON.stringify(report, null, 2));
     assert.equal(report.ready, false, JSON.stringify(report, null, 2));
