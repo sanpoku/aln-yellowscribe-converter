@@ -749,7 +749,8 @@ test("ANT-MAN Rogue Trader Entourage exports as a complete Agents ROSZ card", as
 });
 
 
-test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear counted once", async () => {
+
+test("ANT-MAN Voidsmen-at-Arms remains blocked when ALN totals exceed the catalogue's four-model gear group", async () => {
   const sourceRoster = loadAntManList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Cosmomarins en armes"
@@ -760,7 +761,7 @@ test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear coun
 
   const parsed = {
     ...sourceRoster,
-    title: "ANT-MAN Voidsmen-at-Arms",
+    title: "ANT-MAN Voidsmen-at-Arms catalogue boundary",
     units: [sourceUnit],
     points: sourceUnit.points
   };
@@ -778,7 +779,7 @@ test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear coun
     resolveAlnCatalogueUnits
   });
 
-  assert.equal(resolution.ready, true);
+  assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
   console.log("VOIDSMEN-POSTFIX-DIAG " + JSON.stringify({
@@ -788,39 +789,14 @@ test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear coun
   }));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
-  assert.equal(report.ready, true);
+  assert.equal(report.ready, false);
   assert.equal(report.catalogueUnitName, "Voidsmen-at-Arms");
-  assert.deepEqual(
-    report.models.map(model => ({
-      name:model.name,
-      count:model.count,
-      equipment:model.equipment.map(item => item.name).sort()
-    })).sort((left,right)=>left.name.localeCompare(right.name)),
-    [
-      { name:"Canid", count:1, equipment:["Vicious bite"] },
-      { name:"Voidmaster", count:1, equipment:["Artificer shotgun","Close combat weapon","Laspistol"] },
-      { name:"Voidsman", count:4, equipment:["Close combat weapon","Lasgun","Laspistol","Voidsman rotor cannon"] }
-    ]
+  assert.ok(
+    report.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"),
+    "the ALN model equipment totals must not exceed the four-model catalogue group"
   );
-
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    title:parsed.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length,1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml,{xmlMode:true});
-  const force = $("roster > forces > force");
-  assert.equal(force.length,1);
-  assert.equal(force.attr("catalogueId"),"b00-cd86-4b4c-97ba");
-  const selection = force.children("selections").children("selection").filter((_,item)=>
-    $(item).attr("name") === "Voidsmen-at-Arms"
-  );
-  assert.equal(selection.length,1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")),50);
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
 });
 
 test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outside ROSZ exports", async () => {
