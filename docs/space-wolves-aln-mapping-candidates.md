@@ -98,6 +98,14 @@ The resolver therefore leaves the weapon unmatched rather than silently acceptin
 
 - `tests/space-wolves-catalogue.integration.test.js` validates the source totals, 16-card expansion, chapter-root routing, and the Scout model composition recovered from named ALN loadouts.
 - The same integration test locks the exact **11 ready / 5 blocked** result, including both ready Headtaker cards and the expected blockers for Scouts, both Wolf Guard Terminator cards, Logan and Arjac.
-- The latest completed full branch run passed **289 tests, 0 failures**: [workflow run 51839489595](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51839489595).
-- A complete 16-card ROSZ archive is not yet possible because the all-or-nothing conversion gate rejects the five blocked records. No partial archive is represented as a complete army.
+## ROSZ export boundary
+
+The complete 16-card roster is **not exportable** while five records remain blocked by incompatible weapon profiles or ambiguous model-level wargear allocation. The production all-or-nothing gate rejects the full list rather than silently dropping those cards.
+
+A diagnostic archive containing the **11 fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, Space Wolves root catalogue ID and revision, all eleven ready top-level selections including the two Wolf Guard Headtakers and two Fenrisian Wolves records, and preservation of the multi-model Headtaker selection hierarchy. The five blocked records are excluded. This subset is a diagnostic artifact, not the complete submitted army.
+
+## Automated validation
+
+The regression is in `tests/space-wolves-catalogue.integration.test.js`. The complete branch workflow passed **332/332 tests, 0 failures**: [GitHub Actions run #51880144716](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880144716), on test commit [`b62e9f8`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/b62e9f82f053d739b9087aed86d2db4900ddacf7).
+
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. Space Wolves remains **In progress** until the source/catalogue conflicts are resolved and the five-unit manual acceptance batches are completed.
