@@ -62,8 +62,14 @@ Equipment aliases include the source's pulse rifles, pulse carbines, pulse blast
 
 The initial attempt to map the support-turret phrase to `DS8 Support Turret` was removed after inspection of the pinned XML showed that it is not a selectable option on the relevant Fire Warrior or Breacher Shas'ui model. The Enforcer, Pathfinder and Broadside choices also remain blocked where the source does not identify a unique legal selection.
 
+## ROSZ export boundary
+
+The full 21-selection Cadre v11 roster is **not exportable** while six records remain blocked by missing selectable support-turret equipment, ambiguous Enforcer parent options, Pathfinder model-allocation limits and Broadside Wargear 1 constraints.
+
+A deliberately selected diagnostic subset containing the **15 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies its embedded ROS document and shared game-system metadata, checks the T'au root catalogue ID/revision, and compares each exported top-level selection with the ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
 ## Status and next work
 
-T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The branch-wide test suite passed **263/263 tests across 32 test files** in [GitHub Actions run #51691879261](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51691879261), on code/test commit `b790cc079c65026ccf92b1a3850b76bc14e01e72`.
+T'au Empire remains **In progress**. This report covers one 2,000-point list and its exercised unit/equipment combinations; it does not certify every unit, enhancement, option or list shape in the faction. The full branch workflow passed on code/test commit `d2ebe01bb9bbd00a7620ab4c47a0193ef6d7888e`: **316 tests passed, 0 failed** ([GitHub Actions #51871450586](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51871450586)).
 
 The next T'au work should use another public roster to exercise unit families and equipment options absent from this sample, then add narrow regressions for any newly evidenced mappings. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` is part of this verification.
