@@ -17,7 +17,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-tau-cadre-v11.html` | https://40k.armylistnetwork.com/liste-2086298-cadre_v11.html | Minuit |
 | `aln-orks-vulkan48-v11.html` | https://40k.armylistnetwork.com/liste-2121227-liste_2000_point.html | Vulkan48 |
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
-| `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Not reliably exposed in captured metadata |
+| `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Dylschen |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
 | `aln-emperors-children-980pt.html` | https://40k.armylistnetwork.com/liste-1937009-emperors_children.html | Hardal |
