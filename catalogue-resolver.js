@@ -1665,6 +1665,7 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
 function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const catalogueModels = Array.isArray(models) ? models : [];
   const modelAliases = options.modelAliases || {};
+  const modelEntryAliases = options.modelEntryAliases || {};
   const equipmentAliases = options.equipmentAliases || {};
   const equipmentProfileAliases = options.equipmentProfileAliases || {};
   const unitEquipmentAssignments = { ...(options.unitEquipmentAssignments || {}) };
@@ -1696,6 +1697,19 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   function resolveModelName(sourceName, stats = null, requestedItems = []) {
     const targetName = getConfiguredAlias(modelAliases, sourceName) ?? sourceName;
     const target = normalizeCatalogueName(targetName);
+    const explicitEntryId = getConfiguredAlias(modelEntryAliases, sourceName);
+    if (explicitEntryId) {
+      // Some catalogues contain intentionally duplicated model entries with
+      // identical names and loadout structures. A source-specific entry alias
+      // is accepted only when its ID resolves uniquely and the configured
+      // model-name alias agrees with the catalogue entry.
+      const explicitCandidates = catalogueModels.filter(model =>
+        (model.entryId === explicitEntryId ||
+          String(model.entryId || "").endsWith("::" + explicitEntryId)) &&
+        normalizeCatalogueName(model.name) === target
+      );
+      return explicitCandidates.length === 1 ? explicitCandidates[0] : null;
+    }
     const exactCandidates = catalogueModels.filter(model =>
       normalizeCatalogueName(model.name) === target
     );
