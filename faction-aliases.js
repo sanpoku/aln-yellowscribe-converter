@@ -2717,6 +2717,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Lame de boucher": "Butcher blade",
       "Arme énergétique de maître": "Master-crafted power weapon",
       "Lance de Veilleur": "Vigil spear"
+    },
+    equipmentProfileAliases: {
+      "Lance de Veilleur": [
+        "Lance de Veilleur - Mêlée",
+        "Lance de Veilleur - Tir"
+      ]
     }
   },
   "imperium grey knights": {

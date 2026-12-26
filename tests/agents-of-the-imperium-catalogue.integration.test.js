@@ -603,7 +603,6 @@ test("Deathwatch Artemis and Watch Master remain blocked on conflicting weapon p
 
   assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 2);
-  console.log("ARTEMIS_WATCH_MASTER_DIAG=" + JSON.stringify(resolution.reports));
   for (const report of resolution.reports) {
     assert.equal(report.matched, true);
     assert.equal(report.ready, false);
