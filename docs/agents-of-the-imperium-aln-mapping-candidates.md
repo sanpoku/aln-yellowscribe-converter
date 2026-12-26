@@ -11,9 +11,9 @@ Six public ALN snapshots now provide verified Agents of the Imperium card eviden
 | [Morrdred Test Imperial Agents V10 Codex](https://40k.armylistnetwork.com/liste-1662489-test_imperial_agents_v10_codex.html) | 2,005 pts (5 over) / 77 models / 20 footer units | Inquisitrice Draxus, 75 pts | Modified 2 September 2024 |
 | [DreamIsCollapsing Sororitas AoP 2026](https://40k.armylistnetwork.com/liste-1969635-aop_2026.html) | 2,600 pts (600 over) / 99 models / 22 footer units | Vindicare Assassin, 110 pts | Modified 14 February; year not displayed |
 | [Zitrus Amaguedon](https://40k.armylistnetwork.com/liste-2062246-amaguedon.html) | 455 pts / 4 models / 4 footer units; 545 pts remaining | Callidus 115 / Culexus 95 / Eversor 115 / Vindicare 130 pts | Modified 12 August; year not displayed |
-| [Gnoblare Deathwatch](https://40k.armylistnetwork.com/liste-2102830-deathwatch.html) | 995 pts / 25 models / 8 footer units | Inquisitor Kroyle, 100 pts | Modified 3 November; year not displayed |
+| [Gnoblare Deathwatch](https://40k.armylistnetwork.com/liste-2102830-deathwatch.html) | 995 pts / 25 models / 8 footer units | Kroyle 100 pts (ready); Watch Captain Artemis 75 pts and Watch Master 105 pts (blocked on weapon profiles) | Modified 3 November; year not displayed |
 
-Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
+Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
 ## Pinned catalogue
 
@@ -30,7 +30,7 @@ The integration pack uses the dedicated Agents root and a deliberately reduced l
 
 ## Verified mappings
 
-All five tested datasheets are routed to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
+All six fully resolved datasheets, plus the two blocked Deathwatch boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -53,12 +53,29 @@ All five tested datasheets are routed to stable faction ID `agents-of-the-imperi
 | Toxocycleur jindarien | Jindarii tox-cycler | Kroyle |
 | Griffes et dents de Garralisk | Garralisk's claws and teeth | Kroyle |
 | Lame de boucher | Butcher blade | Kroyle |
+| Capitaine du Guet Artemis | Watch Captain Artemis | Blocked: composite option / weapon profiles |
+| Hellfire Extremis | Hellfire Extremis | Artemis, blocked |
+| Arme énergétique de maître | Master-crafted power weapon | Artemis, blocked |
+| Maître du Guet | Watch Master | Blocked: Vigil spear profiles |
+| Lance de Veilleur | Vigil spear | Watch Master, blocked |
 | Fusil Exitus | Exitus rifle | Vindicare |
 | Pistolet Exitus | Exitus pistol | Vindicare |
 | Couteau de combat de Vindicare | Vindicare combat knife | Vindicare |
 
-The Eversor and Callidus tests compare their ALN model/weapon profiles with the pinned catalogue and preserve their 110- and 100-point card costs in separate multi-root partial ROSZ archives. The Draxus test verifies all three weapon mappings and the 75-point card cost. The Vindicare test verifies all three Exitus/knife weapon mappings and the 110-point card cost. The Zitrus Amaguedon integration adds the Culexus and resolves all four Assassin units at once, preserving their ALN costs (115 / 95 / 115 / 130) in a complete 455-point Agents ROSZ. Gnoblare's Deathwatch card-level test resolves Inquisitor Kroyle and all four linked weapons at 100 points under the Agents root.
+The Eversor and Callidus tests compare their ALN model/weapon profiles with the pinned catalogue and preserve their 110- and 100-point card costs in separate multi-root partial ROSZ archives. The Draxus test verifies all three weapon mappings and the 75-point card cost. The Vindicare test verifies all three Exitus/knife weapon mappings and the 110-point card cost. The Zitrus Amaguedon integration adds the Culexus and resolves all four Assassin units at once, preserving their ALN costs (115 / 95 / 115 / 130) in a complete 455-point Agents ROSZ. Gnoblare's Deathwatch card-level test resolves Inquisitor Kroyle and all four linked weapons at 100 points under the Agents root. Separate negative regressions confirm that Watch Captain Artemis and Watch Master are recognized under the same Agents root but are not exportable from this source: Artemis has a composite catalogue option and weapon-stat discrepancies, while the Vigil spear's two ALN profiles do not match the pinned catalogue.
 
+### Explicitly blocked Deathwatch Agents cards
+
+The Gnoblare source also lists Watch Captain Artemis and Watch Master with the Agents de l'Imperium faction keyword. Both route to the dedicated Agents root, but tests deliberately keep them unresolved:
+
+| ALN card / weapon | ALN profile | Pinned catalogue profile | Result |
+|---|---|---|---|
+| Artemis: Hellfire Extremis | A = D6 | A = 3 | Blocked |
+| Artemis: master-crafted power weapon | S = 5 | S = 6 | Blocked |
+| Watch Master: Vigil spear, melee | D = D3 | D = 2 | Blocked |
+| Watch Master: Vigil spear, ranged | S = 4 | S = 5 | Blocked |
+
+Artemis also presents the two weapons through a combined catalogue selection, not two independent selectable options. The name aliases are therefore not sufficient to make either card ready. The Watch Master's single Vigil spear selection is explicitly linked to both ALN profiles through `equipmentProfileAliases`, ensuring both characteristic differences are evaluated. Neither card is included in any ROSZ.
 ## Export boundaries
 
 The Eversor and Callidus source lists contain other unresolved Grey Knights cards. Their tests serialize only the resolver-approved selections and assert that the production all-or-nothing gate rejects the incomplete full rosters. These partial archives are diagnostic subsets, not the complete submitted armies.
@@ -72,10 +89,11 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused catalogue pipeline: **49/49 tests passed**.
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
-- Complete branch suite: **350/350 tests passed, 0 failures**, [run #51953240407](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51953240407), on test commit [`42ddf07`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/42ddf07d4329f86273425b1d37a981e1c468a23d).
+- Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
+- Complete branch suite: **351/351 tests passed, 0 failures**, [run #51954655006](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655006), on test commit [`9e5c5d1`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/9e5c5d19b580c53e29cb97440bd26f9a9e0b7008).
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Six datasheets now have source-backed coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus and Inquisitor Kroyle. Other Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and the remaining Agents units and wargear remain in progress.
+Six datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus and Inquisitor Kroyle. Watch Captain Artemis and Watch Master are also tested but remain blocked on the weapon conflicts above. Other Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and the remaining Agents units and wargear remain in progress.
