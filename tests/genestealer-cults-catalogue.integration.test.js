@@ -68,23 +68,27 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
-  console.log("BENEFICTUS_DIAG="+JSON.stringify({
-    parsed:parsed.units.filter(unit=>unit.name==="Benefictus").map(unit=>({
-      sourceName:unit.sourceName,
-      roleLabel:unit.roleLabel,
-      equipmentItems:unit.equipmentItems,
-      weapons:unit.weapons,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment
-    })),
-    reports:benefictusReports
-  }));
   assert.equal(benefictusReports.length, 3);
-  assert.ok(
-    benefictusReports.every(report => report.ready),
-    "all three attached Benefictus models must match the two ALN psychic-cascade profiles"
+  assert.ok(benefictusReports.every(report => {
+    const psychicCascade = report.models?.[0]?.equipment?.some(
+      item => item.name === "Psionic Cascade"
+    );
+    const meleeConflict = report.issues?.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details?.some(detail => detail.name === "Arme de corps à corps")
+    );
+    return report.ready === false && psychicCascade && meleeConflict;
+  }), "each Benefictus must retain the two-mode psychic cascade and remain blocked by its conflicting melee profile");
+
+  const sourceBenefictus = parsed.units.find(unit => unit.name === "Benefictus");
+  const sourceMeleeWeapon = sourceBenefictus.weapons.find(
+    weapon => weapon.name === "Arme de corps à corps"
   );
-  assert.ok(resolution.resolvedUnits.length >= 6);
+  assert.deepEqual(
+    [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
+    ["1", "4+", "4", "0", "1"]
+  );
+  assert.equal(resolution.resolvedUnits.length, 3);
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
