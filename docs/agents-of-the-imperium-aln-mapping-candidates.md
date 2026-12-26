@@ -159,13 +159,13 @@ The Morrdred Draxus case is narrower: it isolates Draxus from a 2024 2,005-point
 
 ## Automated validation
 
-The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. They cover per-unit faction routing, profile-accurate equipment selection, separate Agents-root serialization, preserved ALN points and the all-or-nothing gate for incomplete mixed lists.
+The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. They cover per-unit faction routing, profile-accurate equipment selection, separate Agents-root serialization, preserved ALN points and the all-or-nothing gate for incomplete mixed lists. The Sius Corvus Blackstar case also exercises a classless legacy ALN page: normalization is enabled only when every structurally valid card on that page is single-model, leaving mixed-model legacy rosters on the conservative parser path.
 
 - Focused catalogue pipeline: **49/49 tests passed**, [latest run #52000714139](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52000714139).
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **362/362 tests passed, 0 failures**, [run #52010865297](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52010865297), on test commit [`36efa10`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/36efa109b5697e11d63849d08053b5eedb256222).
+- Complete branch suite: **365/365 tests passed, 0 failures**, [run #52017618421](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52017618421), on commit [`6716ac1`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6716ac15ee84445cede9e29bd341ed3781387f69).
 - Morzath Sanctifiers: the integration test verifies the exact nine-model composition, both distinct Missionary loadouts, nested parent-group counts, and a complete 100-point ROSZ export.
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
