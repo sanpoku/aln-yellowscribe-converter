@@ -41,10 +41,16 @@ Three cards remain blocked because their ALN weapon profiles do not fully match 
 
 The resolver deliberately leaves these three cards blocked. No alias is used to suppress a profile contradiction or invent a missing weapon mode.
 
+## ROSZ export boundary
+
+The full 13-card Wulfrik_pastis roster is **not exportable** while three cards remain blocked by source/catalogue weapon-profile conflicts: Maitres du Maelstrom, the Lord Discordant and the Defiler.
+
+A diagnostic subset containing the **10 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies its embedded ROS document and game-system metadata, checks the Chaos Space Marines root catalogue ID/revision, and compares exported selections with the ten ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
 ## Regression coverage and status
 
 The dedicated tests are in `tests/chaos-space-marines-v11-catalogue.integration.test.js`. They cover the 13-card / 45-model parser totals, the five named Maelstrom models, both Legionaries squad sizes, and the complete 10-ready / 3-blocked resolver result, including the three exact weapon blockers above.
 
-The full branch suite reports **260/260 tests passing** across 32 test files in [GitHub Actions run #51685588555](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51685588555), on code/test commit [`7907d91`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f51bc512197b769e9e24bbe729825166434a9894).
+The full branch workflow passed on test commit `bbcbf11224d91b0b6086fb86cbbb501b1a8d710c`: **322 tests passed, 0 failed** ([GitHub Actions #51873334640](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51873334640)).
 
 Chaos Space Marines remains **In progress**. This V11 roster is a second source-backed sample alongside the earlier Fandolita mixed-faction roster; it does not establish exhaustive coverage of every CSM unit, equipment option or detachment. YellowScribe and Tabletop Simulator acceptance remains deferred until the wider faction-mapping work is complete.
