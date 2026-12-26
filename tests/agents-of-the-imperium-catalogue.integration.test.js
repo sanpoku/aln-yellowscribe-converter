@@ -1008,3 +1008,81 @@ test("Lucifer Inquisitor Greyfax card resolves and exports with its three verifi
   assert.equal(selection.length, 1);
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 65);
 });
+
+
+test("Lucifer Exaction Squad card resolves and exports its Proctor and Cyber-mastiff", async () => {
+  const sourceRoster = loadLuciferAbitesList();
+  const sourceUnit = sourceRoster.units.find(unit =>
+    unit.name === "Escouade d'Exaction"
+  );
+  assert.ok(sourceUnit, "the ALN source must contain the Exaction Squad card");
+  assert.equal(sourceUnit.points, 80);
+  assert.equal(sourceUnit.models, 12);
+  assert.ok(sourceUnit.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+
+  const parsed = {
+    ...sourceRoster,
+    title: "Lucifer Exaction Squad",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(
+    resolution.ready,
+    true,
+    "Exaction Squad must preserve all twelve models and their equipment: " +
+      JSON.stringify(resolution.reports, null, 2)
+  );
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.equal(report.catalogueUnitName, "Exaction Squad");
+  assert.equal(report.models.reduce((sum, model) => sum + model.count, 0), 12);
+  assert.deepEqual(
+    report.models.map(model => ({ name: model.name, count: model.count })).sort((a,b) =>
+      a.name.localeCompare(b.name)
+    ),
+    [
+      { name: "Cyber-mastiff", count: 1 },
+      { name: "Exaction Vigilant", count: 10 },
+      { name: "Proctor-Exactant", count: 1 }
+    ]
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Exaction Squad"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 80);
+});
