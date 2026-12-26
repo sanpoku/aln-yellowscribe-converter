@@ -7,6 +7,12 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 function loadList() {
   const html = fs.readFileSync(
@@ -36,6 +42,75 @@ function unmatchedEquipmentNames(report) {
     .filter(issue => issue.code === "unmatched_equipment")
     .flatMap(issue => issue.details || [])
     .map(detail => detail.name);
+}
+
+
+async function verifyDeathGuardRosz({
+  parsed,
+  pack,
+  resolution,
+  expectedReady,
+  fullRosterReady
+}) {
+  assert.equal(resolution.reports.filter(report => report.ready).length, expectedReady);
+  assert.equal(resolution.resolvedUnits.length, expectedReady);
+  assert.equal(resolution.ready, fullRosterReady);
+
+  let archive;
+  if (fullRosterReady) {
+    archive = await buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    });
+  } else {
+    await assert.rejects(
+      () => buildResolvedRosterArchiveFromResolution({
+        resolution,
+        pack,
+        title: parsed.title
+      }),
+      /toutes les cartes ALN/
+    );
+    archive = await buildResolvedRosterArchive({
+      pack,
+      title: parsed.title,
+      units: resolution.resolvedUnits
+    });
+  }
+
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "5108-f98-63c2-53cb");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, expectedReady);
+  assert.deepEqual(exportedNames, expectedNames);
 }
 
 function catalogueProfileFromXml(xml,profileName) {
@@ -723,3 +798,69 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
   ));
 });
 
+
+test("Death Guard Vectorium V11 rejects its full 18-card roster but serializes eleven verified selections", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1765);
+  assert.equal(parsed.units.length, 18);
+  assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 7);
+
+  await verifyDeathGuardRosz({
+    parsed,
+    pack,
+    resolution,
+    expectedReady: 11,
+    fullRosterReady: false
+  });
+});
+
+test("Death Guard second V11 roster exports all sixteen fully resolved cards", async () => {
+  const parsed = extractAlnListJson(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "aln-death-guard-second-v11.html"),
+      "utf8"
+    )
+  );
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.units.length, 16);
+  assert.equal(resolution.reports.length, 16);
+  assert.equal(resolution.ready, true);
+  assert.ok(resolution.reports.every(report => report.ready));
+
+  await verifyDeathGuardRosz({
+    parsed,
+    pack,
+    resolution,
+    expectedReady: 16,
+    fullRosterReady: true
+  });
+});
+
+test("Death Guard Mortar et Ions roster rejects thirteen cards but serializes ten verified selections", async () => {
+  const parsed = extractAlnListJson(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "aln-death-guard-mortar-ions.html"),
+      "utf8"
+    )
+  );
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.units.length, 13);
+  assert.equal(resolution.reports.length, 13);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 3);
+
+  await verifyDeathGuardRosz({
+    parsed,
+    pack,
+    resolution,
+    expectedReady: 10,
+    fullRosterReady: false
+  });
+});
