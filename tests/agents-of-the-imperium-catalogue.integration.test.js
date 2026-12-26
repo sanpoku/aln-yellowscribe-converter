@@ -748,12 +748,81 @@ test("ANT-MAN Rogue Trader Entourage exports as a complete Agents ROSZ card", as
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 75);
 });
 
+
+test("ANT-MAN Voidsmen-at-Arms exports with named Voidmaster composite gear counted once", async () => {
+  const sourceRoster = loadAntManList();
+  const sourceUnit = sourceRoster.units.find(unit =>
+    unit.name === "Cosmomarins en armes"
+  );
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.points, 50);
+  assert.equal(sourceUnit.models, 6);
+
+  const parsed = {
+    ...sourceRoster,
+    title: "ANT-MAN Voidsmen-at-Arms",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.equal(report.catalogueUnitName, "Voidsmen-at-Arms");
+  assert.deepEqual(
+    report.models.map(model => ({
+      name:model.name,
+      count:model.count,
+      equipment:model.equipment.map(item => item.name).sort()
+    })).sort((left,right)=>left.name.localeCompare(right.name)),
+    [
+      { name:"Canid", count:1, equipment:["Vicious bite"] },
+      { name:"Voidmaster", count:1, equipment:["Artificer shotgun","Close combat weapon","Laspistol"] },
+      { name:"Voidsman", count:4, equipment:["Close combat weapon","Lasgun","Laspistol","Voidsman rotor cannon"] }
+    ]
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title:parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const force = $("roster > forces > force");
+  assert.equal(force.length,1);
+  assert.equal(force.attr("catalogueId"),"b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_,item)=>
+    $(item).attr("name") === "Voidsmen-at-Arms"
+  );
+  assert.equal(selection.length,1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")),50);
+});
+
 test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outside ROSZ exports", async () => {
   const sourceRoster = loadAntManList();
   const candidates = [
     { sourceName: "Escouade Vigilant", expectedCode: "catalogue_constraints_or_warnings" },
     { sourceName: "Agents Inquisitoriaux", expectedCode: "ambiguous_equipment" },
-    { sourceName: "Cosmomarins en armes", expectedCode: "ambiguous_equipment" },
     { sourceName: "Escouade Subductor", expectedCode: "catalogue_constraints_or_warnings" }
   ];
   const supported = getSupportedFactions().filter(
@@ -794,37 +863,3 @@ test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outsi
   }
 });
 
-
-test("ANT-MAN Agents loadout diagnostic snapshot", async () => {
-  const sourceRoster = loadAntManList();
-  const supported = getSupportedFactions().filter(faction =>
-    faction.id === "agents-of-the-imperium"
-  );
-  const packs = makePacks();
-  for (const sourceName of ["Agents Inquisitoriaux","Cosmomarins en armes"]) {
-    const sourceUnit = sourceRoster.units.find(unit => unit.name === sourceName);
-    const parsed = {...sourceRoster, title:sourceName + " diagnostic", units:[sourceUnit], points:sourceUnit.points};
-    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
-      getSupportedFactions: () => supported,
-      loadFactionCataloguePack: async name => packs[name],
-      resolveAlnCatalogueUnits
-    });
-    const report = resolution.reports[0];
-    console.log("AGENTS-LOADOUT-DIAG " + JSON.stringify({
-      sourceName,
-      source: {
-        models:sourceUnit.models,
-        modelBreakdown:sourceUnit.modelBreakdown,
-        modelEquipment:sourceUnit.modelEquipment,
-        equipmentItems:sourceUnit.equipmentItems,
-        weapons:sourceUnit.weapons
-      },
-      report: {
-        ready:report.ready,
-        issues:report.issues,
-        models:report.models,
-        warnings:report.warnings
-      }
-    }));
-  }
-});
