@@ -68,6 +68,17 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
+  console.log("BENEFICTUS_DIAG="+JSON.stringify({
+    parsed:parsed.units.filter(unit=>unit.name==="Benefictus").map(unit=>({
+      sourceName:unit.sourceName,
+      roleLabel:unit.roleLabel,
+      equipmentItems:unit.equipmentItems,
+      weapons:unit.weapons,
+      modelBreakdown:unit.modelBreakdown,
+      modelEquipment:unit.modelEquipment
+    })),
+    reports:benefictusReports
+  }));
   assert.equal(benefictusReports.length, 3);
   assert.ok(
     benefictusReports.every(report => report.ready),
