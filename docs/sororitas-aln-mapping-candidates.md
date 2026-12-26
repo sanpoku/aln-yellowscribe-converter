@@ -57,8 +57,14 @@ Model-specific unit assignments are deliberately narrow: the Battle Sisters' agg
 
 The Saint Celestine fixture exposed a parser issue: ALN uses `<br/>` separators inside one flattened `.figs` block. Reading only the concatenated text joined the Célestine equipment with the following keywords and the Geminae Superia section. The parser now retains those separators when extracting the block, and a regression asserts the distinct model breakdown and the exact equipment counts for Célestine (one Ardent Blade) and Geminae Superia (two Bolt pistols and two Power weapons).
 
+## ROSZ export boundary
+
+The full 16-card AVOIR roster is **not exportable** while six records remain blocked by mutually exclusive wargear groups, pistol allocation and the Geminae Superia profile conflict. The production all-or-nothing gate rejects the full list rather than omitting those records silently.
+
+A diagnostic subset containing the **10 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies the embedded ROS document and shared game-system metadata, checks the Adepta Sororitas root catalogue ID/revision, and compares the exported top-level selections with the ten ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
 ## Verification and completion boundary
 
-The Sororitas suite is in `tests/sororitas-catalogue.integration.test.js`. It covers the page's 1,995-point / 16-card / 82-model structure, the pinned root and library dependencies, the ten ready records, the six blockers, and the Geminae Wounds/Leadership comparison. Full GitHub Actions run [#51693505915](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51693505915), on final assertion commit `8974fa6769fc0dd3d204bd075c243a68b8b72ae0`, passed **263/263 tests across 32 test files, with 0 failures**.
+The Sororitas suite is in `tests/sororitas-catalogue.integration.test.js`. It covers the page's 1,995-point / 16-card / 82-model structure, the pinned root and library dependencies, the ten ready records, the six blockers, and the Geminae Wounds/Leadership comparison. The full branch workflow passed on code/test commit `98eb3ea0c1a833ecd6dda357df078b2c7481d3be`: **318 tests passed, 0 failed** ([GitHub Actions #51871752921](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51871752921)).
 
 Adepta Sororitas remains **In progress** in `docs/faction-coverage-matrix.md`. This single roster does not cover every Sororitas unit or equipment option. Faction-wide mapping, export/ROSZ audit and the final YellowScribe / Tabletop Simulator acceptance campaign remain open.
