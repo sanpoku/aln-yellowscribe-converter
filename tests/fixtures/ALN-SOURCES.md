@@ -47,6 +47,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-space-wolves-alexandre63-v11.html` | https://40k.armylistnetwork.com/liste-2092760-v11.html | Alexandre63 |
 | `aln-space-wolves-v11-nazrix.html` | https://40k.armylistnetwork.com/liste-2118296-liste_2000_tps_11_12_26.html | Nazrix |
 | `aln-votann-2000p-lumiel.html` | https://40k.armylistnetwork.com/liste-2122632-2000p.html | Lùmiel |
+| `aln-genestealer-cults-bio-tibs.html` | https://40k.armylistnetwork.com/liste-2065505-bio.html | Tib's |
 | `aln-grey-knights-pandeus-v11.html` | https://40k.armylistnetwork.com/liste-2021797-gk_v11.html | Pandeus |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
@@ -98,3 +99,5 @@ The Alexandre63 Grey Knights V11.2 snapshot was listed as modified **15 December
 The Nazrix Space Wolves V11 snapshot was listed as modified **11 December 2026**. It preserves 11 visible card rows, totaling **1,990 points / 46 models**. This newer list is retained as a second current-profile compatibility fixture; the 14 October Alexandre63 list remains unchanged for its 16-card model-allocation and profile-conflict regressions.
 
 The Lùmiel Leagues of Votann snapshot was listed as modified **21 December** and captured on 26 December 2026. Its heading says 2,000 points, but the explicit footer reports **1,905 points / 63 models / 18 units**, with 95 points remaining. The parser regression uses the footer totals rather than the title's rounded target. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+The Tib's Genestealer Cults `Bio` snapshot was listed as modified **22 August** (the year is not shown on the page) and captured on 26 December 2026. Its heading and footer both report **2,000 points**, while the footer reports **102 models / 16 units**. The visible ALN HTML contains attached-character entries inside some roster rows; the parser tests retain these separately from the footer's independent-unit count. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
