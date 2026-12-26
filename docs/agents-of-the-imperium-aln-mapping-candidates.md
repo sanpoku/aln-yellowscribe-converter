@@ -34,7 +34,7 @@ The integration pack uses the dedicated Agents root and its complete matching li
 
 ## Verified mappings
 
-All twelve fully resolved datasheets, plus the blocked Deathwatch and other boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
+All fourteen fully resolved datasheets, plus the blocked Deathwatch and other boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -78,6 +78,20 @@ All twelve fully resolved datasheets, plus the blocked Deathwatch and other boun
 | Missile traqueur | Hunter-killer missile | Chimera |
 | Mitrailleuse | Heavy stubber | Chimera |
 | Chenilles blindées | Armoured tracks | Chimera |
+| Sanctificateurs | Sanctifiers | Sanctifiers |
+| Assassin du Culte de la Mort | Death Cult Assassin | Sanctifiers |
+| Miraculiste | Miraculist | Sanctifiers |
+| Missionnaire - Fusil à plasma | Missionary (plasma bundle) | Sanctifiers |
+| Missionnaire - Lance-flammes | Missionary (flamer bundle) | Sanctifiers |
+| Salvationniste | Salvationist | Sanctifiers |
+| Lance-flammes léger du Ministorum | Ministorum hand flamer | Sanctifiers |
+| Lance-flammes du Ministorum | Ministorum flamer | Sanctifiers |
+| Fusil à plasma | Plasma gun | Sanctifiers |
+| Arme de mêlée de Sanctificateur | Sanctifier melee weapon | Sanctifiers |
+| Feu Sacré | Holy fire | Sanctifiers |
+| Mains brûlantes | Burning hands | Sanctifiers |
+| Lames du Culte de la Mort | Death Cult blades | Sanctifiers |
+| Médikit de Salvationniste | Salvationist Medikit | Sanctifiers |
 | Rhino Impérial | Imperial Rhino | Rhino |
 | Bolter Storm | Storm bolter | Rhino; blocked by composite selection |
 | Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
@@ -145,10 +159,11 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **362/362 tests passed, 0 failures**, [run #52001186613](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52001186613), on test commit [`cb29dda`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/cb29ddad75ec2411ec560843d322ee4357c175e9).
+- Complete branch suite: **362/362 tests passed, 0 failures**, [run #52010865297](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52010865297), on test commit [`36efa10`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/36efa109b5697e11d63849d08053b5eedb256222).
+- Morzath Sanctifiers: the integration test verifies the exact nine-model composition, both distinct Missionary loadouts, nested parent-group counts, and a complete 100-point ROSZ export.
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Thirteen datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Inquisitor Greyfax, Inquisitor Coteaz, Navigator, Ministorum Priest, the generic Inquisitor, Rogue Trader Entourage and Inquisitorial Chimera. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers remain blocked by duplicate Navis Armsman model entries; the Exaction Squad exceeds the pinned eleven-model limit; the Imperial Rhino's Storm bolter remains embedded in a composite catalogue selection; and the Sanctifiers card is blocked by ALN's flattened, unparsed named-model equipment block. Inquisitor Greyfax is validated as a complete 65-point card; Inquisitor Coteaz exports at his 75-point base cost with all four composite Wargear 1 selections; and the 60-point Inquisitorial Chimera exports with all six equipment selections preserved. Coteaz's catalogue also carries a conditional 95-point modifier for specified roster contexts, which does not apply to the isolated ALN card test. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
+Fourteen datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Inquisitor Greyfax, Inquisitor Coteaz, Navigator, Ministorum Priest, the generic Inquisitor, Rogue Trader Entourage, Inquisitorial Chimera and Sanctifiers. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers remain blocked by duplicate Navis Armsman model entries; the Exaction Squad exceeds the pinned eleven-model limit; the Imperial Rhino's Storm bolter remains embedded in a composite catalogue selection. Inquisitor Greyfax is validated as a complete 65-point card; Inquisitor Coteaz exports at his 75-point base cost with all four composite Wargear 1 selections; and the 60-point Inquisitorial Chimera exports with all six equipment selections preserved. Coteaz's catalogue also carries a conditional 95-point modifier for specified roster contexts, which does not apply to the isolated ALN card test. The Sanctifiers parser uses a guarded, source-specific split for the two Missionary loadouts, and the resolver now counts nested model-selection groups toward their ancestor composition constraints. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
