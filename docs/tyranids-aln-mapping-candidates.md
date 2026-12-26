@@ -83,11 +83,17 @@ The source ALN profile for `Serres et griffes de Genestealers` has **Strength 4*
 
 This is intentional fail-closed behavior: a translated name is insufficient when the actual weapon profile conflicts with the pinned catalogue. A later ALN list using a matching V11 profile can be added as a separate regression fixture rather than weakening this assertion.
 
+## ROSZ export boundary
+
+The complete 19-selection roster is **not exportable** while Genestealers remains blocked by the ALN Strength 4 versus catalogue Strength 6 weapon-profile mismatch. The production all-or-nothing gate rejects the full roster rather than silently omitting that selection.
+
+A diagnostic archive containing the **18 fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, Tyranids root catalogue ID and revision, all eighteen ready top-level selections, both separate Hormagaunts and Lictor cards, and the Norn Emissary's Psychic Tendril selection. Genestealers is explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+
 ## Regression coverage and status
 
-- `tests/tyranids-catalogue.integration.test.js` validates the source totals, duplicate Lictor cards, pinned root catalogue and all 19 routes.
+- `tests/tyranids-catalogue.integration.test.js` validates the source totals, duplicate Lictor cards, pinned root catalogue, all 19 routes, full-roster export rejection and an 18-selection diagnostic ROSZ archive.
 - `tests/faction-aliases.test.js` covers the new normalized Tyranids alias defaults and the three-profile Norn mapping.
-- The full branch suite passes **248/248 tests across 27 test files** in GitHub Actions [run #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on commit `972aaf4c14fb271495a8804cd62bd63fa1c4d2f3`.
+- The complete branch workflow passed **333/333 tests, 0 failures** after the Tyranids partial-ROSZ regression was added: [GitHub Actions run #51880331223](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880331223), on test commit `ec3964679738e8343c79f2b9ed721e609d6600e3`.
 - The focused catalogue pipeline suite passes **47/47** in [run #51634531651](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51634531651).
 
 Tyranids remains **In progress** because this report covers one public roster, not the full faction option space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed; the manual acceptance campaign remains deferred until the end of the project.
