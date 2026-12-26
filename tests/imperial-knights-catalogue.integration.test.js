@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
@@ -12,6 +14,10 @@ const {
   resolveModelEntries
 } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const IK = path.join(FIXTURES, "imperial-knights-11e");
@@ -179,4 +185,60 @@ test("public Imperial Knights V11 roster preserves its measured footer and pinne
   assert.ok(helverins.every(report=>
     report.models.some(model=>model.equipment.some(item=>item.name==="Armiger autocannon"))
   ));
+});
+
+
+test("Imperial Knights ROSZ export rejects the full roster but serializes seven verified chassis", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 7);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 2);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const exportedUnitNames = $("force > selections > selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  assert.deepEqual(exportedUnitNames, [
+    "Armiger Helverin",
+    "Armiger Helverin",
+    "Armiger Warglaive",
+    "Armiger Warglaive",
+    "Armiger Warglaive",
+    "Armiger Warglaive",
+    "Cerastus Knight Lancer"
+  ].sort());
 });
