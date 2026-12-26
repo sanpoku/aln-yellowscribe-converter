@@ -2703,7 +2703,11 @@ const DEFAULT_FACTION_ALIASES = {
       "Inquisitrice Greyfax": "Inquisitor Greyfax",
       "Escouade d'Exaction": "Exaction Vigilant",
       "Cyber-mastif": "Cyber-mastiff",
-      "Escouade d'Exaction": "Exaction Squad"
+      "Chimera Inquisitorial": "Inquisitorial Chimera",
+      "Rhino Impérial": "Imperial Rhino",
+      "Escouade d'Exaction": "Exaction Squad",
+      "Chimera Inquisitorial": "Inquisitorial Chimera",
+      "Rhino Impérial": "Imperial Rhino"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2786,7 +2790,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Masse Excruciator": "Excruciator maul",
       "Médikit Arbites": "Arbites Medi-kit",
       "Scanner à culpabilité": "Soulguilt Scanner",
-      "Nuncio-aquila": "Nuncio-acquila"
+      "Nuncio-aquila": "Nuncio-acquila",
+      "Bolter lourd": "Heavy bolter",
+      "Bordée de fusils laser": "Lasgun array",
+      "Lance-flammes lourd Chimera": "Heavy flamer",
+      "Missile traqueur": "Hunter-killer missile",
+      "Mitrailleuse": "Heavy stubber",
+      "Chenilles blindées": "Armoured tracks",
+      "Bolter Storm": "Storm bolter"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
