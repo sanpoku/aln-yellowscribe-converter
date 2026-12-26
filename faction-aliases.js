@@ -2807,7 +2807,13 @@ const DEFAULT_FACTION_ALIASES = {
       "Vindictor": [
         "Vindictor de Zélote - Tir",
         "Vindictor de Zélote - Mêlée"
-      ]
+      ],
+      "Bolter Storm": "Storm bolter",
+      "Bolter lourd": "Heavy bolter",
+      "Bordée de fusils laser": "Lasgun array",
+      "Lance-flammes lourd Chimera": "Heavy flamer",
+      "Missile traqueur": "Hunter-killer missile",
+      "Mitrailleuse": "Heavy stubber"
     },
     units: {
       "Escouade Vigilant": {
