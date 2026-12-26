@@ -858,7 +858,7 @@ test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outsi
 
 
 
-test("Davout Imperial Navy Breachers resolve and export from the Agents root", async () => {
+test("Davout Imperial Navy Breachers are recognized but blocked by duplicate Navis Armsman catalogue entries", async () => {
   const sourceRoster = loadDavoutList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Sapeurs de la Marine Impériale"
@@ -869,10 +869,22 @@ test("Davout Imperial Navy Breachers resolve and export from the Agents root", a
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
   ));
+  assert.deepEqual(
+    sourceUnit.modelBreakdown.map(row => ({ name: row.name, count: row.count })),
+    [
+      { name: "Sergent d'armes Navis", count: 1 },
+      { name: "Sapeurs de la Marine Impériale", count: 9 }
+    ]
+  );
+  const sourceEquipmentCounts = Object.fromEntries(
+    sourceUnit.equipmentItems.map(item => [item.name,item.count])
+  );
+  assert.equal(sourceEquipmentCounts["Fusil à pompe Navis"],5);
+  assert.equal(sourceEquipmentCounts["Arme de corps à corps"],7);
 
   const parsed = {
     ...sourceRoster,
-    title: "Davout Imperial Navy Breachers",
+    title: "Davout Imperial Navy Breachers catalogue boundary",
     units: [sourceUnit],
     points: sourceUnit.points
   };
@@ -890,37 +902,32 @@ test("Davout Imperial Navy Breachers resolve and export from the Agents root", a
     resolveAlnCatalogueUnits
   });
 
-  assert.equal(
-    resolution.ready,
-    true,
-    "Imperial Navy Breachers must resolve without losing models or equipment: " +
-      JSON.stringify(resolution.reports, null, 2)
-  );
+  assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
-  assert.equal(report.ready, true);
+  assert.equal(report.ready, false);
   assert.equal(report.catalogueUnitName, "Imperial Navy Breachers");
-  assert.equal(report.models.reduce((sum, model) => sum + model.count, 0), 10);
-
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    title: parsed.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length, 1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml, { xmlMode: true });
-  const force = $("roster > forces > force");
-  assert.equal(force.length, 1);
-  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
-  const selection = force.children("selections").children("selection").filter((_, item) =>
-    $(item).attr("name") === "Imperial Navy Breachers"
+  assert.deepEqual(
+    report.models.map(model => ({ name: model.name, count: model.count })),
+    [{ name: "Navis Sergeant-at-Arms", count: 1 }]
   );
-  assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 90);
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved, "the nine generic Navis Armsmen must remain unresolved");
+  assert.ok(unresolved.details.some(detail =>
+    detail.sourceName === "Sapeurs de la Marine Impériale" &&
+    detail.count === 9 &&
+    detail.reason === "no unique catalogue model match"
+  ));
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
 });
