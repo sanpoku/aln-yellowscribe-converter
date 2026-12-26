@@ -106,8 +106,8 @@ The full Agents library allows all five remaining cards to be matched to their c
 | ALN card | Resolution evidence | Export status |
 |---|---|---|
 | Escouade Vigilant (85 pts) | Cyber-mastiff, Proctor-Vigilant and Vigilant models resolve with their named equipment. The source lists ten ordinary Vigilants and twelve total models, exceeding the pinned catalogue limits of nine Vigilants and eleven models. | Blocked by catalogue selection/composition constraints |
-| Agents Inquisitoriaux (50 pts) | One Gun Servitor and five Inquisitorial Agents resolve; the agent firearm and melee selections have multiple composite catalogue candidates. | Blocked by ambiguous equipment allocation |
-| Cosmomarins en armes (50 pts) | Canid, Voidmaster and Voidsman models resolve, but repeated Laspistol and close-combat selections cannot be allocated uniquely across the four Voidsmen; Wargear 3 constraints also fail. | Blocked by ambiguous equipment and catalogue constraints |
+| Agents Inquisitoriaux (50 pts) | One Gun Servitor and five Inquisitorial Agents resolve. The ALN card reports four Agent Firearms, three Agent melee weapons, one Eviscerator, one Mystic stave and one Plasma pistol; the pinned catalogue represents these through four composite Wargear 2 parents. The shared firearm/melee child options remain ambiguous, and the candidate bundles do not provide a verified one-to-one loadout for all five models. | Blocked by ambiguous composite equipment |
+| Cosmomarins en armes (50 pts) | Canid, Voidmaster and four Voidsmen resolve. The Voidmaster's named shotgun/pistol bundle also includes a Close combat weapon; the unit-level totals overlap this named composite. More importantly, ALN reports four Lasguns plus one rotor cannon for only four Voidsmen, while the catalogue's Wargear 3 choices are mutually exclusive bundles. The resolver blocks the over-limit selection rather than dropping or duplicating a weapon. | Blocked by ambiguous equipment and four-model catalogue constraint |
 | Escouade Subductor (85 pts) | The named Proctor is separated from the merged ALN model row, yielding ten Subductors, one Proctor-Subductor and one Cyber-mastiff. The source exceeds the pinned limits of nine Subductors and eleven total models. | Blocked by catalogue selection/composition constraints |
 
 These four cards remain deliberately excluded from ROSZ exports. Matching an entry name is not sufficient when the pinned catalogue's model counts or equipment groups cannot represent the source card exactly.
@@ -126,7 +126,7 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **354/354 tests passed, 0 failures**, [run #51972719572](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51972719572), on test commit [`780a242`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/780a24270472f685e5e1e366ae413ee73a484171).
+- Complete branch suite: **355/355 tests passed, 0 failures**, [run #51981791880](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51981791880), on test commit [`6630705`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6630705ee2c2dea29c5b3af7577f7ffaa3c0187a).
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
