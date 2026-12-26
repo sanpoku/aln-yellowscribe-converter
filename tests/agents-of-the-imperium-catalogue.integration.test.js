@@ -105,7 +105,7 @@ test("Pandeus Grey Knights list routes its Eversor ally to the dedicated Agents 
   const eversorReport = resolution.reports.find(report => report.unit === "Assassin Eversor");
   assert.ok(eversorReport);
   assert.equal(eversorReport.factionId, "agents-of-the-imperium");
-  assert.equal(eversorReport.routingMethod, "faction_keyword");
+  assert.equal(eversorReport.routingMethod, "unit_keyword");
   assert.equal(eversorReport.matched, true);
   assert.equal(eversorReport.ready, true);
   assert.deepEqual(
