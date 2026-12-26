@@ -1,10 +1,16 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 const {
   buildCatalogueEntryIndex,
@@ -230,3 +236,88 @@ test("Thousand Sons aliases resolve composite weapons and all compatible repeate
     "Scarab Occult Terminator"
   );
 });
+
+test("Thousand Sons ROSZ export rejects the full roster but serializes its thirteen verified selections", async () => {
+  const { parsed, pack, resolution } = resolveRoster();
+
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.length, 14);
+  assert.equal(resolution.reports.length, 14);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 13);
+  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 1);
+
+  const scarabTerminators = reportFor(
+    resolution.reports,
+    "Terminators du Scarabée Occulte"
+  );
+  assert.equal(scarabTerminators.matched, true);
+  assert.equal(scarabTerminators.ready, false);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "1069-10ff-3ba9-873b");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  assert.equal(exportedNames.length, 13);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Tzaangors").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Chaos Spawn").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Mutalith Vortex Beast").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Sekhetar Robots").length, 2);
+  assert.ok(!exportedNames.includes("Scarab Occult Terminators"));
+
+  const mutaliths = forces.children("selections").children(
+    'selection[name="Mutalith Vortex Beast"]'
+  );
+  assert.equal(mutaliths.length, 2);
+  assert.ok(mutaliths.first().find('selection[name="Warp vortex"]').length > 0);
+
+  const sekhetarRobots = forces.children("selections").children(
+    'selection[name="Sekhetar Robots"]'
+  );
+  assert.equal(sekhetarRobots.length, 2);
+  assert.ok(sekhetarRobots.first().find('selection[name="Pyreflux meltagun"]').length > 0);
+});
+
