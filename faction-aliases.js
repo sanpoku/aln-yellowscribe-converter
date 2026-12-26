@@ -2701,10 +2701,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade Subductor": "Subductor Squad",
       "Sapeurs de la Marine Impériale": "Imperial Navy Breachers",
       "Inquisitrice Greyfax": "Inquisitor Greyfax",
-      "Escouade d'Exaction": "Exaction Vigilant",
-      "Cyber-mastif": "Cyber-mastiff",
-      "Chimera Inquisitorial": "Inquisitorial Chimera",
-      "Rhino Impérial": "Imperial Rhino",
       "Escouade d'Exaction": "Exaction Squad",
       "Chimera Inquisitorial": "Inquisitorial Chimera",
       "Rhino Impérial": "Imperial Rhino"
@@ -2720,6 +2716,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Inquisiteur": "Inquisitor",
       "Sergent d'armes Navis": "Navis Sergeant-at-Arms",
       "Inquisitrice Greyfax": "Inquisitor Greyfax",
+      "Escouade d'Exaction": "Exaction Vigilant",
+      "Cyber-mastif": "Cyber-mastiff",
+      "Chimera Inquisitorial": "Inquisitorial Chimera",
+      "Rhino Impérial": "Imperial Rhino"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
