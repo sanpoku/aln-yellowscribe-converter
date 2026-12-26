@@ -84,6 +84,12 @@ function loadMorzathRadicauxList() {
     readFixture(FIXTURES, "aln-agents-morzath-radicaux.html")
   );
 }
+
+function loadSiusSilenceList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-sius-silence.html")
+  );
+}
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -1484,4 +1490,55 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
       /Impossible de créer un ROSZ complet/
     );
   }
+});
+
+
+test("Sius Corvus Blackstar card routes to Agents and exposes exact catalogue wargear resolution", async () => {
+  const parsed = loadSiusSilenceList();
+  const sourceUnit = parsed.units.find(unit => unit.name === "Corvus Blackstar");
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.points, 180);
+  assert.equal(sourceUnit.models, 1);
+  assert.ok(sourceUnit.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+  assert.deepEqual(
+    sourceUnit.equipmentItems.map(item => item.name).sort(),
+    [
+      "Canon d'assaut jumelé",
+      "Lance-roquettes Blackstar",
+      "Lance-Missiles Stormstrike",
+      "Coque blindée"
+    ].sort()
+  );
+
+  const isolated = {
+    ...parsed,
+    title: "Sius Corvus Blackstar card",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const packs = makePacks();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(isolated, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  const report = resolution.reports.find(item => item.unit === "Corvus Blackstar");
+  assert.ok(report);
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.matched, true);
+  console.log("CORVUS BLACKSTAR DIAGNOSTIC", JSON.stringify({
+    routingMethod: report.routingMethod,
+    ready: report.ready,
+    models: report.models,
+    issues: report.issues
+  }));
 });
