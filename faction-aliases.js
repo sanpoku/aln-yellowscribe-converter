@@ -2708,6 +2708,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Rhino Impérial": "Imperial Rhino",
       "Sanctificateurs": "Sanctifiers"
     },
+    modelEntryAliases: {
+      "Missionnaire - Fusil à plasma": "b60a-12c6-6ded-7cd4",
+      "Missionnaire - Lance-flammes": "6fcd-6331-6bf0-8b9c"
+    },
     modelAliases: {
       "Assassin du Culte de la Mort": "Death Cult Assassin",
       "Miraculiste": "Miraculist",
