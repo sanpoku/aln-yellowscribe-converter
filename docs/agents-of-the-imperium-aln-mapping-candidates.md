@@ -42,6 +42,13 @@ The integration test resolves the complete Pandeus list as a mixed roster with t
 
 This remains a partial roster export: unresolved cards in the Grey Knights force are not silently dropped in the production all-or-nothing path.
 
+## Automated validation
+
+The regression is implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. It checks that the ALN per-unit keyword routes to the dedicated Agents root, the Eversor and its two weapons resolve, the partial ROSZ preserves a separate Agents force and the 110-point card cost, and the complete-roster gate rejects the unresolved mixed list.
+
+- Focused faction-routing checks: [run #51945948595](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51945948595), successful.
+- Complete branch suite: **345/345 tests passed, 0 failures**, [run #51946064071](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51946064071), on test commit [`9b80c71`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/9b80c71e96ee6aa96ef789b978f3601d4af0e4b9).
+
 ## Remaining scope
 
 Only the Eversor Assassin has been validated against a public ALN list in this first pass. Callidus, Culexus, Vindicare, Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and other Agents units remain in progress. No manual YellowScribe or Tabletop Simulator acceptance is claimed.
