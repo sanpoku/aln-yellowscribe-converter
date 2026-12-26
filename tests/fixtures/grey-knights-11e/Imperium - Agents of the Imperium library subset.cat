@@ -956,6 +956,185 @@ Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
         <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
       </costs>
     </selectionEntry>
+<selectionEntry name="Culexus Assassin" id="5e5e-d6b2-6a1c-aa69" hidden="false" import="true" type="model">
+      <modifiers>
+        <modifier field="51b2-306e-1021-d207" type="set" value="85">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="b39e-4401-8f3e-fdf7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="e0af-67df-9d63-8fb7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="1f19-6509-d906-ca10" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="77b9-2f66-3f9b-5cf3" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="bdc0-c0d-72d7-87e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="b0ae-12a5-c84-ea45" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="36d3-36bc-68dd-40ac" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4ef9-15ce-e3e6-36de" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="470a-6daa-9014-12df" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f89b-84e0-6e3b-f1e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="50c4-3e83-fe54-97c4" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="5d6e-fd3-330a-11dd" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="25dd-7aa0-6bf4-f2d5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f27e-18c0-b73e-748e" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="6e59-e1ee-47ad-6ce5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="2261-79a5-19d9-1668" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="94bb-3284-ee14-57a1" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4029-9237-e8db-af55" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="67c1-fc13-f9a1-cbbf" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="51b2-306e-1021-d207" type="set" value="85">
+          <conditions>
+            <condition childId="e203-73dc-18d9-f390" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+          </conditions>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="a9e0-4268-84e6-de7d" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="max" value="1"/>
+      </constraints>
+      <profiles>
+        <profile name="Culexus Assassin" id="1fe7-8263-0bef-9e7a" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+          <characteristics>
+            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">7"</characteristic>
+            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">4</characteristic>
+            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">6+</characteristic>
+            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">4</characteristic>
+            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+            <characteristic name="Base" typeId="nr-base-size">32mm</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Abomination" id="73e2-ff50-db83-efec" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This model has Feel No Pain 2+ against Psychic Attacks.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Etheric Emergence" id="d583-7dfd-2ea1-7283" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this unit is set up, if this unit is using Deep Strike, you can use this ability, during your Movement phase, until the end of the turn:
+  - This model resolves the Etheric Emergence ability now.
+  - This model can be set up on the battlefield more than 6" away from all enemy models.
+  - The triggering unit cannot declare a charge.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Soulless Horror (Aura)" id="c8ba-6228-fa66-e511" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">At the start of the Command phase, you can use this ability, once per battle per unit, until the end of the phase:
+  For each enemy unit within 9" of this model:
+    - Unless this unit has the PSYKER keyword, that unit must take a Battle-shock test, applying -1 to that test.
+    - Unless this unit does not have the PSYKER keyword, if this unit has the PSYKER keyword, that unit must take a Battle-shock test, applying -2 to that test.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Deep Strike" id="94b3-b4fb-2474-8f8a" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this unit ends an Ingress move, while this unit has the Deep Strike ability, the triggering unit can be set up on the battlefield more than 8" away from all enemy models.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Stealth" id="0af8-0b27-a958-daaa" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">While this unit has the Stealth ability, while making ranged attacks, this unit has the Benefit of Cover.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Lone Operative" id="49e9-a7c7-35d7-1c32" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">Enemy units cannot target this model with ranged weapons unless the attacking unit is within 12".</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Shadow Assignment" id="89cd-1cca-e4b8-3292" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This model cannot be your Warlord.
+Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <infoLinks>
+        <infoLink name="Assigned Agents" id="ffc7-3cc7-f100-4dba" hidden="false" targetId="c2e2-7f4e-5a59-5be3" type="rule"/>
+      </infoLinks>
+      <categoryLinks>
+        <categoryLink name="Epic Hero" id="8ff0-bff5-d426-f6d9" hidden="false" primary="true" targetId="4f3a-f0f7-6647-348d"/>
+        <categoryLink name="Faction: Agents of the Imperium" id="690e-962d-3589-8a4c" hidden="false" primary="false" targetId="5128-90b-e4a5-dcbd"/>
+        <categoryLink name="Infantry" id="7720-79e7-1e89-29b3" hidden="false" primary="false" targetId="cf47-a0d7-7207-29dc"/>
+        <categoryLink name="Character" id="2952-632e-2b7c-b21b" hidden="false" primary="false" targetId="9cfd-1c32-585f-7d5c"/>
+        <categoryLink name="Grenades" id="89ed-b627-fe49-640a" hidden="false" primary="false" targetId="92d0-c05c-9fa2-6107"/>
+        <categoryLink name="Imperium" id="5112-4c7d-9798-d060" hidden="false" primary="false" targetId="44c3-286c-f143-a86a"/>
+        <categoryLink name="Officio Assassinorum" id="3c6e-0062-c566-c1da" hidden="false" primary="false" targetId="a4ee-37ff-8c62-fd6b"/>
+        <categoryLink name="Culexus Assassin" id="c506-1ca0-cd3e-a3bb" hidden="false" primary="false" targetId="1d30-5c67-e36f-9e55"/>
+      </categoryLinks>
+      <selectionEntryGroups>
+        <selectionEntryGroup name="Wargear 1" id="d49a-42b7-097e-e08c" hidden="false" defaultSelectionEntryId="2779-468f-5066-0d7d">
+          <constraints>
+            <constraint id="958d-8c35-2f12-82b2" field="selections" scope="parent" shared="true" type="min" value="1"/>
+            <constraint id="a55a-95c6-31ef-e804" field="selections" scope="parent" shared="true" type="max" value="1"/>
+          </constraints>
+          <selectionEntries>
+            <selectionEntry name="Animus speculum, Life-draining touch" id="2779-468f-5066-0d7d" hidden="false" collective="true" import="true" type="upgrade">
+              <constraints>
+                <constraint id="50e0-a02a-5308-2af9" field="selections" scope="parent" shared="true" type="max" value="1"/>
+              </constraints>
+              <entryLinks>
+                <entryLink name="Animus speculum" id="3ae3-ccb1-483c-0862" collective="true" hidden="false" import="true" targetId="4486-d174-e3e4-f7c0" type="selectionEntry">
+                  <constraints>
+                    <constraint id="1a3b-46f8-3e6a-99ab" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="1617-f718-bc37-663d" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+                <entryLink name="Life-draining touch" id="4263-3966-d5c4-e6b7" collective="true" hidden="false" import="true" targetId="ab80-f600-99d2-4a18" type="selectionEntry">
+                  <constraints>
+                    <constraint id="e018-8ba5-4043-0189" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="6679-3c76-6689-23fb" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+              </entryLinks>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
+          </selectionEntries>
+        </selectionEntryGroup>
+      </selectionEntryGroups>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="75"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Animus speculum" id="4486-d174-e3e4-f7c0" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Animus speculum" id="13bd-f076-c01f-880b" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">24"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">3</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">2+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">5</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">D3</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Anti-Psyker 2+, Assault, Precision, Psychic Assassin</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Life-draining touch" id="ab80-f600-99d2-4a18" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Life-draining touch" id="0939-6f50-bce3-44aa" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">4</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">2+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">4</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Anti-Psyker 2+, Devastating Wounds, Precision</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
 </sharedSelectionEntries>
 
 <sharedRules>
