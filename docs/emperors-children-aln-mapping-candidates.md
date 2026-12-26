@@ -39,10 +39,16 @@ Seven card records remain blocked for evidence-backed reasons:
 
 The tests compare these source and catalogue characteristics directly. No alias is used to suppress a profile contradiction, and no arbitrary Tormentor wargear bearer is selected.
 
+## ROSZ export boundary
+
+The complete nine-card, 980-point roster is **not exportable** while seven cards remain blocked by model-profile mismatches, the Rhino weapon-profile mismatch and unresolved Tormentor equipment allocation. The production all-or-nothing gate rejects the full roster rather than dropping those selections.
+
+A diagnostic archive containing the **two fully resolved selections**, Infractors and Maulerfiend, now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, Emperor's Children root catalogue ID and revision, and the exact two top-level selections. This subset is a diagnostic artifact, not the complete submitted army.
+
 ## Regression coverage and status
 
-The dedicated tests are in `tests/emperors-children-catalogue.integration.test.js`. They protect the 9-card / 30-model / 980-point parsing totals, normalized faction alias lookup, all nine catalogue routes, the two ready selections, the Tormentor allocation blockers, the Rhino weapon-profile mismatch, and the four Unit-profile mismatches above.
+The dedicated tests are in `tests/emperors-children-catalogue.integration.test.js`. They protect the 9-card / 30-model / 980-point parsing totals, normalized faction alias lookup, all nine catalogue routes, all seven blockers, and the two-selection diagnostic ROSZ export with full-roster rejection.
 
-The full branch suite completed **260/260 tests passing** across 32 test files in [GitHub Actions run #51685588555](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51685588555), on code/test commit [`0e2a6ac`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f51bc512197b769e9e24bbe729825166434a9894).
+The complete branch workflow passed **335/335 tests, 0 failures** after the Emperor's Children partial-ROSZ regression was added: [GitHub Actions run #51880701601](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880701601), on test commit `2ba1ee1ae756472290e4855c81c1ad4d9e7299ab`.
 
 Emperor's Children remains **In progress**. This 980-point roster is one source-backed sample, not exhaustive coverage of every unit, weapon and enhancement in the faction. Final YellowScribe and Tabletop Simulator acceptance remains deferred until the wider faction-mapping campaign is complete.
