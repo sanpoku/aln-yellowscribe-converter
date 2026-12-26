@@ -78,9 +78,17 @@ The source Crozius profile has **5 attacks**, WS 2+, S6, AP-2 and D2. The pinned
 
 The Sergeant's Relic Blade and the four Veterans' Heavy Bolt Pistol / Master-crafted Power Weapon selections resolve. The Sergeant's Plasma Pistol does not: the source Standard profile is 12", A1, BS3+, S7, AP-2, D1, while the pinned catalogue `Plasma pistol` option in this model's Wargear 1 slot is 12", A1, BS3+, S8, AP-3, D2. It therefore remains unmatched.
 
+## ROSZ export boundary
+
+The full 14-card Peio roster is **not exportable** while six records remain blocked by incompatible weapon profiles or ambiguous model-level allocation. The all-or-nothing gate rejects the complete list rather than silently dropping Dante, Lemartes, the jump-pack Captain, Assault Intercessors, Death Company or Vanguard Veterans.
+
+A diagnostic subset containing the **eight verified selections** serializes successfully into a ROSZ archive. The integration test reopens the ZIP, verifies the embedded `.ros` document and shared game-system metadata, checks the Blood Angels root catalogue ID/revision, and compares exported top-level selections with the eight ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
+Temporary console diagnostics were removed from the Peio integration test; the named source-profile and allocation assertions remain in place.
+
 ## Validation boundary
 
 - `tests/blood-angels-peio-catalogue.integration.test.js` validates the source totals, 14-card count, chapter routing, all eight ready records and the six intentional block conditions.
-- Latest completed full-branch run, including the new readiness and intentional-blocker assertions: **288 tests passed, 0 failed**: [workflow run 51836712185](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51836712185). The run confirms eight ready records and the same six deliberately blocked records.
+- Full branch workflow after the ROSZ and diagnostic-cleanup regressions: **328 tests passed, 0 failed** ([GitHub Actions #51874928596](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874928596)).
 - The six blocked records prevent a complete 14-card ROSZ archive from being emitted by the all-or-nothing conversion pipeline. No partial archive is presented as a complete army.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until all card records can be safely serialized and the five-unit manual acceptance batches have been completed.
