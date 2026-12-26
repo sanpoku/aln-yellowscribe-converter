@@ -1086,3 +1086,89 @@ test("Lucifer Exaction Squad card resolves and exports its Proctor and Cyber-mas
   assert.equal(selection.length, 1);
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 80);
 });
+
+
+test("Davout Inquisitorial Chimera and Imperial Rhino cards resolve and export from the Agents root", async () => {
+  const sourceRoster = loadDavoutList();
+  const cards = [
+    {
+      sourceName: "Chimera Inquisitorial",
+      points: 60,
+      catalogueName: "Inquisitorial Chimera",
+      equipment: ["Armoured tracks", "Heavy bolter", "Heavy flamer", "Heavy stubber", "Hunter-killer missile", "Lasgun array"]
+    },
+    {
+      sourceName: "Rhino Impérial",
+      points: 65,
+      catalogueName: "Imperial Rhino",
+      equipment: ["Armoured tracks", "Hunter-killer missile", "Storm bolter"]
+    }
+  ];
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+
+  for (const card of cards) {
+    const sourceUnit = sourceRoster.units.find(unit => unit.name === card.sourceName);
+    assert.ok(sourceUnit, card.sourceName + " source card is present");
+    assert.equal(sourceUnit.points, card.points);
+    assert.equal(sourceUnit.models, 1);
+    assert.ok(sourceUnit.factionKeywords.some(value =>
+      value.toLowerCase() === "agents de l'imperium"
+    ));
+
+    const parsed = {
+      ...sourceRoster,
+      title: card.catalogueName + " Agents compatibility",
+      units: [sourceUnit],
+      points: sourceUnit.points
+    };
+    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+      getSupportedFactions: () => supported,
+      loadFactionCataloguePack: async name => {
+        const loaded = packs[name];
+        if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+        return loaded;
+      },
+      resolveAlnCatalogueUnits
+    });
+
+    assert.equal(
+      resolution.ready,
+      true,
+      card.catalogueName + " must resolve its complete vehicle loadout: " +
+        JSON.stringify(resolution.reports, null, 2)
+    );
+    assert.equal(resolution.reports.length, 1);
+    const report = resolution.reports[0];
+    assert.equal(report.factionId, "agents-of-the-imperium");
+    assert.equal(report.routingMethod, "unit_keyword");
+    assert.equal(report.matched, true);
+    assert.equal(report.ready, true);
+    assert.equal(report.catalogueUnitName, card.catalogueName);
+    assert.deepEqual(
+      report.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+      card.equipment.slice().sort()
+    );
+
+    const archive = await buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    });
+    assert.ok(Buffer.isBuffer(archive.buffer));
+    const opened = await JSZip.loadAsync(archive.buffer);
+    const files = Object.values(opened.files).filter(file => !file.dir);
+    assert.equal(files.length, 1);
+    const xml = await files[0].async("string");
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const force = $("roster > forces > force");
+    assert.equal(force.length, 1);
+    assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+    const selection = force.children("selections").children("selection").filter((_, item) =>
+      $(item).attr("name") === card.catalogueName
+    );
+    assert.equal(selection.length, 1);
+    assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
+  }
+});
