@@ -2845,6 +2845,7 @@ const DEFAULT_FACTION_ALIASES = {
           "Fusil à plasma": "Navis Armsman",
           "Arme de corps à corps": "Navis Armsman",
           "Poing tronçonneur": "Navis Armsman",
+          "Bouclier d'Hoplite": "Navis Armsman",
           "Pistolet bolter": "Navis Sergeant-at-Arms",
           "Arme énergétique": "Navis Sergeant-at-Arms"
         }
