@@ -8,6 +8,12 @@ const { getSupportedFactions } = require("../catalogue-source");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
+const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
   resolveModelEntries,
@@ -337,4 +343,110 @@ test("Fandolita mixed CSM roster routes each card to its own pinned catalogue ro
   assert.equal(boltPistolStats.AP, "-1");
   assert.ok(discordant.issues.some(issue => issue.code === "unmatched_equipment"));
 
+});
+
+
+test("Fandolita mixed CSM and Chaos Knights ROSZ subset keeps two catalogue roots and rejects the full roster", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-chaos-space-marines-2000pt.html")
+  );
+  const packs = makeMixedPacks();
+  const supported = getSupportedFactions().filter(faction =>
+    ["chaos-space-marines", "chaos-knights"].includes(faction.id)
+  );
+
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.length, 15);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.length, 15);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 4);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 11);
+  assert.equal(resolution.groups.length, 2);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+
+  const forces = resolution.groups
+    .filter(group => group.resolution.resolvedUnits.length > 0)
+    .map(group => ({
+      pack: group.imported.pack,
+      units: group.resolution.resolvedUnits,
+      forceName: group.faction.name
+    }));
+  assert.equal(forces.length, 2);
+  assert.deepEqual(
+    forces.map(force => force.pack.rootCatalogue.id).sort(),
+    ["46d8-abc8-ef3a-9f85", "c8da-e875-58f7-f6d6"].sort()
+  );
+  assert.equal(
+    forces.reduce((sum, force) => sum + force.units.length, 0),
+    4
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    title: parsed.title,
+    forces
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const rosterForces = $("roster > forces > force");
+  assert.equal(rosterForces.length, 2);
+
+  const exportedForces = rosterForces.map((_, force) => ({
+    name: $(force).attr("catalogueName"),
+    id: $(force).attr("catalogueId"),
+    revision: $(force).attr("catalogueRevision"),
+    selections: $(force).children("selections").children("selection")
+      .map((__, selection) => $(selection).attr("name"))
+      .get()
+      .sort()
+  })).get().sort((a,b) => a.id.localeCompare(b.id));
+
+  const expectedForces = resolution.groups
+    .filter(group => group.resolution.resolvedUnits.length > 0)
+    .map(group => ({
+      name: group.imported.pack.rootCatalogue.name,
+      id: group.imported.pack.rootCatalogue.id,
+      revision: String(group.imported.pack.rootCatalogue.revision),
+      selections: group.resolution.reports
+        .filter(report => report.ready)
+        .map(report => report.catalogueUnitName)
+        .sort()
+    }))
+    .sort((a,b) => a.id.localeCompare(b.id));
+
+  assert.deepEqual(exportedForces, expectedForces);
+  assert.deepEqual(
+    exportedForces.map(force => force.selections.length).sort((a,b) => a-b),
+    [1,3]
+  );
 });
