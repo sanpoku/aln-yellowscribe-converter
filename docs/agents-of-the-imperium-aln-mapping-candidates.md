@@ -12,9 +12,9 @@ Seven public ALN snapshots now provide verified Agents of the Imperium card evid
 | [DreamIsCollapsing Sororitas AoP 2026](https://40k.armylistnetwork.com/liste-1969635-aop_2026.html) | 2,600 pts (600 over) / 99 models / 22 footer units | Vindicare Assassin, 110 pts | Modified 14 February; year not displayed |
 | [Zitrus Amaguedon](https://40k.armylistnetwork.com/liste-2062246-amaguedon.html) | 455 pts / 4 models / 4 footer units; 545 pts remaining | Callidus 115 / Culexus 95 / Eversor 115 / Vindicare 130 pts | Modified 12 August; year not displayed |
 | [Gnoblare Deathwatch](https://40k.armylistnetwork.com/liste-2102830-deathwatch.html) | 995 pts / 25 models / 8 footer units | Kroyle 100 pts (ready); Watch Captain Artemis 75 pts and Watch Master 105 pts (blocked on weapon profiles) | Modified 3 November; year not displayed |
-| [ANT-MAN Agents 500 pts](https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html) | 500 pts / 43 models / 5 footer units; parser retains 8 card rows | Navigator 60 / Ministorum Priest 40 / Inquisitor 55 pts | Modified 8 November; year not displayed |
+| [ANT-MAN Agents 500 pts](https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html) | 500 pts / 43 models / 5 footer units; parser retains 8 card rows | Navigator 60 / Ministorum Priest 40 / Inquisitor 55 / Rogue Trader Entourage 75 pts ready; four other cards inspected but blocked | Modified 8 November; year not displayed |
 
-Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides three further single-model cards, Navigator (60 points), Ministorum Priest (40 points) and generic Inquisitor (55 points), each tested through an individual complete Agents-root ROSZ. The other ANT-MAN roster entries are not included in these single-card exports. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
+Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides four individually tested cards that export through the dedicated Agents root: Navigator (60 points), Ministorum Priest (40 points), generic Inquisitor (55 points) and Rogue Trader Entourage (75 points). The Rogue Trader test checks all four model loadouts and the resulting ROSZ. The other four ANT-MAN cards are inspected but remain blocked by measured catalogue composition limits or ambiguous equipment allocations, so they are not exported. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
 ## Pinned catalogue
 
@@ -27,11 +27,11 @@ The dedicated root is `Imperium - Agents of the Imperium.cat`:
 - Release: `bsdata-v1.6.2`
 - Data licence: CC BY 4.0
 
-The integration pack uses the dedicated Agents root and a deliberately reduced library subset. It contains only the shared catalogue entries and dependencies required by the verified cards; it is not the complete upstream Agents library.
+The integration pack uses the dedicated Agents root and its complete matching library catalogue, both pinned to upstream revision `3020ada1eab676da822502293880cc0828835bc8`. The separate Grey Knights test pack continues to use its existing reduced Agents library subset.
 
 ## Verified mappings
 
-All six fully resolved datasheets, plus the two blocked Deathwatch boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
+All ten fully resolved datasheets, plus the two blocked Deathwatch boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -64,6 +64,18 @@ All six fully resolved datasheets, plus the two blocked Deathwatch boundary card
 | Onde de Choc Psychique | Psychic Shock Wave | Inquisitor |
 | Arme de force | Force weapon | Inquisitor |
 | Dons Psychiques | Psychic Gifts | Inquisitor |
+| Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
+| Libre-Marchand | Rogue Trader | Rogue Trader Entourage |
+| Adepte Réjuvénat | Rejuvenat Adept | Rogue Trader Entourage |
+| Assassin du Culte de la Mort | Death Cult Assassin | Rogue Trader Entourage |
+| Lectro-Maestro | Lectro-Maester | Rogue Trader Entourage |
+| Sérum de soin | Healing serum | Rogue Trader Entourage |
+| Masque à aiguilles | Dartmask | Rogue Trader Entourage |
+| Lame énergétique du Culte de la Mort | Death Cult power blade | Rogue Trader Entourage |
+| Pistolet voltaïque | Voltaic pistol | Rogue Trader Entourage |
+| Pistolet familial | Household pistol | Rogue Trader Entourage |
+| Canne-rapière monomoléculaire | Monomolecular cane-rapier | Rogue Trader Entourage |
+| Arme de corps à corps | Close combat weapon | Rogue Trader Entourage |
 | Capitaine du Guet Artemis | Watch Captain Artemis | Blocked: composite option / weapon profiles |
 | Hellfire Extremis | Hellfire Extremis | Artemis, blocked |
 | Arme énergétique de maître | Master-crafted power weapon | Artemis, blocked |
@@ -87,6 +99,19 @@ The Gnoblare source also lists Watch Captain Artemis and Watch Master with the A
 | Watch Master: Vigil spear, ranged | S = 4 | S = 5 | Blocked |
 
 Artemis also presents the two weapons through a combined catalogue selection, not two independent selectable options. The name aliases are therefore not sufficient to make either card ready. The Watch Master's single Vigil spear selection is explicitly linked to both ALN profiles through `equipmentProfileAliases`, ensuring both characteristic differences are evaluated. Neither card is included in any ROSZ.
+### Explicitly blocked ANT-MAN Agents cards
+
+The full Agents library allows all five remaining cards to be matched to their correct top-level entries and exposes the specific blockers rather than stopping at missing catalogue data:
+
+| ALN card | Resolution evidence | Export status |
+|---|---|---|
+| Escouade Vigilant (85 pts) | Cyber-mastiff, Proctor-Vigilant and Vigilant models resolve with their named equipment. The source lists ten ordinary Vigilants and twelve total models, exceeding the pinned catalogue limits of nine Vigilants and eleven models. | Blocked by catalogue selection/composition constraints |
+| Agents Inquisitoriaux (50 pts) | One Gun Servitor and five Inquisitorial Agents resolve; the agent firearm and melee selections have multiple composite catalogue candidates. | Blocked by ambiguous equipment allocation |
+| Cosmomarins en armes (50 pts) | Canid, Voidmaster and Voidsman models resolve, but repeated Laspistol and close-combat selections cannot be allocated uniquely across the four Voidsmen; Wargear 3 constraints also fail. | Blocked by ambiguous equipment and catalogue constraints |
+| Escouade Subductor (85 pts) | The named Proctor is separated from the merged ALN model row, yielding ten Subductors, one Proctor-Subductor and one Cyber-mastiff. The source exceeds the pinned limits of nine Subductors and eleven total models. | Blocked by catalogue selection/composition constraints |
+
+These four cards remain deliberately excluded from ROSZ exports. Matching an entry name is not sufficient when the pinned catalogue's model counts or equipment groups cannot represent the source card exactly.
+
 ## Export boundaries
 
 The Eversor and Callidus source lists contain other unresolved Grey Knights cards. Their tests serialize only the resolver-approved selections and assert that the production all-or-nothing gate rejects the incomplete full rosters. These partial archives are diagnostic subsets, not the complete submitted armies.
@@ -107,4 +132,4 @@ No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Nine datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Navigator, Ministorum Priest and the generic Inquisitor. Watch Captain Artemis and Watch Master are also tested but remain blocked on the weapon conflicts above. Other Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and the remaining Agents units and wargear remain in progress.
+Ten datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Navigator, Ministorum Priest, the generic Inquisitor and Rogue Trader Entourage. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. Further Inquisitors, Imperial Navy, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
