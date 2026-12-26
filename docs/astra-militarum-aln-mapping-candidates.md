@@ -51,6 +51,12 @@ All French-to-catalogue aliases are scoped to the normalized root key `imperium 
 - Krieg unit-level equipment is explicitly assigned to the standard Krieg Combat Engineer model, not to the Watchmaster. The test verifies the exact four standard-engineer loadout groups and their multiplicities.
 - The catalogued composite-option and profile blockers are tested against the underlying model selection groups and weapon characteristics rather than inferred from names alone. The two Krieg cards remain blocked because the ALN Combat shotgun range is 18 inches versus 12 inches in the pinned catalogue; the profile refusal also leaves Autopistol and close-combat parent allocation ambiguous.
 
+## ROSZ export boundary
+
+The complete 17-card roster is **not exportable** while six records remain blocked by source/catalogue profile conflicts or ambiguous equipment allocations. The production all-or-nothing gate rejects the full list instead of dropping those cards.
+
+A diagnostic archive containing the **11 fully resolved selections** is covered by a new integration regression. It checks ZIP creation and reopening, the Warhammer 40,000 game-system ID, Astra Militarum root catalogue ID and revision, all eleven ready top-level selections including the repeated Bullgryn and Leman Russ Exterminator cards, and named Gaunt's Ghosts model selections. The six blocked cards are explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+
 ## Remaining scope
 
 This is one source-backed roster, not proof that every Astra Militarum unit, detachment, enhancement or equipment variant has been covered. **Astra Militarum remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
