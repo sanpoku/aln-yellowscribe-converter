@@ -1,10 +1,16 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { resolveTopLevelEntry, buildCatalogueEntryIndex } = require("../catalogue-resolver");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
@@ -83,55 +89,6 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
     ].sort((left,right) => left[0].localeCompare(right[0]))
   );
 
-  console.log("SPACE_WOLVES_SOURCE_DIAGNOSTIC",JSON.stringify({
-    points:parsed.points,
-    cardCount:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      models:unit.models,
-      modelCounts:unit.modelCounts,
-      points:unit.points,
-      isLeader:unit.isLeader,
-      isSupport:unit.isSupport,
-      isWarlord:unit.isWarlord,
-      factionKeywords:unit.factionKeywords,
-      equipmentItems:unit.equipmentItems,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment,
-      enhancements:unit.enhancements,
-      weapons:(unit.weapons||[]).map(weapon=>({
-        name:weapon.name,
-        Range:weapon.Range,
-        A:weapon.A,
-        BSWS:weapon.BSWS,
-        S:weapon.S,
-        AP:weapon.AP,
-        D:weapon.D,
-        Keywords:weapon.Keywords
-      }))
-    }))
-  }));
-
-  console.log("SPACE_WOLVES_RESOLUTION_DIAGNOSTIC",JSON.stringify({
-    ready:resolution.ready,
-    resolvedCount:resolution.resolvedUnits.length,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models,
-      unitEquipment:report.unitEquipment,
-      issues:report.issues?.map(issue=>({
-        code:issue.code,
-        message:issue.message,
-        details:issue.details
-      }))
-    }))
-  }));
-
   assert.equal(resolution.reports.length,16);
 
   const readyNames = resolution.reports
@@ -204,3 +161,94 @@ test("Alexandre63 Space Wolves V11 roster preserves source totals and routes the
   assert.equal(resolution.reports.filter(report => report.ready).length,11);
   assert.equal(resolution.reports.filter(report => !report.ready).length,5);
 });
+
+test("Space Wolves ROSZ export rejects the full roster but serializes its eleven verified selections", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.length, 16);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 59);
+  assert.equal(resolution.reports.length, 16);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 11);
+  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 5);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "94bb-3284-ee14-57a1");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const topLevelSelections = forces.children("selections").children("selection");
+  const exportedNames = topLevelSelections
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  assert.equal(exportedNames.length, 11);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Wolf Guard Headtakers").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Fenrisian Wolves").length, 2);
+  assert.ok(!exportedNames.includes("Wolf Scouts"));
+  assert.ok(!exportedNames.includes("Wolf Guard Terminators"));
+  assert.ok(!exportedNames.includes("Logan Grimnar"));
+  assert.ok(!exportedNames.includes("Arjac Rockfist"));
+
+  const headtakers = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Wolf Guard Headtakers"
+  );
+  assert.equal(headtakers.length, 2);
+  assert.ok(headtakers.every(selection =>
+    $(selection).find('selection[type="model"]').length > 0
+  ));
+
+  const bjorn = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Bjorn the Fell-Handed"
+  );
+  assert.equal(bjorn.length, 1);
+  assert.ok(bjorn.find('selection[type="model"]').length > 0);
+
+  const ballistus = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Ballistus Dreadnought"
+  );
+  assert.equal(ballistus.length, 1);
+  assert.ok(ballistus.find('selection[type="model"]').length > 0);
+});
+
