@@ -1336,7 +1336,6 @@ test("Morzath Sanctifiers resolve both distinct Missionary catalogue loadouts an
     resolveAlnCatalogueUnits
   });
 
-  console.log("SANCTIFIER_DIAGNOSTIC", JSON.stringify({ready:resolution.ready,reports:resolution.reports,groups:resolution.groups}));
   assert.equal(resolution.ready, true);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
