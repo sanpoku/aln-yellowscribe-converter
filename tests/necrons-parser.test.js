@@ -7,6 +7,12 @@ const { normalizeLegacyAlnList, mergeAlnParserResults } = require("../aln-list-m
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 
 function loadNecronList() {
   const html = fs.readFileSync(
@@ -210,4 +216,65 @@ test("legacy Necron Tetrarch variants resolve while unknown multi-model composit
   assert.deepEqual(lychguard.equipmentItems, [{ name: "Fauchard", count: 5 }]);
   const plasmancer = resolution.reports.find(report => report.catalogueUnitName === "Plasmancer");
   assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
+});
+
+
+test("Necrons ROSZ export rejects the full Bigbess roster but serializes the 17 verified selections", async () => {
+  const parsed = loadNecronList();
+  const pack = loadNecronPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.length, 18);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 17);
+  assert.equal(resolution.resolvedUnits.length, 17);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 1);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "b654-a18a-ea1-3bf2");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.find("> selections > selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 17);
+  assert.deepEqual(exportedNames, expectedNames);
 });
