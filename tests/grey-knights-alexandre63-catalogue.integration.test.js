@@ -6,6 +6,12 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const GREY_KNIGHTS = path.join(FIXTURES, "grey-knights-11e");
@@ -54,6 +60,9 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
   // Catalogue conflicts and aggregate model allocations remain visible blocks.
   assert.equal(resolution.ready,false);
   assert.equal(resolution.reports.length,12);
+  assert.equal(readyReports.length,4);
+  assert.equal(resolution.resolvedUnits.length,4);
+  assert.equal(resolution.reports.filter(report => !report.ready).length,8);
   const readyReports = resolution.reports.filter(report => report.ready);
   assert.deepEqual(
     readyReports.map(report=>report.unit).sort(),
@@ -113,54 +122,68 @@ test("Alexandre63 Grey Knights V11.2 roster preserves current totals and catalog
     ["Gatling psilencer","Heavy incinerator","Nemesis daemon greathammer"].sort()
   );
 
-  console.log("GREY_KNIGHTS_ALEXANDRE63_SOURCE_DIAGNOSTIC",JSON.stringify({
-    points:parsed.points,
-    cardCount:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      models:unit.models,
-      modelCounts:unit.modelCounts,
-      points:unit.points,
-      isLeader:unit.isLeader,
-      isSupport:unit.isSupport,
-      isWarlord:unit.isWarlord,
-      factionKeywords:unit.factionKeywords,
-      equipmentItems:unit.equipmentItems,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment,
-      enhancements:unit.enhancements,
-      weapons:(unit.weapons||[]).map(weapon=>({
-        name:weapon.name,
-        Range:weapon.Range,
-        A:weapon.A,
-        BSWS:weapon.BSWS,
-        S:weapon.S,
-        AP:weapon.AP,
-        D:weapon.D,
-        Keywords:weapon.Keywords
-      }))
-    }))
-  }));
 
-  console.log("GREY_KNIGHTS_ALEXANDRE63_RESOLUTION_DIAGNOSTIC",JSON.stringify({
-    ready:resolution.ready,
-    resolvedCount:resolution.resolvedUnits.length,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models,
-      unitEquipment:report.unitEquipment,
-      issues:report.issues?.map(issue=>({
-        code:issue.code,
-        message:issue.message,
-        details:issue.details
-      }))
-    }))
-  }));
 
   assert.equal(resolution.reports.length,12);
+});
+
+
+test("Alexandre63 Grey Knights ROSZ export rejects the full roster but serializes four verified cards", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.length, 12);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 4);
+  assert.equal(resolution.resolvedUnits.length, 4);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 8);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "50c4-3e83-fe54-97c4");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 4);
+  assert.deepEqual(exportedNames, expectedNames);
 });
