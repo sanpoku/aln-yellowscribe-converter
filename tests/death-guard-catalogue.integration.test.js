@@ -125,7 +125,7 @@ function catalogueProfileFromXml(xml,profileName) {
   ]));
 }
 
-test("source-backed Death Guard V11 ALN roster resolves compatible units and refuses stale weapon profiles", () => {
+test("Dylschen Death Guard Test v11 resolves compatible units and refuses stale weapon profiles", () => {
   const parsed = loadList();
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(resolveFactionCatalogue(parsed.faction, parsed.units).id, "death-guard");
@@ -799,7 +799,7 @@ test("source-backed Death Guard Mortar et Ions roster resolves compatible cards 
 });
 
 
-test("Death Guard Vectorium V11 rejects its full 18-card roster but serializes eleven verified selections", async () => {
+test("Dylschen Death Guard Test v11 rejects its 18-card roster but serializes eleven verified selections", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
