@@ -11,3 +11,5 @@ Derived from the pinned community-owned 11th-edition BSData export in `wn-mitch/
 - The Agents of the Imperium library is a reduced working subset. It contains the Eversor Assassin entry referenced by the Grey Knights ALN sample and its recursively linked shared wargear dependencies. The upstream library has 447 shared selection entries; this fixture deliberately includes only the selected entry closure plus the library's category definitions. It is not the full upstream Agents library.
 
 Copyright and attribution remain with the upstream community contributors under CC BY 4.0. ArmyBridge's mappings, tests and documentation are separate project work.
+
+The Agents library subset also includes Inquisitor Draxus, Dirgesinger, Psychic Tempest, Power fist, the Warlord option and the two referenced shared rules, all copied from the same pinned source revision.

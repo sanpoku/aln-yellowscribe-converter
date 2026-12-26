@@ -527,5 +527,251 @@ Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
         <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
       </costs>
     </selectionEntry>
-  </sharedSelectionEntries>
+  <selectionEntry name="Inquisitor Draxus" id="f3a6-de9-584e-c394" hidden="false" import="true" type="model">
+      <modifiers>
+        <modifier field="51b2-306e-1021-d207" type="set" value="110">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="b39e-4401-8f3e-fdf7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="e0af-67df-9d63-8fb7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="1f19-6509-d906-ca10" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="77b9-2f66-3f9b-5cf3" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="bdc0-c0d-72d7-87e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="b0ae-12a5-c84-ea45" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="36d3-36bc-68dd-40ac" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4ef9-15ce-e3e6-36de" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="470a-6daa-9014-12df" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f89b-84e0-6e3b-f1e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="50c4-3e83-fe54-97c4" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="5d6e-fd3-330a-11dd" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="25dd-7aa0-6bf4-f2d5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f27e-18c0-b73e-748e" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="6e59-e1ee-47ad-6ce5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="2261-79a5-19d9-1668" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="94bb-3284-ee14-57a1" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4029-9237-e8db-af55" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="67c1-fc13-f9a1-cbbf" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="44ad-f15c-6c6a-03a5" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="max" value="1"/>
+      </constraints>
+      <profiles>
+        <profile name="Inquisitor Draxus" id="77b8-8330-55b8-a50d" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+          <characteristics>
+            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">6"</characteristic>
+            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">3</characteristic>
+            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">3+</characteristic>
+            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">4</characteristic>
+            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">5+</characteristic>
+            <characteristic name="Base" typeId="nr-base-size">32mm</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Leader" id="a250-fdde-cd6e-22bb" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This unit gains the Leader ability.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Psychic Veil (Psychic)" id="866f-cfe9-e93c-45c9" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">During your Command phase, until the start of your next Command phase, you can use this ability:
+  - Roll one D6:
+    - On 1: This unit suffers D3 mortal wounds.
+    - On 2-6: While the attacking unit is within 18" of this unit, enemy units can target this unit with ranged weapons.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Xenos Hunter" id="8b98-3588-3f4b-2f98" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">While this model is leading a unit against a unit that is not a CHAOS or IMPERIUM, add 1 to this unit's Hit rolls.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Authority of the Inquisition" id="25da-4b8a-0c9f-e51d" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">While this model is leading a unit, this unit is eligible to embark.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <infoLinks>
+        <infoLink name="Assigned Agents" id="cd10-4efa-5351-2d32" hidden="false" targetId="c2e2-7f4e-5a59-5be3" type="rule"/>
+        <infoLink name="Strategic Commander" id="353d-5476-6ade-8926" hidden="false" targetId="8c87-9d4b-7682-b1cf" type="rule"/>
+      </infoLinks>
+      <categoryLinks>
+        <categoryLink name="Epic Hero" id="c5ae-9e48-4c71-6f13" hidden="false" primary="true" targetId="4f3a-f0f7-6647-348d"/>
+        <categoryLink name="Faction: Agents of the Imperium" id="dc1c-6784-72eb-b8ec" hidden="false" primary="false" targetId="5128-90b-e4a5-dcbd"/>
+        <categoryLink name="Infantry" id="7199-09d8-9756-12db" hidden="false" primary="false" targetId="cf47-a0d7-7207-29dc"/>
+        <categoryLink name="Character" id="db33-06e5-cddd-2eec" hidden="false" primary="false" targetId="9cfd-1c32-585f-7d5c"/>
+        <categoryLink name="Psyker" id="bd17-251b-ccc3-bfbe" hidden="false" primary="false" targetId="8f56-b710-76dc-78c9"/>
+        <categoryLink name="Grenades" id="c91a-90f4-2a8b-40bf" hidden="false" primary="false" targetId="92d0-c05c-9fa2-6107"/>
+        <categoryLink name="Imperium" id="e78f-4991-c012-dae0" hidden="false" primary="false" targetId="44c3-286c-f143-a86a"/>
+        <categoryLink name="Ordo Xenos" id="7457-95e5-1087-37d3" hidden="false" primary="false" targetId="ab1c-1334-d1cc-08df"/>
+        <categoryLink name="Inquisitor" id="52f0-afbc-d474-6595" hidden="false" primary="false" targetId="92d3-447e-a71e-6739"/>
+        <categoryLink name="Draxus" id="e743-c1df-7b25-d7fe" hidden="false" primary="false" targetId="a782-bf42-a7d8-e578"/>
+        <categoryLink name="Inquisitor Draxus" id="3ffa-b625-49b1-fcdf" hidden="false" primary="false" targetId="0681-008f-3772-80aa"/>
+        <categoryLink name="Leader" id="ea57-48ca-ad31-42c0" hidden="false" primary="false" targetId="1556-9b56-fba6-4370"/>
+      </categoryLinks>
+      <selectionEntryGroups>
+        <selectionEntryGroup name="Wargear 1" id="51ab-26e0-e0c5-1216" hidden="false" defaultSelectionEntryId="fb4f-b3a5-81b7-e91e">
+          <constraints>
+            <constraint id="755d-1e99-d302-506f" field="selections" scope="parent" shared="true" type="min" value="1"/>
+            <constraint id="0371-f67c-f60f-9ac2" field="selections" scope="parent" shared="true" type="max" value="1"/>
+          </constraints>
+          <selectionEntries>
+            <selectionEntry name="Dirgesinger, Power fist, Psychic Tempest" id="fb4f-b3a5-81b7-e91e" hidden="false" collective="true" import="true" type="upgrade">
+              <constraints>
+                <constraint id="8bb8-3e8f-d9b1-a564" field="selections" scope="parent" shared="true" type="max" value="1"/>
+              </constraints>
+              <entryLinks>
+                <entryLink name="Dirgesinger" id="f09b-dc3c-0770-1499" collective="true" hidden="false" import="true" targetId="3584-cda6-536f-db48" type="selectionEntry">
+                  <constraints>
+                    <constraint id="6b2f-b37f-a37c-4801" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="1173-5ef6-e95e-20f7" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+                <entryLink name="Power fist" id="09a6-3723-de23-2ecd" collective="true" hidden="false" import="true" targetId="2ad0-becb-76b7-cfdf" type="selectionEntry">
+                  <constraints>
+                    <constraint id="181b-f0fe-90a0-adfe" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="b625-a155-c9b6-3f52" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+                <entryLink name="Psychic Tempest" id="0e23-9916-3948-4f59" collective="true" hidden="false" import="true" targetId="28b8-201-fd89-d63c" type="selectionEntry">
+                  <constraints>
+                    <constraint id="b798-5569-541c-a168" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="0c59-0547-b687-2a6c" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+              </entryLinks>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
+          </selectionEntries>
+        </selectionEntryGroup>
+      </selectionEntryGroups>
+      <entryLinks>
+        <entryLink name="Warlord" id="79cc-7735-89f3-b9fa" hidden="false" import="true" targetId="bb9a-14e7-b947-793b" type="selectionEntry">
+          <modifiers>
+            <modifier field="hidden" type="set" value="true">
+              <conditionGroups>
+                <conditionGroup type="and">
+                  <conditionGroups>
+                    <conditionGroup type="or">
+                      <conditions>
+                        <condition childId="1f19-6509-d906-ca10" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="2261-79a5-19d9-1668" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="25dd-7aa0-6bf4-f2d5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="36d3-36bc-68dd-40ac" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="4029-9237-e8db-af55" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="470a-6daa-9014-12df" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="4ef9-15ce-e3e6-36de" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="50c4-3e83-fe54-97c4" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="5d6e-fd3-330a-11dd" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="67c1-fc13-f9a1-cbbf" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="6e59-e1ee-47ad-6ce5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="77b9-2f66-3f9b-5cf3" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="94bb-3284-ee14-57a1" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="b0ae-12a5-c84-ea45" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="b39e-4401-8f3e-fdf7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="bdc0-c0d-72d7-87e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="e0af-67df-9d63-8fb7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="f27e-18c0-b73e-748e" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                        <condition childId="f89b-84e0-6e3b-f1e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                      </conditions>
+                    </conditionGroup>
+                  </conditionGroups>
+                </conditionGroup>
+              </conditionGroups>
+            </modifier>
+            <modifier field="hidden" type="set" value="true">
+              <conditions>
+                <condition childId="75fe-c657-43c6-7c09" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </modifier>
+          </modifiers>
+        </entryLink>
+      </entryLinks>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="75"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Dirgesinger" id="3584-cda6-536f-db48" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Dirgesinger" id="d74a-18af-df6c-b312" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">18"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">4</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">4</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">0</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">2</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Anti-Infantry 4+, Assault, Devastating Wounds</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Power fist" id="2ad0-becb-76b7-cfdf" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Power fist" id="a34d-7cb6-3914-ffee" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">6</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e"></characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Psychic Tempest" id="28b8-201-fd89-d63c" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Psychic Tempest" id="d413-3f8a-a479-72a2" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">18"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">6</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">6</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">0</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">2</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Psychic, Sustained Hits 2</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Warlord" id="bb9a-14e7-b947-793b" hidden="false" import="true" type="upgrade">
+      <constraints>
+        <constraint id="4845-66a2-22ba-ea25" field="selections" scope="parent" shared="true" type="max" value="1"/>
+      </constraints>
+      <categoryLinks>
+        <categoryLink name="Warlord" id="280c-ecd8-67b9-c8b7" hidden="false" primary="false" targetId="5c0e-4c31-d51b-e470"/>
+      </categoryLinks>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+</sharedSelectionEntries>
+
+<sharedRules>
+<rule name="Assigned Agents" id="c2e2-7f4e-5a59-5be3" hidden="false">
+      <description>Your army can include AGENTS OF THE IMPERIUM units.</description>
+    </rule>
+<rule name="Strategic Commander" id="8c87-9d4b-7682-b1cf" hidden="false">
+      <description>At the start of the battle round, while this model has the Strategic Commander ability and this model is the Warlord, you gain 1 CP.</description>
+    </rule>
+</sharedRules>
 </catalogue>
