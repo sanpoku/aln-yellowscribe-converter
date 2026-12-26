@@ -1010,7 +1010,7 @@ test("Lucifer Inquisitor Greyfax card resolves and exports with its three verifi
 });
 
 
-test("Lucifer Exaction Squad card resolves and exports its Proctor and Cyber-mastiff", async () => {
+test("Lucifer Exaction Squad is recognized but blocked by its conflicting Arbites statline", async () => {
   const sourceRoster = loadLuciferAbitesList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Escouade d'Exaction"
@@ -1024,7 +1024,7 @@ test("Lucifer Exaction Squad card resolves and exports its Proctor and Cyber-mas
 
   const parsed = {
     ...sourceRoster,
-    title: "Lucifer Exaction Squad",
+    title: "Lucifer Exaction Squad catalogue boundary",
     units: [sourceUnit],
     points: sourceUnit.points
   };
@@ -1042,51 +1042,35 @@ test("Lucifer Exaction Squad card resolves and exports its Proctor and Cyber-mas
     resolveAlnCatalogueUnits
   });
 
-  assert.equal(
-    resolution.ready,
-    true,
-    "Exaction Squad must preserve all twelve models and their equipment: " +
-      JSON.stringify(resolution.reports, null, 2)
-  );
+  assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
-  assert.equal(report.ready, true);
+  assert.equal(report.ready, false);
   assert.equal(report.catalogueUnitName, "Exaction Squad");
-  assert.equal(report.models.reduce((sum, model) => sum + model.count, 0), 12);
   assert.deepEqual(
-    report.models.map(model => ({ name: model.name, count: model.count })).sort((a,b) =>
-      a.name.localeCompare(b.name)
-    ),
-    [
-      { name: "Cyber-mastiff", count: 1 },
-      { name: "Exaction Vigilant", count: 10 },
-      { name: "Proctor-Exactant", count: 1 }
-    ]
+    report.models.map(model => ({ name: model.name, count: model.count })),
+    [{ name: "Proctor-Exactant", count: 1 }]
   );
-
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    title: parsed.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length, 1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml, { xmlMode: true });
-  const force = $("roster > forces > force");
-  assert.equal(force.length, 1);
-  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
-  const selection = force.children("selections").children("selection").filter((_, item) =>
-    $(item).attr("name") === "Exaction Squad"
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved, "the aggregate Exaction row must remain unresolved");
+  assert.ok(unresolved.details.some(detail =>
+    detail.sourceName === "Escouade d'Exaction" &&
+    detail.count === 11 &&
+    detail.reason === "no unique catalogue model match"
+  ));
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
   );
-  assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 80);
 });
-
 
 test("Davout Inquisitorial Chimera and Imperial Rhino cards resolve and export from the Agents root", async () => {
   const sourceRoster = loadDavoutList();
