@@ -17,7 +17,21 @@ The integration tests use the unmodified Adeptus Custodes root from [40kdc-data]
 - The current minimal fixture needs only the root catalogue and game-system file; linked library dependencies are not added without a demonstrated requirement.
 - Catalogue provenance and CC BY 4.0 attribution are recorded in `tests/fixtures/adeptus-custodes-11e/ATTRIBUTION.md`.
 
-## Verified resolver outcome
+## Cross-roster coverage
+
+Five archived public ALN lists exercise **46 card records across 20 distinct unit types**, covering both current and legacy page layouts. Across these separate roster instances, **28/46 records are fully ready**. The aggregate counts describe repeated list records, not 46 unique datasheets.
+
+| Source fixture | Card records | Models | Ready | Export validation |
+|---|---:|---:|---:|---|
+| [Liste jouable](https://40k.armylistnetwork.com/liste-2081080-liste_jouable.html) — `aln-custodes-list.html` | 10 | 23 | 9/10 | Nine-selection partial ROSZ; Trajann blocked |
+| [V11](https://40k.armylistnetwork.com/liste-2059270-v11.html) — `aln-custodes-2000pt-v11.html` | 13 | 43 | 2/13 | Both Venatari records serialized; full list rejected |
+| [V11](https://40k.armylistnetwork.com/liste-2093499-v11.html) — `aln-custodes-3000pt.html` | 12 | 21 | 11/12 | Eleven-selection partial ROSZ; Trajann blocked |
+| [Ost Effroyable, Veille de Dames du Néant](https://40k.armylistnetwork.com/liste-2090460-cu_2000_pts_v11_elus_garde_ost.html) — `aln-custodes-knight-centura.html` | 6 | 18 | 6/6 | Complete six-selection ROSZ |
+| [V11.1 legacy layout](https://40k.armylistnetwork.com/liste-2095657-v11_1.html) — `aln-custodes-v11-1.html` | 5 | 15 | 0/5 | No reliable per-model breakdown; all five blocked |
+
+The five lists contribute **120 model entries and 18 blocked card instances** in total. The 970-point legacy fixture remains blocked because its aggregate equipment counts do not identify per-model compositions. It is intentionally not converted into a partial archive with zero verified selections.
+
+## Verified resolver outcome: Liste jouable
 
 **9/10 card records ready.** Trajann Valoris is the sole blocked card. The other nine records resolve their models and equipment without blocking issues.
 
@@ -44,11 +58,13 @@ The other ready equipment sets are checked against the pinned catalogue, includi
 
 The complete ten-card roster is **not exportable** while Trajann Valoris remains blocked. The production all-or-nothing gate rejects the full list rather than silently dropping the character.
 
-A diagnostic archive containing the **nine fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the game-system ID, Adeptus Custodes root catalogue ID and revision, the nine top-level selections, both Witchseeker squads, both Galatus Dreadnought cards, and the Allarus Vexilla selection. Trajann is explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+A diagnostic archive containing the **nine fully resolved selections** from the Liste jouable fixture passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the game-system ID, Adeptus Custodes root catalogue ID and revision, the nine top-level selections, both Witchseeker squads, both Galatus Dreadnought cards, and the Allarus Vexilla selection. Trajann is explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+
+The other roster variants now have separate export checks: both Venatari selections from the 13-card 2,000-point variant, eleven ready selections from the 12-card 3,000-point roster, and all six selections from the 1,000-point Knight-Centura list. Each partial case verifies that the full-list export gate still rejects its unresolved roster. The Knight-Centura case exercises the complete-list path end to end.
 
 ## Automated validation
 
-The regression is in `tests/custodes-catalogue.integration.test.js`. The focused Custodes workflow passed **7/7 integration tests** and **2/2 shared resolver tests**. The complete branch workflow passed **334/334 tests, 0 failures**: [GitHub Actions run #51880515054](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880515054), on test commit [`8e97905`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/8e97905531b62c9ac8e3ee9029d1b910693f9ad8).
+The source-backed export regressions are in `tests/custodes-catalogue.integration.test.js`, `tests/custodes-2000pt-variants.integration.test.js`, `tests/custodes-3000pt.integration.test.js` and `tests/custodes-knight-centura.integration.test.js`; the legacy case remains in `tests/custodes-legacy-layout.test.js`. The focused Custodes workflow passed **10/10 integration tests** and **2/2 shared resolver tests**: [run #51881205454](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51881205454). The complete branch workflow passed **338/338 tests, 0 failures**: [run #51881205427](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51881205427), on test commit [`c9a920d`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/c9a920da8d92615b9deabb41767cf5089e43769d).
 
 ## Remaining scope
 
