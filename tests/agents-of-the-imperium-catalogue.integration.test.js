@@ -176,7 +176,7 @@ test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents 
   const parsed = loadKevtorList();
   const packs = makePacks();
 
-  assert.equal(parsed.title, "Grey Knights : Meta GK par Kevtor");
+  assert.equal(parsed.title, "Grey Knights : Meta GK [2000 points]");
   assert.equal(parsed.points, 1985);
   assert.equal(parsed.units.length, 10);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 40);
