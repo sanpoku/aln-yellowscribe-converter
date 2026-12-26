@@ -46,8 +46,14 @@ Six cards remain blocked: both Plaguebearer squads, all three Bloodletter squads
 
 The Bloodthirster report also retains a non-blocking unmatched enhancement note. It does not prevent that card from resolving, but the enhancement is not claimed as an imported catalogue selection.
 
+## ROSZ export boundary
+
+The full 21-card Daemons roster is **not exportable** while six records remain blocked by the Leadership 6+ versus catalogue Leadership 7+ contradiction. The production all-or-nothing gate rejects the complete list rather than omitting the incompatible Plaguebearers, Bloodletters or Bloodcrushers silently.
+
+A diagnostic subset containing the **15 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies its embedded ROS document and game-system metadata, checks the Chaos Daemons root catalogue ID/revision, and compares exported top-level selections with the 15 ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
 ## Validation status
 
-The new integration is covered by `tests/chaos-daemons-catalogue.integration.test.js`. The full branch suite completed **250/250 tests passing** across 28 test files in [GitHub Actions run #51669586625](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51669586625), on code/test commit [`d70d44a`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/d70d44ac940998284019d5a621dfb3b90db49b18).
+The new integration is covered by `tests/chaos-daemons-catalogue.integration.test.js`. The full branch workflow passed on test commit `fb8a7f1e9670e59ccef4e5b64431ef3a76294fe3`: **320 tests passed, 0 failed** ([GitHub Actions #51872502422](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51872502422)).
 
 Chaos Daemons remains **In progress**. This source list provides an initial, regression-covered sample, not exhaustive coverage of every unit and equipment option in the faction. Final YellowScribe and Tabletop Simulator acceptance remains deferred until all faction mappings are technically complete.
