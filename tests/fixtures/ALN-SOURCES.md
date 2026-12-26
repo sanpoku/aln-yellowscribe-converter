@@ -131,3 +131,6 @@ The Lucifer "Abites" snapshot was captured on 26 December 2026 from the public A
 
 
 The Morzath "Radicaux" snapshot was captured on 26 December 2026 from the public ALN page. It includes a 100-point, nine-model Sanctifiers card with named Death Cult Assassin, Miraculist, Missionary (two models) and Salvationist roles, alongside the four-model Sanctifier group. The fixture is retained for isolated composition and wargear resolution tests; the rest of the 1,000-point list is not asserted exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+
+The Sius "Silence" Agents of the Imperium snapshot was captured on 26 December 2026 from the public ALN page (modified 16 September; the page does not display a year). Its footer records **260 points / 2 models / 2 units**: an 80-point Adeptus Astartes Captain and a 180-point Corvus Blackstar carrying the `Agents de l'Imperium` faction keyword. The fixture is used to inspect and test the isolated Corvus Blackstar card; the full mixed-faction roster is not asserted exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
