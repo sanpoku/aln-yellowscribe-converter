@@ -50,6 +50,11 @@ function loadVindicareList() {
   );
 }
 
+function loadKroyleList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-deathwatch-gnoblare-kroyle.html")
+  );
+}
 function loadAmaguedonList() {
   return extractAlnListJson(
     readFixture(FIXTURES, "aln-agents-zitrus-amaguedon.html")
@@ -496,4 +501,63 @@ test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Age
     assert.equal(selection.length, 1);
     assert.equal(Number(selection.children("costs").children("cost").attr("value")), expected.points);
   }
+});
+
+test("Gnoblare Deathwatch list resolves Inquisitor Kroyle against the Agents catalogue", async () => {
+  const sourceRoster = loadKroyleList();
+  const kroyleSource = sourceRoster.units.find(unit => unit.name === "Inquisiteur Kroyle");
+  assert.ok(kroyleSource);
+  assert.equal(kroyleSource.points, 100);
+  assert.equal(kroyleSource.models, 1);
+  assert.ok(kroyleSource.factionKeywords.some(value => value.toLowerCase() === "agents de l'imperium"));
+  assert.deepEqual(kroyleSource.equipmentItems.map(item => item.name).sort(), [
+    "Griffes et dents de Garralisk",
+    "Lame de boucher",
+    "Mitraillette",
+    "Toxocycleur jindarien"
+  ].sort());
+
+  const parsed = { ...sourceRoster, title: "Inquisitor Kroyle card compatibility", units: [kroyleSource], points: kroyleSource.points };
+  const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.equal(report.catalogueUnitName, "Inquisitor Kroyle");
+  assert.deepEqual(report.models.flatMap(model => model.equipment.map(item => item.name)).sort(), [
+    "Butcher blade",
+    "Garralisk's claws and teeth",
+    "Jindarii tox-cycler",
+    "Stubcarbine"
+  ].sort());
+
+  const archive = await buildResolvedRosterArchiveFromResolution({ resolution, title: parsed.title });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Inquisitor Kroyle"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 100);
 });
