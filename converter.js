@@ -284,6 +284,7 @@ function extractAlnListJson(html) {
     const nameText = clean($name.text());
     const pointsText = clean($points.text());
     if (!nameText || /^\d[\d\s]*$/.test(nameText) ||
+        parseHeading(nameText).models !== 1 ||
         !/^\d[\d\s]*$/.test(pointsText) || $options.length !== 1) return;
 
     $name.addClass("nom");
