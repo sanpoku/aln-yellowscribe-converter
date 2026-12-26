@@ -59,6 +59,10 @@ All unit, model and equipment aliases are scoped to the normalized Imperial Knig
 
 The French weapon aliases include Twin meltagun, Shieldbreaker missile launcher, Twin siegebreaker cannon, Plasma decimator, Volcano lance, Titanic feet, Cerastus shock lance, Frag bombard, Chastiser gatling cannon, Questoris heavy stubber, Thermal spear, Meltagun, Reaper chain-cleaver, Armiger autocannon and Armoured feet. The Plasma decimator and Reaper chain-cleaver aliases retain their separate firing or melee modes as profile evidence.
 
+## Automated validation
+
+The full branch workflow passed at code/test commit `90620132201bff774ec3aa39995b52473b517fe0`: **309 tests passed, 0 failed** ([GitHub Actions run #51868595862](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51868595862)). The Imperial Knights integration tests verify all nine card records, the seven ready outcomes, the exact Plasma decimator and Titanic feet profile conflicts, full-roster ROSZ rejection, and successful serialization of the seven-card validated subset.
+
 ## Remaining scope
 
 This is one source-backed roster, not proof that every Imperial Knights unit, detachment, enhancement or equipment variant has been covered. **Imperial Knights remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
