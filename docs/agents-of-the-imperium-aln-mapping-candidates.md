@@ -1,14 +1,16 @@
 # Agents of the Imperium ALN mapping candidates
 
-## Source roster
+## Public ALN source cards
 
-This first Agents of the Imperium integration case uses the public Pandeus Grey Knights V11 list:
+Three public ALN snapshots currently provide verified Agents of the Imperium cards:
 
-- ALN page: https://40k.armylistnetwork.com/liste-2021797-gk_v11.html
-- Existing captured source fixture: `tests/fixtures/aln-grey-knights-pandeus-v11.html`
-- The Pandeus ALN page lists **1,975 points / 46 models / 14 parsed card records**. Its Eversor Assassin is a distinct **110-point** card tagged with the Agents de l'Imperium faction keyword.
-- The Kevtor ALN page is listed as modified 21 June (the year is not shown in the captured heading). Its footer measures **1,985 points / 40 models / 10 independent units**. The parser retains **11 card records** because one attached character is a separate ALN record; it includes a **100-point Callidus Assassin** tagged with the Agents de l'Imperium keyword.
-- Both captured HTML fixtures are public user-created ALN lists. Their original pages and authors are recorded in `tests/fixtures/ALN-SOURCES.md`.
+| Source list | ALN context | Card under test | Source status |
+|---|---|---|---|
+| [Pandeus Grey Knights V11](https://40k.armylistnetwork.com/liste-2021797-gk_v11.html) | 1,975 pts / 46 models / 14 parsed card records | Eversor Assassin, 110 pts | Page date shown as 11 June; year not displayed |
+| [Kevtor Meta GK](https://40k.armylistnetwork.com/liste-1944189-meta_gk.html) | 1,985 pts / 40 models / 10 footer units; parser retains 11 card records including an attached character | Callidus Assassin, 100 pts | Page date shown as 21 June; year not displayed |
+| [Morrdred Test Imperial Agents V10 Codex](https://40k.armylistnetwork.com/liste-1662489-test_imperial_agents_v10_codex.html) | 2,005 pts (5 over) / 77 models / 20 footer units | Inquisitrice Draxus, 75 pts | Modified 2 September 2024 |
+
+The first two cards are integrated into mixed Grey Knights rosters. Morrdred's older list is retained only as a **historical profile-compatibility source**: the Draxus test isolates its one card and does not treat the 2,005-point list as a current, fully exportable army. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
 ## Pinned catalogue
 
@@ -21,44 +23,43 @@ The dedicated root is `Imperium - Agents of the Imperium.cat`:
 - Release: `bsdata-v1.6.2`
 - Data licence: CC BY 4.0
 
-The test pack uses the dedicated Agents root and the same pinned Agents library subset already used by the Grey Knights compatibility fixture. That subset contains the Eversor model and its linked equipment options.
+The integration pack uses the dedicated Agents root and a deliberately reduced library subset. It contains only the shared catalogue entries and dependencies required by the verified cards; it is not the complete upstream Agents library.
 
-## Verified mapping
+## Verified mappings
 
-The ALN card is routed by its `Agents de l'Imperium` keyword to the stable faction ID `agents-of-the-imperium`, not to the Grey Knights root.
+All three cards are routed to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
 
-The scoped aliases are deliberately narrow:
+| ALN label | Catalogue entry | Verified card |
+|---|---|---|
+| Assassin Eversor | Eversor Assassin | Eversor |
+| Pistolet Executioner | Executioner pistol | Eversor |
+| Épée énergétique et neuro-gantelet | Power sword and neuro gauntlet | Eversor |
+| Assassin Callidus | Callidus Assassin | Callidus |
+| Neuro-lacérateur | Neural shredder | Callidus |
+| Épée de phase et lames empoisonnées | Phase sword and poison blades | Callidus |
+| Inquisitrice Draxus | Inquisitor Draxus | Draxus |
+| Chantedeuil | Dirgesinger | Draxus |
+| Tempête psychique | Psychic Tempest | Draxus |
+| Gantelet énergétique | Power fist | Draxus |
 
-| ALN label | Catalogue entry |
-|---|---|
-| Assassin Eversor | Eversor Assassin |
-| Pistolet Executioner | Executioner pistol |
-| Épée énergétique et neuro-gantelet | Power sword and neuro gauntlet |
-| Assassin Callidus | Callidus Assassin |
-| Neuro-lacérateur | Neural shredder |
-| Épée de phase et lames empoisonnées | Phase sword and poison blades |
+The Eversor and Callidus tests compare their ALN model/weapon profiles with the pinned catalogue and preserve their 110- and 100-point card costs in separate multi-root partial ROSZ archives. The Draxus test verifies all three weapon mappings and the 75-point card cost, then creates a complete one-card ROSZ under the native Agents root.
 
-The source and pinned catalogue agree on the Eversor Unit profile and both weapon profiles. The ALN cost of 110 points is retained in the serialized roster selection.
+## Export boundaries
 
-## Multi-root ROSZ validation
+The Eversor and Callidus source lists contain other unresolved Grey Knights cards. Their tests serialize only the resolver-approved selections and assert that the production all-or-nothing gate rejects the incomplete full rosters. These partial archives are diagnostic subsets, not the complete submitted armies.
 
-The integration tests resolve both complete source lists as mixed rosters with two catalogue roots. They confirm that the Eversor and Callidus are each the sole Agent card in their respective list, route by the per-unit Agents keyword, resolve their Unit profiles and full weapon sets, and appear under the dedicated Agents root in partial ROSZ archives. Their ALN card costs (110 and 100 points) are retained in the serialized selections.
-
-This remains a partial roster export: unresolved cards in the Grey Knights force are not silently dropped in the production all-or-nothing path.
-
-## Automated validation
-
-The regression is implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. It checks that the ALN per-unit keyword routes to the dedicated Agents root, the Eversor and its two weapons resolve, the partial ROSZ preserves a separate Agents force and the 110-point card cost, and the complete-roster gate rejects the unresolved mixed list.
-
-- Focused faction-routing checks: [run #51945948595](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51945948595), successful.
-- Complete branch suite: **345/345 tests passed, 0 failures**, [run #51946064071](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51946064071), on test commit [`9b80c71`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/9b80c71e96ee6aa96ef789b978f3601d4af0e4b9).
+The Morrdred Draxus case is narrower: it isolates Draxus from a 2024 2,005-point Agents list. It proves that this historical card's Unit profile and three weapon profiles map to the pinned catalogue, but it does not claim that the rest of that old Agents roster is resolved or suitable for V11 export.
 
 ## Automated validation
 
-The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. They cover the Pandeus Eversor and Kevtor Callidus source cards, per-unit faction routing, profile-accurate equipment selection, independent Agents-root serialization, preserved ALN points and the all-or-nothing full-roster gate.
+The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integration.test.js`. They cover per-unit faction routing, profile-accurate equipment selection, separate Agents-root serialization, preserved ALN points and the all-or-nothing gate for incomplete mixed lists.
 
-The complete branch suite passed **346/346 tests, with 0 failures**: [run #51947106501](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51947106501), on test commit [`1111e50`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/1111e50170b1670bafd37ce7b4f98d297292fe31).
+- Focused catalogue pipeline: **49/49 tests passed**.
+- Focused ALN converter suite: **61/61 tests passed**.
+- Complete branch suite: **347/347 tests passed, 0 failures**, [run #51951129371](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51951129371), on test commit [`55b88a0`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/55b88a097fb19c0dbc7c590886a15c5c50bb3393).
+
+No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Eversor and Callidus are the first two source-backed Agent datasheets validated. Culexus, Vindicare, Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and other Agents units remain in progress. No manual YellowScribe or Tabletop Simulator acceptance is claimed.
+Only these three card datasheets have source-backed coverage so far. Culexus, Vindicare, further Inquisitors, Rogue Traders, Imperial Navy, Arbites, Sisters of Silence, and other Agents units remain in progress.
