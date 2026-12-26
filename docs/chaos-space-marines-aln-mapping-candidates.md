@@ -43,8 +43,18 @@ The other **11/15 cards remain blocked** by direct profile conflicts or weapon-p
 
 The regression test explicitly confirms Abaddon's T5-versus-T6 contradiction using the pinned catalogue Unit profile and verifies that `unitProfileMatches` rejects it. The Lord Discordant's sidearm is also deliberately left unresolved: matching the translated name alone would conceal the weapon-profile conflict.
 
+## Mixed-faction ROSZ export boundary
+
+The full 15-card Fandolita roster is **not exportable** while eleven records remain blocked by source/catalogue characteristic and weapon-profile conflicts.
+
+A diagnostic subset containing **four verified selections** serializes across two forces in one ROSZ archive:
+- Chaos Space Marines root: three ready selections (two Cultist Mob cards and Possessed), catalogue ID `c8da-e875-58f7-f6d6`, revision 10602.
+- Chaos Knights root: the ready War Dog Brigand, catalogue ID `46d8-abc8-ef3a-9f85`, revision 10602.
+
+The integration test reopens the archive, checks the two force roots and revisions, and compares each force's exported top-level selections with the corresponding ready resolver reports. The full-list gate remains closed; this four-selection archive is only a diagnostic subset.
+
 ## Validation status
 
-The Fandolita mixed-list case is covered by `tests/chaos-space-marines-mixed-catalogue.integration.test.js`; the separate Wulfrik_pastis V11 list is documented in [the CSM V11 mapping report](chaos-space-marines-v11-mapping-candidates.md) and tested by `tests/chaos-space-marines-v11-catalogue.integration.test.js`. The latest full branch run reports **260/260 tests passing** across 32 test files in [GitHub Actions run #51685588555](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51685588555), on code/test commit [`7907d91`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f51bc512197b769e9e24bbe729825166434a9894).
+The Fandolita mixed-list case is covered by `tests/chaos-space-marines-mixed-catalogue.integration.test.js`; the separate Wulfrik_pastis V11 list is documented in [the CSM V11 mapping report](chaos-space-marines-v11-mapping-candidates.md) and tested by `tests/chaos-space-marines-v11-catalogue.integration.test.js`. The full branch workflow passed on test commit `3ab4bf41ba1abe577862f63c6a459c54ab8f8ca8`: **323 tests passed, 0 failed** ([GitHub Actions #51873363482](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51873363482)).
 
 Chaos Space Marines and Chaos Knights both remain **In progress**. This mixed list is a tested sample, not exhaustive faction coverage. The complete force is intentionally not exported while 11 card records remain unresolved. YellowScribe and Tabletop Simulator acceptance is still deferred until the faction mappings are technically complete.
