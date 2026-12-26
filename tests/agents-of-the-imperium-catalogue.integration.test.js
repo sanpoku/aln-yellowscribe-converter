@@ -44,6 +44,12 @@ function loadKevtorList() {
   );
 }
 
+function loadVindicareList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-sororitas-dreamis-vindicare-aop-2026.html")
+  );
+}
+
 function makePacks() {
   const agentsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -349,4 +355,57 @@ test("Morrdred Agents roster resolves Draxus against the pinned Agents catalogue
     Number(draxusSelection.children("costs").children("cost").attr("value")),
     75
   );
+});
+
+test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents catalogue", async () => {
+  const sourceRoster = loadVindicareList();
+  const vindicareSource = sourceRoster.units.find(unit => unit.name === "Assassin Vindicare");
+  assert.ok(vindicareSource);
+  assert.equal(vindicareSource.points, 110);
+  assert.equal(vindicareSource.models, 1);
+  assert.ok(vindicareSource.factionKeywords.some(value => value.toLowerCase() === "agents de l'imperium"));
+  assert.deepEqual(vindicareSource.equipmentItems.map(item => item.name).sort(), [
+    "Couteau de combat de Vindicare", "Fusil Exitus", "Pistolet Exitus"
+  ].sort());
+
+  const parsed = { ...sourceRoster, title: "Vindicare card compatibility", units: [vindicareSource], points: vindicareSource.points };
+  const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.deepEqual(report.models.flatMap(model => model.equipment.map(item => item.name)).sort(), [
+    "Exitus pistol", "Exitus rifle", "Vindicare combat knife"
+  ].sort());
+
+  const archive = await buildResolvedRosterArchiveFromResolution({ resolution, title: parsed.title });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const agentForce = $("roster > forces > force").filter((_, force) =>
+    $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
+  );
+  assert.equal(agentForce.length, 1);
+  const selection = agentForce.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Vindicare Assassin"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 110);
 });
