@@ -676,14 +676,85 @@ test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents cat
 });
 
 
-test("ANT-MAN remaining Agents cards expose source-backed resolution diagnostics", async () => {
+
+test("ANT-MAN Rogue Trader Entourage exports as a complete Agents ROSZ card", async () => {
+  const sourceRoster = loadAntManList();
+  const sourceUnit = sourceRoster.units.find(unit =>
+    unit.name === "Entourage de Libre Marchand"
+  );
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.points, 75);
+  assert.equal(sourceUnit.models, 4);
+
+  const parsed = {
+    ...sourceRoster,
+    title: "ANT-MAN Rogue Trader Entourage",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, true);
+  assert.equal(report.catalogueUnitName, "Rogue Trader Entourage");
+  assert.deepEqual(
+    report.models.map(model => ({
+      name: model.name,
+      count: model.count,
+      equipment: model.equipment.map(item => item.name).sort()
+    })).sort((left,right) => left.name.localeCompare(right.name)),
+    [
+      { name: "Death Cult Assassin", count: 1, equipment: ["Dartmask", "Death Cult power blade"] },
+      { name: "Lectro-Maester", count: 1, equipment: ["Close combat weapon", "Voltaic pistol"] },
+      { name: "Rejuvenat Adept", count: 1, equipment: ["Close combat weapon", "Healing serum", "Laspistol"] },
+      { name: "Rogue Trader", count: 1, equipment: ["Household pistol", "Monomolecular cane-rapier"] }
+    ]
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selection = force.children("selections").children("selection").filter((_, item) =>
+    $(item).attr("name") === "Rogue Trader Entourage"
+  );
+  assert.equal(selection.length, 1);
+  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 75);
+});
+
+test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outside ROSZ exports", async () => {
   const sourceRoster = loadAntManList();
   const candidates = [
-    { sourceName: "Escouade Vigilant" },
-    { sourceName: "Agents Inquisitoriaux" },
-    { sourceName: "Cosmomarins en armes" },
-    { sourceName: "Entourage de Libre Marchand" },
-    { sourceName: "Escouade Subductor" }
+    { sourceName: "Escouade Vigilant", expectedCode: "catalogue_constraints_or_warnings" },
+    { sourceName: "Agents Inquisitoriaux", expectedCode: "ambiguous_equipment" },
+    { sourceName: "Cosmomarins en armes", expectedCode: "ambiguous_equipment" },
+    { sourceName: "Escouade Subductor", expectedCode: "catalogue_constraints_or_warnings" }
   ];
   const supported = getSupportedFactions().filter(
     faction => faction.id === "agents-of-the-imperium"
@@ -695,7 +766,7 @@ test("ANT-MAN remaining Agents cards expose source-backed resolution diagnostics
     assert.ok(sourceUnit, candidate.sourceName + " source card is present");
     const parsed = {
       ...sourceRoster,
-      title: candidate.sourceName + " diagnostic",
+      title: candidate.sourceName + " catalogue boundary",
       units: [sourceUnit],
       points: sourceUnit.points
     };
@@ -708,32 +779,17 @@ test("ANT-MAN remaining Agents cards expose source-backed resolution diagnostics
       },
       resolveAlnCatalogueUnits
     });
+
+    assert.equal(resolution.ready, false, candidate.sourceName + " must remain blocked");
     assert.equal(resolution.reports.length, 1);
     const report = resolution.reports[0];
-    console.log("ANT-MAN AGENTS DIAGNOSTIC " + JSON.stringify({
-      sourceName: candidate.sourceName,
-      source: {
-        points: sourceUnit.points,
-        models: sourceUnit.models,
-        modelCompositionKnown: sourceUnit.modelCompositionKnown,
-        modelBreakdown: sourceUnit.modelBreakdown,
-        modelEquipment: sourceUnit.modelEquipment,
-        equipmentItems: sourceUnit.equipmentItems,
-        weapons: sourceUnit.weapons
-      },
-      report: {
-        factionId: report.factionId,
-        catalogueUnitName: report.catalogueUnitName,
-        matched: report.matched,
-        ready: report.ready,
-        issues: report.issues,
-        models: (report.models || []).map(model => ({
-          name: model.model?.name || model.name,
-          number: model.number,
-          equipment: (model.equipment || []).map(item => item.name),
-          issues: model.issues
-        }))
-      }
-    }));
+    assert.equal(report.matched, true);
+    assert.equal(report.ready, false);
+    assert.ok(
+      report.issues.some(issue => issue.code === candidate.expectedCode),
+      candidate.sourceName + " retains its measured catalogue blocker"
+    );
+    assert.equal(resolution.groups.length, 1);
+    assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
   }
 });
