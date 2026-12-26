@@ -2709,6 +2709,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Sanctificateurs": "Sanctifiers"
     },
     modelAliases: {
+      "Assassin du Culte de la Mort": "Death Cult Assassin",
+      "Miraculiste": "Miraculist",
+      "Missionnaire": "Missionary",
+      "Salvationniste": "Salvationist",
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
