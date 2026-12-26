@@ -2808,7 +2808,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Missile traqueur": "Hunter-killer missile",
       "Mitrailleuse": "Heavy stubber",
       "Chenilles blindées": "Armoured tracks",
-      "Bolter Storm": "Storm bolter"
+      "Bolter Storm": "Storm bolter",
+      "Lance-flammes léger du Ministorum": "Ministorum hand flamer",
+      "Lance-flammes du Ministorum": "Ministorum flamer",
+      "Arme de mêlée de Sanctificateur": "Sanctifier melee weapon",
+      "Feu Sacré": "Holy fire",
+      "Mains brûlantes": "Burning hands",
+      "Lames du Culte de la Mort": "Death Cult blades",
+      "Médikit de Salvationniste": "Salvationist medikit"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
