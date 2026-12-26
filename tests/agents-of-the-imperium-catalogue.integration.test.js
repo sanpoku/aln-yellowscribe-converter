@@ -67,15 +67,19 @@ function loadAntManList() {
   );
 }
 function makePacks() {
-  const agentsLibrary = readFixture(
+  const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
     "Imperium - Agents of the Imperium library subset.cat"
+  );
+  const agentsLibrary = readFixture(
+    AGENTS,
+    "Imperium - Agents of the Imperium Library.cat"
   );
   return {
     "Grey Knights": {
       pack: loadPack(
         readFixture(GREY_KNIGHTS, "Imperium - Grey Knights.cat"),
-        agentsLibrary
+        greyKnightsLibrary
       ),
       summary: { catalogue: { name: "Imperium - Grey Knights" } }
     },
