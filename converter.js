@@ -252,7 +252,8 @@ function extractAlnListJson(html) {
   // profile tables instead of the newer semantic classes. Normalize only the
   // strict legacy shape: one table cell with a stat table, a weapon table, a
   // name paragraph, a numeric points paragraph and labeled equipment options.
-  if (!$(".nom").length && !$(".cout").length && !$(".options").length) {\n  $("td").each((_, cellNode) => {
+  if (!$(".nom").length && !$(".cout").length && !$(".options").length) {
+    $("td").each((_, cellNode) => {
     const $cell = $(cellNode);
     if ($cell.find(".nom, .cout, .options").length) return;
     const $paragraphs = $cell.children("p");
@@ -290,7 +291,8 @@ function extractAlnListJson(html) {
     $options.addClass("options");
     $stats.addClass("profil").wrap('<div class="cont-profil type-profil-1"></div>');
     $weapons.addClass("profil").wrap('<div class="cont-profil type-profil-4"></div>');
-  });
+    });
+  }
 
   $(".nom").each((_, headingNode) => {
     const $heading = $(headingNode);
