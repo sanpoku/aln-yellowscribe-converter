@@ -422,6 +422,7 @@ test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents cat
   assert.equal(resolution.ready, true);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
+  console.log("SANCTIFIER_DIAGNOSTIC", JSON.stringify({ready:report.ready,models:report.models,issues:report.issues,loadout:report.loadout}));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
