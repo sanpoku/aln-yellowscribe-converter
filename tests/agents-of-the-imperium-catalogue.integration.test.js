@@ -38,6 +38,12 @@ function loadPack(rootXml, libraryXml) {
   return pack;
 }
 
+function loadKevtorList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-grey-knights-kevtor-meta-v11.html")
+  );
+}
+
 function makePacks() {
   const agentsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -162,5 +168,101 @@ test("Pandeus Grey Knights list routes its Eversor ally to the dedicated Agents 
   assert.equal(
     Number(agentSelection.children("costs").children("cost").attr("value")),
     110
+  );
+});
+
+
+test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents root", async () => {
+  const parsed = loadKevtorList();
+  const packs = makePacks();
+
+  assert.equal(parsed.title, "Grey Knights : Meta GK par Kevtor");
+  assert.equal(parsed.points, 1985);
+  assert.equal(parsed.units.length, 10);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 40);
+
+  const callidusSource = parsed.units.find(unit => unit.name === "Assassin Callidus");
+  assert.ok(callidusSource);
+  assert.equal(callidusSource.points, 100);
+  assert.equal(callidusSource.models, 1);
+  assert.ok(callidusSource.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+  assert.deepEqual(
+    callidusSource.equipmentItems.map(item => item.name).sort(),
+    ["Neuro-lacérateur", "Épée de phase et lames empoisonnées"].sort()
+  );
+
+  const supported = getSupportedFactions().filter(faction =>
+    ["grey-knights", "agents-of-the-imperium"].includes(faction.id)
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.reports.length, parsed.units.length);
+  assert.equal(resolution.groups.length, 2);
+  assert.equal(resolution.ready, false);
+
+  const callidusReport = resolution.reports.find(report => report.unit === "Assassin Callidus");
+  assert.ok(callidusReport);
+  assert.equal(callidusReport.factionId, "agents-of-the-imperium");
+  assert.equal(callidusReport.routingMethod, "unit_keyword");
+  assert.equal(callidusReport.matched, true);
+  assert.equal(callidusReport.ready, true);
+  assert.deepEqual(
+    callidusReport.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    ["Neural shredder", "Phase sword and poison blades"].sort()
+  );
+
+  const agentsGroup = resolution.groups.find(group =>
+    group.faction.id === "agents-of-the-imperium"
+  );
+  assert.ok(agentsGroup);
+  assert.equal(agentsGroup.resolution.reports.length, 1);
+  assert.equal(agentsGroup.resolution.resolvedUnits.length, 1);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+
+  const forces = resolution.groups
+    .filter(group => group.resolution.resolvedUnits.length > 0)
+    .map(group => ({
+      pack: group.imported.pack,
+      units: group.resolution.resolvedUnits,
+      forceName: group.faction.name
+    }));
+  const archive = await buildResolvedRosterArchive({
+    title: parsed.title,
+    forces
+  });
+
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const agentForce = $("roster > forces > force").filter((_, force) =>
+    $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
+  );
+  assert.equal(agentForce.length, 1);
+  const agentSelection = agentForce.children("selections").children("selection")
+    .filter((_, selection) => $(selection).attr("name") === "Callidus Assassin");
+  assert.equal(agentSelection.length, 1);
+  assert.equal(
+    Number(agentSelection.children("costs").children("cost").attr("value")),
+    100
   );
 });

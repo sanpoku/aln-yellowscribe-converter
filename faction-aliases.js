@@ -2683,14 +2683,18 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "imperium agents of the imperium": {
     unitAliases: {
-      "Assassin Eversor": "Eversor Assassin"
+      "Assassin Eversor": "Eversor Assassin",
+      "Assassin Callidus": "Callidus Assassin"
     },
     modelAliases: {
-      "Assassin Eversor": "Eversor Assassin"
+      "Assassin Eversor": "Eversor Assassin",
+      "Assassin Callidus": "Callidus Assassin"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
-      "Épée énergétique et neuro-gantelet": "Power sword and neuro gauntlet"
+      "Épée énergétique et neuro-gantelet": "Power sword and neuro gauntlet",
+      "Neuro-lacérateur": "Neural shredder",
+      "Épée de phase et lames empoisonnées": "Phase sword and poison blades"
     }
   },
   "imperium grey knights": {

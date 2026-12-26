@@ -49,6 +49,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-votann-2000p-lumiel.html` | https://40k.armylistnetwork.com/liste-2122632-2000p.html | Lùmiel |
 | `aln-genestealer-cults-bio-tibs.html` | https://40k.armylistnetwork.com/liste-2065505-bio.html | Tib's |
 | `aln-grey-knights-pandeus-v11.html` | https://40k.armylistnetwork.com/liste-2021797-gk_v11.html | Pandeus |
+| `aln-grey-knights-kevtor-meta-v11.html` | https://40k.armylistnetwork.com/liste-1944189-meta_gk.html | Kevtor |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
@@ -101,3 +102,5 @@ The Nazrix Space Wolves V11 snapshot was listed as modified **11 December 2026**
 The Lùmiel Leagues of Votann snapshot was listed as modified **21 December** and captured on 26 December 2026. Its heading says 2,000 points, but the explicit footer reports **1,905 points / 63 models / 18 units**, with 95 points remaining. The parser regression uses the footer totals rather than the title's rounded target. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
 
 The Tib's Genestealer Cults `Bio` snapshot was listed as modified **22 August** (the year is not shown on the page) and captured on 26 December 2026. Its heading and footer both report **2,000 points**, while the footer reports **102 models / 16 units**. The visible ALN HTML contains attached-character entries inside some roster rows; the parser tests retain these separately from the footer's independent-unit count. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+The Kevtor Grey Knights Meta GK snapshot preserves its 10-card, **1,985-point / 40-model** source list, including a 100-point Callidus Assassin ally. The page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
