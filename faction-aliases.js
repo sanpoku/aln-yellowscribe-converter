@@ -2740,7 +2740,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Pistolet à pompe Arbites": "Arbites shotpistol",
       "Arme à feu d’agent": "Agent's Firearm",
       "Arme à feu d'agent": "Agent's Firearm",
+      "Arme de mêlée d’agent": "Agent melee weapon",
       "Arme de mêlée d'agent": "Agent melee weapon",
+      "Pistolet à plasma": "Plasma pistol",
       "Sceptre mystique": "Mystic stave",
       "Grimoire-Crâne": "Tome-skull",
       "Multi-fuseur": "Multi-melta",
@@ -2756,7 +2758,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Sérum de soin": "Healing serum",
       "Électromasse": "Shock maul",
       "Electromasse": "Shock maul",
-      "Morsure mécanique": "Mechanical bite"
+      "Morsure mécanique": "Mechanical bite",
+      "Nuncio-aquila": "Nuncio-acquila",
+      "Arme de corps à corps": "Close combat weapon"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
@@ -2767,6 +2771,72 @@ const DEFAULT_FACTION_ALIASES = {
         "Vindictor de Zélote - Tir",
         "Vindictor de Zélote - Mêlée"
       ]
+    },
+    units: {
+      "Escouade Vigilant": {
+        modelAliases: {
+          "Escouade Vigilant": "Vigilant",
+          "Cyber-mastif": "Cyber-mastiff"
+        },
+        unitEquipmentAssignments: {
+          "Fusil de combat Arbites": "Vigilant",
+          "Pistolet à pompe Arbites": "Vigilant",
+          "Arme de corps à corps": "Vigilant"
+        }
+      },
+      "Agents Inquisitoriaux": {
+        modelAliases: {
+          "Agents Inquisitoriaux": "Inquisitorial Agent",
+          "Servitors Armés": "Gun Servitor"
+        },
+        unitEquipmentAssignments: {
+          "Arme à feu d’agent": "Inquisitorial Agent",
+          "Pistolet à plasma": "Inquisitorial Agent",
+          "Arme de mêlée d’agent": "Inquisitorial Agent",
+          "Arme de mêlée d'agent": "Inquisitorial Agent",
+          "Eviscerator": "Inquisitorial Agent",
+          "Sceptre mystique": "Inquisitorial Agent",
+          "Grimoire-Crâne": "Inquisitorial Agent"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - standard",
+            "Pistolet à plasma - surcharge"
+          ]
+        }
+      },
+      "Cosmomarins en armes": {
+        modelAliases: {
+          "Canidé": "Canid",
+          "Cosmomaître": "Voidmaster",
+          "Cosmomarins en armes": "Voidsman"
+        },
+        equipmentAliases: {
+          "Arme de corps à corps": "Close combat weapon"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet laser": "Voidsman",
+          "Fusil laser": "Voidsman",
+          "Canon rotor de Cosmomarin": "Voidsman",
+          "Arme de corps à corps": "Voidsman"
+        }
+      },
+      "Escouade Subductor": {
+        modelAliases: {
+          "Proctor-Subductor/Subductor": "Subductor"
+        },
+        unitEquipmentAssignments: {
+          "Pistolet à pompe Arbites": "Subductor",
+          "Electromasse": "Subductor"
+        },
+        modelCompositionAliases: {
+          "Nuncio-aquila": {
+            sourceModelName: "Proctor-Subductor/Subductor",
+            modelName: "Proctor-Subductor",
+            modelEquipmentOnly: true
+          }
+        }
+      }
     }
   },
   "imperium grey knights": {
