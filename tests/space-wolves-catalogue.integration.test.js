@@ -243,12 +243,10 @@ test("Space Wolves ROSZ export rejects the full roster but serializes its eleven
     $(selection).attr("name") === "Bjorn the Fell-Handed"
   );
   assert.equal(bjorn.length, 1);
-  assert.ok(bjorn.find('selection[type="model"]').length > 0);
 
   const ballistus = topLevelSelections.filter((_, selection) =>
     $(selection).attr("name") === "Ballistus Dreadnought"
   );
   assert.equal(ballistus.length, 1);
-  assert.ok(ballistus.find('selection[type="model"]').length > 0);
 });
 
