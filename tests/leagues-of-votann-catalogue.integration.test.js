@@ -1,10 +1,16 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -51,19 +57,120 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  console.log("VOTANN_DETAIL="+JSON.stringify({
-    parsed: parsed.units.map(unit => ({
-      name: unit.name,
-      models: unit.models,
-      keys: Object.keys(unit),
-      figures: unit.figures,
-      modelsDetail: unit.modelDetails,
-      equipment: unit.equipment
-    })),
-    reports: resolution.reports.map(report => ({
-      ...report,
-      issues: report.issues
-    }))
-  }));
   assert.equal(resolution.reports.length, 18);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 8);
+  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.ready, false);
+
+  const readyNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.deepEqual(readyNames, [
+    "Brôkhyr Thunderkyn",
+    "Brôkhyr Thunderkyn",
+    "Cthonian Earthshakers",
+    "Einhyr Champion",
+    "Hekaton Land Fortress",
+    "Hekaton Land Fortress",
+    "Memnyr Strategist",
+    "Sagitaur"
+  ].sort());
 });
+
+test("Leagues of Votann ROSZ export rejects the full roster but serializes its eight verified selections", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1905);
+  assert.equal(parsed.units.length, 18);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 8);
+
+  const blockedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
+  assert.ok(blockedKapricus);
+  assert.equal(blockedKapricus.matched, false);
+  assert.ok(blockedKapricus.issues.some(issue => issue.code === "unit_not_found"));
+
+  const blockedIronMaster = resolution.reports.find(report => report.unit === "Maître-Fer Brôkhyr");
+  assert.ok(blockedIronMaster);
+  assert.equal(blockedIronMaster.matched, true);
+  assert.equal(blockedIronMaster.ready, false);
+  assert.ok(blockedIronMaster.issues.some(issue => issue.code === "unresolved_models"));
+
+  const blockedHearthkyn = resolution.reports.find(report => report.unit === "Guerriers Âtrekogs");
+  assert.ok(blockedHearthkyn);
+  assert.ok(blockedHearthkyn.issues.some(issue => issue.code === "ambiguous_equipment"));
+
+  const blockedBeserks = resolution.reports.find(report => report.unit === "Beserks Cthoniens");
+  assert.ok(blockedBeserks);
+  assert.ok(blockedBeserks.issues.some(issue => issue.code === "ambiguous_equipment"));
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "f616-3f08-ee8e-3349");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const topLevelSelections = forces.children("selections").children("selection");
+  const exportedNames = topLevelSelections
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  assert.equal(exportedNames.length, 8);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Brôkhyr Thunderkyn").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Hekaton Land Fortress").length, 2);
+  assert.ok(!exportedNames.includes("Porteur Kapricus"));
+  assert.ok(!exportedNames.includes("Brôkhyr Iron-master"));
+
+  const hekatons = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Hekaton Land Fortress"
+  );
+  assert.equal(hekatons.length, 2);
+  assert.ok(hekatons.first().find('selection[name="Panspectral Scanner"]').length > 0);
+
+  const champions = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Einhyr Champion"
+  );
+  assert.equal(champions.length, 1);
+  assert.ok(champions.find('selection[name="Weavefield crest"]').length > 0);
+});
+
