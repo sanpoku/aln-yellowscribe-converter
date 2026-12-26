@@ -1475,6 +1475,47 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "xenos leagues of votann": {
+    unitAliases: {
+      "Maître-Fer Brôkhyr": "Brôkhyr Iron-master"
+    },
+    modelAliases: {
+      "Guerriers Âtrekogs": "Hearthkyn Warrior",
+      "Âtregardes Einhyrs": "Einhyr Hearthguard"
+    },
+    units: {
+      "Buri Aegnirssen": {
+        equipmentAliases: {
+          "Pistolet bolter modèle Autoch": "Autoch-pattern bolt pistol"
+        }
+      },
+      "Champion Einhyr": {
+        equipmentAliases: {
+          "Cimier à onde de champ.": "Weavefield crest"
+        }
+      },
+      "Guerriers Âtrekogs": {
+        equipmentAliases: {
+          "Cimier à onde de champ": "Weavefield crest"
+        }
+      },
+      "Âtregardes Einhyrs": {
+        equipmentAliases: {
+          "Cimier à onde de champ": "Weavefield crest"
+        }
+      },
+      "Pionniers Hernkogs": {
+        equipmentAliases: {
+          "Revolver bolter": "Bolt revolver"
+        }
+      },
+      "Forteresse Mobile Hekaton": {
+        equipmentAliases: {
+          "Scanner panspectral": "Panspectral Scanner"
+        }
+      }
+    }
+  },
   "xenos tyranids": {
     unitAliases: {
       "La Mort Subite": "Deathleaper",
