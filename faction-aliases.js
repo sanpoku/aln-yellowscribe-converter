@@ -2714,6 +2714,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Missionnaire": "Missionary",
       "Salvationniste": "Salvationist",
       "Sanctificateurs": "Sanctifier",
+      "Missionnaire - Fusil à plasma": "Missionary",
+      "Missionnaire - Lance-flammes": "Missionary",
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
