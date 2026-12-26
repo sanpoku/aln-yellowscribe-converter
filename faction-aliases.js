@@ -2700,7 +2700,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Entourage de Libre-Marchand": "Rogue Trader Entourage",
       "Escouade Subductor": "Subductor Squad",
       "Sapeurs de la Marine Impériale": "Imperial Navy Breachers",
-      "Inquisitrice Greyfax": "Inquisitor Greyfax"
+      "Inquisitrice Greyfax": "Inquisitor Greyfax",
+      "Escouade d'Exaction": "Exaction Vigilant",
+      "Cyber-mastif": "Cyber-mastiff",
+      "Escouade d'Exaction": "Exaction Squad"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2776,7 +2779,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Bouclier d'Hoplite": "Endurant Shield",
       "Pistolet bolter": "Bolt pistol",
       "Pieu Condemnor": "Condemnor stake",
-      "Epée énergétique de maître": "Master-crafted power sword"
+      "Epée énergétique de maître": "Master-crafted power sword",
+      "Fusil de combat Arbites": "Arbites combat shotgun",
+      "Pistolet à pompe Arbites": "Arbites shotpistol",
+      "Lance-toile": "Webber",
+      "Masse Excruciator": "Excruciator maul",
+      "Médikit Arbites": "Arbites Medi-kit",
+      "Scanner à culpabilité": "Soulguilt Scanner",
+      "Nuncio-aquila": "Nuncio-acquila"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
