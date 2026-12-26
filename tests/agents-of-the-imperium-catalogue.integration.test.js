@@ -1495,7 +1495,7 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
 
 test("Sius Corvus Blackstar card routes to Agents and exposes exact catalogue wargear resolution", async () => {
   const parsed = loadSiusSilenceList();
-  const sourceUnit = parsed.units.find(unit => unit.name === "Corvus Blackstar");
+  const sourceUnit = parsed.units.find(unit => unit.name.trim() === "Corvus Blackstar");
   assert.ok(sourceUnit);
   assert.equal(sourceUnit.points, 180);
   assert.equal(sourceUnit.models, 1);
