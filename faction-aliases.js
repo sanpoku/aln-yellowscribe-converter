@@ -1516,6 +1516,32 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "xenos genestealer cults": {
+    units: {
+      "Benefictus": {
+        equipmentAliases: {
+          "Cascade psionique": "Psionic Cascade",
+          "Arme de corps à corps": "Close combat weapon"
+        }
+      },
+      "Biophagus": {
+        equipmentAliases: {
+          "Pistolet Mitrailleur": "Autopistol",
+          "Familier Alchemicus": "Alchemicus Familiar"
+        }
+      },
+      "Genestealers Pure-souche": {
+        equipmentAliases: {
+          "Griffes et Serres de Cultiste": "Cult claws and talons"
+        }
+      },
+      "Patriarche": {
+        equipmentAliases: {
+          "Serres de Patriarche": "Patriarch's claws"
+        }
+      }
+    }
+  },
   "xenos tyranids": {
     unitAliases: {
       "La Mort Subite": "Deathleaper",
