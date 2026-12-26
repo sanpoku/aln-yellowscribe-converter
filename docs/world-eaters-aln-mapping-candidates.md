@@ -53,6 +53,14 @@ All French-to-catalogue aliases are scoped to the normalized World Eaters root k
 
 The integration tests assert the exact model counts, separate repeated cards, all resolved model/equipment selections, the multi-profile equipment aliases, and a clean resolution report for every one of the 12 records.
 
+## Full ROSZ export validation
+
+The complete Hull roster now passes the production all-or-nothing export path. All **12 resolved card records / 55 models / 1,800 points** are serialized into one `.rosz` archive containing the embedded `.ros` roster. The integration test reopens the ZIP and verifies the Warhammer 40,000 game-system ID, the World Eaters root catalogue ID and revision, all twelve top-level selections (including both Khorne Berzerker squads, both Eightbound selections and both Maulerfiends), and nested equipment such as Hellforged weapons and Berzerker Glaive. No selection is omitted from this source roster.
+
+## Automated validation
+
+The full export regression is in `tests/world-eaters-catalogue.integration.test.js`. The complete branch workflow passed **330/330 tests, 0 failures**: [GitHub Actions run #51879568062](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51879568062), on test commit [`d01c483`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/d01c483a28c27eb64af1348c2b7478a9f0f5574e).
+
 ## Remaining scope
 
 This is one source-backed roster, not proof that every World Eaters unit, equipment option or detachment combination has been covered. **World Eaters remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
