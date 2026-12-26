@@ -2706,7 +2706,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade d'Exaction": "Exaction Squad",
       "Chimera Inquisitorial": "Inquisitorial Chimera",
       "Rhino Impérial": "Imperial Rhino",
-      "Sanctificateurs": "Sanctifiers"
+      "Sanctificateurs": "Sanctifiers",
+      "Escouade de Soeurs de Bataille": "Sisters of Battle Squad",
+      "Escouade de Terminators des Grey Knights": "Grey Knights Terminator Squad"
     },
     modelEntryAliases: {
       "Missionnaire - Fusil à plasma": "b60a-12c6-6ded-7cd4",
@@ -2734,7 +2736,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade d'Exaction": "Exaction Vigilant",
       "Cyber-mastif": "Cyber-mastiff",
       "Chimera Inquisitorial": "Inquisitorial Chimera",
-      "Rhino Impérial": "Imperial Rhino"
+      "Rhino Impérial": "Imperial Rhino",
+      "Sœur Supérieure": "Sister Superior",
+      "Escouade de Soeurs de Bataille": "Battle Sister"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2822,7 +2826,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Feu Sacré": "Holy fire",
       "Mains brûlantes": "Burning hands",
       "Lames du Culte de la Mort": "Death Cult blades",
-      "Médikit de Salvationniste": "Salvationist medikit"
+      "Médikit de Salvationniste": "Salvationist medikit",
+      "Bolter": "Boltgun"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
