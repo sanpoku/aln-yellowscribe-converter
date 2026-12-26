@@ -621,7 +621,8 @@ test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents cat
   const sourceRoster = loadAntManList();
   const cards = [
     { sourceName: "Navigateur", points: 60, catalogueName: "Navigator", equipment: ["Force-orb cane", "Laspistol"] },
-    { sourceName: "Prêtre du Ministorum", points: 40, catalogueName: "Ministorum Priest", equipment: ["Zealot's vindictor"] }
+    { sourceName: "Prêtre du Ministorum", points: 40, catalogueName: "Ministorum Priest", equipment: ["Zealot's vindictor"] },
+    { sourceName: "Inquisiteur", points: 55, catalogueName: "Inquisitor", equipment: ["Combi-weapon", "Psychic Shock Wave", "Force weapon", "Psychic Gifts"] }
   ];
   const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
   const packs = makePacks();
