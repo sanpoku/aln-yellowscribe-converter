@@ -674,3 +674,66 @@ test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents cat
     assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
   }
 });
+
+
+test("ANT-MAN remaining Agents cards expose source-backed resolution diagnostics", async () => {
+  const sourceRoster = loadAntManList();
+  const candidates = [
+    { sourceName: "Escouade Vigilant" },
+    { sourceName: "Agents Inquisitoriaux" },
+    { sourceName: "Cosmomarins en armes" },
+    { sourceName: "Entourage de Libre Marchand" },
+    { sourceName: "Escouade Subductor" }
+  ];
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+
+  for (const candidate of candidates) {
+    const sourceUnit = sourceRoster.units.find(unit => unit.name === candidate.sourceName);
+    assert.ok(sourceUnit, candidate.sourceName + " source card is present");
+    const parsed = {
+      ...sourceRoster,
+      title: candidate.sourceName + " diagnostic",
+      units: [sourceUnit],
+      points: sourceUnit.points
+    };
+    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+      getSupportedFactions: () => supported,
+      loadFactionCataloguePack: async name => {
+        const loaded = packs[name];
+        if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+        return loaded;
+      },
+      resolveAlnCatalogueUnits
+    });
+    assert.equal(resolution.reports.length, 1);
+    const report = resolution.reports[0];
+    console.log("ANT-MAN AGENTS DIAGNOSTIC " + JSON.stringify({
+      sourceName: candidate.sourceName,
+      source: {
+        points: sourceUnit.points,
+        models: sourceUnit.models,
+        modelCompositionKnown: sourceUnit.modelCompositionKnown,
+        modelBreakdown: sourceUnit.modelBreakdown,
+        modelEquipment: sourceUnit.modelEquipment,
+        equipmentItems: sourceUnit.equipmentItems,
+        weapons: sourceUnit.weapons
+      },
+      report: {
+        factionId: report.factionId,
+        catalogueUnitName: report.catalogueUnitName,
+        matched: report.matched,
+        ready: report.ready,
+        issues: report.issues,
+        models: (report.models || []).map(model => ({
+          name: model.model?.name || model.name,
+          number: model.number,
+          equipment: (model.equipment || []).map(item => item.name),
+          issues: model.issues
+        }))
+      }
+    }));
+  }
+});
