@@ -2698,7 +2698,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Cosmomarins en armes": "Voidsmen-at-Arms",
       "Entourage de Libre Marchand": "Rogue Trader Entourage",
       "Entourage de Libre-Marchand": "Rogue Trader Entourage",
-      "Escouade Subductor": "Subductor Squad"
+      "Escouade Subductor": "Subductor Squad",
+      "Sapeurs de la Marine Impériale": "Imperial Navy Breachers"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2708,7 +2709,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Inquisiteur Kroyle": "Inquisitor Kroyle",
       "Navigateur": "Navigator",
       "Prêtre du Ministorum": "Ministorum Priest",
-      "Inquisiteur": "Inquisitor"
+      "Inquisiteur": "Inquisitor",
+      "Sergent d'armes Navis": "Navis Sergeant-at-Arms",
+      "Sapeurs de la Marine Impériale": "Navis Armsman"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2760,7 +2763,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Electromasse": "Shock maul",
       "Morsure mécanique": "Mechanical bite",
       "Nuncio-aquila": "Nuncio-acquila",
-      "Arme de corps à corps": "Close combat weapon"
+      "Arme de corps à corps": "Close combat weapon",
+      "Fusil à pompe Navis": "Navis shotgun",
+      "Caronade laser Navis": "Navis las-volley",
+      "Fusil à pompe lourd Navis": "Navis heavy shotgun",
+      "Charge de démolition": "Demolition charge",
+      "Fuseur": "Meltagun",
+      "Fusil à plasma": "Plasma gun",
+      "Arme énergétique": "Power weapon",
+      "Poing tronçonneur": "Chainfist",
+      "Bouclier d'Hoplite": "Endurant Shield",
+      "Pistolet bolter": "Bolt pistol"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
@@ -2820,6 +2833,20 @@ const DEFAULT_FACTION_ALIASES = {
           "Fusil laser": "Voidsman",
           "Canon rotor de Cosmomarin": "Voidsman",
           "Arme de corps à corps": "Voidsman"
+        }
+      },
+      "Sapeurs de la Marine Impériale": {
+        unitEquipmentAssignments: {
+          "Fusil à pompe Navis": "Navis Armsman",
+          "Caronade laser Navis": "Navis Armsman",
+          "Fusil à pompe lourd Navis": "Navis Armsman",
+          "Charge de démolition": "Navis Armsman",
+          "Fuseur": "Navis Armsman",
+          "Fusil à plasma": "Navis Armsman",
+          "Arme de corps à corps": "Navis Armsman",
+          "Poing tronçonneur": "Navis Armsman",
+          "Pistolet bolter": "Navis Sergeant-at-Arms",
+          "Arme énergétique": "Navis Sergeant-at-Arms"
         }
       },
       "Escouade Subductor": {
