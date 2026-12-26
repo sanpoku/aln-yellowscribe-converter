@@ -13,8 +13,8 @@ Nine public ALN snapshots now provide verified Agents of the Imperium card evide
 | [Zitrus Amaguedon](https://40k.armylistnetwork.com/liste-2062246-amaguedon.html) | 455 pts / 4 models / 4 footer units; 545 pts remaining | Callidus 115 / Culexus 95 / Eversor 115 / Vindicare 130 pts | Modified 12 August; year not displayed |
 | [Gnoblare Deathwatch](https://40k.armylistnetwork.com/liste-2102830-deathwatch.html) | 995 pts / 25 models / 8 footer units | Kroyle 100 pts (ready); Watch Captain Artemis 75 pts and Watch Master 105 pts (blocked on weapon profiles) | Modified 3 November; year not displayed |
 | [ANT-MAN Agents 500 pts](https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html) | 500 pts / 43 models / 5 footer units; parser retains 8 card rows | Navigator 60 / Ministorum Priest 40 / Inquisitor 55 / Rogue Trader Entourage 75 pts ready; four other cards inspected but blocked | Modified 8 November; year not displayed |
-| [Davout Agents 1000 pts](https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html) | 1,000-point titled list; nine visible card rows | Sapeurs de la Marine Impériale / Imperial Navy Breachers (90 pts), recognized but blocked by duplicate Navis Armsman model entries | Captured 26 December 2026 |
-| [Lucifer Abites](https://40k.armylistnetwork.com/liste-2060628-abites.html) | Agents roster; isolated one-model Greyfax card | Inquisitrice Greyfax / Inquisitor Greyfax (65 pts), fully resolved and exported | Captured 26 December 2026 |
+| [Davout Agents 1000 pts](https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html) | 1,000-point titled list; nine visible card rows | Inquisitorial Chimera (60 pts) ready; Imperial Rhino (65 pts) blocked on its bundled Storm bolter row; Sapeurs de la Marine Impériale / Imperial Navy Breachers (90 pts) blocked by duplicate Navis Armsman entries | Captured 26 December 2026 |
+| [Lucifer Abites](https://40k.armylistnetwork.com/liste-2060628-abites.html) | Agents roster; isolated Greyfax and Exaction cards | Inquisitrice Greyfax (65 pts) ready; Escouade d'Exaction (80 pts) blocked because its 12-model source exceeds the catalogue's 11-model cap | Captured 26 December 2026 |
 
 Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides four individually tested cards that export through the dedicated Agents root: Navigator (60 points), Ministorum Priest (40 points), generic Inquisitor (55 points) and Rogue Trader Entourage (75 points). The Rogue Trader test checks all four model loadouts and the resulting ROSZ. The other four ANT-MAN cards are inspected but remain blocked by measured catalogue composition limits or ambiguous equipment allocations, so they are not exported. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
@@ -33,7 +33,7 @@ The integration pack uses the dedicated Agents root and its complete matching li
 
 ## Verified mappings
 
-All ten fully resolved datasheets, plus the two blocked Deathwatch boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
+All twelve fully resolved datasheets, plus the blocked Deathwatch and other boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -70,6 +70,15 @@ All ten fully resolved datasheets, plus the two blocked Deathwatch boundary card
 | Pieu Condemnor | Condemnor stake | Greyfax |
 | Epée énergétique de maître | Master-crafted power sword | Greyfax |
 | Castigation | Castigation | Greyfax |
+| Chimera Inquisitorial | Inquisitorial Chimera | Chimera |
+| Bolter lourd | Heavy bolter | Chimera |
+| Bordée de fusils laser | Lasgun array | Chimera |
+| Lance-flammes lourd Chimera | Heavy flamer | Chimera |
+| Missile traqueur | Hunter-killer missile | Chimera |
+| Mitrailleuse | Heavy stubber | Chimera |
+| Chenilles blindées | Armoured tracks | Chimera |
+| Rhino Impérial | Imperial Rhino | Rhino |
+| Bolter Storm | Storm bolter | Rhino; blocked by composite selection |
 | Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
 | Libre-Marchand | Rogue Trader | Rogue Trader Entourage |
 | Adepte Réjuvénat | Rejuvenat Adept | Rogue Trader Entourage |
@@ -105,9 +114,9 @@ The Gnoblare source also lists Watch Captain Artemis and Watch Master with the A
 | Watch Master: Vigil spear, ranged | S = 4 | S = 5 | Blocked |
 
 Artemis also presents the two weapons through a combined catalogue selection, not two independent selectable options. The name aliases are therefore not sufficient to make either card ready. The Watch Master's single Vigil spear selection is explicitly linked to both ALN profiles through `equipmentProfileAliases`, ensuring both characteristic differences are evaluated. Neither card is included in any ROSZ.
-### Explicitly blocked ANT-MAN Agents cards
+### Other explicitly blocked Agents cards
 
-The full Agents library allows all five remaining cards to be matched to their correct top-level entries and exposes the specific blockers rather than stopping at missing catalogue data:
+The pinned Agents library allows these cards to be routed to their correct top-level entries and exposes the specific blockers rather than stopping at missing catalogue data:
 
 | ALN card | Resolution evidence | Export status |
 |---|---|---|
@@ -116,8 +125,10 @@ The full Agents library allows all five remaining cards to be matched to their c
 | Cosmomarins en armes (50 pts) | Canid, Voidmaster and four Voidsmen resolve. The Voidmaster's named shotgun/pistol bundle also includes a Close combat weapon; the unit-level totals overlap this named composite. More importantly, ALN reports four Lasguns plus one rotor cannon for only four Voidsmen, while the catalogue's Wargear 3 choices are mutually exclusive bundles. The resolver blocks the over-limit selection rather than dropping or duplicating a weapon. | Blocked by ambiguous equipment and four-model catalogue constraint |
 | Escouade Subductor (85 pts) | The named Proctor is separated from the merged ALN model row, yielding ten Subductors, one Proctor-Subductor and one Cyber-mastiff. The source exceeds the pinned limits of nine Subductors and eleven total models. | Blocked by catalogue selection/composition constraints |
 | Sapeurs de la Marine Impériale (90 pts) | The card routes to Imperial Navy Breachers. ALN provides one named Navis Sergeant-at-Arms plus nine generic Sapeurs. The pinned catalogue has three distinct Navis Armsman entries with identical names but separate fixed model limits (1 / 1 / 7); the resolver cannot uniquely assign the nine-model aggregate row to those duplicate entries. The unit-level weapon totals are not reassigned to the named Sergeant to force an export. | Blocked by ambiguous model composition; no ROSZ export |
+| Escouade d'Exaction (80 pts) | ALN resolves one Proctor-Exactant and eleven generic Exaction Vigilants, for twelve source models. The pinned catalogue's Models group is capped at eleven (one Proctor, nine Exaction Vigilants and one Cyber-mastiff); the aggregate ALN row cannot be reshaped into that composition without inventing a model allocation. | Blocked by the eleven-model catalogue cap |
+| Rhino Impérial (65 pts) | The vehicle and its Hunter-killer missile and Armoured tracks resolve. The Storm bolter is present in the catalogue's bundled Wargear selection, but ALN also supplies a separate Bolter Storm equipment row that is not independently selectable; it remains unmatched rather than being silently counted twice. | Blocked by bundled Storm bolter selection; no ROSZ export |
 
-These four cards remain deliberately excluded from ROSZ exports. Matching an entry name is not sufficient when the pinned catalogue's model counts or equipment groups cannot represent the source card exactly.
+These cards remain deliberately excluded from ROSZ exports. Matching an entry name is not sufficient when the pinned catalogue's model counts or equipment groups cannot represent the source card exactly.
 
 ## Export boundaries
 
@@ -133,10 +144,10 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **355/355 tests passed, 0 failures**, [run #51981791880](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51981791880), on test commit [`6630705`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6630705ee2c2dea29c5b3af7577f7ffaa3c0187a).
+- Complete branch suite: **360/360 tests passed, 0 failures**, [run #51994850849](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51994850849), on test commit [`9630340`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/963034097300634c4e5c633e6caff46529591ea3).
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Eleven datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Inquisitor Greyfax, Navigator, Ministorum Priest, the generic Inquisitor and Rogue Trader Entourage. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers are now source-backed and routed to the correct Agents entry, but remain blocked by the duplicate Navis Armsman model composition described above. Inquisitor Greyfax is now validated as a complete 65-point card, including all three weapon profiles and the composite catalogue selection. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
+Twelve datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Inquisitor Greyfax, Navigator, Ministorum Priest, the generic Inquisitor, Rogue Trader Entourage and Inquisitorial Chimera. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers remain blocked by duplicate Navis Armsman model entries; the Exaction Squad exceeds the pinned eleven-model limit; and the Imperial Rhino's Storm bolter remains embedded in a composite catalogue selection. Inquisitor Greyfax is validated as a complete 65-point card, and the 60-point Inquisitorial Chimera exports with all six equipment selections preserved. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
