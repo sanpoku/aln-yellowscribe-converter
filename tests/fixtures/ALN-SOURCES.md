@@ -94,7 +94,7 @@ The Alexandre63 Space Wolves V11 snapshot captures 16 visible card records, tota
 
 The Pandeus Grey Knights V11 snapshot captures 11 visible card rows, expanding to 14 parsed card records. The visible card totals are **1,975 points / 46 models** and include an Eversor Assassin ally that routes through Agents of the Imperium rather than the Grey Knights chapter catalogue.
 
-The Alexandre63 Grey Knights V11.2 snapshot was listed as modified **15 December 2026**. It preserves 12 visible card rows, totaling **2,000 points / 45 models**. Its Storm Bolter profiles use the current Strength 5 / AP -1 characteristics from the pinned 11th-edition catalogue. This is the preferred current source fixture; the older Pandeus list remains retained as an historical profile-compatibility case.
+The Alexandre63 Grey Knights V11.2 snapshot was listed as modified **15 December 2026**. It preserves 12 visible card rows, totaling **2,000 points / 45 models**. Its Storm Bolter profiles use the current Strength 5 / AP -1 characteristics from the pinned 11th-edition catalogue. This is the preferred current source fixture; the older Pandeus list remains retained as an historical profile-compatibility case. The Pandeus list also supplies a source-backed Agents of the Imperium integration case: its 110-point Eversor Assassin is routed to the separate Agents root catalogue in the multi-faction test.
 
 The Nazrix Space Wolves V11 snapshot was listed as modified **11 December 2026**. It preserves 11 visible card rows, totaling **1,990 points / 46 models**. This newer list is retained as a second current-profile compatibility fixture; the 14 October Alexandre63 list remains unchanged for its 16-card model-allocation and profile-conflict regressions.
 

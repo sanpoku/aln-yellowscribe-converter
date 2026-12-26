@@ -2681,6 +2681,18 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     }
   },
+  "imperium agents of the imperium": {
+    unitAliases: {
+      "Assassin Eversor": "Eversor Assassin"
+    },
+    modelAliases: {
+      "Assassin Eversor": "Eversor Assassin"
+    },
+    equipmentAliases: {
+      "Pistolet Executioner": "Executioner pistol",
+      "Épée énergétique et neuro-gantelet": "Power sword and neuro gauntlet"
+    }
+  },
   "imperium grey knights": {
     unitAliases: {
       "Grand Maître Voldus": "Grand Master Voldus",

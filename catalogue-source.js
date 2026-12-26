@@ -31,7 +31,7 @@ const FACTION_CATALOGUES = Object.freeze([
   { id: "adeptus-custodes", name: "Adeptus Custodes", rootFile: "Imperium - Adeptus Custodes.cat", aliases: ["Adeptus Custodes", "Custodes"] },
   { id: "adeptus-mechanicus", name: "Adeptus Mechanicus", rootFile: "Imperium - Adeptus Mechanicus.cat", aliases: ["Adeptus Mechanicus", "Mechanicus"] },
   { id: "adeptus-titanicus", name: "Adeptus Titanicus", rootFile: "Imperium - Adeptus Titanicus.cat", aliases: ["Adeptus Titanicus", "Titan Legions", "[FW] Titan Legions"] },
-  { id: "agents-of-the-imperium", name: "Agents of the Imperium", rootFile: "Imperium - Agents of the Imperium.cat", aliases: ["Agents of the Imperium", "Imperial Agents", "Agents impériaux"] },
+  { id: "agents-of-the-imperium", name: "Agents of the Imperium", rootFile: "Imperium - Agents of the Imperium.cat", aliases: ["Agents of the Imperium", "Imperial Agents", "Agents impériaux", "Agents de l'Imperium"] },
   { id: "astra-militarum", name: "Astra Militarum", rootFile: "Imperium - Astra Militarum.cat", aliases: ["Astra Militarum", "Imperial Guard", "Garde Impériale"] },
   { id: "black-templars", name: "Black Templars", rootFile: "Imperium - Black Templars.cat", aliases: ["Black Templars", "Templiers Noirs"], chapter: true, family: "space-marines" },
   { id: "blood-angels", name: "Blood Angels", rootFile: "Imperium - Blood Angels.cat", aliases: ["Blood Angels", "Anges de Sang"], chapter: true, family: "space-marines" },

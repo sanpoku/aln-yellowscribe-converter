@@ -1,0 +1,166 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { extractAlnListJson } = require("../converter");
+const { parseCataloguePack } = require("../catalogue-xml");
+const { getSupportedFactions } = require("../catalogue-source");
+const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
+const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const GREY_KNIGHTS = path.join(FIXTURES, "grey-knights-11e");
+const AGENTS = path.join(FIXTURES, "agents-of-the-imperium-11e");
+
+function readFixture(folder, name) {
+  return fs.readFileSync(path.join(folder, name), "utf8");
+}
+
+function loadList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-grey-knights-pandeus-v11.html")
+  );
+}
+
+function loadPack(rootXml, libraryXml) {
+  const pack = parseCataloguePack({
+    rootXml,
+    libraryXmls: [libraryXml],
+    gameSystemXml: readFixture(GREY_KNIGHTS, "Warhammer 40,000.gst")
+  });
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  return pack;
+}
+
+function makePacks() {
+  const agentsLibrary = readFixture(
+    GREY_KNIGHTS,
+    "Imperium - Agents of the Imperium library subset.cat"
+  );
+  return {
+    "Grey Knights": {
+      pack: loadPack(
+        readFixture(GREY_KNIGHTS, "Imperium - Grey Knights.cat"),
+        agentsLibrary
+      ),
+      summary: { catalogue: { name: "Imperium - Grey Knights" } }
+    },
+    "Agents of the Imperium": {
+      pack: loadPack(
+        readFixture(AGENTS, "Imperium - Agents of the Imperium.cat"),
+        agentsLibrary
+      ),
+      summary: { catalogue: { name: "Imperium - Agents of the Imperium" } }
+    }
+  };
+}
+
+test("Pandeus Grey Knights list routes its Eversor ally to the dedicated Agents root", async () => {
+  const parsed = loadList();
+  const packs = makePacks();
+
+  assert.equal(parsed.title, "Grey Knights : Gk V11 par Pandeus");
+  assert.equal(parsed.points, 1975);
+  assert.equal(parsed.units.length, 14);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 46);
+  assert.equal(packs["Agents of the Imperium"].pack.rootCatalogue.name, "Imperium - Agents of the Imperium");
+  assert.equal(packs["Agents of the Imperium"].pack.rootCatalogue.id, "b00-cd86-4b4c-97ba");
+  assert.equal(packs["Agents of the Imperium"].pack.rootCatalogue.revision, "10602");
+
+  const eversorSource = parsed.units.find(unit => unit.name === "Assassin Eversor");
+  assert.ok(eversorSource);
+  assert.equal(eversorSource.points, 110);
+  assert.equal(eversorSource.models, 1);
+  assert.ok(eversorSource.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+  assert.deepEqual(
+    eversorSource.equipmentItems.map(item => item.name).sort(),
+    ["Pistolet Executioner", "Épée énergétique et neuro-gantelet"].sort()
+  );
+
+  const supported = getSupportedFactions().filter(faction =>
+    ["grey-knights", "agents-of-the-imperium"].includes(faction.id)
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.reports.length, parsed.units.length);
+  assert.equal(resolution.groups.length, 2);
+  assert.equal(resolution.selectedFactions.length, 2);
+
+  const eversorReport = resolution.reports.find(report => report.unit === "Assassin Eversor");
+  assert.ok(eversorReport);
+  assert.equal(eversorReport.factionId, "agents-of-the-imperium");
+  assert.equal(eversorReport.routingMethod, "faction_keyword");
+  assert.equal(eversorReport.matched, true);
+  assert.equal(eversorReport.ready, true);
+  assert.deepEqual(
+    eversorReport.models.flatMap(model => model.equipment.map(item => item.name)).sort(),
+    ["Executioner pistol", "Power sword and neuro gauntlet"].sort()
+  );
+
+  const agentsGroup = resolution.groups.find(group =>
+    group.faction.id === "agents-of-the-imperium"
+  );
+  assert.ok(agentsGroup);
+  assert.equal(agentsGroup.resolution.reports.length, 1);
+  assert.equal(agentsGroup.resolution.resolvedUnits.length, 1);
+  assert.equal(agentsGroup.imported.pack.rootCatalogue.id, "b00-cd86-4b4c-97ba");
+
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+
+  const forces = resolution.groups
+    .filter(group => group.resolution.resolvedUnits.length > 0)
+    .map(group => ({
+      pack: group.imported.pack,
+      units: group.resolution.resolvedUnits,
+      forceName: group.faction.name
+    }));
+  const archive = await buildResolvedRosterArchive({
+    title: parsed.title,
+    forces
+  });
+
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const rosterForces = $("roster > forces > force");
+  const agentForce = rosterForces.filter((_, force) =>
+    $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
+  );
+  assert.equal(agentForce.length, 1);
+  assert.equal(agentForce.attr("catalogueRevision"), "10602");
+  const agentSelection = agentForce.children("selections").children("selection")
+    .filter((_, selection) => $(selection).attr("name") === "Eversor Assassin");
+  assert.equal(agentSelection.length, 1);
+  assert.equal(
+    Number(agentSelection.children("costs").children("cost").attr("value")),
+    110
+  );
+});
