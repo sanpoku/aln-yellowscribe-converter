@@ -47,11 +47,19 @@ Because the ALN source does not identify which model carries which pair, choosin
 
 A few unattached enhancement labels are preserved as notes where the catalogue does not provide a matching enhancement selection. They do not block the corresponding unit equipment mappings.
 
+## ROSZ export boundary
+
+The complete 16-card Dark Crusade roster is **not exportable** while the Sword Brethren equipment totals admit multiple legal-looking per-model partitions. The converter keeps this single card blocked rather than inventing which Brother carries each weapon pair.
+
+A diagnostic subset containing the **15 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the ZIP, verifies the embedded `.ros` document and shared game-system metadata, checks the Black Templars root catalogue ID/revision, and compares exported top-level selections with the fifteen ready resolver reports. The full-list gate rejects all sixteen source cards as a complete export until the Sword Brethren allocation is resolved.
+
+The temporary catalogue and source console diagnostics have also been removed; chapter-routing, source totals and the five explicit Sword Brethren ambiguities remain covered by assertions.
+
 ## Validation boundary
 
 - Chapter routing and the 16-card source total are covered by `tests/black-templars-faction-routing.test.js`.
 - Unit, model and equipment resolution, including the intentional Sword Brethren ambiguity, are covered by `tests/black-templars-catalogue.integration.test.js`.
 - The generic composite-equipment matcher now ignores same-named options in unrelated imported groups, but only accepts a unique integer partition of the requested counts. Its regression is covered in `tests/converter.test.js`.
-- The latest completed full branch run before the newest assertion-only test commit passed **283/283 tests**: [workflow run 51825873271](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51825873271). Validation for the newest branch head is running separately.
+- Full branch workflow after the partial ROSZ and diagnostic-cleanup regressions: **328 tests passed, 0 failed** ([GitHub Actions #51874928596](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874928596)).
 - A full 16-card ROSZ export is not yet possible because the all-or-nothing conversion gate correctly rejects the remaining ambiguous Sword Brethren card.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until the source ambiguity is resolved and the five-unit manual acceptance batches are completed.
