@@ -2692,17 +2692,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Prêtre du Ministorum": "Ministorum Priest",
       "Inquisiteur": "Inquisitor",
       "Capitaine du Guet Artemis": "Watch Captain Artemis",
-      "Maître du Guet": "Watch Master",
-      "Navigateur": "Navigator",
-      "Prêtre du Ministorum": "Ministorum Priest",
-      "Inquisiteur": "Inquisitor"
+      "Maître du Guet": "Watch Master"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
       "Assassin Culexus": "Culexus Assassin",
-      "Inquisiteur Kroyle": "Inquisitor Kroyle"
+      "Inquisiteur Kroyle": "Inquisitor Kroyle",
+      "Navigateur": "Navigator",
+      "Prêtre du Ministorum": "Ministorum Priest",
+      "Inquisiteur": "Inquisitor"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
