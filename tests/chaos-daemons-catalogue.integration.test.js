@@ -11,6 +11,12 @@ const {
 } = require("../catalogue-resolver");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const DAEMONS = path.join(FIXTURES, "chaos-daemons-11e");
@@ -180,4 +186,67 @@ test("source-backed Chaos Daemons roster routes every card and validates exact c
   const bloodletters = resolution.reports.filter(report => report.unit === "Sanguinaires");
   assert.equal(bloodletters.length, 3);
   assert.ok(bloodletters.every(report => !report.ready));
+});
+
+
+test("Chaos Daemons ROSZ export rejects the full roster but serializes the 15 verified selections", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-chaos-daemons-2000pt.html")
+  );
+  const pack = makeChaosDaemonsPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.length, 21);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 15);
+  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 6);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "d265-877b-e03d-30ca");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 15);
+  assert.deepEqual(exportedNames, expectedNames);
 });
