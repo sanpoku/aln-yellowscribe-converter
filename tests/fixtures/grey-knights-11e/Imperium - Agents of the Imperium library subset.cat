@@ -180,7 +180,8 @@
         <constraint id="a7cd-635e-f71e-770c" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="1"/>
       </constraints>
     </categoryEntry>
-  </categoryEntries>
+  
+</categoryEntries>
   <sharedSelectionEntries>
 <selectionEntry name="Eversor Assassin" id="f201-1f4a-b907-d9d1" hidden="false" import="true" type="model">
       <modifiers>
@@ -310,7 +311,180 @@ Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
                 <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
               </costs>
             </selectionEntry>
+          <selectionEntry name="Callidus Assassin" id="1cfe-be05-5603-133" hidden="false" import="true" type="model">
+      <modifiers>
+        <modifier field="51b2-306e-1021-d207" type="set" value="100">
+          <conditionGroups>
+            <conditionGroup type="or">
+              <conditions>
+                <condition childId="b39e-4401-8f3e-fdf7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="e0af-67df-9d63-8fb7" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="1f19-6509-d906-ca10" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="77b9-2f66-3f9b-5cf3" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="bdc0-c0d-72d7-87e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="b0ae-12a5-c84-ea45" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="36d3-36bc-68dd-40ac" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4ef9-15ce-e3e6-36de" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="470a-6daa-9014-12df" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f89b-84e0-6e3b-f1e2" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="50c4-3e83-fe54-97c4" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="5d6e-fd3-330a-11dd" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="25dd-7aa0-6bf4-f2d5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="f27e-18c0-b73e-748e" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="6e59-e1ee-47ad-6ce5" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="2261-79a5-19d9-1668" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="94bb-3284-ee14-57a1" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="4029-9237-e8db-af55" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+                <condition childId="67c1-fc13-f9a1-cbbf" field="selections" scope="primary-catalogue" shared="true" type="instanceOf" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="51b2-306e-1021-d207" type="set" value="105">
+          <conditions>
+            <condition childId="e203-73dc-18d9-f390" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+          </conditions>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="314b-fcc9-d7de-ef44" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="max" value="1"/>
+      </constraints>
+      <profiles>
+        <profile name="Callidus Assassin" id="0d9f-9bfb-5ef2-8a5a" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+          <characteristics>
+            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">7"</characteristic>
+            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">4</characteristic>
+            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">6+</characteristic>
+            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">4</characteristic>
+            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+            <characteristic name="Base" typeId="nr-base-size">32mm</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Acrobatic Escape" id="6991-5328-6f5f-5ad2" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">At the end of the Fight phase, while this unit is engaged, this unit can Fall Back up to D6".
+At the end of your opponent's turn, you can use this ability: while this unit is not within 3" of an enemy unit, this unit can be placed into Strategic Reserves; it arrives in the Reinforcements step of your next Movement phase, even in the first battle round.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Deep Strike" id="e9da-70ae-0061-d8cc" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this unit ends an Ingress move, while this unit has the Deep Strike ability, the triggering unit can be set up on the battlefield more than 8" away from all enemy models.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Fights First" id="a4ae-7ff9-efc3-f9a5" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">While this unit has the Fights First ability, this unit gains the Fights First ability.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Infiltrators" id="9bc6-fd5f-aa7d-c055" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This unit gains the Infiltrators ability.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Lone Operative" id="4bc1-4f71-c9ed-e4d9" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">Enemy units cannot target this model with ranged weapons unless the attacking unit is within 12".</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Shadow Assignment" id="216d-0a21-7821-7b78" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">This model cannot be your Warlord.
+Your army can include only one OFFICIO ASSASSINORUM unit.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Reign of Confusion" id="31f3-08e8-788d-38f1" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When an enemy unit within 12" of this model is targeted with a Stratagem, you can use this ability, once per turn per model, increase the CP cost of that use of the Stratagem by 1 CP.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <infoLinks>
+        <infoLink name="Assigned Agents" id="a380-f56b-6244-36e8" hidden="false" targetId="c2e2-7f4e-5a59-5be3" type="rule"/>
+      </infoLinks>
+      <categoryLinks>
+        <categoryLink name="Epic Hero" id="29d6-ce52-b467-cea0" hidden="false" primary="true" targetId="4f3a-f0f7-6647-348d"/>
+        <categoryLink name="Faction: Agents of the Imperium" id="a692-482f-35fb-beec" hidden="false" primary="false" targetId="5128-90b-e4a5-dcbd"/>
+        <categoryLink name="Infantry" id="a285-b64a-1fea-0360" hidden="false" primary="false" targetId="cf47-a0d7-7207-29dc"/>
+        <categoryLink name="Character" id="d1bb-5ae5-7ced-d9a7" hidden="false" primary="false" targetId="9cfd-1c32-585f-7d5c"/>
+        <categoryLink name="Imperium" id="3187-60bb-f6c8-b8d5" hidden="false" primary="false" targetId="44c3-286c-f143-a86a"/>
+        <categoryLink name="Officio Assassinorum" id="75fe-6697-23da-ff44" hidden="false" primary="false" targetId="a4ee-37ff-8c62-fd6b"/>
+        <categoryLink name="Callidus Assassin" id="2921-c579-cddb-564f" hidden="false" primary="false" targetId="9063-fa49-9ba2-9350"/>
+      </categoryLinks>
+      <selectionEntryGroups>
+        <selectionEntryGroup name="Wargear 1" id="b745-55e5-9789-7841" hidden="false" defaultSelectionEntryId="62be-5ffa-446a-2399">
+          <constraints>
+            <constraint id="bfa7-ba71-e715-596f" field="selections" scope="parent" shared="true" type="min" value="1"/>
+            <constraint id="5b91-6bef-91d1-efba" field="selections" scope="parent" shared="true" type="max" value="1"/>
+          </constraints>
+          <selectionEntries>
+            <selectionEntry name="Neural shredder, Phase sword and poison blades" id="62be-5ffa-446a-2399" hidden="false" collective="true" import="true" type="upgrade">
+              <constraints>
+                <constraint id="3bc6-a1b9-25ae-81c5" field="selections" scope="parent" shared="true" type="max" value="1"/>
+              </constraints>
+              <entryLinks>
+                <entryLink name="Neural shredder" id="8331-7ff1-9eba-f795" collective="true" hidden="false" import="true" targetId="b9bc-32e4-2345-7bbb" type="selectionEntry">
+                  <constraints>
+                    <constraint id="9573-0b1e-7b89-74e5" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="7717-05d8-d012-905a" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+                <entryLink name="Phase sword and poison blades" id="fcb1-f60d-e0da-8674" collective="true" hidden="false" import="true" targetId="b6c3-9e80-b9da-5691" type="selectionEntry">
+                  <constraints>
+                    <constraint id="45a2-64f2-8f31-bc1a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="80a2-6ce3-d7fd-8045" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                </entryLink>
+              </entryLinks>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
           </selectionEntries>
+        </selectionEntryGroup>
+      </selectionEntryGroups>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="90"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Neural shredder" id="b9bc-32e4-2345-7bbb" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Neural shredder" id="85df-b32b-c5aa-a895" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">12"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">D6</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">N/A</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">5</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Anti-Infantry 2+, Blast 2, Torrent</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Phase sword and poison blades" id="b6c3-9e80-b9da-5691" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Phase sword and poison blades" id="9f07-2dda-3f6e-260c" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">5</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">2+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">5</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-4</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Lethal Hits, Precision</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+</selectionEntries>
         </selectionEntryGroup>
       </selectionEntryGroups>
       <costs>
