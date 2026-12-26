@@ -18,8 +18,8 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Aeldari | `Aeldari - Craftworlds.cat` | Indexed | [14/17 ready; three Spiritseer/Shroud Runner blockers; 14-selection ROSZ subset validated](aeldari-aln-mapping-candidates.md) | Deferred |
 | Drukhari | `Aeldari - Drukhari.cat` | Indexed | [Narzalion 15/20 and Grioshka 14/23 ready; both partial ROSZ archives validated](drukhari-aln-mapping-candidates.md) | Deferred |
 | Chaos Daemons | `Chaos - Chaos Daemons.cat` | Indexed | [15/21 ready; six Leadership profile conflicts; 15-card ROSZ subset validated](chaos-daemons-aln-mapping-candidates.md) | Deferred |
-| Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | [CK 5.0: 11/11 ready; full mixed ROSZ validated with separate Knights and Daemons roots](chaos-knights-aln-mapping-candidates.md) | Deferred |
-| Chaos Space Marines | `Chaos - Chaos Space Marines.cat` | Indexed | In progress | Deferred |
+| Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | [CK 5.0 11/11 ready; full Daemons mix and partial CSM ally ROSZ validated with separate roots](chaos-knights-aln-mapping-candidates.md) | Deferred |
+| Chaos Space Marines | `Chaos - Chaos Space Marines.cat` | Indexed | [V11 10/13 ready; Fandolita mixed 4/15 ready; both partial ROSZ paths validated](chaos-space-marines-aln-mapping-candidates.md) | Deferred |
 | Death Guard | `Chaos - Death Guard.cat` | Indexed | In progress | Deferred |
 | Emperor's Children | `Chaos - Emperor's Children.cat` | Indexed | In progress | Deferred |
 | Thousand Sons | `Chaos - Thousand Sons.cat` | Indexed | In progress | Deferred |
