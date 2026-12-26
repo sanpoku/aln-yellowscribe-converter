@@ -51,18 +51,19 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  console.log("VOTANN_RESOLUTION_DIAGNOSTIC="+JSON.stringify(resolution.reports.map(report => ({
-    unit: report.unit,
-    catalogueUnitName: report.catalogueUnitName,
-    matched: report.matched,
-    ready: report.ready,
-    issues: (report.issues || []).map(issue => ({
-      code: issue.code,
-      unit: issue.unit,
-      model: issue.model,
-      equipment: issue.equipment,
-      message: issue.message
+  console.log("VOTANN_DETAIL="+JSON.stringify({
+    parsed: parsed.units.map(unit => ({
+      name: unit.name,
+      models: unit.models,
+      keys: Object.keys(unit),
+      figures: unit.figures,
+      modelsDetail: unit.modelDetails,
+      equipment: unit.equipment
+    })),
+    reports: resolution.reports.map(report => ({
+      ...report,
+      issues: report.issues
     }))
-  }))));
+  }));
   assert.equal(resolution.reports.length, 18);
 });
