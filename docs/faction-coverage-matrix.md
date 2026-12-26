@@ -47,7 +47,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Ultramarines | `Imperium - Ultramarines.cat` | Indexed | [11/11 cards matched; 5/11 ready; six profile/model blockers documented](ultramarines-aln-mapping-candidates.md) | Deferred |
 | White Scars | `Imperium - White Scars.cat` | Indexed | [Routing blocked by conflicting White Scars / Iron Hands tags; 2,030 pts, 19 expanded records, 64 models verified](white-scars-aln-mapping-candidates.md) | Deferred |
 | Leagues of Votann | `Leagues of Votann.cat` | Indexed | In progress | Deferred |
-| Necrons | `Necrons.cat` | Indexed | In progress | Deferred |
+| Necrons | `Necrons.cat` | Indexed | [17/18 cards ready; Tetrarch blocked by Wargear 1 constraints; 17-card ROSZ subset validated](necrons-aln-mapping-candidates.md) | Deferred |
 | Orks | `Orks.cat` | Indexed | In progress | Deferred |
 | T'au Empire | `T'au Empire.cat` | Indexed | In progress | Deferred |
 | Tyranids | `Tyranids.cat` | Indexed | In progress | Deferred |
