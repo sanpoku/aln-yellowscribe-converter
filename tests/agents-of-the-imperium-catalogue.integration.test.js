@@ -50,6 +50,12 @@ function loadVindicareList() {
   );
 }
 
+function loadAmaguedonList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-zitrus-amaguedon.html")
+  );
+}
+
 function makePacks() {
   const agentsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -408,4 +414,86 @@ test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents cat
   );
   assert.equal(selection.length, 1);
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 110);
+});
+
+test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Agents ROSZ", async () => {
+  const parsed = loadAmaguedonList();
+  assert.equal(parsed.points, 455);
+  assert.equal(parsed.units.length, 4);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 4);
+
+  const expectedCards = {
+    "Assassin Callidus": {
+      points: 115,
+      catalogueName: "Callidus Assassin",
+      equipment: ["Neural shredder", "Phase sword and poison blades"]
+    },
+    "Assassin Culexus": {
+      points: 95,
+      catalogueName: "Culexus Assassin",
+      equipment: ["Animus speculum", "Life-draining touch"]
+    },
+    "Assassin Eversor": {
+      points: 115,
+      catalogueName: "Eversor Assassin",
+      equipment: ["Executioner pistol", "Power sword and neuro gauntlet"]
+    },
+    "Assassin Vindicare": {
+      points: 130,
+      catalogueName: "Vindicare Assassin",
+      equipment: ["Exitus pistol", "Exitus rifle", "Vindicare combat knife"]
+    }
+  };
+  assert.deepEqual(parsed.units.map(unit => unit.name).sort(), Object.keys(expectedCards).sort());
+  for (const [sourceName, expected] of Object.entries(expectedCards)) {
+    const sourceUnit = parsed.units.find(unit => unit.name === sourceName);
+    assert.equal(sourceUnit.points, expected.points);
+    assert.equal(sourceUnit.models, 1);
+    assert.ok(sourceUnit.factionKeywords.some(value => value.toLowerCase() === "agents de l'imperium"));
+  }
+
+  const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.reports.length, 4);
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].faction.id, "agents-of-the-imperium");
+  for (const [sourceName, expected] of Object.entries(expectedCards)) {
+    const report = resolution.reports.find(item => item.unit === sourceName);
+    assert.ok(report);
+    assert.equal(report.factionId, "agents-of-the-imperium");
+    assert.equal(report.routingMethod, "unit_keyword");
+    assert.equal(report.matched, true);
+    assert.equal(report.ready, true);
+    assert.equal(report.catalogueUnitName, expected.catalogueName);
+    assert.deepEqual(report.models.flatMap(model => model.equipment.map(item => item.name)).sort(), expected.equipment.slice().sort());
+  }
+
+  const archive = await buildResolvedRosterArchiveFromResolution({ resolution, title: parsed.title });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  const selections = forces.children("selections").children("selection");
+  assert.equal(selections.length, 4);
+  for (const expected of Object.values(expectedCards)) {
+    const selection = selections.filter((_, item) => $(item).attr("name") === expected.catalogueName);
+    assert.equal(selection.length, 1);
+    assert.equal(Number(selection.children("costs").children("cost").attr("value")), expected.points);
+  }
 });

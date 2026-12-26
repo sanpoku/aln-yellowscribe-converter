@@ -2685,12 +2685,14 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
-      "Inquisitrice Draxus": "Inquisitor Draxus"
+      "Inquisitrice Draxus": "Inquisitor Draxus",
+      "Assassin Culexus": "Culexus Assassin"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
-      "Inquisitrice Draxus": "Inquisitor Draxus"
+      "Inquisitrice Draxus": "Inquisitor Draxus",
+      "Assassin Culexus": "Culexus Assassin"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2702,7 +2704,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Gantelet énergétique": "Power fist",
       "Fusil Exitus": "Exitus rifle",
       "Pistolet Exitus": "Exitus pistol",
-      "Couteau de combat de Vindicare": "Vindicare combat knife"
+      "Couteau de combat de Vindicare": "Vindicare combat knife",
+      "Animus Speculum": "Animus speculum",
+      "Drain de vie": "Life-draining touch"
     }
   },
   "imperium grey knights": {
