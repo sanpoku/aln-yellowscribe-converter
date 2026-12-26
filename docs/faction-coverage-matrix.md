@@ -26,7 +26,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Chaos Titanicus Traitoris | `Chaos - Titanicus Traitoris.cat` | Indexed | In progress | Deferred |
 | World Eaters | `Chaos - World Eaters.cat` | Indexed | In progress | Deferred |
 | Genestealer Cults | `Genestealer Cults.cat` | Indexed | In progress | Deferred |
-| Adepta Sororitas | `Imperium - Adepta Sororitas.cat` | Indexed | In progress | Deferred |
+| Adepta Sororitas | `Imperium - Adepta Sororitas.cat` | Indexed | [10/16 ready; six composition/equipment blockers; 10-selection ROSZ subset validated](sororitas-aln-mapping-candidates.md) | Deferred |
 | Adeptus Custodes | `Imperium - Adeptus Custodes.cat` | Indexed | In progress | Deferred |
 | Adeptus Mechanicus | `Imperium - Adeptus Mechanicus.cat` | Indexed | [14/15 ready; Kataphron Destroyers blocked by Wargear 2 constraints; 14-selection ROSZ subset validated](admech-aln-mapping-candidates.md) | Deferred |
 | Adeptus Titanicus | `Imperium - Adeptus Titanicus.cat` | Indexed | In progress | Deferred |
