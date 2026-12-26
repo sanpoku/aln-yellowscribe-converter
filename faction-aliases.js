@@ -2699,7 +2699,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Épée de phase et lames empoisonnées": "Phase sword and poison blades",
       "Chantedeuil": "Dirgesinger",
       "Tempête psychique": "Psychic Tempest",
-      "Gantelet énergétique": "Power fist"
+      "Gantelet énergétique": "Power fist",
+      "Fusil Exitus": "Exitus rifle",
+      "Pistolet Exitus": "Exitus pistol",
+      "Couteau de combat de Vindicare": "Vindicare combat knife"
     }
   },
   "imperium grey knights": {
