@@ -2,7 +2,7 @@
 
 ## Public ALN source cards
 
-Eight public ALN snapshots now provide verified Agents of the Imperium card evidence:
+Nine public ALN snapshots now provide verified Agents of the Imperium card evidence:
 
 | Source list | ALN context | Card under test | Source status |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Eight public ALN snapshots now provide verified Agents of the Imperium card evid
 | [Gnoblare Deathwatch](https://40k.armylistnetwork.com/liste-2102830-deathwatch.html) | 995 pts / 25 models / 8 footer units | Kroyle 100 pts (ready); Watch Captain Artemis 75 pts and Watch Master 105 pts (blocked on weapon profiles) | Modified 3 November; year not displayed |
 | [ANT-MAN Agents 500 pts](https://40k.armylistnetwork.com/liste-2105877-agent_de_l_039_imperium_500pts.html) | 500 pts / 43 models / 5 footer units; parser retains 8 card rows | Navigator 60 / Ministorum Priest 40 / Inquisitor 55 / Rogue Trader Entourage 75 pts ready; four other cards inspected but blocked | Modified 8 November; year not displayed |
 | [Davout Agents 1000 pts](https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html) | 1,000-point titled list; nine visible card rows | Sapeurs de la Marine Impériale / Imperial Navy Breachers (90 pts), recognized but blocked by duplicate Navis Armsman model entries | Captured 26 December 2026 |
+| [Lucifer Abites](https://40k.armylistnetwork.com/liste-2060628-abites.html) | Agents roster; isolated one-model Greyfax card | Inquisitrice Greyfax / Inquisitor Greyfax (65 pts), fully resolved and exported | Captured 26 December 2026 |
 
 Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides four individually tested cards that export through the dedicated Agents root: Navigator (60 points), Ministorum Priest (40 points), generic Inquisitor (55 points) and Rogue Trader Entourage (75 points). The Rogue Trader test checks all four model loadouts and the resulting ROSZ. The other four ANT-MAN cards are inspected but remain blocked by measured catalogue composition limits or ambiguous equipment allocations, so they are not exported. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
@@ -65,6 +66,10 @@ All ten fully resolved datasheets, plus the two blocked Deathwatch boundary card
 | Onde de Choc Psychique | Psychic Shock Wave | Inquisitor |
 | Arme de force | Force weapon | Inquisitor |
 | Dons Psychiques | Psychic Gifts | Inquisitor |
+| Inquisitrice Greyfax | Inquisitor Greyfax | Greyfax |
+| Pieu Condemnor | Condemnor stake | Greyfax |
+| Epée énergétique de maître | Master-crafted power sword | Greyfax |
+| Castigation | Castigation | Greyfax |
 | Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
 | Libre-Marchand | Rogue Trader | Rogue Trader Entourage |
 | Adepte Réjuvénat | Rejuvenat Adept | Rogue Trader Entourage |
@@ -134,4 +139,4 @@ No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
 ## Remaining scope
 
-Ten datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Navigator, Ministorum Priest, the generic Inquisitor and Rogue Trader Entourage. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers are now source-backed and routed to the correct Agents entry, but remain blocked by the duplicate Navis Armsman model composition described above. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
+Eleven datasheets now have source-backed, fully resolved coverage: Eversor, Callidus, Culexus, Vindicare, Inquisitor Draxus, Inquisitor Kroyle, Inquisitor Greyfax, Navigator, Ministorum Priest, the generic Inquisitor and Rogue Trader Entourage. Watch Captain Artemis and Watch Master remain blocked on the weapon conflicts above. Four other ANT-MAN cards (Vigilant, Inquisitorial Agents, Voidsmen-at-Arms and Subductor) are mapped to their catalogue entries but not exportable due to the source/catalogue constraints documented above. The Imperial Navy Breachers are now source-backed and routed to the correct Agents entry, but remain blocked by the duplicate Navis Armsman model composition described above. Inquisitor Greyfax is now validated as a complete 65-point card, including all three weapon profiles and the composite catalogue selection. Further Inquisitors, Arbites, Sisters of Silence and remaining Agents units and wargear remain in progress.
