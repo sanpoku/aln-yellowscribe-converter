@@ -248,6 +248,32 @@ function extractAlnListJson(html) {
     return $parent;
   }
 
+  // Some public ALN snapshots use plain paragraph card fields instead of
+  // the newer .nom/.cout/.options classes. Normalize only the strict legacy
+  // shape: a single table-profile cell with name, numeric points and a labeled
+  // equipment/faction-keyword paragraph as direct children.
+  $("td").each((_, cellNode) => {
+    const $cell = $(cellNode);
+    if ($cell.find(".nom, .cout, .options").length ||
+        !$cell.find(".cont-profil table.profil").length) return;
+    const $paragraphs = $cell.children("p");
+    if ($paragraphs.length < 3) return;
+    const $name = $paragraphs.first();
+    const $points = $paragraphs.eq(1);
+    const $options = $paragraphs.filter((__, paragraph) => {
+      const value = clean($(paragraph).text());
+      return /(?:Equipement|Équipement|Equipment)\\s*:/i.test(value) &&
+        /(?:Mots-clés de faction|Mots clés de faction|Faction keywords)\\s*:/i.test(value);
+    });
+    const nameText = clean($name.text());
+    const pointsText = clean($points.text());
+    if (!nameText || /^\\d[\\d\\s]*$/.test(nameText) ||
+        !/^\\d[\\d\\s]*$/.test(pointsText) || $options.length !== 1) return;
+    $name.addClass("nom");
+    $points.addClass("cout");
+    $options.addClass("options");
+  });
+
   $(".nom").each((_, headingNode) => {
     const $heading = $(headingNode);
     const $scope = findCardScope($heading);
