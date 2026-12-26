@@ -2705,7 +2705,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Inquisiteur Coteaz": "Inquisitor Coteaz",
       "Escouade d'Exaction": "Exaction Squad",
       "Chimera Inquisitorial": "Inquisitorial Chimera",
-      "Rhino Impérial": "Imperial Rhino"
+      "Rhino Impérial": "Imperial Rhino",
+      "Sanctificateurs": "Sanctifiers"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
