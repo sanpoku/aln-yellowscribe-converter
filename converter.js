@@ -408,6 +408,56 @@ function extractAlnListJson(html) {
 
       const extra = clean(textWithSeparators(figsNode));
       const equipmentLabels = [...extra.matchAll(/(?:Equipement|Équipement)\s*:/gi)];
+      // The Sanctifiers card is a verified ALN exception: it has no Unit-profile
+      // statline table, but explicitly names each specialist model before its
+      // own equipment label. Recover only these four source-declared labels;
+      // the four unnamed Sanctifiers remain the arithmetic remainder.
+      const sanctifierModelLabels = parsedHeading.name === "Sanctificateurs"
+        ? [
+            "Assassin du Culte de la Mort",
+            "Miraculiste",
+            "Missionnaire",
+            "Salvationniste"
+          ]
+        : [];
+      if (sanctifierModelLabels.length && equipmentLabels.length === 4) {
+        const escapedLabels = sanctifierModelLabels.map(name =>
+          name.split("").map(character =>
+            "\\^$.*+?()[]{}|".includes(character) ? "\\" + character : character
+          ).join("")
+        );
+        const labelPattern = new RegExp(
+          "(^|\\s)(" + escapedLabels.join("|") +
+          ")(?:\\s*\\((\\d+)\\))?\\s*(?:Equipement|Équipement)\\s*:",
+          "gi"
+        );
+        const labels = [...extra.matchAll(labelPattern)];
+        if (labels.length === sanctifierModelLabels.length &&
+            new Set(labels.map(match => match[2].toLowerCase())).size === sanctifierModelLabels.length) {
+          for (let index = 0; index < labels.length; index++) {
+            const label = labels[index];
+            const nextLabel = labels[index + 1];
+            const sectionEnd = nextLabel ? nextLabel.index : extra.length;
+            const section = extra.slice(label.index + label[0].length, sectionEnd);
+            const metadata = section.search(
+              /\\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\\s*:/i
+            );
+            const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
+            if (!equipmentText) {
+              modelEquipment.length = 0;
+              break;
+            }
+            modelEquipment.push({
+              modelName: clean(label[2]),
+              modelCount: Number(label[3] || 1),
+              equipment: equipmentText,
+              items: parseEquipmentItems(equipmentText)
+            });
+          }
+          if (modelEquipment.length === labels.length) return;
+          modelEquipment.length = 0;
+        }
+      }
       if (equipmentLabels.length > 1) {
         // Some ALN pages flatten several named model loadouts into one text
         // node instead of using .libelle elements. Recover the sections only
