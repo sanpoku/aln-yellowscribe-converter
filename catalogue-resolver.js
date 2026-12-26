@@ -2077,7 +2077,6 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   const namedModelEquipmentCounts = new Map();
-  const explicitlyNamedModelEntryIds = new Set();
   for (const line of alnUnit?.modelEquipment || []) {
     const modelRow = effectiveBreakdown.find(row =>
       normalizeCatalogueName(row.name) === normalizeCatalogueName(line.modelName)
@@ -2095,7 +2094,6 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       });
       continue;
     }
-    explicitlyNamedModelEntryIds.add(model.entryId);
     const items = Array.isArray(line.items) ? line.items : [];
     const composite = matchCountedCompositeModelGroup(
       model,
@@ -2121,61 +2119,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const ambiguousNames = new Set((matched.ambiguous || []).map(item =>
         normalizeCatalogueName(item.sourceName || item.name)
       ));
-      // A composite catalogue choice can contain mandatory companion gear
-      // that ALN does not list separately (for example the Voidmaster's
-      // shotgun + Laspistol + Close combat weapon bundle). Count every child
-      // selected by that named model before allocating aggregate unit totals.
-      for (const match of composite?.matches || []) {
-        const name = normalizeCatalogueName(match.option?.name);
-        const count = Number(match.count || 0) * Number(line.modelCount || 1);
-        if (!name || !Number.isInteger(count) || count < 1) continue;
-        namedModelEquipmentCounts.set(
-          name,
-          (namedModelEquipmentCounts.get(name) || 0) + count
-        );
-      }
-      // When ALN lists only part of a named model's composite parent choice,
-      // the catalogue still imports every linked child in that bundle. Count
-      // the omitted siblings too, so aggregate squad totals are not assigned
-      // a second time to the remaining model group.
-      if (!composite) {
-        const optionsById = new Map();
-        for (const option of model.directOptions || []) optionsById.set(option.entryId,option);
-        function collectModelOptions(groups) {
-          for (const group of groups || []) {
-            for (const option of group.options || []) optionsById.set(option.entryId,option);
-            collectModelOptions(group.selectionGroups || []);
-          }
-        }
-        collectModelOptions(model.selectionGroups || []);
-        const selectedParentIds = new Set(
-          [...perModel.get(model.entryId).selectedOptionIds]
-            .map(id => optionsById.get(id)?.parentOptionId)
-            .filter(Boolean)
-        );
-        const explicitNames = new Set(items.map(item => {
-          const alias = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
-          return normalizeCatalogueName(alias);
-        }));
-        for (const option of optionsById.values()) {
-          if (!selectedParentIds.has(option.parentOptionId) ||
-              explicitNames.has(normalizeCatalogueName(option.name))) continue;
-          const amount = exactParentSelectionAmount(option);
-          if (amount === null) continue;
-          const name = normalizeCatalogueName(option.name);
-          namedModelEquipmentCounts.set(
-            name,
-            (namedModelEquipmentCounts.get(name) || 0) + amount * Number(line.modelCount || 1)
-          );
-        }
-      }
       for (const item of items) {
         const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
         const targetName = normalizeCatalogueName(aliasName);
         const sourceName = normalizeCatalogueName(item.name);
         const handledByComposite = Boolean(composite?.handledTargets?.has(targetName));
-        if (!handledByComposite &&
-            !unmatchedNames.has(sourceName) && !ambiguousNames.has(sourceName)) {
+        if (handledByComposite ||
+            (!unmatchedNames.has(sourceName) && !ambiguousNames.has(sourceName))) {
           const count = Number(item.count || 1) * Number(line.modelCount || 1);
           namedModelEquipmentCounts.set(
             targetName,
@@ -2204,42 +2154,29 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   }
 
   if (options.unitEquipmentCountsIncludeNamedModels === true) {
-    // Named ALN model rows can omit catalogue-mandated default wargear from
-    // their .figs loadout. Account for those defaults before distributing the
-    // aggregate unit equipment totals, but only on model types explicitly
-    // identified by an ALN model-equipment block.
-    for (const entryId of explicitlyNamedModelEntryIds) {
-      const record = perModel.get(entryId);
-      if (!record) continue;
-      const selectedIds = new Set(record.selectedOptionIds || []);
-      function collectNamedModelDefaults(groups) {
+    for (const record of perModel.values()) {
+      const defaultIds = new Set(record.defaultSelectedOptionIds || []);
+      if (!defaultIds.size) continue;
+      const optionsById = new Map();
+      for (const option of record.model.directOptions || []) optionsById.set(option.entryId,option);
+      function collectDefaultOptions(groups) {
         for (const group of groups || []) {
-          const selectedInGroup = [];
-          function collectSelected(options) {
-            for (const option of options || []) {
-              if (selectedIds.has(option.entryId)) selectedInGroup.push(option);
-            }
-          }
-          collectSelected(group.options || []);
-          for (const child of group.selectionGroups || []) {
-            collectSelected(child.options || []);
-          }
-          if (!selectedInGroup.length && group.defaultSelectionEntryId) {
-            for (const option of group.options || []) {
-              if (option.parentOptionId !== group.defaultSelectionEntryId || !option.name) continue;
-              const amount = exactParentSelectionAmount(option);
-              if (amount === null) continue;
-              const name = normalizeCatalogueName(option.name);
-              namedModelEquipmentCounts.set(
-                name,
-                (namedModelEquipmentCounts.get(name) || 0) + amount * Number(record.number || 1)
-              );
-            }
-          }
-          collectNamedModelDefaults(group.selectionGroups || []);
+          for (const option of group.options || []) optionsById.set(option.entryId,option);
+          collectDefaultOptions(group.selectionGroups || []);
         }
       }
-      collectNamedModelDefaults(record.model.selectionGroups || []);
+      collectDefaultOptions(record.model.selectionGroups || []);
+      for (const entryId of defaultIds) {
+        const option = optionsById.get(entryId);
+        if (!option?.name) continue;
+        const name = normalizeCatalogueName(option.name);
+        const count = Math.max(1,Number(record.selectedOptionCounts?.[entryId] || 1)) *
+          Number(record.number || 1);
+        namedModelEquipmentCounts.set(
+          name,
+          (namedModelEquipmentCounts.get(name) || 0) + count
+        );
+      }
     }
   }
 
