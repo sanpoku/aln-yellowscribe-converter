@@ -11,4 +11,4 @@ This fixture contains the pinned Agents of the Imperium 11th-edition root catalo
 - Licence: CC BY 4.0
 - Attribution: Alpaca Software and 40kdc community contributors
 
-The test uses the Eversor model and its equipment entries from the Agents library subset retained at `tests/fixtures/grey-knights-11e/Imperium - Agents of the Imperium library subset.cat`. That subset is sourced from the same pinned catalogue release and is attributed in the Grey Knights fixture directory.
+The tests use the Eversor and Callidus models and their linked weapon entries from the Agents library subset retained at `tests/fixtures/grey-knights-11e/Imperium - Agents of the Imperium library subset.cat`. That subset is sourced from the same pinned catalogue release and is attributed in the Grey Knights fixture directory.
