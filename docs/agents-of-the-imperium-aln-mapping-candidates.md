@@ -2,7 +2,7 @@
 
 ## Public ALN source cards
 
-Ten public ALN snapshots now provide verified Agents of the Imperium card evidence:
+Eleven public ALN snapshots now provide verified Agents of the Imperium card evidence:
 
 | Source list | ALN context | Card under test | Source status |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Ten public ALN snapshots now provide verified Agents of the Imperium card eviden
 | [Davout Agents 1000 pts](https://40k.armylistnetwork.com/liste-2085565-agents_1000_pts.html) | 1,000-point titled list; nine visible card rows | Coteaz (75) and Inquisitorial Chimera (60) ready; Imperial Rhino (65), Imperial Navy Breachers (90), Sisters of Battle Squad (100) and Grey Knights Terminator Squad (180) blocked by their documented catalogue boundaries | Captured 26 December 2026 |
 | [Lucifer Abites](https://40k.armylistnetwork.com/liste-2060628-abites.html) | Agents roster; isolated Greyfax and Exaction cards | Inquisitrice Greyfax (65 pts) ready; Escouade d'Exaction (80 pts) blocked because its 12-model source exceeds the catalogue's 11-model cap | Captured 26 December 2026 |
 | [Morzath Radicaux](https://40k.armylistnetwork.com/liste-2095651-radicaux.html) | 1,000-point Agents roster; isolated nine-model Sanctifiers card | Sanctificateurs / Sanctifiers (100 pts): exact model composition recovered; the two Missionary variants are split only when ALN's plasma gun, Ministorum flamer, two melee weapons and Holy fire profile all match the pinned catalogue's distinct bundles; full ROSZ export regression-tested | Captured 26 December 2026 |
+| [Sius Silence](https://40k.armylistnetwork.com/liste-2079859-silence.html) | 260 pts / 2 models / 2 units; mixed Deathwatch and Agents roster | Corvus Blackstar (180 pts): recognized under Agents; blocked on two weapon-profile conflicts and the mutually exclusive launcher group | Captured 26 December 2026 |
 
 Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides four individually tested cards that export through the dedicated Agents root: Navigator (60 points), Ministorum Priest (40 points), generic Inquisitor (55 points) and Rogue Trader Entourage (75 points). The Rogue Trader test checks all four model loadouts and the resulting ROSZ. The other four ANT-MAN cards are inspected but remain blocked by measured catalogue composition limits or ambiguous equipment allocations, so they are not exported. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
@@ -34,7 +35,7 @@ The integration pack uses the dedicated Agents root and its complete matching li
 
 ## Verified mappings
 
-The fourteen fully resolved datasheets and most blocked boundary cards route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root. The Davout Grey Knights Terminator card is the exception: it is identified by its catalogue signature and remains blocked on unmatched wargear.
+The fourteen fully resolved datasheets and most blocked boundary cards route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root. The Davout Grey Knights Terminator card is identified by its catalogue signature and remains blocked on unmatched wargear. The Sius Corvus Blackstar is an additional keyword-routed boundary case, blocked on weapon profiles and the catalogue's composite launcher group.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -92,8 +93,10 @@ The fourteen fully resolved datasheets and most blocked boundary cards route to 
 | Mains brûlantes | Burning hands | Sanctifiers |
 | Lames du Culte de la Mort | Death Cult blades | Sanctifiers |
 | Médikit de Salvationniste | Salvationist Medikit | Sanctifiers |
-| Rhino Impérial | Imperial Rhino | Rhino |\n| Escouade de Soeurs de Bataille | Sisters of Battle Squad | Davout, blocked: unmatched Close combat weapon on Sister Superior and unit-level equipment |\n| Sœur Supérieure | Sister Superior | Davout Sisters of Battle Squad, blocked |\n| Escouade de Terminators des Grey Knights | Grey Knights Terminator Squad | Davout, blocked: catalogue-signature match; unmatched Storm bolter and Ancient's banner |
+| Rhino Impérial | Imperial Rhino | Rhino |
+| Corvus Blackstar | Corvus Blackstar | Sius, blocked: twin assault cannon and Blackstar rocket launcher profiles conflict with the pinned catalogue |\n| Escouade de Soeurs de Bataille | Sisters of Battle Squad | Davout, blocked: unmatched Close combat weapon on Sister Superior and unit-level equipment |\n| Sœur Supérieure | Sister Superior | Davout Sisters of Battle Squad, blocked |\n| Escouade de Terminators des Grey Knights | Grey Knights Terminator Squad | Davout, blocked: catalogue-signature match; unmatched Storm bolter and Ancient's banner |
 | Bolter Storm | Storm bolter | Rhino; blocked by composite selection |
+| Canon d'assaut jumelé | Twin assault cannon | Corvus, blocked: ALN AP 0 vs catalogue AP -2 |\n| Lance-roquettes Blackstar | Blackstar rocket launcher | Corvus, blocked: ALN A D6+1 vs catalogue A 4 |\n| Lance-Missiles Stormstrike | Stormstrike missile launcher | Corvus, profile matches but its 2x catalogue bundle conflicts with the simultaneous Blackstar launcher |\n| Coque blindée | Armoured hull | Corvus |
 | Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
 | Libre-Marchand | Rogue Trader | Rogue Trader Entourage |
 | Adepte Réjuvénat | Rejuvenat Adept | Rogue Trader Entourage |
@@ -142,6 +145,7 @@ The pinned Agents library allows these cards to be routed to their correct top-l
 | Sapeurs de la Marine Impériale (90 pts) | The card routes to Imperial Navy Breachers. ALN provides one named Navis Sergeant-at-Arms plus nine generic Sapeurs. The pinned catalogue has three distinct Navis Armsman entries with identical names but separate fixed model limits (1 / 1 / 7); the resolver cannot uniquely assign the nine-model aggregate row to those duplicate entries. The unit-level weapon totals are not reassigned to the named Sergeant to force an export. | Blocked by ambiguous model composition; no ROSZ export |
 | Escouade d'Exaction (80 pts) | ALN resolves one Proctor-Exactant and eleven generic Exaction Vigilants, for twelve source models. The pinned catalogue's Models group is capped at eleven (one Proctor, nine Exaction Vigilants and one Cyber-mastiff); the aggregate ALN row cannot be reshaped into that composition without inventing a model allocation. | Blocked by the eleven-model catalogue cap |
 | Rhino Impérial (65 pts) | The vehicle and its Hunter-killer missile and Armoured tracks resolve. The Storm bolter is present in the catalogue's bundled Wargear selection, but ALN also supplies a separate Bolter Storm equipment row that is not independently selectable; it remains unmatched rather than being silently counted twice. | Blocked by bundled Storm bolter selection; no ROSZ export |
+| Corvus Blackstar (180 pts) | The Sius card routes by its Agents de l'Imperium keyword and resolves to the 180-point Corvus Blackstar entry. ALN's Twin assault cannon has AP 0 while the pinned catalogue has AP -2; ALN's Blackstar rocket launcher has A D6+1 while the catalogue profile has A 4. The Stormstrike missile profile matches, but the catalogue's Wargear 3 requires a two-launcher composite and permits either Blackstar rockets or Stormstrike launchers, not both. | Blocked by two profile conflicts and the mutually exclusive composite launcher group; no ROSZ export |
 | Escouade de Soeurs de Bataille (100 pts) | The ten-model card matches `Sisters of Battle Squad` (catalogue cost modifier: 110 pts). The source lists a Close combat weapon on Sister Superior and an additional unit-level Close combat weapon, neither of which matches a selectable catalogue equipment option for this card. | Blocked by two unmatched Close combat weapon records; no ROSZ export |
 | Escouade de Terminators des Grey Knights (180 pts) | The five-model card matches `Grey Knights Terminator Squad` through catalogue-signature routing (catalogue cost modifier: 190 pts). The source's four Storm bolters and Ancient's banner do not match selectable model equipment options in the pinned Agents entry; the other model/equipment selections are recognized. | Blocked by unmatched Storm bolter ×4 and Ancient's banner; no ROSZ export |
 
