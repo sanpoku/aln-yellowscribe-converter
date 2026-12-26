@@ -94,11 +94,17 @@ The six-model ALN card lists six `Eclateur à phosphore` (Phosphor blaster) and 
 
 The resolver correctly reports a catalogue-constraint failure: two Wargear 2 choices are selected for six models even though the group permits only one. Both equipment names are recognized, but the list's combination cannot be represented by this pinned catalogue entry. No alias, model-composition override or forced selection is applied. This card remains blocked until the source list or a later catalogue revision establishes a compatible loadout.
 
+## ROSZ export boundary
+
+The complete 15-selection Ebarse roster is **not exportable** while the Kataphron Destroyers' Wargear 2 choices remain mutually exclusive. The production all-or-nothing gate rejects the full list.
+
+A diagnostic subset containing the **14 verified selections** serializes successfully into a ROSZ archive. The integration test reopens the archive, verifies the embedded ROS document and game-system metadata, checks the Adeptus Mechanicus root catalogue ID/revision, and compares every exported top-level selection with the ready resolver reports. This partial archive is a regression artefact, not a substitute for the complete submitted army.
+
 ## Regression coverage and status
 
 - `tests/admech-catalogue.integration.test.js` validates the source totals, two separate Ranger cards, leader/support role labels, pinned catalogue root and dependencies, all 15 routes, 14 ready selections and the single Wargear 2 blocker.
 - `tests/faction-aliases.test.js` checks representative faction-scoped unit/model/equipment aliases, both Skitarii Alpha mappings, the Ranger unit-level equipment assignments and enhancement aliases.
-- Full branch GitHub Actions [run #51666751720](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51666751720), on test commit `972aaf4c14fb271495a8804cd62bd63fa1c4d2f3`, passed **248/248 tests** across **27 test files**.
+- The full branch workflow passed on code/test commit `3e60423ba1ac8ba4511985c23d13ec2f38c0d95a`: **317 tests passed, 0 failed** ([GitHub Actions #51871617719](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51871617719)).
 - Temporary coverage console output has been removed; the 14/15 outcome and the preserved blocker are enforced by assertions.
 
 Adeptus Mechanicus remains **In progress** because this report covers one public roster, not the full faction unit, model, equipment and enhancement space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed. Final manual acceptance remains deferred to batches of five units.
