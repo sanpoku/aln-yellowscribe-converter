@@ -32,8 +32,8 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Adeptus Titanicus | `Imperium - Adeptus Titanicus.cat` | Indexed | In progress | Deferred |
 | Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | In progress | Deferred |
 | Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | In progress | Deferred |
-| Black Templars | `Imperium - Black Templars.cat` | Indexed | [15/16 card records ready; Sword Brethren aggregate wargear remains ambiguous](black-templars-aln-mapping-candidates.md) | Deferred |
-| Blood Angels | `Imperium - Blood Angels.cat` | Indexed | [8/14 card records ready; six profile or per-model allocation conflicts documented](blood-angels-aln-mapping-candidates.md) | Deferred |
+| Black Templars | `Imperium - Black Templars.cat` | Indexed | [15/16 ready; Sword Brethren remains ambiguous; 15-selection ROSZ subset validated](black-templars-aln-mapping-candidates.md) | Deferred |
+| Blood Angels | `Imperium - Blood Angels.cat` | Indexed | [Peio roster 8/14 ready; six blockers; eight-selection ROSZ subset validated](blood-angels-aln-mapping-candidates.md) | Deferred |
 | Dark Angels | `Imperium - Dark Angels.cat` | Indexed | [13/13 card records resolved; ROSZ archive validation added](dark-angels-aln-mapping-candidates.md) | Deferred |
 | Deathwatch | `Imperium - Deathwatch.cat` | Indexed | [18/18 records matched; 6/18 ready; title-based routing and twelve blockers documented](deathwatch-aln-mapping-candidates.md) | Deferred |
 | Grey Knights | `Imperium - Grey Knights.cat` | Indexed | [Alexandre63 4/12 ready; eight blockers; four-card ROSZ subset validated](grey-knights-aln-mapping-candidates.md) | Deferred |
