@@ -2688,8 +2688,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Inquisitrice Draxus": "Inquisitor Draxus",
       "Assassin Culexus": "Culexus Assassin",
       "Inquisiteur Kroyle": "Inquisitor Kroyle",
+      "Navigateur": "Navigator",
+      "Prêtre du Ministorum": "Ministorum Priest",
+      "Inquisiteur": "Inquisitor",
       "Capitaine du Guet Artemis": "Watch Captain Artemis",
-      "Maître du Guet": "Watch Master"
+      "Maître du Guet": "Watch Master",
+      "Navigateur": "Navigator",
+      "Prêtre du Ministorum": "Ministorum Priest",
+      "Inquisiteur": "Inquisitor"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2716,12 +2722,23 @@ const DEFAULT_FACTION_ALIASES = {
       "Griffes et dents de Garralisk": "Garralisk's claws and teeth",
       "Lame de boucher": "Butcher blade",
       "Arme énergétique de maître": "Master-crafted power weapon",
-      "Lance de Veilleur": "Vigil spear"
+      "Lance de Veilleur": "Vigil spear",
+      "Pistolet laser": "Laspistol",
+      "Canne à orbe de force": "Force-orb cane",
+      "Vindictor": "Zealot's vindictor",
+      "Arme combinée": "Combi-weapon",
+      "Onde de Choc Psychique": "Psychic Shock Wave",
+      "Arme de force": "Force weapon",
+      "Dons Psychiques": "Psychic Gifts"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
         "Lance de Veilleur - Mêlée",
         "Lance de Veilleur - Tir"
+      ],
+      "Vindictor": [
+        "Vindictor de Zélote - Tir",
+        "Vindictor de Zélote - Mêlée"
       ]
     }
   },
