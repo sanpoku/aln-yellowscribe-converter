@@ -12,6 +12,7 @@ const {
   buildResolvedRosterArchiveFromResolution
 } = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const GSC = path.join(FIXTURES, "genestealer-cults-11e");
@@ -56,7 +57,23 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, parsed.units.length);
   assert.equal(resolution.ready, false);
-  assert.ok(resolution.resolvedUnits.length >= 3);
+
+  const factionAliases = getDefaultFactionAliases(pack.rootCatalogue.name);
+  assert.deepEqual(
+    factionAliases.units.Benefictus.equipmentProfileAliases["Cascade psionique"],
+    [
+      "Cascade psionique - Feu sorcier",
+      "Cascade psionique - Feu sorcier focalisé"
+    ]
+  );
+
+  const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
+  assert.equal(benefictusReports.length, 3);
+  assert.ok(
+    benefictusReports.every(report => report.ready),
+    "all three attached Benefictus models must match the two ALN psychic-cascade profiles"
+  );
+  assert.ok(resolution.resolvedUnits.length >= 6);
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 

@@ -1522,6 +1522,12 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Cascade psionique": "Psionic Cascade",
           "Arme de corps à corps": "Close combat weapon"
+        },
+        equipmentProfileAliases: {
+          "Cascade psionique": [
+            "Cascade psionique - Feu sorcier",
+            "Cascade psionique - Feu sorcier focalisé"
+          ]
         }
       },
       "Biophagus": {
