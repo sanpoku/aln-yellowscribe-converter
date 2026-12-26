@@ -34,7 +34,7 @@ The integration pack uses the dedicated Agents root and its complete matching li
 
 ## Verified mappings
 
-All fourteen fully resolved datasheets, plus the blocked Deathwatch and other boundary cards, route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root.
+The fourteen fully resolved datasheets and most blocked boundary cards route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root. The Davout Grey Knights Terminator card is the exception: it is identified by its catalogue signature and remains blocked on unmatched wargear.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
