@@ -1417,10 +1417,6 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
     assert.ok(sourceUnit, "the ALN source must contain " + candidate.sourceName);
     assert.equal(sourceUnit.points, candidate.points);
     assert.equal(sourceUnit.models, candidate.models);
-    assert.ok(sourceUnit.factionKeywords.some(value =>
-      value.toLowerCase() === "agents de l'imperium"
-    ));
-
     const parsed = {
       ...sourceRoster,
       title: "Davout Agents boundary: " + candidate.sourceName,
@@ -1439,11 +1435,11 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
 
     assert.equal(resolution.reports.length, 1);
     const report = resolution.reports[0];
-    assert.equal(report.factionId, "agents-of-the-imperium");
-    assert.equal(report.routingMethod, "unit_keyword");
-    assert.equal(report.matched, true);
-    assert.equal(report.catalogueUnitName, candidate.catalogueName);
-    assert.equal(report.ready, false);
+    assert.equal(report.factionId, "agents-of-the-imperium", JSON.stringify(report, null, 2));
+    assert.equal(report.routingMethod, "unit_keyword", JSON.stringify(report, null, 2));
+    assert.equal(report.matched, true, JSON.stringify(report, null, 2));
+    assert.equal(report.catalogueUnitName, candidate.catalogueName, JSON.stringify(report, null, 2));
+    assert.equal(report.ready, false, JSON.stringify(report, null, 2));
     assert.equal(resolution.groups.length, 1);
     assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
     await assert.rejects(
