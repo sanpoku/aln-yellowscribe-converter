@@ -1051,16 +1051,21 @@ test("Lucifer Exaction Squad is recognized but blocked by its conflicting Arbite
   assert.equal(report.ready, false);
   assert.equal(report.catalogueUnitName, "Exaction Squad");
   assert.deepEqual(
-    report.models.map(model => ({ name: model.name, count: model.count })),
-    [{ name: "Proctor-Exactant", count: 1 }]
+    report.models.map(model => ({ name: model.name, count: model.count })).sort((a,b) =>
+      a.name.localeCompare(b.name)
+    ),
+    [
+      { name: "Exaction Vigilant", count: 11 },
+      { name: "Proctor-Exactant", count: 1 }
+    ]
   );
-  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
-  assert.ok(unresolved, "the aggregate Exaction row must remain unresolved");
-  assert.ok(unresolved.details.some(detail =>
-    detail.sourceName === "Escouade d'Exaction" &&
-    detail.count === 11 &&
-    detail.reason === "no unique catalogue model match"
-  ));
+  const constraints = report.issues.find(issue =>
+    issue.code === "catalogue_constraints_or_warnings"
+  );
+  assert.ok(constraints, "the source's twelve models must be checked against catalogue composition");
+  assert.ok(constraints.details.some(detail =>
+    String(detail).includes("max 11 failed")
+  ), "the pinned Exaction Squad composition must remain capped at eleven models");
   assert.equal(resolution.groups.length, 1);
   assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
   await assert.rejects(
