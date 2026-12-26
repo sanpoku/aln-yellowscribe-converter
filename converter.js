@@ -249,50 +249,73 @@ function extractAlnListJson(html) {
   }
 
   // Some public ALN snapshots use plain paragraph card fields and bare
-  // profile tables instead of the newer semantic classes. Normalize only the
-  // strict legacy shape: one table cell with a stat table, a weapon table, a
-  // name paragraph, a numeric points paragraph and labeled equipment options.
+  // profile tables instead of the newer semantic classes. Normalize only
+  // classless pages whose every structurally valid card is single-model.
+  // Mixed-model legacy pages stay on the existing conservative parser path.
   if (!$(".nom").length && !$(".cout").length && !$(".options").length) {
-    $("td").each((_, cellNode) => {
-    const $cell = $(cellNode);
-    if ($cell.find(".nom, .cout, .options").length) return;
-    const $paragraphs = $cell.children("p");
-    const $tables = $cell.children("table");
-    if ($paragraphs.length < 3 || $tables.length < 2) return;
+    const legacyCardCells = $("td").toArray().filter(cellNode => {
+      const $cell = $(cellNode);
+      const $paragraphs = $cell.children("p");
+      const $tables = $cell.children("table");
+      if ($paragraphs.length < 3 || $tables.length < 2) return false;
 
-    const $stats = $tables.filter((__, table) => {
-      const header = rowsOf(table)[0] || [];
-      return ["M", "E", "SV", "PV", "CD", "CO"].every(value =>
-        header.some(cell => cell.toUpperCase() === value)
-      );
-    }).first();
-    const $weapons = $tables.filter((__, table) => {
-      const header = rowsOf(table)[0] || [];
-      return ["Portée", "A", "C/T", "F", "PA", "D", "Capacités"].every(value =>
-        header.some(cell => cell.toLowerCase() === value.toLowerCase())
-      );
-    }).first();
-    if (!$stats.length || !$weapons.length) return;
-
-    const $name = $paragraphs.first();
-    const $points = $paragraphs.eq(1);
-    const $options = $paragraphs.filter((__, paragraph) => {
-      const value = clean($(paragraph).text());
-      return /(?:Equipement|Équipement|Equipment)\s*:/i.test(value) &&
-        /(?:Mots-clés de faction|Mots clés de faction|Faction keywords)\s*:/i.test(value);
+      const hasStats = $tables.toArray().some(table => {
+        const header = rowsOf(table)[0] || [];
+        return ["M", "E", "SV", "PV", "CD", "CO"].every(value =>
+          header.some(cell => cell.toUpperCase() === value)
+        );
+      });
+      const hasWeapons = $tables.toArray().some(table => {
+        const header = rowsOf(table)[0] || [];
+        return ["Portée", "A", "C/T", "F", "PA", "D", "Capacités"].every(value =>
+          header.some(cell => cell.toLowerCase() === value.toLowerCase())
+        );
+      });
+      const nameText = clean($paragraphs.first().text());
+      const pointsText = clean($paragraphs.eq(1).text());
+      const hasOptions = $paragraphs.toArray().some(paragraph => {
+        const value = clean($(paragraph).text());
+        return /(?:Equipement|Équipement|Equipment)\s*:/i.test(value) &&
+          /(?:Mots-clés de faction|Mots clés de faction|Faction keywords)\s*:/i.test(value);
+      });
+      return hasStats && hasWeapons && hasOptions &&
+        Boolean(nameText) && !/^\d[\d\s]*$/.test(nameText) &&
+        /^\d[\d\s]*$/.test(pointsText);
     });
-    const nameText = clean($name.text());
-    const pointsText = clean($points.text());
-    if (!nameText || /^\d[\d\s]*$/.test(nameText) ||
-        parseHeading(nameText).models !== 1 ||
-        !/^\d[\d\s]*$/.test(pointsText) || $options.length !== 1) return;
+    const allCardsAreSingleModel = legacyCardCells.length > 0 &&
+      legacyCardCells.every(cellNode =>
+        parseHeading($(cellNode).children("p").first().text()).models === 1
+      );
 
-    $name.addClass("nom");
-    $points.addClass("cout");
-    $options.addClass("options");
-    $stats.addClass("profil").wrap('<div class="cont-profil type-profil-1"></div>');
-    $weapons.addClass("profil").wrap('<div class="cont-profil type-profil-4"></div>');
-    });
+    if (allCardsAreSingleModel) {
+      for (const cellNode of legacyCardCells) {
+        const $cell = $(cellNode);
+        const $paragraphs = $cell.children("p");
+        const $tables = $cell.children("table");
+        const $stats = $tables.filter((__, table) => {
+          const header = rowsOf(table)[0] || [];
+          return ["M", "E", "SV", "PV", "CD", "CO"].every(value =>
+            header.some(cell => cell.toUpperCase() === value)
+          );
+        }).first();
+        const $weapons = $tables.filter((__, table) => {
+          const header = rowsOf(table)[0] || [];
+          return ["Portée", "A", "C/T", "F", "PA", "D", "Capacités"].every(value =>
+            header.some(cell => cell.toLowerCase() === value.toLowerCase())
+          );
+        }).first();
+        const $options = $paragraphs.filter((__, paragraph) => {
+          const value = clean($(paragraph).text());
+          return /(?:Equipement|Équipement|Equipment)\s*:/i.test(value) &&
+            /(?:Mots-clés de faction|Mots clés de faction|Faction keywords)\s*:/i.test(value);
+        }).first();
+        $paragraphs.first().addClass("nom");
+        $paragraphs.eq(1).addClass("cout");
+        $options.addClass("options");
+        $stats.addClass("profil").wrap('<div class="cont-profil type-profil-1"></div>');
+        $weapons.addClass("profil").wrap('<div class="cont-profil type-profil-4"></div>');
+      }
+    }
   }
 
   $(".nom").each((_, headingNode) => {
