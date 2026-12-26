@@ -15,3 +15,5 @@ Copyright and attribution remain with the upstream community contributors under 
 The reduced Agents library subset also includes Inquisitor Kroyle and the linked Stubcarbine, Jindarii tox-cycler, Garralisk's claws and teeth, and Butcher blade entries from the same pinned revision.
 
 The reduced Agents library subset also includes Watch Captain Artemis, Watch Master, Hellfire Extremis, Master-crafted power weapon and Vigil spear entries from the same pinned revision. These catalogue entries are retained for negative profile-compatibility regression tests and are not represented as fully exportable from the current ALN source profiles.
+
+The reduced Agents library subset also includes Navigator, Ministorum Priest and Inquisitor with the linked Laspistol, Force-orb cane, Zealot's vindictor, Holy pistol, Power weapon, Combi-weapon, Force weapon, Psychic Gifts, Psychic Shock Wave and related options used by the ANT-MAN source fixture.
