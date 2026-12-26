@@ -11,6 +11,11 @@ const {
   resolveAlnMultiFactionCatalogueUnits
 } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const KNIGHTS = path.join(FIXTURES, "chaos-knights-11e");
@@ -149,4 +154,83 @@ test("CK 5.0 routes Chaos Knights and allied Nurglings to separate real catalogu
   assert.equal(karnivores.length, 3);
   assert.equal(stalkers.length, 3);
   assert.ok([...huntsmen,...karnivores,...stalkers].every(report => report.ready));
+});
+
+
+test("mixed Chaos Knights and Daemons ROSZ export keeps two independent catalogue roots", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-chaos-knights-ck5-0.html")
+  );
+  const packs = makeMixedPacks();
+  const supported = getSupportedFactions().filter(faction =>
+    ["chaos-knights", "chaos-daemons"].includes(faction.id)
+  );
+
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(parsed.points, 1990);
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.forces.length, 2);
+  assert.equal(resolution.reports.length, 11);
+  assert.ok(resolution.reports.every(report => report.ready));
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 2);
+
+  const forceMetadata = forces.map((_, force) => ({
+    name: $(force).attr("catalogueName"),
+    id: $(force).attr("catalogueId"),
+    revision: $(force).attr("catalogueRevision"),
+    selections: $(force).children("selections").children("selection")
+      .map((__, selection) => $(selection).attr("name"))
+      .get()
+      .sort()
+  })).get().sort((a,b) => a.id.localeCompare(b.id));
+
+  assert.deepEqual(forceMetadata, [
+    {
+      name: "Chaos - Chaos Daemons",
+      id: "d265-877b-e03d-30ca",
+      revision: "10602",
+      selections: ["Nurglings"]
+    },
+    {
+      name: "Chaos - Chaos Knights",
+      id: "46d8-abc8-ef3a-9f85",
+      revision: "10602",
+      selections: resolution.reports
+        .filter(report => report.factionId === "chaos-knights")
+        .map(report => report.catalogueUnitName)
+        .sort()
+    }
+  ]);
 });
