@@ -5,6 +5,12 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -50,54 +56,7 @@ test("Peio Blood Angels V11 source preserves its totals and diagnoses chapter ca
   assert.equal(chapter.id, "blood-angels");
   assert.equal(chapter.name, "Blood Angels");
 
-  console.log("BLOOD_ANGELS_PEIO_SOURCE_DIAGNOSTIC",JSON.stringify({
-    points:parsed.points,
-    cardCount:parsed.units.length,
-    models:parsed.units.reduce((sum,unit)=>sum+unit.models,0),
-    units:parsed.units.map(unit=>({
-      name:unit.name,
-      sourceName:unit.sourceName,
-      models:unit.models,
-      modelCounts:unit.modelCounts,
-      points:unit.points,
-      isLeader:unit.isLeader,
-      isSupport:unit.isSupport,
-      isWarlord:unit.isWarlord,
-      factionKeywords:unit.factionKeywords,
-      equipmentItems:unit.equipmentItems,
-      modelBreakdown:unit.modelBreakdown,
-      modelEquipment:unit.modelEquipment,
-      enhancements:unit.enhancements,
-      weapons:(unit.weapons||[]).map(weapon=>({
-        name:weapon.name,
-        Range:weapon.Range,
-        A:weapon.A,
-        BSWS:weapon.BSWS,
-        S:weapon.S,
-        AP:weapon.AP,
-        D:weapon.D,
-        Keywords:weapon.Keywords
-      }))
-    }))
-  }));
 
-  console.log("BLOOD_ANGELS_PEIO_RESOLUTION_DIAGNOSTIC",JSON.stringify({
-    ready:resolution.ready,
-    resolvedCount:resolution.resolvedUnits.length,
-    reports:resolution.reports.map(report=>({
-      unit:report.unit,
-      catalogueUnitName:report.catalogueUnitName,
-      matched:report.matched,
-      ready:report.ready,
-      models:report.models,
-      unitEquipment:report.unitEquipment,
-      issues:report.issues?.map(issue=>({
-        code:issue.code,
-        message:issue.message,
-        details:issue.details
-      }))
-    }))
-  }));
 
   assert.equal(resolution.reports.length,14);
 
@@ -158,4 +117,66 @@ test("Peio Blood Angels V11 source preserves its totals and diagnoses chapter ca
     ),
     "the Vanguard Veteran Sergeant plasma pistol must remain blocked when its profile differs"
   );
+});
+
+
+test("Peio Blood Angels ROSZ export rejects the full roster but serializes its eight verified selections", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 1995);
+  assert.equal(parsed.units.length, 14);
+  assert.equal(resolution.reports.length, 14);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 8);
+  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 6);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "4ef9-15ce-e3e6-36de");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+  assert.equal(exportedNames.length, 8);
+  assert.deepEqual(exportedNames, expectedNames);
 });
