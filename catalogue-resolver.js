@@ -2076,6 +2076,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  const namedModelEquipmentCounts = new Map();
   for (const line of alnUnit?.modelEquipment || []) {
     const modelRow = effectiveBreakdown.find(row =>
       normalizeCatalogueName(row.name) === normalizeCatalogueName(line.modelName)
@@ -2109,6 +2110,30 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         })
       : items;
     const matched = matchOptions(model,remainingItems);
+    // Some ALN equipment totals include the pieces already broken out in
+    // named .figs model loadouts. When a faction/unit explicitly opts in,
+    // subtract only those named pieces that were matched successfully before
+    // assigning the remaining aggregate quantity to other models.
+    if (options.unitEquipmentCountsIncludeNamedModels === true) {
+      const unmatchedNames = new Set((matched.unmatched || []).map(normalizeCatalogueName));
+      const ambiguousNames = new Set((matched.ambiguous || []).map(item =>
+        normalizeCatalogueName(item.sourceName || item.name)
+      ));
+      for (const item of items) {
+        const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+        const targetName = normalizeCatalogueName(aliasName);
+        const sourceName = normalizeCatalogueName(item.name);
+        const handledByComposite = Boolean(composite?.handledTargets?.has(targetName));
+        if (handledByComposite ||
+            (!unmatchedNames.has(sourceName) && !ambiguousNames.has(sourceName))) {
+          const count = Number(item.count || 1) * Number(line.modelCount || 1);
+          namedModelEquipmentCounts.set(
+            targetName,
+            (namedModelEquipmentCounts.get(targetName) || 0) + count
+          );
+        }
+      }
+    }
     // Each named model-equipment block describes one physical model
     // instance. Preserve total copies for export, but do not sum the same
     // per-model constraint quantity across repeated instances.
@@ -2134,7 +2159,16 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     .filter(item => !skippedCompositionEquipment.has(
       normalizeCatalogueName(item?.name)
     ))
-    .map(item => ({ ...item, count:Number(item.count || 1) }));
+    .map(item => {
+      const count = Number(item.count || 1);
+      if (options.unitEquipmentCountsIncludeNamedModels !== true) {
+        return { ...item, count };
+      }
+      const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
+      const namedCount = namedModelEquipmentCounts.get(normalizeCatalogueName(aliasName)) || 0;
+      return { ...item, count:Math.max(0,count - namedCount) };
+    })
+    .filter(item => item.count > 0);
 
   // Some ALN equipment labels describe an item as an addition to mandatory
   // baseline wargear. A unit-scoped minimum prevents an "additional" line
