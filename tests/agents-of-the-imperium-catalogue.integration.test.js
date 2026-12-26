@@ -644,7 +644,6 @@ test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents cat
       resolveAlnCatalogueUnits
     });
 
-    console.log("ANTMAN_CARD_DIAG=" + JSON.stringify({source:sourceUnit.name,report:resolution.reports[0]}));
     assert.equal(resolution.ready, true, card.catalogueName + " resolves fully");
     assert.equal(resolution.reports.length, 1);
     const report = resolution.reports[0];
