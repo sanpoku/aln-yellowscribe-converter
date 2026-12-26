@@ -2713,6 +2713,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Miraculiste": "Miraculist",
       "Missionnaire": "Missionary",
       "Salvationniste": "Salvationist",
+      "Sanctificateurs": "Sanctifier",
       "Assassin Eversor": "Eversor Assassin",
       "Assassin Callidus": "Callidus Assassin",
       "Inquisitrice Draxus": "Inquisitor Draxus",
