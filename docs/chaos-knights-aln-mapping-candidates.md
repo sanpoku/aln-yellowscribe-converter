@@ -56,8 +56,14 @@ The integration test reopens the archive and verifies two independent force elem
 
 The shared Warhammer 40,000 game-system ID remains the same across both forces. All 11 records remain fully resolved; this is a complete mixed-faction ROSZ regression, not a partial diagnostic export.
 
+## Additional CSM ally regression
+
+The Fandolita Chaos Space Marines roster also includes one allied War Dog Brigand. Its new partial-ROSZ regression exercises the same Chaos Knights root alongside the Chaos Space Marines root: the diagnostic archive retains the Brigand as a separate Knights force while three ready CSM selections remain in their own force. Eleven other CSM source cards remain blocked, so the complete 15-card list is correctly rejected.
+
+This complements the fully ready CK 5.0 / Nurglings integration above: the same Chaos Knights root has now been checked in both a complete mixed roster and a partial mixed roster, with the other faction changing from Chaos Daemons to Chaos Space Marines.
+
 ## Validation status
 
-The mixed-faction integration is covered by `tests/chaos-knights-mixed-catalogue.integration.test.js`; the generic repeated-group allocation is covered by `tests/catalogue-pipeline.test.js`. The full branch workflow passed on test commit `08dd7f6f9891e4d1597d340789018d60171aaedb`: **321 tests passed, 0 failed** ([GitHub Actions #51872964899](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51872964899)).
+The mixed-faction integration is covered by `tests/chaos-knights-mixed-catalogue.integration.test.js`; the generic repeated-group allocation is covered by `tests/catalogue-pipeline.test.js`. The full branch workflow passed on test commit `3ab4bf41ba1abe577862f63c6a459c54ab8f8ca8`: **323 tests passed, 0 failed** ([GitHub Actions #51873363482](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51873363482)).
 
 Chaos Knights remains **In progress**. This list validates one mixed roster and its tested equipment paths; it is not exhaustive coverage of every Chaos Knights unit and option. Final YellowScribe and Tabletop Simulator acceptance remains deferred until all faction mappings are technically complete.
