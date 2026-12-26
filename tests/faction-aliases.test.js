@@ -97,3 +97,26 @@ test("Necron aliases do not collapse mutually exclusive wargear into a false equ
 test("unknown faction names receive no built-in aliases", () => {
   assert.deepEqual(getDefaultFactionAliases("Unknown Catalogue"), {});
 });
+
+
+test("Agents catalogue includes French aliases for allied Sisters and Grey Knights cards", () => {
+  const agents = getDefaultFactionAliases("Imperium - Agents of the Imperium");
+
+  assert.equal(
+    agents.unitAliases["Escouade de Soeurs de Bataille"],
+    "Sisters of Battle Squad"
+  );
+  assert.equal(
+    agents.modelAliases["Sœur Supérieure"],
+    "Sister Superior"
+  );
+  assert.equal(
+    agents.modelAliases["Escouade de Soeurs de Bataille"],
+    "Battle Sister"
+  );
+  assert.equal(agents.equipmentAliases["Bolter"], "Boltgun");
+  assert.equal(
+    agents.unitAliases["Escouade de Terminators des Grey Knights"],
+    "Grey Knights Terminator Squad"
+  );
+});
