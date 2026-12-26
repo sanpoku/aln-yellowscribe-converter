@@ -1,9 +1,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { extractAlnListJson } = require("../converter");
 
 function loadCustodesPack() {
@@ -117,3 +123,92 @@ test("Custodes ALN roster resolves compatible units and blocks stale Trajann wea
     report.models.reduce((sum, model) => sum + model.count, 0) > 0
   ));
 });
+
+test("Custodes ROSZ export rejects the full roster but serializes its nine verified selections", async () => {
+  const data = loadCustodesAlnList();
+  const pack = loadCustodesPack();
+  const resolution = resolveAlnCatalogueUnits(data, pack);
+
+  assert.equal(data.units.length, 10);
+  assert.equal(resolution.reports.length, 10);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 9);
+  assert.equal(resolution.resolvedUnits.length, 9);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 1);
+
+  const trajann = resolution.reports.find(report =>
+    report.catalogueUnitName === "Trajann Valoris"
+  );
+  assert.ok(trajann);
+  assert.equal(trajann.matched, true);
+  assert.equal(trajann.ready, false);
+  assert.deepEqual(
+    unmatchedEquipmentNames(trajann).sort(),
+    ["Cri d'Aigle", "Hache du Guetteur"].sort()
+  );
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: data.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: data.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "1f19-6509-d906-ca10");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const topLevelSelections = forces.children("selections").children("selection");
+  const exportedNames = topLevelSelections
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  const expectedNames = resolution.reports
+    .filter(report => report.ready)
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  assert.equal(exportedNames.length, 9);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Witchseeker Squad").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Contemptor-Galatus Dreadnought").length, 2);
+  assert.ok(!exportedNames.includes("Trajann Valoris"));
+
+  const allarus = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Allarus Custodians"
+  );
+  assert.equal(allarus.length, 1);
+  assert.ok(allarus.find('selection[type="model"]').length > 0);
+  assert.ok(allarus.find('selection[name="Vexilla"]').length > 0);
+
+  const telemon = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Telemon Heavy Dreadnought"
+  );
+  assert.equal(telemon.length, 1);
+});
+
