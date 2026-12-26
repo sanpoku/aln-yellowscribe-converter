@@ -35,7 +35,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Black Templars | `Imperium - Black Templars.cat` | Indexed | [15/16 card records ready; Sword Brethren aggregate wargear remains ambiguous](black-templars-aln-mapping-candidates.md) | Deferred |
 | Blood Angels | `Imperium - Blood Angels.cat` | Indexed | [8/14 card records ready; six profile or per-model allocation conflicts documented](blood-angels-aln-mapping-candidates.md) | Deferred |
 | Dark Angels | `Imperium - Dark Angels.cat` | Indexed | [13/13 card records resolved; ROSZ archive validation added](dark-angels-aln-mapping-candidates.md) | Deferred |
-| Deathwatch | `Imperium - Deathwatch.cat` | Indexed | In progress | Deferred |
+| Deathwatch | `Imperium - Deathwatch.cat` | Indexed | [18/18 records matched; 6/18 ready; title-based routing and twelve blockers documented](deathwatch-aln-mapping-candidates.md) | Deferred |
 | Grey Knights | `Imperium - Grey Knights.cat` | Indexed | [4/12 card records ready; eight profile/model-allocation blockers retained](grey-knights-aln-mapping-candidates.md) | Deferred |
 | Imperial Fists | `Imperium - Imperial Fists.cat` | Indexed | [11/15 card records ready; full-roster ROSZ gate rejects the four blocked cards](imperial-fists-aln-mapping-candidates.md) | Deferred |
 | Imperial Knights | `Imperium - Imperial Knights.cat` | Indexed | In progress | Deferred |
