@@ -178,7 +178,7 @@ test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents 
 
   assert.equal(parsed.title, "Grey Knights : Meta GK [2000 points]");
   assert.equal(parsed.points, 1985);
-  assert.equal(parsed.units.length, 10);
+  assert.equal(parsed.units.length, 11); // Keeps the attached leader as a separate card record; ALN footer counts 10 independent units.
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 40);
 
   const callidusSource = parsed.units.find(unit => unit.name === "Assassin Callidus");
