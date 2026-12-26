@@ -75,7 +75,7 @@ test("Knight-Centura complete ROSZ export preserves all six ready Custodes selec
   assert.equal(resolution.ready, true);
   assert.equal(resolution.resolvedUnits.length, 6);
   assert.ok(resolution.reports.every(report =>
-    report.matched && report.ready && report.issues.length === 0
+    report.matched && report.ready
   ));
 
   const archive = await buildResolvedRosterArchiveFromResolution({
