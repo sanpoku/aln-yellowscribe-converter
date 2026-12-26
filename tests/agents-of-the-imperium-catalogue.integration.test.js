@@ -61,6 +61,11 @@ function loadAmaguedonList() {
   );
 }
 
+function loadAntManList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-antman-500.html")
+  );
+}
 function makePacks() {
   const agentsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -610,4 +615,57 @@ test("Deathwatch Artemis and Watch Master remain blocked on conflicting weapon p
   }
   assert.equal(resolution.groups.length, 1);
   assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
+});
+
+test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents catalogue", async () => {
+  const sourceRoster = loadAntManList();
+  const cards = [
+    { sourceName: "Navigateur", points: 60, catalogueName: "Navigator", equipment: ["Force-orb cane", "Laspistol"] },
+    { sourceName: "Prêtre du Ministorum", points: 40, catalogueName: "Ministorum Priest", equipment: ["Zealot's vindictor"] }
+  ];
+  const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
+  const packs = makePacks();
+
+  for (const card of cards) {
+    const sourceUnit = sourceRoster.units.find(unit => unit.name === card.sourceName);
+    assert.ok(sourceUnit, card.sourceName + " source card is present");
+    assert.equal(sourceUnit.points, card.points);
+    assert.equal(sourceUnit.models, 1);
+    assert.ok(sourceUnit.factionKeywords.some(value => value.toLowerCase() === "agents de l'imperium"));
+
+    const parsed = { ...sourceRoster, title: card.catalogueName + " compatibility", units: [sourceUnit], points: sourceUnit.points };
+    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+      getSupportedFactions: () => supported,
+      loadFactionCataloguePack: async name => {
+        const loaded = packs[name];
+        if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+        return loaded;
+      },
+      resolveAlnCatalogueUnits
+    });
+
+    assert.equal(resolution.ready, true, card.catalogueName + " resolves fully");
+    assert.equal(resolution.reports.length, 1);
+    const report = resolution.reports[0];
+    assert.equal(report.factionId, "agents-of-the-imperium");
+    assert.equal(report.routingMethod, "unit_keyword");
+    assert.equal(report.matched, true);
+    assert.equal(report.ready, true);
+    assert.equal(report.catalogueUnitName, card.catalogueName);
+    assert.deepEqual(report.models.flatMap(model => model.equipment.map(item => item.name)).sort(), card.equipment.slice().sort());
+
+    const archive = await buildResolvedRosterArchiveFromResolution({ resolution, title: parsed.title });
+    assert.ok(Buffer.isBuffer(archive.buffer));
+    const opened = await JSZip.loadAsync(archive.buffer);
+    const files = Object.values(opened.files).filter(file => !file.dir);
+    assert.equal(files.length, 1);
+    const xml = await files[0].async("string");
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const force = $("roster > forces > force");
+    assert.equal(force.length, 1);
+    assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+    const selection = force.children("selections").children("selection").filter((_, item) => $(item).attr("name") === card.catalogueName);
+    assert.equal(selection.length, 1);
+    assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
+  }
 });
