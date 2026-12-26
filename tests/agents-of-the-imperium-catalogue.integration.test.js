@@ -793,3 +793,38 @@ test("ANT-MAN Agents cards keep unresolved compositions and ambiguous gear outsi
     assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
   }
 });
+
+
+test("ANT-MAN Agents loadout diagnostic snapshot", async () => {
+  const sourceRoster = loadAntManList();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  for (const sourceName of ["Agents Inquisitoriaux","Cosmomarins en armes"]) {
+    const sourceUnit = sourceRoster.units.find(unit => unit.name === sourceName);
+    const parsed = {...sourceRoster, title:sourceName + " diagnostic", units:[sourceUnit], points:sourceUnit.points};
+    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+      getSupportedFactions: () => supported,
+      loadFactionCataloguePack: async name => packs[name],
+      resolveAlnCatalogueUnits
+    });
+    const report = resolution.reports[0];
+    console.log("AGENTS-LOADOUT-DIAG " + JSON.stringify({
+      sourceName,
+      source: {
+        models:sourceUnit.models,
+        modelBreakdown:sourceUnit.modelBreakdown,
+        modelEquipment:sourceUnit.modelEquipment,
+        equipmentItems:sourceUnit.equipmentItems,
+        weapons:sourceUnit.weapons
+      },
+      report: {
+        ready:report.ready,
+        issues:report.issues,
+        models:report.models,
+        warnings:report.warnings
+      }
+    }));
+  }
+});
