@@ -2153,6 +2153,33 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
+  if (options.unitEquipmentCountsIncludeNamedModels === true) {
+    for (const record of perModel.values()) {
+      const defaultIds = new Set(record.defaultSelectedOptionIds || []);
+      if (!defaultIds.size) continue;
+      const optionsById = new Map();
+      for (const option of record.model.directOptions || []) optionsById.set(option.entryId,option);
+      function collectDefaultOptions(groups) {
+        for (const group of groups || []) {
+          for (const option of group.options || []) optionsById.set(option.entryId,option);
+          collectDefaultOptions(group.selectionGroups || []);
+        }
+      }
+      collectDefaultOptions(record.model.selectionGroups || []);
+      for (const entryId of defaultIds) {
+        const option = optionsById.get(entryId);
+        if (!option?.name) continue;
+        const name = normalizeCatalogueName(option.name);
+        const count = Math.max(1,Number(record.selectedOptionCounts?.[entryId] || 1)) *
+          Number(record.number || 1);
+        namedModelEquipmentCounts.set(
+          name,
+          (namedModelEquipmentCounts.get(name) || 0) + count
+        );
+      }
+    }
+  }
+
   const unitEquipmentItems = (Array.isArray(alnUnit?.equipmentItems)
     ? alnUnit.equipmentItems
     : [])
