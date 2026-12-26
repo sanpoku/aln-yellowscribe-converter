@@ -2699,7 +2699,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Entourage de Libre Marchand": "Rogue Trader Entourage",
       "Entourage de Libre-Marchand": "Rogue Trader Entourage",
       "Escouade Subductor": "Subductor Squad",
-      "Sapeurs de la Marine Impériale": "Imperial Navy Breachers"
+      "Sapeurs de la Marine Impériale": "Imperial Navy Breachers",
+      "Inquisitrice Greyfax": "Inquisitor Greyfax"
     },
     modelAliases: {
       "Assassin Eversor": "Eversor Assassin",
@@ -2711,6 +2712,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Prêtre du Ministorum": "Ministorum Priest",
       "Inquisiteur": "Inquisitor",
       "Sergent d'armes Navis": "Navis Sergeant-at-Arms",
+      "Inquisitrice Greyfax": "Inquisitor Greyfax",
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2772,7 +2774,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Arme énergétique": "Power weapon",
       "Poing tronçonneur": "Chainfist",
       "Bouclier d'Hoplite": "Endurant Shield",
-      "Pistolet bolter": "Bolt pistol"
+      "Pistolet bolter": "Bolt pistol",
+      "Pieu Condemnor": "Condemnor stake",
+      "Epée énergétique de maître": "Master-crafted power sword"
     },
     equipmentProfileAliases: {
       "Lance de Veilleur": [
