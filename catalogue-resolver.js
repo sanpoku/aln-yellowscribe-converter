@@ -1776,9 +1776,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   // composition alias states which generic row it replaces. This is not
   // inferred from a weapon name: the caller must provide both catalogue
   // model and ALN source-row names.
-  for (const item of alnUnit?.equipmentItems || []) {
+  function registerModelCompositionAlias(item, source) {
     const mapping = getConfiguredAlias(modelCompositionAliases, item.name);
-    if (!mapping) continue;
+    if (!mapping || (mapping.modelEquipmentOnly === true) !== (source === "modelEquipment")) return;
     const sourceModelName = typeof mapping === "object" ? mapping.sourceModelName : null;
     const targetModelName = typeof mapping === "object"
       ? (mapping.modelName || mapping.targetModelName)
@@ -1792,7 +1792,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         count:item.count,
         reason:"model composition aliases must specify sourceModelName, modelName and a positive equipment count"
       });
-      continue;
+      return;
     }
     const key = normalizeCatalogueName(sourceModelName) + "::" + normalizeCatalogueName(targetModelName);
     const existing = specialComposition.get(key);
@@ -1806,7 +1806,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         count,
         reason:"conflicting counts or flags were provided for the same catalogue model composition alias"
       });
-      continue;
+      return;
     }
     const compositionEquipmentNames = [
       ...(existing?.equipmentNames || (existing?.equipmentName ? [existing.equipmentName] : [])),
@@ -1822,8 +1822,23 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       skipEquipment,
       equipmentNames:compositionEquipmentNames
     });
-    if (!skipEquipment && !getConfiguredAlias(unitEquipmentAssignments, item.name)) {
+    if (source !== "modelEquipment" && !skipEquipment &&
+        !getConfiguredAlias(unitEquipmentAssignments, item.name)) {
       unitEquipmentAssignments[item.name] = targetModelName;
+    }
+  }
+
+  for (const item of alnUnit?.equipmentItems || []) {
+    registerModelCompositionAlias(item, "unitEquipment");
+  }
+  // An explicitly named model-equipment block can prove the presence of a
+  // specialist model even when ALN merges its Unit-profile row with a generic
+  // model row (for example Proctor-Subductor/Subductor). Only opt in through
+  // modelEquipmentOnly so existing count-based composition aliases retain
+  // their original semantics and cannot be consumed twice.
+  for (const line of alnUnit?.modelEquipment || []) {
+    for (const item of line.items || []) {
+      registerModelCompositionAlias(item, "modelEquipment");
     }
   }
 
