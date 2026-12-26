@@ -55,7 +55,11 @@ All French-to-catalogue aliases are scoped to the normalized root key `imperium 
 
 The complete 17-card roster is **not exportable** while six records remain blocked by source/catalogue profile conflicts or ambiguous equipment allocations. The production all-or-nothing gate rejects the full list instead of dropping those cards.
 
-A diagnostic archive containing the **11 fully resolved selections** is covered by a new integration regression. It checks ZIP creation and reopening, the Warhammer 40,000 game-system ID, Astra Militarum root catalogue ID and revision, all eleven ready top-level selections including the repeated Bullgryn and Leman Russ Exterminator cards, and named Gaunt's Ghosts model selections. The six blocked cards are explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+A diagnostic archive containing the **11 fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, Astra Militarum root catalogue ID and revision, all eleven ready top-level selections including the repeated Bullgryn and Leman Russ Exterminator cards, and named Gaunt's Ghosts model selections. The six blocked cards are explicitly excluded. This subset is a diagnostic artifact, not the complete submitted army.
+
+## Automated validation
+
+The regression is in `tests/astra-militarum-catalogue.integration.test.js`. The complete branch workflow passed **331/331 tests, 0 failures**: [GitHub Actions run #51879769068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51879769068), on test commit [`f0a5c3a`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f0a5c3a82f871f370e5262fb9b7aeb7eff0fcf2e).
 
 ## Remaining scope
 
