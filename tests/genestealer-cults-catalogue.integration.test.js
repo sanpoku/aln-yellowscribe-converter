@@ -1,10 +1,16 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 const { resolveFactionCatalogue } = require("../catalogue-source");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -48,16 +54,70 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
-  console.log("GSC_RESOLUTION_DIAGNOSTIC="+JSON.stringify({
-    points: parsed.points,
-    parsedRecords: parsed.units.length,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      matched: report.matched,
-      ready: report.ready,
-      issues: report.issues
-    }))
-  }));
   assert.equal(resolution.reports.length, parsed.units.length);
+  assert.equal(resolution.ready, false);
+  assert.ok(resolution.resolvedUnits.length >= 3);
+  assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
+
+test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+
+  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 102);
+  assert.equal(resolution.ready, false);
+  assert.ok(resolution.resolvedUnits.length >= 3);
+  assert.ok(resolution.resolvedUnits.length < resolution.reports.length);
+
+  const readyReports = resolution.reports.filter(report => report.ready);
+  const expectedNames = readyReports
+    .map(report => report.catalogueUnitName)
+    .sort();
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\.rosz$/);
+
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
+
+  const xml = await files[0].async("string");
+  assert.ok(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+    "the ROS document must begin with a valid XML declaration and whitespace"
+  );
+  assert.match(xml, /battleScribeVersion="2\.03"/);
+  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  assert.equal(forces.attr("catalogueId"), "3bdf-a114-5035-c6ac");
+  assert.equal(forces.attr("catalogueRevision"), "10602");
+
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  assert.equal(exportedNames.length, resolution.resolvedUnits.length);
+  assert.deepEqual(exportedNames, expectedNames);
+  assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
+});
+
