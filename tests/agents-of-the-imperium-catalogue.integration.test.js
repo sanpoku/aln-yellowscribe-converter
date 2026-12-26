@@ -78,6 +78,12 @@ function loadLuciferAbitesList() {
     readFixture(FIXTURES, "aln-agents-lucifer-abites.html")
   );
 }
+
+function loadMorzathRadicauxList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-morzath-radicaux.html")
+  );
+}
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -1282,4 +1288,67 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
   );
   assert.equal(selection.length, 1);
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 75);
+});
+
+
+test("Morzath Sanctifiers route to Agents but remain blocked by the flattened unnamed ALN model block", async () => {
+  const sourceRoster = loadMorzathRadicauxList();
+  const sourceUnit = sourceRoster.units.find(unit =>
+    unit.name === "Sanctificateurs"
+  );
+  assert.ok(sourceUnit, "the ALN source must contain the Sanctifiers card");
+  assert.equal(sourceUnit.points, 100);
+  assert.equal(sourceUnit.models, 9);
+  assert.equal(sourceUnit.modelCompositionKnown, false);
+  assert.ok(
+    sourceUnit.modelEquipment.some(line => !line.modelName && line.items.length === 0),
+    "the flattened .figs block must remain explicitly unparsed rather than guessed"
+  );
+  assert.ok(sourceUnit.factionKeywords.some(value =>
+    value.toLowerCase() === "agents de l'imperium"
+  ));
+
+  const parsed = {
+    ...sourceRoster,
+    title: "Morzath Sanctifiers catalogue boundary",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.routingMethod, "unit_keyword");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, false);
+  assert.equal(report.catalogueUnitName, "Sanctifiers");
+  assert.ok(report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail =>
+      String(detail).includes("reliable per-model breakdown")
+    )
+  ));
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
 });
