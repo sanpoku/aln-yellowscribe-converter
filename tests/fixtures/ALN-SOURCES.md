@@ -51,6 +51,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-grey-knights-pandeus-v11.html` | https://40k.armylistnetwork.com/liste-2021797-gk_v11.html | Pandeus |
 | `aln-grey-knights-kevtor-meta-v11.html` | https://40k.armylistnetwork.com/liste-1944189-meta_gk.html | Kevtor |
 | `aln-agents-morrdred-v10.html` | https://40k.armylistnetwork.com/liste-1662489-test_imperial_agents_v10_codex.html | Morrdred |
+| `aln-sororitas-dreamis-vindicare-aop-2026.html` | https://40k.armylistnetwork.com/liste-1969635-aop_2026.html | DreamIsCollapsing |
 | `aln-grey-knights-v11-alexandre63.html` | https://40k.armylistnetwork.com/liste-2120229-v11_2.html | Alexandre63 |
 
 Catalogue XML provenance and CC BY 4.0 attribution are recorded separately in each faction catalogue fixture directory's `ATTRIBUTION.md`. These ALN snapshots are test inputs, not evidence that every roster entry is supported; the paired tests deliberately retain unresolved or constraint-invalid selections where the source list cannot be represented safely.
@@ -107,3 +108,5 @@ The Tib's Genestealer Cults `Bio` snapshot was listed as modified **22 August** 
 The Kevtor Grey Knights Meta GK snapshot has **1,985 points / 40 models / 10 footer units** and produces **11 parsed card records** because one attached character is retained separately. It includes a 100-point Callidus Assassin ally. The page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice.
 
 The Morrdred Agents of the Imperium snapshot was modified on 2 September 2024. Its footer reports **2,005 points (5 over) / 77 models / 20 units**. The Draxus integration deliberately isolates the 75-point Inquisitrice Draxus card as a historical profile-compatibility case; it does not claim the full old roster is exportable or current.
+
+The DreamIsCollapsing Sororitas AoP 2026 snapshot was modified on 14 February (the captured page does not display a year in the modification line). Its footer reports **2,600 points / 99 models / 22 units**, including 600 points over the nominal limit. The integration isolates its 110-point Vindicare Assassin card and validates it as a single-card Agents-root export; the full Sororitas roster is not claimed to be exportable.
