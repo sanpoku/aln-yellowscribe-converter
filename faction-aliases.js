@@ -2708,7 +2708,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Rhino Impérial": "Imperial Rhino",
       "Sanctificateurs": "Sanctifiers",
       "Escouade de Soeurs de Bataille": "Sisters of Battle Squad",
-      "Escouade de Terminators des Grey Knights": "Grey Knights Terminator Squad"
+      "Escouade de Terminators des Grey Knights": "Grey Knights Terminator Squad",
+      "Kill Team de la Deathwatch": "Deathwatch Kill Team"
     },
     modelEntryAliases: {
       "Missionnaire - Fusil à plasma": "b60a-12c6-6ded-7cd4",
@@ -2738,7 +2739,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Chimera Inquisitorial": "Inquisitorial Chimera",
       "Rhino Impérial": "Imperial Rhino",
       "Sœur Supérieure": "Sister Superior",
-      "Escouade de Soeurs de Bataille": "Battle Sister"
+      "Escouade de Soeurs de Bataille": "Battle Sister",
+      "Sergent du Guet": "Watch Sergeant",
+      "Kill Team de la Deathwatch": "Deathwatch Veteran"
     },
     equipmentAliases: {
       "Pistolet Executioner": "Executioner pistol",
@@ -2828,6 +2831,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Lames du Culte de la Mort": "Death Cult blades",
       "Médikit de Salvationniste": "Salvationist medikit",
       "Bolter": "Boltgun",
+      "Canon Frag": "Frag cannon",
+      "Fusil à pompe Deathwatch": "Deathwatch shotgun",
+      "Arme énergétique": "Power weapon",
+      "Arme combinée": "Combi-weapon",
+      "Lame de Xenophase": "Xenophase blade",
+      "Bolter lourd Infernus": "Infernus heavy bolter",
+      "Couteaux et poings": "Knives and Fists",
+      "Marteau Thunder Deathwatch": "Heavy thunder hammer",
       "Canon d'assaut jumelé": "Twin assault cannon",
       "Lance-roquettes Blackstar": "Blackstar rocket launcher",
       "Lance-Missiles Stormstrike": "Stormstrike missile launcher",
