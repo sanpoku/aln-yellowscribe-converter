@@ -1387,3 +1387,71 @@ test("Morzath Sanctifiers resolve both distinct Missionary catalogue loadouts an
   assert.equal(selection.find('selection[name="Missionary"]').length, 2);
   assert.equal(selection.find('selection[name="Sanctifier"]').length, 1);
 });
+
+
+test("Davout allied Sisters and Grey Knights cards route to their exact Agents catalogue entries without forcing a cost match", async () => {
+  const sourceRoster = loadDavoutList();
+  const candidates = [
+    {
+      sourceName: "Escouade de Soeurs de Bataille",
+      points: 100,
+      models: 10,
+      catalogueName: "Sisters of Battle Squad"
+    },
+    {
+      sourceName: "Escouade de Terminators des Grey Knights",
+      points: 180,
+      models: 5,
+      catalogueName: "Grey Knights Terminator Squad"
+    }
+  ];
+  const supported = getSupportedFactions().filter(
+    faction => faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+
+  for (const candidate of candidates) {
+    const sourceUnit = sourceRoster.units.find(unit =>
+      unit.name === candidate.sourceName
+    );
+    assert.ok(sourceUnit, "the ALN source must contain " + candidate.sourceName);
+    assert.equal(sourceUnit.points, candidate.points);
+    assert.equal(sourceUnit.models, candidate.models);
+    assert.ok(sourceUnit.factionKeywords.some(value =>
+      value.toLowerCase() === "agents de l'imperium"
+    ));
+
+    const parsed = {
+      ...sourceRoster,
+      title: "Davout Agents boundary: " + candidate.sourceName,
+      units: [sourceUnit],
+      points: sourceUnit.points
+    };
+    const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+      getSupportedFactions: () => supported,
+      loadFactionCataloguePack: async name => {
+        const loaded = packs[name];
+        if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+        return loaded;
+      },
+      resolveAlnCatalogueUnits
+    });
+
+    assert.equal(resolution.reports.length, 1);
+    const report = resolution.reports[0];
+    assert.equal(report.factionId, "agents-of-the-imperium");
+    assert.equal(report.routingMethod, "unit_keyword");
+    assert.equal(report.matched, true);
+    assert.equal(report.catalogueUnitName, candidate.catalogueName);
+    assert.equal(report.ready, false);
+    assert.equal(resolution.groups.length, 1);
+    assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
+    await assert.rejects(
+      () => buildResolvedRosterArchiveFromResolution({
+        resolution,
+        title: parsed.title
+      }),
+      /Impossible de créer un ROSZ complet/
+    );
+  }
+});
