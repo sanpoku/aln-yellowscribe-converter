@@ -4,7 +4,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildResolvedRosterXml } = require("../catalogue-roster-xml");
+const {
+  buildResolvedRosterXml,
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const { extractAlnListJson } = require("../converter");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 const { buildCatalogueEntryIndex } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -1141,3 +1148,104 @@ test("Drukhari ALN Kabalite card preserves rifle defaults and blocks a mismatche
   assert.match(defaultTokenXml,/name="None"[^>]*number="1"[^>]*type="upgrade"/);
 });
 
+
+test("Drukhari public rosters reject full ROSZ export but serialize their verified subsets", async () => {
+  const cases = [
+    {
+      file: "aln-drukhari-2000pt-v11.html",
+      expectedUnits: 20,
+      expectedPoints: 1995,
+      expectedReady: 15,
+      label: "Narzalion"
+    },
+    {
+      file: "aln-drukhari-grioshka-2000pt-v11.html",
+      expectedUnits: 23,
+      expectedPoints: 1995,
+      expectedReady: 14,
+      label: "Grioshka"
+    }
+  ];
+
+  for (const candidate of cases) {
+    const parsed = extractAlnListJson(
+      readFixture(FIXTURES, candidate.file)
+    );
+    const pack = makeDrukhariPack();
+    const resolution = resolveAlnCatalogueUnits(
+      { units: parsed.units },
+      pack
+    );
+
+    assert.equal(parsed.points, candidate.expectedPoints, candidate.label);
+    assert.equal(parsed.units.length, candidate.expectedUnits, candidate.label);
+    assert.equal(resolution.reports.length, candidate.expectedUnits, candidate.label);
+    assert.equal(resolution.ready, false, candidate.label);
+    assert.equal(
+      resolution.reports.filter(report => report.ready).length,
+      candidate.expectedReady,
+      candidate.label
+    );
+    assert.equal(
+      resolution.resolvedUnits.length,
+      candidate.expectedReady,
+      candidate.label
+    );
+
+    await assert.rejects(
+      () => buildResolvedRosterArchiveFromResolution({
+        resolution,
+        pack,
+        title: parsed.title
+      }),
+      /toutes les cartes ALN/,
+      candidate.label + " full-list ROSZ export must remain blocked"
+    );
+
+    const archive = await buildResolvedRosterArchive({
+      pack,
+      title: parsed.title,
+      units: resolution.resolvedUnits
+    });
+    assert.ok(Buffer.isBuffer(archive.buffer), candidate.label);
+    assert.match(archive.filename, /\.rosz$/, candidate.label);
+
+    const opened = await JSZip.loadAsync(archive.buffer);
+    const files = Object.values(opened.files).filter(file => !file.dir);
+    assert.equal(files.length, 1, candidate.label);
+    assert.equal(
+      files[0].name,
+      archive.filename.replace(/\.rosz$/i, ".ros"),
+      candidate.label
+    );
+
+    const xml = await files[0].async("string");
+    assert.ok(
+      xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '),
+      candidate.label + " ROS document should have a valid XML declaration"
+    );
+    assert.match(xml, /battleScribeVersion="2\.03"/, candidate.label);
+    assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/, candidate.label);
+
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const forces = $("roster > forces > force");
+    assert.equal(forces.length, 1, candidate.label);
+    assert.equal(forces.attr("catalogueId"), pack.rootCatalogue.id, candidate.label);
+    assert.equal(
+      forces.attr("catalogueRevision"),
+      String(pack.rootCatalogue.revision),
+      candidate.label
+    );
+
+    const exportedNames = forces.children("selections").children("selection")
+      .map((_, selection) => $(selection).attr("name"))
+      .get()
+      .sort();
+    const expectedNames = resolution.reports
+      .filter(report => report.ready)
+      .map(report => report.catalogueUnitName)
+      .sort();
+    assert.equal(exportedNames.length, candidate.expectedReady, candidate.label);
+    assert.deepEqual(exportedNames, expectedNames, candidate.label);
+  }
+});
