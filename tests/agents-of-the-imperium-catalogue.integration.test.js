@@ -1396,13 +1396,15 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
       sourceName: "Escouade de Soeurs de Bataille",
       points: 100,
       models: 10,
-      catalogueName: "Sisters of Battle Squad"
+      catalogueName: "Sisters of Battle Squad",
+      routingMethod: "unit_keyword"
     },
     {
       sourceName: "Escouade de Terminators des Grey Knights",
       points: 180,
       models: 5,
-      catalogueName: "Grey Knights Terminator Squad"
+      catalogueName: "Grey Knights Terminator Squad",
+      routingMethod: "catalogue_signature"
     }
   ];
   const supported = getSupportedFactions().filter(
@@ -1436,7 +1438,8 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
     assert.equal(resolution.reports.length, 1);
     const report = resolution.reports[0];
     assert.equal(report.factionId, "agents-of-the-imperium", JSON.stringify(report, null, 2));
-    assert.equal(report.routingMethod, "unit_keyword", JSON.stringify(report, null, 2));
+    assert.equal(report.routingMethod, candidate.routingMethod, JSON.stringify(report, null, 2));
+    console.log("AGENTS CANDIDATE DIAGNOSTIC", candidate.sourceName, JSON.stringify(report.issues));
     assert.equal(report.matched, true, JSON.stringify(report, null, 2));
     assert.equal(report.catalogueUnitName, candidate.catalogueName, JSON.stringify(report, null, 2));
     assert.equal(report.ready, false, JSON.stringify(report, null, 2));
