@@ -409,7 +409,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       equipmentProfileAliases,
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
-      modelCompositionAliases: plainRecord(scoped.modelCompositionAliases)
+      modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
+      unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true
     });
 
     let unitSelectionLoadout = null;
