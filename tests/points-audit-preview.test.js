@@ -21,7 +21,7 @@ test("preview points audit routes each ALN unit using its matching faction repor
   const result = buildRosterPointsAudit(units, reports, [TITAN, CHAOS_TITAN]);
 
   assert.deepEqual(result.results.map(item => item.status), [
-    "verified_match",
+    "unverifiable_missing_reference",
     "verified_match",
     "unverifiable_missing_reference"
   ]);
@@ -32,11 +32,11 @@ test("preview points audit routes each ALN unit using its matching faction repor
   ]);
   assert.deepEqual(result.summary, {
     totalUnits: 3,
-    verifiedMatches: 2,
+    verifiedMatches: 1,
     mismatches: 0,
-    unverifiable: 1,
+    unverifiable: 2,
     actualPointsTotal: 2300,
-    verifiedReferencePointsTotal: 2200
+    verifiedReferencePointsTotal: 1100
   });
 });
 
@@ -45,11 +45,11 @@ test("preview audit can infer the reference from the selected root catalogue", (
     [{ name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] }],
     [{ unit: "[FW] Warlord Titan" }],
     [TITAN, CHAOS_TITAN],
-    { catalogueId: "bdc0-c0d-72d7-87e2" }
+    { catalogueId: "880c-c7e-4a43-a0c1" }
   );
 
   assert.equal(result.results[0].status, "verified_match");
-  assert.equal(result.results[0].reference.factionId, "titan-legions");
+  assert.equal(result.results[0].reference.factionId, "chaos-titan-legions");
 });
 
 test("preview audit refuses positional faction routing when report count differs", () => {
@@ -72,7 +72,7 @@ test("preview audit preserves point mismatches and never changes ALN values", ()
   const unit = { name: "[FW] Warlord Titan", models: 1, points: 3400, equipmentItems: [] };
   const result = buildRosterPointsAudit(
     [unit],
-    [{ unit: unit.name, factionId: "titan-legions" }],
+    [{ unit: unit.name, factionId: "chaos-titan-legions" }],
     [TITAN, CHAOS_TITAN]
   );
 
