@@ -1523,24 +1523,6 @@ function matchCountedCompositeModelGroup(model, requestedItems, modelCount, alia
     }
   }
   collectGroups(model?.selectionGroups || []);
-  if (model?.name === "Gravis Veteran") {
-    console.log("DEBUG GRAVIS COMPOSITE", JSON.stringify({
-      modelCount,
-      requestedItems,
-      aliases,
-      groups: groups.map(group => ({
-        name: group.name,
-        constraints: group.constraints,
-        options: (group.options || []).map(option => ({
-          name: option.name,
-          parentOptionName: option.parentOptionName,
-          parentOptionId: option.parentOptionId,
-          linkConstraints: option.linkConstraints
-        }))
-      }))
-    }));
-  }
-
   const validGroupSolutions = [];
   for (const group of groups) {
     const exclusive = (group.constraints || []).some(constraint =>
