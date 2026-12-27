@@ -23,7 +23,7 @@ The development branch now contains a separately versioned official-points audit
 
 The catalogue preview now shows per-unit official points status and aggregate counts. Automatic mixed-faction previews route by resolved faction ID; uploaded packs are routed only by exact official catalogue ID. These results are advisory and do not change download eligibility or the ALN costs written to ROSZ. See [the audit design](docs/superpowers/specs/2026-12-27-points-audit-preview-design.md) and [implementation plan](docs/superpowers/plans/2026-12-27-points-audit-preview-integration.md).
 
-Latest complete branch verification: **392/392 tests passed, 0 failed** on commit `911bd65156b1291c3dcd0d5a8289d427e14443df` ([GitHub Actions run](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52179532106)).
+Latest complete branch verification: **395/395 tests passed, 0 failed, 0 skipped** on commit `3d0021650ebc486a4958950c20a4cf01e3bc4278` ([GitHub Actions run](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52182701227)). The audit also rejects malformed ALN point values instead of coercing them and refuses duplicate official references for the same faction.
 
 ## Catalogue-driven export
 
