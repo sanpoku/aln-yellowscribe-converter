@@ -1851,18 +1851,25 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
     })),
     [
       {
-        sourceName: "Vétéran de la Deathwatch",
-        count: 7,
-        reason: "no unique catalogue model match",
-        catalogueModel: undefined
-      },
-      {
         sourceName: "Sergent de Kill Team",
         count: 1,
         reason: "ALN model profile conflicts with the exact catalogue model profile",
         catalogueModel: "Kill Team Sergeant"
       }
     ]
+  );
+  assert.deepEqual(
+    report.models
+      .filter(model => model.name.startsWith("Deathwatch Veteran with "))
+      .map(model => [model.name, model.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Deathwatch Veteran with Deathwatch Marksman Bolt Carbine, Special-issue Bolt Pistol and Knives and Fists", 2],
+      ["Deathwatch Veteran with Heavy Thunder Hammer and Bolt Pistol", 2],
+      ["Deathwatch Veteran with Stalker Bolt Rifle, Bolt Pistol and Knives and Fists", 2],
+      ["Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol", 1]
+    ].sort((a,b) => a[0].localeCompare(b[0])),
+    "the four distinct equipment signatures must account for all seven generic Veterans"
   );
   assert.ok(
     !unresolved.details.some(detail => detail.sourceName === "Vétéran Gravis"),
