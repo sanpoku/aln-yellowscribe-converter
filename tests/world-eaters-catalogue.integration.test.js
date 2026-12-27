@@ -298,3 +298,62 @@ test("World Eaters complete ROSZ export preserves all twelve resolved card recor
   assert.ok(slaughterbound.find('selection[name="Berzerker Glaive"]').length > 0);
 });
 
+
+
+test("second public World Eaters V11 roster preserves its source composition and repeated cards", () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-world-eaters-alexandre63-v11.html")
+  );
+  assert.equal(parsed.units.length, 13);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.points, 0), 1990);
+  assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 54);
+
+  const count = name => parsed.units.filter(unit => unit.name === name).length;
+  assert.equal(count("Angron"), 1);
+  assert.equal(count("Berzerks de Khorne"), 3);
+  assert.equal(count("Khârn le Félon"), 1);
+  assert.equal(count("Maître des Exécutions"), 1);
+  assert.equal(count("Seigneur sur Juggernaut"), 1);
+  assert.equal(count("Rhino du Chaos"), 2);
+  assert.equal(count("Chakhals"), 1);
+  assert.equal(count("Octoliés Exaltés"), 1);
+  assert.equal(count("Occilié"), 1);
+  assert.equal(count("Profanateur"), 1);
+
+  const berzerkers = parsed.units.filter(unit => unit.name === "Berzerks de Khorne");
+  assert.ok(berzerkers.every(unit => unit.models === 10 && unit.modelCompositionKnown));
+  assert.ok(berzerkers.every(unit =>
+    unit.modelBreakdown.some(model => model.name === "Champion Berzerk" && model.count === 1)
+  ));
+  assert.ok(berzerkers.every(unit =>
+    unit.modelBreakdown.some(model => model.name === "Berzerks de Khorne" && model.count === 9)
+  ));
+  assert.equal(berzerkers[0].modelEquipment[0].modelName, "Champion Berzerk");
+
+  const chakhals = parsed.units.find(unit => unit.name === "Chakhals");
+  assert.ok(chakhals.modelCompositionKnown);
+  assert.deepEqual(
+    chakhals.modelBreakdown.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [["Chakhals",9],["Déshonoré",1]].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const rhinos = parsed.units.filter(unit => unit.name === "Rhino du Chaos");
+  assert.deepEqual(rhinos.map(unit => unit.points), [75,75]);
+});
+
+test("second public World Eaters V11 roster resolves through the pinned catalogue", () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-world-eaters-alexandre63-v11.html")
+  );
+  const { resolution } = resolveRoster(parsed, makePack());
+  assert.equal(resolution.reports.length, 13);
+  console.log("ALEXANDRE63 WORLD EATERS RESOLUTION", JSON.stringify(
+    resolution.reports.map(report => ({
+      unit: report.unit,
+      catalogueUnitName: report.catalogueUnitName,
+      matched: report.matched,
+      ready: report.ready,
+      issueCodes: report.issues.map(issue => issue.code)
+    }))
+  ));
+});
