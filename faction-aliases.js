@@ -2929,6 +2929,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Kill Team Aquila": {
+        unitEquipmentCountsIncludeNamedModels: true,
         equipmentAliases: {
           "Pistolet bolter": "Bolt pistol",
           "Canon Frag": "Frag cannon",
