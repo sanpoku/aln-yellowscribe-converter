@@ -51,7 +51,7 @@ test("points audit marks unknown units as unverifiable", () => {
 
 test("points audit does not extrapolate unsupported model sizes", () => {
   const result = auditAlnUnitPoints({
-    name: "Warhound Titan",
+    name: "[FW] Warhound Titan",
     models: 2,
     points: 2200,
     equipmentItems: []
