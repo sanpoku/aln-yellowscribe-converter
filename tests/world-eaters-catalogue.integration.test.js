@@ -347,6 +347,30 @@ test("second public World Eaters V11 roster resolves through the pinned catalogu
   );
   const { resolution } = resolveRoster(parsed, makePack());
   assert.equal(resolution.reports.length, 13);
+
+  const angron = findReport(resolution.reports, "Angron");
+  assert.equal(angron.ready, true, JSON.stringify(angron.issues));
+  assert.deepEqual(modelEquipmentNames(angron, "Angron"), ["Samni'arius and Spinegrinder"]);
+
+  const rhinos = resolution.reports.filter(report => report.unit === "Rhino du Chaos");
+  assert.equal(rhinos.length, 2);
+  assert.ok(rhinos.every(report => report.ready), JSON.stringify(rhinos.map(report => report.issues)));
+
+  const executioner = findReport(resolution.reports, "Maître des Exécutions");
+  assert.equal(executioner.matched, true);
+  assert.equal(executioner.ready, false);
+  assert.ok(executioner.issues.some(issue => issue.code === "unmatched_equipment"));
+
+  const jakhals = findReport(resolution.reports, "Chakhals");
+  assert.equal(jakhals.ready, true, JSON.stringify(jakhals.issues));
+  assert.ok(jakhals.unitEquipment.some(item => item.name === "Icon of Khorne"));
+
+  const slaughterbound = findReport(resolution.reports, "Occilié");
+  assert.equal(slaughterbound.ready, true);
+  assert.equal(slaughterbound.enhancements.importedAsCatalogueSelections, 1);
+  assert.deepEqual(slaughterbound.enhancements.preservedAsNotes, []);
+  assert.ok(!slaughterbound.issues.some(issue => issue.code === "unmatched_enhancement"));
+
   console.log("ALEXANDRE63 WORLD EATERS RESOLUTION", JSON.stringify(
     resolution.reports.map(report => ({
       unit: report.unit,
