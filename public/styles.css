@@ -37,3 +37,9 @@ button.button-secondary:hover{background:#334254}
 
 .catalogue-issue-list{grid-column:1/-1;list-style:disc;padding:0 0 0 18px;margin:3px 0 0;color:#e5ca8d;font-size:10px;line-height:1.6}
 .catalogue-issue-list li{margin:2px 0;overflow-wrap:anywhere}
+
+.points-audit-summary{grid-column:1/-1;padding:10px 12px;border:1px solid #3b4a5b;border-radius:6px;background:#151e29;color:#dce5ef;font-size:11px;line-height:1.6}
+.points-audit-verified,.points-audit-mismatch,.points-audit-unverifiable{grid-column:1/-1;font-size:10px;line-height:1.6;margin:3px 0 0;overflow-wrap:anywhere}
+.points-audit-verified{color:var(--green)}
+.points-audit-mismatch{color:#ff9b86}
+.points-audit-unverifiable{color:#aeb9c7}
