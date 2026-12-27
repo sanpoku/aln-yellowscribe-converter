@@ -363,7 +363,9 @@ test("second public World Eaters V11 roster resolves through the pinned catalogu
 
   const jakhals = findReport(resolution.reports, "Chakhals");
   assert.equal(jakhals.ready, true, JSON.stringify(jakhals.issues));
-  assert.ok(jakhals.unitEquipment.some(item => item.name === "Icon of Khorne"));
+  assert.ok(jakhals.models.some(model =>
+    model.equipment.some(item => item.name === "Icon of Khorne")
+  ), JSON.stringify(jakhals.models));
 
   const slaughterbound = findReport(resolution.reports, "Occilié");
   assert.equal(slaughterbound.ready, true);
