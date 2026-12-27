@@ -188,7 +188,7 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Focused ALN converter suite: **61/61 tests passed**.
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51952465424](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51952465424).
 - Focused catalogue pipeline: **49/49 tests passed**, [run #51954655068](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51954655068).
-- Complete branch suite: **370/370 tests passed, 0 failures**, [run #52106862199](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52106862199), on test commit [`d3be5a7`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/d3be5a7ad961e67d8ce60e6f3c512a233be26029).
+- Complete branch suite: **370/370 tests passed, 0 failures**, [run #52110166482](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52110166482), on test commit [`e2fe0be`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/e2fe0be0b4f6882f67ed2a8e382f9a1928484972).
 - Morzath Sanctifiers: the integration test verifies the exact nine-model composition, both distinct Missionary loadouts, nested parent-group counts, and a complete 100-point ROSZ export.
 - Lolo Deathwatch Kill Team: the integration test verifies the 10-model / 220-point catalogue match, the 9 Veteran + 1 Watch Sergeant source split, the Sergeant Toughness conflict and unresolved/ambiguous composite equipment; no ROSZ is emitted.
 - Gnoblare five-model Deathwatch Kill Team: an independent 5-model / 115-point card confirms the same T4 ALN Watch Sergeant vs T5 catalogue profile conflict; export remains blocked.
