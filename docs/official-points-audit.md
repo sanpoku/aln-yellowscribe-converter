@@ -11,7 +11,7 @@ The first reference snapshot is deliberately narrow: the two Titan factions were
 - Publisher: Games Workshop.
 - Rules update hub: [Warhammer 40,000 Rules, Updates and Points](https://40k-rules.warhammer-community.com/en), shown as version 1.7 when captured.
 - Titan Legions points: [official Munitorum Field Manual faction page](https://mfm.warhammer-community.com/en/titan-legions), faction page version 1.7.
-- Chaos Titan Legions points: [official Munitorum Field Manual faction page](https://mfm.warhammer-community.com/en/chaos-titan-legions), faction page version 1.5.
+- Chaos Titan Legions points: [official Munitorum Field Manual faction page](https://mfm.warhammer-community.com/en/chaos-titan-legions), faction page version 1.7.
 - The official December update article confirms that the Rules, Updates and Points site and Munitorum Field Manual were updated on 9 December 2026: [Warhammer 40,000 Balance Update](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/).
 
 The overall rules hub version and the individual faction-page version are recorded separately. A future capture must update the snapshot date and source versions rather than overwriting provenance.
@@ -26,3 +26,8 @@ The overall rules hub version and the individual faction-page version are record
 | Chaos Titan Legions | Chaos Warlord Titan | 1 | 3,500 |
 
 The current Titan Legions v1.7 page contains no unit-cost rows. The four Imperial values formerly captured from v1.5 have been removed from the current snapshot and must now be reported as unverifiable. The Chaos page's four unit rows are current v1.7 values.
+
+
+## Input validation and failure handling
+
+ALN point values are accepted only as non-negative safe integers supplied as numbers or numeric strings. Surrounding whitespace on a non-empty numeric string is allowed; blank strings, booleans, arrays, objects, fractional values, negative values and unsafe integers are unverifiable rather than coerced. When a faction has no pinned reference, the audit still preserves a valid ALN integer for reporting but does not certify it. Duplicate official references for the same faction are rejected so a later entry cannot silently shadow the earlier source.
