@@ -1,0 +1,82 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const POINTS_DATA = require("../data/official-points/11e-2026-12-27.json");
+const { buildRosterPointsAudit } = require("../points-audit-preview");
+
+const TITAN = POINTS_DATA.references.find(item => item.factionId === "titan-legions");
+const CHAOS_TITAN = POINTS_DATA.references.find(item => item.factionId === "chaos-titan-legions");
+
+test("preview points audit routes each ALN unit using its matching faction report", () => {
+  const units = [
+    { name: "[FW] Warhound Titan", models: 1, points: 1100, equipmentItems: [] },
+    { name: "[FW] Warhound Titan", models: 1, points: 1100, equipmentItems: [] },
+    { name: "Unlisted Space Marine", models: 5, points: 100, equipmentItems: [] }
+  ];
+  const reports = [
+    { unit: units[0].name, factionId: "titan-legions" },
+    { unit: units[1].name, factionId: "chaos-titan-legions" },
+    { unit: units[2].name, factionId: "space-marines" }
+  ];
+
+  const result = buildRosterPointsAudit(units, reports, [TITAN, CHAOS_TITAN]);
+
+  assert.deepEqual(result.results.map(item => item.status), [
+    "verified_match",
+    "verified_match",
+    "unverifiable_missing_reference"
+  ]);
+  assert.deepEqual(result.results.map(item => item.reference.factionId), [
+    "titan-legions",
+    "chaos-titan-legions",
+    "space-marines"
+  ]);
+  assert.deepEqual(result.summary, {
+    totalUnits: 3,
+    verifiedMatches: 2,
+    mismatches: 0,
+    unverifiable: 1,
+    actualPointsTotal: 2300,
+    verifiedReferencePointsTotal: 2200
+  });
+});
+
+test("preview audit can infer the reference from the selected root catalogue", () => {
+  const result = buildRosterPointsAudit(
+    [{ name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] }],
+    [{ unit: "[FW] Warlord Titan" }],
+    [TITAN, CHAOS_TITAN],
+    { catalogueId: "bdc0-c0d-72d7-87e2" }
+  );
+
+  assert.equal(result.results[0].status, "verified_match");
+  assert.equal(result.results[0].reference.factionId, "titan-legions");
+});
+
+test("preview audit refuses positional faction routing when report count differs", () => {
+  const result = buildRosterPointsAudit(
+    [
+      { name: "[FW] Warhound Titan", models: 1, points: 1100, equipmentItems: [] },
+      { name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] }
+    ],
+    [{ unit: "[FW] Warhound Titan", factionId: "titan-legions" }],
+    [TITAN, CHAOS_TITAN]
+  );
+
+  assert.deepEqual(result.results.map(item => item.status), [
+    "unverifiable_missing_faction_reference",
+    "unverifiable_missing_faction_reference"
+  ]);
+});
+
+test("preview audit preserves point mismatches and never changes ALN values", () => {
+  const unit = { name: "[FW] Warlord Titan", models: 1, points: 3400, equipmentItems: [] };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{ unit: unit.name, factionId: "titan-legions" }],
+    [TITAN, CHAOS_TITAN]
+  );
+
+  assert.equal(result.results[0].status, "mismatch");
+  assert.equal(result.results[0].delta, -100);
+  assert.equal(unit.points, 3400);
+});
