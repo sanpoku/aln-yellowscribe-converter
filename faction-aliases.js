@@ -430,6 +430,22 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus titanicus": {
+    unitAliases: {
+      "[FW] Warhound Titan": "Warhound Titan",
+      "[FW] Warlord Titan": "Warlord Titan"
+    },
+    modelAliases: {
+      "[FW] Warhound Titan": "Warhound Titan",
+      "[FW] Warlord Titan": "Warlord Titan"
+    },
+    equipmentProfileAliases: {
+      "Warhound plasma blastgun": [
+        "Warhound plasma blastgun - Standard",
+        "Warhound plasma blastgun - Surcharge"
+      ]
+    }
+  },
 "imperium adeptus custodes": {
     unitAliases: {
       "Custodiens Allarus": "Allarus Custodians",
