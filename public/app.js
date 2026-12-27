@@ -176,7 +176,14 @@ function renderCatalogueReport(data){
   catalogueSummary.hidden=false;
 
   catalogueReport.replaceChildren();
-  for(const unit of data.units||[]){
+  const pointsAudit=data.pointsAudit;
+  if(pointsAudit?.summary){
+    const summary=pointsAudit.summary;
+    appendCatalogueText(catalogueReport,"strong",
+      `Contrôle des points officiels : ${summary.verifiedMatches||0} vérifiée(s) · ${summary.mismatches||0} écart(s) · ${summary.unverifiable||0} non vérifiable(s)`,
+      "points-audit-summary");
+  }
+  for(const [unitIndex,unit] of (data.units||[]).entries()){
     const article=document.createElement("article");
     article.className="catalogue-unit";
     const factionIssue=(unit.issues||[]).some(issue=>
@@ -186,6 +193,32 @@ function renderCatalogueReport(data){
       (factionIssue?"Faction non résolue":"Introuvable dans le catalogue");
     appendCatalogueText(article,"strong",unit.unit||"Unité sans nom");
     appendCatalogueText(article,"span",status,unit.ready?"status-ready":"status-warning");
+    const pointResult=pointsAudit?.results?.[unitIndex];
+    if(pointResult){
+      const auditLabels={
+        verified_match:"Points officiels vérifiés",
+        mismatch:"Écart avec les points officiels",
+        unverifiable_missing_reference:"Référence officielle non intégrée",
+        unverifiable_missing_faction_reference:"Faction non identifiée pour l’audit des points",
+        unverifiable_model_count:"Format d’unité absent de la référence officielle",
+        unverifiable_unit_ordinal:"Rang de cette unité absent de la grille officielle",
+        unverifiable_wargear:"Coût de l’équipement non vérifiable",
+        unverifiable_invalid_aln_points:"Coût ALN absent ou invalide",
+        unverifiable_invalid_model_count:"Nombre de figurines invalide"
+      };
+      let auditLine=auditLabels[pointResult.status]||"Points non vérifiables";
+      if(pointResult.status==="verified_match"){
+        auditLine+=` · ${pointResult.actualPoints} pts`;
+      }else if(pointResult.status==="mismatch"){
+        const delta=pointResult.delta>0?"+"+pointResult.delta:String(pointResult.delta);
+        auditLine+=` · ALN ${pointResult.actualPoints} pts / officiel ${pointResult.expectedPoints} pts (${delta})`;
+      }else if(pointResult.actualPoints!==null && pointResult.actualPoints!==undefined){
+        auditLine+=` · ALN ${pointResult.actualPoints} pts`;
+      }
+      appendCatalogueText(article,"p",auditLine,
+        pointResult.status==="verified_match"?"points-audit-verified":
+          pointResult.status==="mismatch"?"points-audit-mismatch":"points-audit-unverifiable");
+    }
     if(unit.faction)appendCatalogueText(article,"p","Catalogue : "+unit.faction,"catalogue-model");
     const routingLabels={
       unit_keyword:"Faction identifiée sur la fiche ALN",
