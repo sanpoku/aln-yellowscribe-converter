@@ -2932,8 +2932,30 @@ const DEFAULT_FACTION_ALIASES = {
         unitEquipmentCountsIncludeNamedModels: true,
         equipmentAliases: {
           "Pistolet bolter": "Bolt pistol",
+          "Carabine Bolter d'élite Deathwatch": "Deathwatch marksman bolt carbine",
+          "Fusil Bolter Stalker": "Stalker bolt rifle",
+          "Pistolet bolter spécialisé": "Special-issue bolt pistol",
           "Canon Frag": "Frag cannon",
-          "Arme de corps à corps": "Knives and Fists"
+          "Arme de corps à corps": "Knives and Fists",
+          "Marteau Thunder Lourd": "Heavy thunder hammer"
+        },
+        modelCompositionAliases: {
+          "Marteau Thunder Lourd": {
+            sourceModelName: "Vétéran de la Deathwatch",
+            modelName: "Deathwatch Veteran with Heavy Thunder Hammer and Bolt Pistol"
+          },
+          "Carabine Bolter d'élite Deathwatch": {
+            sourceModelName: "Vétéran de la Deathwatch",
+            modelName: "Deathwatch Veteran with Deathwatch Marksman Bolt Carbine, Special-issue Bolt Pistol and Knives and Fists"
+          },
+          "Fusil Bolter Stalker": {
+            sourceModelName: "Vétéran de la Deathwatch",
+            modelName: "Deathwatch Veteran with Stalker Bolt Rifle, Bolt Pistol and Knives and Fists"
+          },
+          "Lame de Xenophase": {
+            sourceModelName: "Vétéran de la Deathwatch",
+            modelName: "Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol"
+          }
         }
       }
     }
