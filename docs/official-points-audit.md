@@ -36,7 +36,8 @@ The ALN `[FW]` names are explicit aliases only; faction routing still selects th
 - `verified_match`: exact unit name/alias, model count and supported unit-count band match the official points.
 - `mismatch`: a supported official cost exists, but the ALN unit value differs. The delta is ALN minus official.
 - `unverifiable_missing_reference`: no official entry is present in the pinned snapshot.
-- `unverifiable_missing_faction_reference`: the caller could not identify a reference for the unit's faction.
+- `unverifiable_missing_faction_reference`: the caller could not identify the unit's faction, so no reference can safely be selected.
+- A known faction without a pinned official points page is reported as `unverifiable_missing_reference`, not as a routing failure.
 - `unverifiable_model_count`: the reference has no cost for that unit size.
 - `unverifiable_unit_ordinal`: the official entry has duplicate-unit pricing bands, but the unit's ordinal is not covered.
 - `unverifiable_wargear`: the reference does not establish how the selected wargear affects points.
@@ -69,4 +70,6 @@ The roster summary reports actual ALN points across the input units, exact match
 
 This is the first slice of the points audit, not a declaration that all ArmyBridge factions have been checked. Only the eight Titan Legions / Chaos Titan Legions datasheet rows above are currently in the pinned reference snapshot. The existing Titan integration fixtures prove the 4,600-point Imperial Titan sample and the 1,100-point Chaos Warhound sample against Games Workshop's published values.
 
-The audit is currently a separately testable module; it does not yet gate or modify the converter UI/export flow. Before wider rollout, every faction page needs a dated official snapshot, exact aliases, model-size tiers, duplicate-unit tiers and wargear pricing coverage. Export policy for mismatches and unverifiable units should remain explicit rather than silently blocking all existing conversions.
+The audit is now included in the automatic multi-faction and uploaded single-catalogue preview responses. The browser displays aggregate verified/mismatch/unverifiable counts and a status line beside each unit. Automatic previews use the resolver's per-unit faction IDs. Uploaded previews use an exact root catalogue ID recorded in the official snapshot. If report alignment is not exact, positional faction routing is refused.
+
+The audit remains informational: it does not change the preview's `ok` value, catalogue readiness, download eligibility, ALN points or ROSZ costs. A mismatch or missing official reference does not block a technically valid export. Before wider rollout, every faction page needs a dated official snapshot, exact aliases, model-size tiers, duplicate-unit tiers and wargear pricing coverage. Export policy for mismatches and unverifiable units should remain explicit rather than silently blocking all existing conversions.
