@@ -20,7 +20,7 @@ test("points audit verifies exact official unit costs and model counts", () => {
   assert.equal(result.status, "verified_match");
   assert.equal(result.expectedPoints, 1100);
   assert.equal(result.actualPoints, 1100);
-  assert.equal(result.reference.factionId, "titan-legions");
+  assert.equal(result.reference.factionId, "chaos-titan-legions");
 });
 
 test("points audit reports a mismatch without silently correcting ALN", () => {
@@ -112,7 +112,7 @@ test("points audit applies duplicate-unit cost bands and refuses to extrapolate"
 
 test("points audit refuses to claim a match when paid wargear treatment is unknown", () => {
   const reference = {
-    ...TITAN_REFERENCE,
+    ...CHAOS_TITAN_REFERENCE,
     entries: [{
       name: "Unpriced Walker",
       costs: [{ models: 1, points: 100 }],
