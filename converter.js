@@ -916,10 +916,23 @@ function extractAlnListJson(html) {
         remaining === 0 &&
         modelKey(aggregateProfile.modelName).startsWith(unitNameKey + " ") &&
         /\(\s*SMC\s*\)$/i.test(aggregateProfile.modelName);
+      // ALN sometimes shows one real model profile plus an "Other figures" /
+      // "Autres figurines" aggregate profile, while .figs explicitly names
+      // every physical model. Ignore that aggregate row only when the named
+      // loadouts are unique, sum exactly to the roster size, and include the
+      // model represented by the non-aggregate profile.
+      const hasFullyCoveredOtherFiguresAggregate =
+        Boolean(aggregateProfile) &&
+        ["other figures", "autres figurines"].includes(modelKey(aggregateProfile.modelName)) &&
+        remaining === 0 &&
+        explicitTotal === totalModels &&
+        modelEquipment.length === explicitCounts.size &&
+        explicitCounts.has(unitNameKey);
       if (modelCompositionKnown && remaining >= 0 &&
           ((unassignedProfiles.length === 0 && remaining === 0) ||
            (unassignedProfiles.length === 1 && remaining > 0) ||
            hasFullyCoveredAggregateSmcProfile ||
+           hasFullyCoveredOtherFiguresAggregate ||
            canUseSingleRemainderProfileForNamedModels)) {
         // Preserve the model row order used by ALN's characteristic table.
         // Explicit .figs counts override the arithmetic remainder for that
@@ -934,7 +947,7 @@ function extractAlnListJson(html) {
             stats:profile.stats
           }] : [];
         });
-        if (canUseSingleRemainderProfileForNamedModels) {
+        if (canUseSingleRemainderProfileForNamedModels || hasFullyCoveredOtherFiguresAggregate) {
           for (const key of unprofiledExplicitKeys) {
             const item = modelEquipment.find(line => modelKey(line.modelName) === key);
             const count = explicitCounts.get(key) || 0;
