@@ -1688,6 +1688,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const equipmentProfileAliases = options.equipmentProfileAliases || {};
   const unitEquipmentAssignments = { ...(options.unitEquipmentAssignments || {}) };
   const modelCompositionAliases = options.modelCompositionAliases || {};
+  const modelProfileConflicts = new Map();
   const result = {
     models: [],
     unresolvedModels: [],
@@ -1740,6 +1741,14 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       // Exact names are strong evidence, but must not override a contradictory
       // ALN statline when the catalogue exposes a comparable Unit profile.
       if (stats && hasUnitProfile && compareUnitProfile(stats,profiles) === false) {
+        const catalogueProfile = profiles.find(profile =>
+          normalizeCatalogueName(profile.typeName) === "unit"
+        );
+        modelProfileConflicts.set(normalizeCatalogueName(sourceName), {
+          catalogueModel: exact.name,
+          sourceStats: stats,
+          catalogueStats: catalogueProfile?.characteristics || {}
+        });
         return null;
       }
       return exact;
@@ -2030,7 +2039,12 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         result.unresolvedModels.push({
           sourceName:row.name || "",
           count:row.count,
-          reason:!model ? "no unique catalogue model match" : "invalid model count"
+          reason:!model
+            ? (modelProfileConflicts.has(normalizeCatalogueName(row.name))
+              ? "ALN model profile conflicts with the exact catalogue model profile"
+              : "no unique catalogue model match")
+            : "invalid model count",
+          ...(modelProfileConflicts.get(normalizeCatalogueName(row.name)) || {})
         });
         continue;
       }
