@@ -77,3 +77,29 @@ test("roster audit resolves mixed-faction unit references independently", () => 
   assert.equal(result.summary.unverifiable, 0);
   assert.equal(result.results.length, 3);
 });
+
+test("points audit applies duplicate-unit cost bands and refuses to extrapolate", () => {
+  const reference = {
+    ...TITAN_REFERENCE,
+    entries: [{
+      name: "Tiered Walker",
+      costs: [],
+      unitCountCosts: [
+        { unitNumberFrom: 1, unitNumberTo: 2, models: 1, points: 100 },
+        { unitNumberFrom: 3, unitNumberTo: 3, models: 1, points: 120 }
+      ],
+      wargearPricing: "included"
+    }]
+  };
+  const third = auditAlnUnitPoints({
+    name: "Tiered Walker", models: 1, points: 120, equipmentItems: []
+  }, reference, { unitOrdinal: 3 });
+  const fourth = auditAlnUnitPoints({
+    name: "Tiered Walker", models: 1, points: 120, equipmentItems: []
+  }, reference, { unitOrdinal: 4 });
+
+  assert.equal(third.status, "verified_match");
+  assert.equal(third.expectedPoints, 120);
+  assert.equal(fourth.status, "unverifiable_unit_ordinal");
+  assert.equal(fourth.expectedPoints, null);
+});
