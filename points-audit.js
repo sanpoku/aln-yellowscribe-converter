@@ -158,13 +158,14 @@ function auditAlnRosterPoints(units, references, options = {}) {
         reference: { factionId: factionId || null }
       };
     }
-    const key = factionId + "::" + normalizeName(unit?.name);
+    const matchedEntry = findEntry(unit, reference);
+    const ordinalKey = matchedEntry ? normalizeName(matchedEntry.name) : normalizeName(unit?.name);
+    const key = factionId + "::" + ordinalKey;
     const ordinal = (ordinals.get(key) || 0) + 1;
     ordinals.set(key, ordinal);
     return auditAlnUnitPoints(unit, reference, { unitOrdinal: ordinal });
   });
 
-  const count = status => results.filter(result => result.status === status).length;
   const verified = results.filter(result => result.status === "verified_match");
   const mismatches = results.filter(result => result.status === "mismatch");
   const unverifiable = results.filter(result => result.status.startsWith("unverifiable_"));
