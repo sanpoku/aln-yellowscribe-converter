@@ -153,10 +153,15 @@ function auditAlnRosterPoints(units, references, options = {}) {
       : unit.factionId || (referenceList.length === 1 ? referenceList[0].factionId : null);
     const reference = byFaction.get(factionId);
     if (!reference) {
+      const actualPoints = unit?.points === null || unit?.points === undefined || unit?.points === ""
+        ? null
+        : Number(unit.points);
       return {
-        status: "unverifiable_missing_faction_reference",
+        status: factionId
+          ? "unverifiable_missing_reference"
+          : "unverifiable_missing_faction_reference",
         unit: String(unit?.name || ""),
-        actualPoints: Number.isFinite(Number(unit?.points)) ? Number(unit.points) : null,
+        actualPoints: Number.isFinite(actualPoints) ? actualPoints : null,
         expectedPoints: null,
         delta: null,
         reference: { factionId: factionId || null }
