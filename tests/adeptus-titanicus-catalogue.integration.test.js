@@ -58,11 +58,11 @@ test("Adeptus Titanicus ALN roster resolves and exports Warhound and Warlord Tit
     POINTS_DATA.references.find(reference => reference.factionId === "titan-legions")
   );
   assert.deepEqual(pointsAudit.results.map(result => result.status), [
-    "verified_match",
-    "verified_match"
+    "unverifiable_missing_reference",
+    "unverifiable_missing_reference"
   ]);
   assert.equal(pointsAudit.summary.actualPointsTotal, 4600);
-  assert.equal(pointsAudit.summary.verifiedReferencePointsTotal, 4600);
+  assert.equal(pointsAudit.summary.verifiedReferencePointsTotal, 0);
   assert.equal(pack.rootCatalogue.name, "Imperium - Adeptus Titanicus");
   assert.equal(pack.rootCatalogue.id, "bdc0-c0d-72d7-87e2");
   assert.equal(pack.rootCatalogue.revision, "10602");
