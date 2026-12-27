@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "edition": "Warhammer 40,000 11th Edition",
+  "publisher": "Games Workshop",
+  "document": "Munitorum Field Manual",
+  "rulesUpdateVersion": "1.7",
+  "retrievedAt": "2026-12-27",
+  "references": [
+    {
+      "documentVersion": "1.5",
+      "factionId": "titan-legions",
+      "factionName": "Titan Legions",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/titan-legions",
+      "entries": [
+        {
+          "name": "Reaver Titan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 2200
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Warbringer Nemesis Titan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 2600
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Warhound Titan",
+          "aliases": [
+            "[FW] Warhound Titan"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 1100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Warlord Titan",
+          "aliases": [
+            "[FW] Warlord Titan"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 3500
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        }
+      ]
+    },
+    {
+      "documentVersion": "1.5",
+      "factionId": "chaos-titan-legions",
+      "factionName": "Chaos Titan Legions",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/chaos-titan-legions",
+      "entries": [
+        {
+          "name": "Chaos Reaver Titan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 2200
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Warbringer Nemesis Titan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 2600
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Warhound Titan",
+          "aliases": [
+            "[FW] Warhound Titan"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 1100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Warlord Titan",
+          "aliases": [
+            "[FW] Warlord Titan"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 3500
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        }
+      ]
+    }
+  ]
+}
