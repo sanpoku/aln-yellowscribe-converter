@@ -135,3 +135,31 @@ test("points audit rejects missing ALN point values instead of coercing null to 
   assert.equal(result.status, "unverifiable_invalid_aln_points");
   assert.equal(result.actualPoints, null);
 });
+
+test("pinned Games Workshop Titan references contain all eight published unit values", () => {
+  const values = POINTS_DATA.references.flatMap(reference =>
+    reference.entries.map(entry => [
+      reference.factionId,
+      entry.name,
+      entry.costs[0]?.models,
+      entry.costs[0]?.points
+    ])
+  );
+
+  assert.equal(values.length, 8);
+  assert.deepEqual(values, [
+    ["titan-legions", "Reaver Titan", 1, 2200],
+    ["titan-legions", "Warbringer Nemesis Titan", 1, 2600],
+    ["titan-legions", "Warhound Titan", 1, 1100],
+    ["titan-legions", "Warlord Titan", 1, 3500],
+    ["chaos-titan-legions", "Chaos Reaver Titan", 1, 2200],
+    ["chaos-titan-legions", "Chaos Warbringer Nemesis Titan", 1, 2600],
+    ["chaos-titan-legions", "Chaos Warhound Titan", 1, 1100],
+    ["chaos-titan-legions", "Chaos Warlord Titan", 1, 3500]
+  ]);
+  assert.ok(POINTS_DATA.references.every(reference =>
+    reference.publisher === "Games Workshop" &&
+    reference.document === "Munitorum Field Manual" &&
+    reference.sourceUrl.startsWith("https://")
+  ));
+});
