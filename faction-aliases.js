@@ -29,6 +29,8 @@ const DEFAULT_FACTION_ALIASES = {
     equipmentAliases: {
       "Bolter": "Boltgun",
       "Pistolet bolter": "Bolt pistol",
+      "Arme de mêlée inquisitoriale": "Inquisitorial melee weapon",
+      "Protections bénites": "Blessed Wardings",
       "Décharge Psychique": "Psychic Blast",
       "Marteau tueur de Démons Némésis": "Nemesis daemon hammer",
       "Psyber-aigle Glovodéen": "Glovodan Psyber-eagle",
@@ -2716,6 +2718,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Escouade de Terminators des Grey Knights": "Grey Knights Terminator Squad",
       "Kill Team de la Deathwatch": "Deathwatch Kill Team",
       "Kill Team Aquila": "Aquila Kill Team"
+    },
+    enhancementAliases: {
+      "[Classis Imperialis] Maître de Flotte": "Fleetmaster",
+      "[Classis Imperialis] Opération Clandestine": "Clandestine Operation"
     },
     modelEntryAliases: {
       "Missionnaire - Fusil à plasma": "b60a-12c6-6ded-7cd4",
