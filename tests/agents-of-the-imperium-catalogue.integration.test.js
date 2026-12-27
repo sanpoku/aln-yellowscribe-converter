@@ -1688,3 +1688,75 @@ test("Lolo Deathwatch Kill Team card is routed and its mixed model loadout is in
     /Impossible de créer un ROSZ complet/
   );
 });
+
+
+test("Gnoblare five-model Deathwatch Kill Team confirms the same Watch Sergeant profile conflict", async () => {
+  const parsed = loadDeathwatchList();
+  const sourceUnit = parsed.units.find(unit =>
+    unit.name.trim() === "Kill Team de la Deathwatch" && unit.models === 5
+  );
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.points, 115);
+  assert.deepEqual(
+    sourceUnit.modelBreakdown.map(({ name, count, stats }) => ({
+      name,
+      count,
+      toughness: stats.T
+    })),
+    [
+      { name: "Kill Team de la Deathwatch", count: 4, toughness: "5" },
+      { name: "Sergent du Guet", count: 1, toughness: "4" }
+    ]
+  );
+  assert.deepEqual(
+    sourceUnit.equipmentItems.map(({ name, count }) => ({ name, count })),
+    [
+      { name: "Bolter", count: 4 },
+      { name: "Arme énergétique", count: 4 }
+    ]
+  );
+
+  const isolated = {
+    ...parsed,
+    title: "Gnoblare five-model Deathwatch Kill Team",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const packs = makePacks();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(isolated, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  const report = resolution.reports.find(item =>
+    item.unit === "Kill Team de la Deathwatch"
+  );
+  assert.ok(report);
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.matched, true);
+  assert.equal(report.ready, false);
+
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved);
+  assert.equal(unresolved.details.length, 1);
+  assert.equal(unresolved.details[0].reason,
+    "ALN model profile conflicts with the exact catalogue model profile");
+  assert.equal(unresolved.details[0].sourceStats.T, "4");
+  assert.equal(unresolved.details[0].catalogueStats.T, "5");
+
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: isolated.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+});
