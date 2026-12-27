@@ -3206,3 +3206,71 @@ test("ordinary equipment matching ignores enhancement groups unless explicitly r
   assert.equal(ordinaryWeapon.matches.length, 1);
   assert.equal(ordinaryWeapon.matches[0].option.entryId, "bolt-pistol");
 });
+
+
+test("resolver matches a repeated named-model composite loadout across all model copies", () => {
+  const { resolveAlnModelLoadout } = require("../catalogue-resolver");
+  const child = (name, entryId, parentOptionId) => ({
+    name,
+    entryId,
+    entryGroupId: "gravis-wargear",
+    parentOptionName: parentOptionId,
+    parentOptionId,
+    linkConstraints: [
+      { field: "selections", scope: "parent", type: "min", value: 1 },
+      { field: "selections", scope: "parent", type: "max", value: 1 }
+    ],
+    number: 1,
+    profiles: []
+  });
+  const model = {
+    name: "Repeated Gravis",
+    entryId: "repeated-gravis",
+    profiles: [],
+    constraints: [],
+    directOptions: [],
+    selectionGroups: [{
+      name: "Wargear",
+      entryGroupId: "gravis-wargear",
+      constraints: [
+        { field: "selections", scope: "parent", type: "min", value: 1 },
+        { field: "selections", scope: "parent", type: "max", value: 1 }
+      ],
+      options: [
+        child("Bolt pistol", "bundle-bolt", "Bolt pistol, Frag cannon, Knives and Fists"),
+        child("Frag cannon", "bundle-frag", "Bolt pistol, Frag cannon, Knives and Fists"),
+        child("Knives and Fists", "bundle-knives", "Bolt pistol, Frag cannon, Knives and Fists"),
+        child("Bolt pistol", "other-bolt", "Bolt pistol, Hellstorm bolt rifle"),
+        child("Hellstorm bolt rifle", "other-rifle", "Bolt pistol, Hellstorm bolt rifle")
+      ],
+      selectionGroups: []
+    }]
+  };
+  const result = resolveAlnModelLoadout([model], {
+    name: "Repeated Gravis unit",
+    models: 2,
+    modelBreakdown: [{ name: "Repeated Gravis", count: 2 }],
+    modelEquipment: [{
+      modelName: "Repeated Gravis",
+      modelCount: 2,
+      items: [
+        { name: "Bolt pistol", count: 2 },
+        { name: "Frag cannon", count: 2 },
+        { name: "Knives and Fists", count: 2 }
+      ]
+    }],
+    equipmentItems: [],
+    weapons: []
+  });
+  assert.equal(result.ready, true, JSON.stringify(result));
+  assert.deepEqual(result.models[0].selectedOptionCounts, {
+    "bundle-bolt": 2,
+    "bundle-frag": 2,
+    "bundle-knives": 2
+  });
+  assert.deepEqual(result.models[0].selectedOptionConstraintCounts, {
+    "bundle-bolt": 1,
+    "bundle-frag": 1,
+    "bundle-knives": 1
+  });
+});
