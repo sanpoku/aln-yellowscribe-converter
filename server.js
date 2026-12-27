@@ -7,6 +7,8 @@ const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converte
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 const { resolveAlnMultiFactionCatalogueUnits } = require("./catalogue-multi-faction");
+const { buildRosterPointsAudit } = require("./points-audit-preview");
+const OFFICIAL_POINTS = require("./data/official-points/11e-2026-12-27.json");
 const { buildResolvedRosterXml, buildResolvedRosterArchiveFromResolution } = require("./catalogue-roster-xml");
 const {
   loadFactionCataloguePack,
@@ -188,6 +190,7 @@ app.post("/api/catalogue/auto-preview", async (req, res) => {
         sum + Number(group.imported?.summary.supplementalCatalogueCount || 0), 0),
       unitCount: data.units.length,
       catalogueSource: firstImported?.source || null,
+      pointsAudit: buildRosterPointsAudit(data.units,resolution.reports,OFFICIAL_POINTS.references),
       units: resolution.reports,
       issues: resolution.issues,
       rosterIssues
@@ -266,6 +269,9 @@ app.post("/api/catalogue/preview", catalogueArchiveUpload, async (req, res) => {
       points: data.points,
       catalogue: imported.summary.catalogue,
       gameSystem: imported.summary.gameSystem,
+      pointsAudit: buildRosterPointsAudit(data.units,resolution.reports,OFFICIAL_POINTS.references,{
+        catalogueId: imported.pack.rootCatalogue.id
+      }),
       units: resolution.reports,
       issues: resolution.issues,
       rosterIssues
