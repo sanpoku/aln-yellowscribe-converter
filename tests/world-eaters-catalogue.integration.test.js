@@ -353,7 +353,12 @@ test("second public World Eaters V11 roster resolves through the pinned catalogu
       catalogueUnitName: report.catalogueUnitName,
       matched: report.matched,
       ready: report.ready,
-      issueCodes: report.issues.map(issue => issue.code)
+      issues: report.issues,
+      models: report.models.map(model => ({
+        name: model.name,
+        count: model.count,
+        equipment: model.equipment.map(item => item.name)
+      }))
     }))
   ));
 });
