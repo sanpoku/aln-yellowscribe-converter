@@ -17,6 +17,14 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
 
 
+  const chaosTitanicus = getDefaultFactionAliases("Chaos - Titanicus Traitoris");
+  assert.equal(chaosTitanicus.unitAliases["[FW] Warhound Titan"], "Chaos Warhound Titan");
+  assert.equal(chaosTitanicus.modelAliases["[FW] Warhound Titan"], "Chaos Warhound Titan");
+  assert.deepEqual(chaosTitanicus.equipmentProfileAliases["Warhound plasma blastgun"], [
+    "Warhound plasma blastgun - Standard",
+    "Warhound plasma blastgun - Surcharge"
+  ]);
+
   const admech = getDefaultFactionAliases("Imperium - Adeptus Mechanicus");
   assert.equal(admech.unitAliases["Patrouilleurs Skitarii"], "Skitarii Vanguard");
   assert.equal(admech.modelAliases["Vanguard Alpha"], "Skitarii Vanguard Alpha");
