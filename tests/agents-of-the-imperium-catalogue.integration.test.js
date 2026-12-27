@@ -1513,6 +1513,35 @@ test("Davout allied Sisters and Grey Knights cards route to their exact Agents c
           }
         ]
       );
+      const sourceStormBolter = sourceUnit.weapons.find(weapon =>
+        weapon.name.toLowerCase() === "bolter storm"
+      );
+      assert.ok(sourceStormBolter);
+      assert.equal(sourceStormBolter.S, "4");
+      assert.equal(sourceStormBolter.AP, "0");
+      const agentsLibraryXml = readFixture(
+        AGENTS,
+        "Imperium - Agents of the Imperium Library.cat"
+      );
+      const catalogueStormBolterStart = agentsLibraryXml.indexOf(
+        '<profile name="Storm Bolter"'
+      );
+      assert.notEqual(catalogueStormBolterStart, -1);
+      const catalogueStormBolterEnd = agentsLibraryXml.indexOf(
+        "</profile>",
+        catalogueStormBolterStart
+      );
+      const catalogueStormBolterProfile = agentsLibraryXml.slice(
+        catalogueStormBolterStart,
+        catalogueStormBolterEnd
+      );
+      assert.match(catalogueStormBolterProfile, /<characteristic name="S"[^>]*>5<\/characteristic>/);
+      assert.match(catalogueStormBolterProfile, /<characteristic name="AP"[^>]*>-1<\/characteristic>/);
+      assert.match(
+        agentsLibraryXml,
+        /<selectionEntry name="Ancient's banner, Storm bolter"/,
+        "the Ancient's banner is only available as a composite that also selects a Storm bolter"
+      );
     }
     assert.equal(report.matched, true, JSON.stringify(report, null, 2));
     assert.equal(report.catalogueUnitName, candidate.catalogueName, JSON.stringify(report, null, 2));
