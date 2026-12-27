@@ -7,6 +7,8 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { FACTION_CATALOGUES } = require("../catalogue-source");
 const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const { auditAlnRosterPoints } = require("../points-audit");
+const POINTS_DATA = require("../data/official-points/11e-2026-12-27.json");
 const JSZip = require("jszip");
 const cheerio = require("cheerio");
 
@@ -49,6 +51,14 @@ test("a Titanicus Traitoris Warhound in a mixed CSM list routes to the Chaos roo
   assert.equal(titan.name, "[FW] Warhound Titan");
   assert.equal(titan.points, 1100);
   assert.equal(titan.models, 1);
+
+  const pointsAudit = auditAlnRosterPoints(
+    [titan],
+    POINTS_DATA.references.find(reference => reference.factionId === "chaos-titan-legions")
+  );
+  assert.equal(pointsAudit.results[0].status, "verified_match");
+  assert.equal(pointsAudit.results[0].expectedPoints, 1100);
+  assert.equal(pointsAudit.summary.actualPointsTotal, 1100);
   assert.ok(titan.equipmentItems.some(item => item.name === "Warhound plasma blastgun"));
   assert.ok(titan.equipmentItems.some(item => item.name === "Warhound turbo-laser destructor"));
   assert.ok(titan.equipmentItems.some(item => item.name === "Warhound feet"));
