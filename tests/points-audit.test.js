@@ -15,7 +15,7 @@ test("points audit verifies exact official unit costs and model counts", () => {
     models: 1,
     points: 1100,
     equipmentItems: []
-  }, TITAN_REFERENCE);
+  }, CHAOS_TITAN_REFERENCE);
 
   assert.equal(result.status, "verified_match");
   assert.equal(result.expectedPoints, 1100);
@@ -29,7 +29,7 @@ test("points audit reports a mismatch without silently correcting ALN", () => {
     models: 1,
     points: 3400,
     equipmentItems: []
-  }, TITAN_REFERENCE);
+  }, CHAOS_TITAN_REFERENCE);
 
   assert.equal(result.status, "mismatch");
   assert.equal(result.expectedPoints, 3500);
@@ -55,7 +55,7 @@ test("points audit does not extrapolate unsupported model sizes", () => {
     models: 2,
     points: 2200,
     equipmentItems: []
-  }, TITAN_REFERENCE);
+  }, CHAOS_TITAN_REFERENCE);
 
   assert.equal(result.status, "unverifiable_model_count");
   assert.equal(result.expectedPoints, null);
@@ -72,15 +72,21 @@ test("roster audit resolves mixed-faction unit references independently", () => 
       : "titan-legions"
   });
 
-  assert.equal(result.summary.verifiedMatches, 3);
+  assert.deepEqual(result.results.map(item => item.status), [
+    "unverifiable_missing_reference",
+    "verified_match",
+    "unverifiable_missing_reference"
+  ]);
+  assert.equal(result.summary.verifiedMatches, 1);
   assert.equal(result.summary.mismatches, 0);
-  assert.equal(result.summary.unverifiable, 0);
+  assert.equal(result.summary.unverifiable, 2);
+  assert.equal(result.summary.verifiedReferencePointsTotal, 1100);
   assert.equal(result.results.length, 3);
 });
 
 test("points audit applies duplicate-unit cost bands and refuses to extrapolate", () => {
   const reference = {
-    ...TITAN_REFERENCE,
+    ...CHAOS_TITAN_REFERENCE,
     entries: [{
       name: "Tiered Walker",
       costs: [],
@@ -130,13 +136,13 @@ test("points audit rejects missing ALN point values instead of coercing null to 
     models: 1,
     points: null,
     equipmentItems: []
-  }, TITAN_REFERENCE);
+  }, CHAOS_TITAN_REFERENCE);
 
   assert.equal(result.status, "unverifiable_invalid_aln_points");
   assert.equal(result.actualPoints, null);
 });
 
-test("pinned Games Workshop Titan references contain all eight published unit values", () => {
+test("pinned Games Workshop Titan references contain only current v1.7 unit values", () => {
   const values = POINTS_DATA.references.flatMap(reference =>
     reference.entries.map(entry => [
       reference.factionId,
@@ -146,12 +152,8 @@ test("pinned Games Workshop Titan references contain all eight published unit va
     ])
   );
 
-  assert.equal(values.length, 8);
+  assert.equal(values.length, 4);
   assert.deepEqual(values, [
-    ["titan-legions", "Reaver Titan", 1, 2200],
-    ["titan-legions", "Warbringer Nemesis Titan", 1, 2600],
-    ["titan-legions", "Warhound Titan", 1, 1100],
-    ["titan-legions", "Warlord Titan", 1, 3500],
     ["chaos-titan-legions", "Chaos Reaver Titan", 1, 2200],
     ["chaos-titan-legions", "Chaos Warbringer Nemesis Titan", 1, 2600],
     ["chaos-titan-legions", "Chaos Warhound Titan", 1, 1100],
@@ -160,6 +162,7 @@ test("pinned Games Workshop Titan references contain all eight published unit va
   assert.ok(POINTS_DATA.references.every(reference =>
     reference.publisher === "Games Workshop" &&
     reference.document === "Munitorum Field Manual" &&
+    reference.documentVersion === "1.7" &&
     reference.sourceUrl.startsWith("https://")
   ));
 });
