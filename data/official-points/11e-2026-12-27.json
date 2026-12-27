@@ -10,7 +10,7 @@
       "documentVersion": "1.5",
       "factionId": "titan-legions",
       "factionName": "Titan Legions",
-      "sourceUrl": "https://40k-rules.warhammer-community.com/en/titan-legions",
+      "sourceUrl": "https://mfm.warhammer-community.com/en/titan-legions",
       "entries": [
         {
           "name": "Reaver Titan",
@@ -76,7 +76,7 @@
       "documentVersion": "1.5",
       "factionId": "chaos-titan-legions",
       "factionName": "Chaos Titan Legions",
-      "sourceUrl": "https://40k-rules.warhammer-community.com/en/chaos-titan-legions",
+      "sourceUrl": "https://mfm.warhammer-community.com/en/chaos-titan-legions",
       "entries": [
         {
           "name": "Chaos Reaver Titan",
