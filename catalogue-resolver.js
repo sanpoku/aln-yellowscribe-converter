@@ -2144,7 +2144,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const composite = matchCountedCompositeModelGroup(
       model,
       items,
-      1,
+      Number.isInteger(line.modelCount) && line.modelCount > 0 ? line.modelCount : 1,
       equipmentAliases,
       equipmentProfilesByName
     );
