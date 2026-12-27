@@ -362,7 +362,7 @@ function extractAlnListJson(html) {
         "Etiquettes", "Étiquettes"],
       ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
         "Mots-clés", "Mots clés", "Keywords", "Optimisations", "Enhancements"]);
-    const enhancementsText = labelledValue(optionsText,
+    let enhancementsText = labelledValue(optionsText,
       ["Optimisations", "Enhancements"],
       ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
         "Mots-clés", "Mots clés", "Keywords", "Mots-clés de faction",
@@ -800,6 +800,23 @@ function extractAlnListJson(html) {
           );
         }
       }
+    }
+
+    // Some ALN cards put the enhancement label after the last named model
+    // inside .figs rather than in the ordinary .options paragraph. Read that
+    // explicit metadata separately; never infer an enhancement from model
+    // equipment or free-form notes.
+    const figsEnhancements = $scope.find(".figs").toArray().map(figsNode =>
+      labelledValue(
+        clean(textWithSeparators(figsNode)),
+        ["Optimisations", "Enhancements"],
+        ["Equipement", "Équipement", "Equipment", "Aptitudes", "Abilities",
+          "Mots-clés", "Mots clés", "Keywords", "Mots-clés de faction",
+          "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]
+      )
+    ).filter(Boolean);
+    if (figsEnhancements.length) {
+      enhancementsText = [enhancementsText, ...figsEnhancements].filter(Boolean).join(", ");
     }
 
     // Resolve the ALN model composition conservatively. A model profile row
