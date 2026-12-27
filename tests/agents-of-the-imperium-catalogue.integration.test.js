@@ -1908,3 +1908,93 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
     /Impossible de créer un ROSZ complet/
   );
 });
+
+
+test("Hardal Rogue Trader and Inquisitor enhancements resolve as exact Agents ROSZ selections", async () => {
+  const sourceRoster = loadHardalDeathwatchList();
+  const sourceUnits = [
+    sourceRoster.units.find(unit => unit.name.trim() === "Entourage de Libre Marchand"),
+    sourceRoster.units.find(unit => unit.name.trim() === "Inquisiteur")
+  ];
+  assert.ok(sourceUnits.every(Boolean));
+  assert.deepEqual(
+    sourceUnits.map(unit => ({
+      name: unit.name,
+      points: unit.points,
+      models: unit.models,
+      enhancements: unit.enhancements
+    })),
+    [
+      {
+        name: "Entourage de Libre Marchand",
+        points: 95,
+        models: 4,
+        enhancements: ["[Classis Imperialis] Maître de Flotte"]
+      },
+      {
+        name: "Inquisiteur",
+        points: 70,
+        models: 1,
+        enhancements: ["[Classis Imperialis] Opération Clandestine"]
+      }
+    ]
+  );
+  const parsed = {
+    ...sourceRoster,
+    title: "Hardal Agents enhancement regression",
+    units: sourceUnits,
+    points: sourceUnits.reduce((sum,unit) => sum + unit.points,0)
+  };
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports, null, 2));
+  assert.equal(resolution.reports.length, 2);
+  const expected = [
+    { name: "Entourage de Libre Marchand", catalogueName: "Rogue Trader Entourage", points: 95, enhancement: "Fleetmaster" },
+    { name: "Inquisiteur", catalogueName: "Inquisitor", points: 70, enhancement: "Clandestine Operation" }
+  ];
+  for (const card of expected) {
+    const report = resolution.reports.find(item => item.unit === card.name);
+    assert.ok(report);
+    assert.equal(report.factionId, "agents-of-the-imperium");
+    assert.equal(report.routingMethod, "unit_keyword");
+    assert.equal(report.ready, true);
+    assert.equal(report.catalogueUnitName, card.catalogueName);
+    assert.equal(report.enhancements.importedAsCatalogueSelections, 1);
+    assert.deepEqual(report.enhancements.preservedAsNotes, []);
+  }
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    title: parsed.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const force = $("roster > forces > force");
+  assert.equal(force.length, 1);
+  assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
+  for (const card of expected) {
+    const selection = force.children("selections").children("selection").filter((_, item) =>
+      $(item).attr("name") === card.catalogueName
+    );
+    assert.equal(selection.length, 1);
+    assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
+  }
+  assert.ok(xml.includes("Fleetmaster"));
+  assert.ok(xml.includes("Clandestine Operation"));
+});
