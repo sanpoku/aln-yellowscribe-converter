@@ -137,3 +137,6 @@ The Sius "Silence" Agents of the Imperium snapshot was captured on 26 December 2
 
 
 The Lolo97 "Teste poins" snapshot was captured on 26 December 2026 from the public ALN page. The captured HTML includes a 220-point, ten-model `Kill Team de la Deathwatch` card, with a named Watch Sergeant loadout and aggregate equipment counts for the nine remaining Veterans. The fixture is used only for isolated Deathwatch Kill Team mapping and does not imply that the other cards in the mixed list are exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
+
+
+The Hardal "Deathwatch" snapshot was captured on 27 December 2026 from the public ALN page [liste-1955352-deathwatch](https://40k.armylistnetwork.com/liste-1955352-deathwatch.html). The source author is Hardal. The fixture retains two separate 10-model "Kill Team Aquila" cards, each listed at 200 points, and is used to inspect the unit's source composition and compare it with the pinned Agents of the Imperium catalogue. The snapshot is not an assertion that either card is exportable. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0).
