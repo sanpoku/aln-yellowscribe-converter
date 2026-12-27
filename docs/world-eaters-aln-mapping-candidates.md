@@ -7,7 +7,7 @@
 - The page title advertises **2,000 points**, but the explicit card costs and footer both measure **1,800 points**, with **200 points remaining, 55 models and 9 ALN units**. The integration test asserts the measured 1,800-point figure, not the title.
 - Second public list: [World Eaters : V11](https://40k.armylistnetwork.com/liste-2051377-v11.html), by Alexandre63; fixture `tests/fixtures/aln-world-eaters-alexandre63-v11.html`.
 - The Alexandre63 page contains **13 card records / 54 models**, with a measured sum of **1,990 points**. The parser preserves three distinct 10-model Berzerker squads and two separate Chaos Rhinos.
-- The parser expands the two `[2X]` markers into two Octoliés records and two Ferrocerberus records. Together with separately represented attached leaders and the other cards, this produces **12 card records / 55 models** for the test input.
+- For Hull's first roster, the parser expands the two `[2X]` markers into two Octoliés records and two Ferrocerberus records. Together with the three separately represented attached leaders, its nine ALN units produce **12 parsed card records / 55 models**. This expansion belongs to the Hull fixture, not the Alexandre63 roster.
 - Source URL and author are recorded in `tests/fixtures/ALN-SOURCES.md`. The ALN page carries the site's CC BY-NC-SA 3.0 notice; the fixture retains the list table for parser and resolver regression tests.
 
 ## Pinned catalogue
@@ -62,11 +62,11 @@ The Hull integration test asserts the exact model counts, separate repeated card
 | Status | ALN card records | Verified result |
 |---|---|---|
 | Ready (8) | Angron; Khârn le Félon; Seigneur sur Juggernaut; Rhino du Chaos ×2; Chakhals; Octoliés Exaltés; Occilié | Angron's two-mode Samni'arius weapon bundle resolves; both Rhinos resolve their Combi-bolter / Havoc launcher / Armoured tracks package; the Jakhal Icon bearer is represented; Slaughterbound imports Archslaughterer. |
-| Blocked (5) | Berzerks de Khorne ×3 | The aggregate and Champion equipment rows still conflict with model-level Wargear maximums; the source Bolt pistol profile is S4/AP0 while the pinned catalogue Bolt pistol is S5/AP-1. The three cards remain fail-closed. |
+| Blocked (3) | Berzerks de Khorne ×3 | The aggregate and Champion equipment rows still conflict with model-level Wargear maximums; the source Bolt pistol profile is S4/AP0 while the pinned catalogue Bolt pistol is S5/AP-1. The three cards remain fail-closed. |
 | Blocked (1) | Maître des Exécutions | The unit and Axe of dismemberment resolve, but the ALN Bolt pistol is BS3+, S4/AP0 versus the catalogue Bolt pistol's BS4+, S5/AP-1. |
 | Blocked (1) | Profanateur | Defiler equipment has multiple possible catalogue parent bundles for the Hades lascannon, Heavy baleflamer and Heavy missile launcher; no unique Wargear 2 selection can be inferred. |
 
-**Point-cost caveat:** the source totals 1,990 ALN points, but the pinned catalogue differs on Angron (330 → 350), each 10-model Berzerker squad (170 → 180) and each Chaos Rhino (75 → 80). These known changes add **60 points** before the unresolved Defiler options are priced. The current resolver does not reject a card solely for an ALN/catalogue point difference; a ROSZ uses pinned catalogue costs. The second list is therefore a diagnostic source, not a complete 1,990-point export, and its five blocked cards prevent the all-or-nothing export in any case.
+**Point-cost caveat:** the source totals 1,990 ALN points, but the pinned catalogue differs on Angron (330 → 350), each 10-model Berzerker squad (170 → 180) and each Chaos Rhino (75 → 80). These known changes add **60 points** before the unresolved Defiler options are priced. The current resolver does not reject a card solely for an ALN/catalogue point difference. The ROSZ serializer writes the point values parsed from ALN and does not reconcile them against the pinned catalogue's selected-unit costs, so the emitted points are not proof of catalogue-cost parity. The second list is therefore a diagnostic source, not a verified point-equivalent export, and its five blocked cards prevent the all-or-nothing export in any case.
 
 ## Full ROSZ export validation
 
