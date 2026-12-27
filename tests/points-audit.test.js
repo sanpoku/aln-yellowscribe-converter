@@ -163,3 +163,21 @@ test("pinned Games Workshop Titan references contain all eight published unit va
     reference.sourceUrl.startsWith("https://")
   ));
 });
+
+test("known faction without a pinned points page is reported as missing reference", () => {
+  const result = auditAlnRosterPoints([
+    { name: "Intercessor Squad", models: 5, points: 80, factionId: "space-marines" }
+  ], [TITAN_REFERENCE]);
+
+  assert.equal(result.results[0].status, "unverifiable_missing_reference");
+  assert.equal(result.results[0].reference.factionId, "space-marines");
+});
+
+test("missing ALN points are not counted as zero in the roster total", () => {
+  const result = auditAlnRosterPoints([
+    { name: "Unknown Unit", models: 1, points: null, factionId: "space-marines" }
+  ], [TITAN_REFERENCE]);
+
+  assert.equal(result.results[0].actualPoints, null);
+  assert.equal(result.summary.actualPointsTotal, 0);
+});
