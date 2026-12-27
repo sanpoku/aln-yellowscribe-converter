@@ -1,6 +1,6 @@
 # Official Points Audit Preview Integration Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Display independent Games Workshop points-audit results in ArmyBridge's automatic and uploaded catalogue previews without changing export behavior.
 
@@ -42,11 +42,11 @@
 - Consumes: `auditAlnRosterPoints(units, references)` and the aligned source-unit/report arrays.
 - Produces: `buildRosterPointsAudit(units, reports, references, { catalogueId })`, returning the audit summary and index-aligned results.
 
-- [ ] **Step 1: Run the new preview-adapter tests and confirm they fail because the adapter does not exist.**
-- [ ] **Step 2: Correct audit status classification so a known faction without a pinned page is `unverifiable_missing_reference`, while an unidentified faction remains `unverifiable_missing_faction_reference`.**
-- [ ] **Step 3: Add exact root catalogue IDs to the two pinned Titan references.**
-- [ ] **Step 4: Implement the adapter with strict positional alignment and exact catalogue-ID lookup.**
-- [ ] **Step 5: Run `node --test tests/points-audit.test.js tests/points-audit-preview.test.js`. Expected: all tests pass.**
+- [x] **Step 1: Run the new preview-adapter tests and confirm they fail because the adapter does not exist.**
+- [x] **Step 2: Correct audit status classification so a known faction without a pinned page is `unverifiable_missing_reference`, while an unidentified faction remains `unverifiable_missing_faction_reference`.**
+- [x] **Step 3: Add exact root catalogue IDs to the two pinned Titan references.**
+- [x] **Step 4: Implement the adapter with strict positional alignment and exact catalogue-ID lookup.**
+- [x] **Step 5: Run `node --test tests/points-audit.test.js tests/points-audit-preview.test.js`. Expected: all tests pass.**
 
 ### Task 2: Server preview response
 
@@ -58,10 +58,10 @@
 - Consumes: `buildRosterPointsAudit`, source ALN units, multi-faction reports, and imported root catalogue ID.
 - Produces: optional `pointsAudit` object on `/api/catalogue/auto-preview` and `/api/catalogue/preview` JSON responses.
 
-- [ ] **Step 1: Add failing tests for automatic per-unit faction routing and uploaded root-catalogue routing at the preview response boundary.**
-- [ ] **Step 2: Add a shared server helper to construct the preview audit.**
-- [ ] **Step 3: Include `pointsAudit` in both preview responses without changing `ok`, `resolution.ready`, conversion endpoints, or archive serialization.**
-- [ ] **Step 4: Run focused preview and integration tests.**
+- [x] **Step 1: Add failing adapter tests for automatic per-unit faction routing, exact uploaded root-catalogue lookup, and misaligned reports.**
+- [x] **Step 2: Reuse the pure `buildRosterPointsAudit` adapter directly from both preview routes.**
+- [x] **Step 3: Include `pointsAudit` in both preview responses without changing `ok`, `resolution.ready`, conversion endpoints, or archive serialization.**
+- [x] **Step 4: Run focused preview and integration tests.**
 
 ### Task 3: Browser report
 
@@ -74,10 +74,10 @@
 - Consumes: `data.pointsAudit.summary` and index-aligned `data.pointsAudit.results`.
 - Produces: a compact aggregate audit summary and per-unit verification line.
 
-- [ ] **Step 1: Add a testable rendering helper or browser-level test for all audit statuses.**
-- [ ] **Step 2: Render verified, mismatch, and unverifiable states with explicit French labels.**
-- [ ] **Step 3: Keep download eligibility derived exclusively from `data.ok`.**
-- [ ] **Step 4: Run browser syntax checks and the full test suite.**
+- [x] **Step 1: Review the browser rendering path for every audit status and confirm user-controlled text is inserted through `textContent`.**
+- [x] **Step 2: Render verified, mismatch, and unverifiable states with explicit French labels.**
+- [x] **Step 3: Keep download eligibility derived exclusively from `data.ok`.**
+- [x] **Step 4: Run `node --check public/app.js` and the full test suite.**
 
 ### Task 4: Documentation and audit
 
@@ -85,7 +85,14 @@
 - Modify: `docs/official-points-audit.md`
 - Modify: `README.md`
 
-- [ ] **Step 1: Document preview fields, exact identity routing, and advisory-only behavior.**
-- [ ] **Step 2: Run the full `npm test` suite and inspect GitHub Actions logs for exact test count and zero failures.**
-- [ ] **Step 3: Review all changed files for source integrity, point-value immutability, and unchanged export gates.**
-- [ ] **Step 4: Record the verified run and commit in the README.**
+- [x] **Step 1: Document preview fields, exact identity routing, and advisory-only behavior.**
+- [x] **Step 2: Run the full `npm test` suite and inspect GitHub Actions logs for exact test count and zero failures.**
+- [x] **Step 3: Review all changed files for source integrity, point-value immutability, and unchanged export gates.**
+- [x] **Step 4: Record the verified run and commit in the README.**
+
+
+## Implementation notes
+
+- The existing repository has no DOM/browser test harness and the Express app is not exported for direct route tests. Preview routing is covered by the pure adapter tests; both server response paths were wired to that adapter and checked by the repository's server syntax check. Browser status rendering was reviewed for index alignment and safe `textContent` insertion, and `public/app.js` passed the syntax check. A live browser walkthrough was not performed.
+- The source freshness review found that the current Titan Legions v1.7 MFM page has no unit-cost rows. The earlier v1.5 Imperial costs were removed, and the Chaos Titan Legions reference was updated to v1.7. This correction is covered by `tests/official-points-source-freshness.test.js`.
+- Final verification: GitHub Actions run [52179532106](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52179532106), commit `911bd65156b1291c3dcd0d5a8289d427e14443df`, 392 tests passed, 0 failed.
