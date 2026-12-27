@@ -6,6 +6,13 @@ const normalizeName = value => String(value ?? "")
   .trim()
   .replace(/\s+/g, " ");
 
+function parseIntegerInput(value) {
+  if (typeof value !== "number" && typeof value !== "string") return NaN;
+  if (typeof value === "string" && value.trim() === "") return NaN;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : NaN;
+}
+
 function validateReference(reference) {
   if (!reference || reference.schemaVersion !== 1) {
     throw new Error("A version 1 official points reference is required.");
@@ -38,12 +45,8 @@ function expectedCost(entry, modelCount, unitOrdinal) {
 
 function auditAlnUnitPoints(unit, rawReference, options = {}) {
   const reference = validateReference(rawReference);
-  const actualPoints = unit?.points === null || unit?.points === undefined || unit?.points === ""
-    ? NaN
-    : Number(unit.points);
-  const modelCount = unit?.models === null || unit?.models === undefined || unit?.models === ""
-    ? NaN
-    : Number(unit.models);
+  const actualPoints = parseIntegerInput(unit?.points);
+  const modelCount = parseIntegerInput(unit?.models);
   const unitOrdinal = Number(options.unitOrdinal || 1);
 
   if (!Number.isInteger(actualPoints) || actualPoints < 0) {
@@ -108,8 +111,8 @@ function auditAlnUnitPoints(unit, rawReference, options = {}) {
     };
   }
 
-  const expectedPoints = Number(cost.points);
-  if (!Number.isFinite(expectedPoints) || expectedPoints < 0) {
+  const expectedPoints = parseIntegerInput(cost.points);
+  if (!Number.isSafeInteger(expectedPoints) || expectedPoints < 0) {
     throw new Error("Invalid official points value for " + entry.name + ".");
   }
   const delta = actualPoints - expectedPoints;
@@ -141,10 +144,14 @@ function referenceMetadata(reference) {
 function auditAlnRosterPoints(units, references, options = {}) {
   if (!Array.isArray(units)) throw new Error("Roster units must be an array.");
   const referenceList = Array.isArray(references) ? references : [references];
-  const byFaction = new Map(referenceList.map(reference => {
+  const byFaction = new Map();
+  for (const reference of referenceList) {
     validateReference(reference);
-    return [reference.factionId, reference];
-  }));
+    if (byFaction.has(reference.factionId)) {
+      throw new Error("Duplicate official points reference for faction " + reference.factionId + ".");
+    }
+    byFaction.set(reference.factionId, reference);
+  }
   const ordinals = new Map();
 
   const results = units.map(unit => {
@@ -153,9 +160,10 @@ function auditAlnRosterPoints(units, references, options = {}) {
       : unit.factionId || (referenceList.length === 1 ? referenceList[0].factionId : null);
     const reference = byFaction.get(factionId);
     if (!reference) {
-      const actualPoints = unit?.points === null || unit?.points === undefined || unit?.points === ""
-        ? null
-        : Number(unit.points);
+      const parsedPoints = parseIntegerInput(unit?.points);
+      const actualPoints = Number.isSafeInteger(parsedPoints) && parsedPoints >= 0
+        ? parsedPoints
+        : null;
       return {
         status: factionId
           ? "unverifiable_missing_reference"
