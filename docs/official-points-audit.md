@@ -10,8 +10,8 @@ The first reference snapshot is deliberately narrow: Titan Legions and Chaos Tit
 
 - Publisher: Games Workshop.
 - Rules update hub: [Warhammer 40,000 Rules, Updates and Points](https://40k-rules.warhammer-community.com/en), shown as version 1.7 when captured.
-- Titan Legions points: [official Munitorum Field Manual faction page](https://40k-rules.warhammer-community.com/en/titan-legions), faction page version 1.5.
-- Chaos Titan Legions points: [official Munitorum Field Manual faction page](https://40k-rules.warhammer-community.com/en/chaos-titan-legions), faction page version 1.5.
+- Titan Legions points: [official Munitorum Field Manual faction page](https://mfm.warhammer-community.com/en/titan-legions), faction page version 1.5.
+- Chaos Titan Legions points: [official Munitorum Field Manual faction page](https://mfm.warhammer-community.com/en/chaos-titan-legions), faction page version 1.5.
 - The official December update article confirms that the Rules, Updates and Points site and Munitorum Field Manual were updated on 9 December 2026: [Warhammer 40,000 Balance Update](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/).
 
 The overall rules hub version and the individual faction-page version are recorded separately. A future capture must update the snapshot date and source versions rather than overwriting provenance.
