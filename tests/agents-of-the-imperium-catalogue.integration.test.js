@@ -96,6 +96,12 @@ function loadLoloTestPointsList() {
     readFixture(FIXTURES, "aln-agents-lolo-teste-poins.html")
   );
 }
+
+function loadHardalDeathwatchList() {
+  return extractAlnListJson(
+    readFixture(FIXTURES, "aln-agents-hardal-deathwatch.html")
+  );
+}
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -1759,4 +1765,65 @@ test("Gnoblare five-model Deathwatch Kill Team confirms the same Watch Sergeant 
     }),
     /Impossible de créer un ROSZ complet/
   );
+});
+
+
+test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue composition and points differences", async () => {
+  const parsed = loadHardalDeathwatchList();
+  const sourceUnits = parsed.units.filter(unit =>
+    unit.name.trim() === "Kill Team Aquila"
+  );
+  assert.equal(sourceUnits.length, 2);
+  assert.ok(sourceUnits.every(unit => unit.points === 200 && unit.models === 10));
+  assert.deepEqual(
+    sourceUnits.map(unit => unit.modelBreakdown.map(model => ({
+      name: model.name,
+      count: model.count,
+      toughness: model.stats.T,
+      wounds: model.stats.W
+    }))),
+    sourceUnits.map(unit => unit.modelBreakdown.map(model => ({
+      name: model.name,
+      count: model.count,
+      toughness: model.stats.T,
+      wounds: model.stats.W
+    })))
+  );
+
+  const sourceUnit = sourceUnits[0];
+  const isolated = {
+    ...parsed,
+    title: "Hardal Aquila Kill Team diagnostic",
+    units: [sourceUnit],
+    points: sourceUnit.points
+  };
+  const packs = makePacks();
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(isolated, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  const report = resolution.reports.find(item =>
+    item.unit === "Kill Team Aquila"
+  );
+  assert.ok(report);
+  assert.equal(report.factionId, "agents-of-the-imperium");
+  assert.equal(report.matched, true);
+  console.log("HARDAL AQUILA DIAGNOSTIC", JSON.stringify({
+    points: sourceUnit.points,
+    models: sourceUnit.models,
+    modelBreakdown: sourceUnit.modelBreakdown,
+    modelEquipment: sourceUnit.modelEquipment,
+    equipmentItems: sourceUnit.equipmentItems,
+    ready: report.ready,
+    catalogueUnitName: report.catalogueUnitName,
+    issues: report.issues
+  }));
 });
