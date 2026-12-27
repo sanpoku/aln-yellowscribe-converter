@@ -43,6 +43,10 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     tyranids.units["Tueur-Hurleur"].equipmentAliases["Hurlement bioplasmique"],
     "Bio-plasmic scream"
   );
+  assert.equal(
+    tyranids.units["Genestealers"].equipmentAliases["Serres et griffes de Genestealers"],
+    "Genestealers claws and talons"
+  );
 
   assert.equal(drukhari.unitAliases["Saccageur"], "Raider");
   assert.equal(drukhari.unitAliases["Ravageur"], "Ravager");
