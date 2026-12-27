@@ -971,6 +971,12 @@ test("Lucifer Inquisitor Greyfax card resolves and exports with its three verifi
   assert.ok(sourceUnit, "the ALN source must contain the Inquisitor Greyfax card");
   assert.equal(sourceUnit.points, 65);
   assert.equal(sourceUnit.models, 1);
+  console.log("DEBUG RHINO SOURCE", JSON.stringify({
+    equipmentItems: sourceUnit.equipmentItems,
+    modelEquipment: sourceUnit.modelEquipment,
+    modelBreakdown: sourceUnit.modelBreakdown,
+    equipment: sourceUnit.equipment
+  }));
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
   ));
