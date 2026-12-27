@@ -20,7 +20,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Chaos Daemons | `Chaos - Chaos Daemons.cat` | Indexed | [15/21 ready; six Leadership profile conflicts; 15-card ROSZ subset validated](chaos-daemons-aln-mapping-candidates.md) | Deferred |
 | Chaos Knights | `Chaos - Chaos Knights.cat` | Indexed | [CK 5.0 11/11 ready; full Daemons mix and partial CSM ally ROSZ validated with separate roots](chaos-knights-aln-mapping-candidates.md) | Deferred |
 | Chaos Space Marines | `Chaos - Chaos Space Marines.cat` | Indexed | [V11 10/13 ready; Fandolita mixed 4/15 ready; both partial ROSZ paths validated](chaos-space-marines-aln-mapping-candidates.md) | Deferred |
-| Death Guard | `Chaos - Death Guard.cat` | Indexed | [Test v11 11/18 ready; TestDG 16/16 full ROSZ; Mortar et Ions 10/13 ready; source lists distinguished](death-guard-aln-mapping-candidates.md) | Deferred |
+| Death Guard | `Chaos - Death Guard.cat` | Indexed | [Test v11 11/18 ready; TestDG 16/16 full ROSZ; Mortar et Ions 11/13 ready; source lists distinguished](death-guard-aln-mapping-candidates.md) | Deferred |
 | Emperor's Children | `Chaos - Emperor's Children.cat` | Indexed | [2/9 ready; seven profile/equipment blockers; two-selection ROSZ subset validated](emperors-children-aln-mapping-candidates.md) | Deferred |
 | Thousand Sons | `Chaos - Thousand Sons.cat` | Indexed | [13/14 ready; Scarab Occult Terminators blocked; 13-selection ROSZ subset validated](thousand-sons-aln-mapping-candidates.md) | Deferred |
 | Chaos Titanicus Traitoris | `Chaos - Titanicus Traitoris.cat` | Indexed | In progress | Deferred |
@@ -31,7 +31,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Adeptus Mechanicus | `Imperium - Adeptus Mechanicus.cat` | Indexed | [14/15 ready; Kataphron Destroyers blocked by Wargear 2 constraints; 14-selection ROSZ subset validated](admech-aln-mapping-candidates.md) | Deferred |
 | Adeptus Titanicus | `Imperium - Adeptus Titanicus.cat` | Indexed | In progress | Deferred |
 | Astra Militarum | `Imperium - Astra Militarum.cat` | Indexed | [11/17 ready; six source/profile blockers; 11-selection ROSZ subset validated](astra-militarum-aln-mapping-candidates.md) | Deferred |
-| Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | [10 fully resolved datasheets; complete four-Assassin ROSZ plus individual Navigator, Priest, Inquisitor and Rogue Trader Entourage exports; four ANT-MAN cards and two Deathwatch cards remain blocked](agents-of-the-imperium-aln-mapping-candidates.md) | Deferred |
+| Agents of the Imperium | `Imperium - Agents of the Imperium.cat` | Indexed | [14 fully resolved datasheets; complete exports include the four-Assassin roster, Navigator, Priest, Inquisitors, Rogue Trader Entourage, Chimera and Sanctifiers; source/catalogue boundary cards remain explicitly blocked](agents-of-the-imperium-aln-mapping-candidates.md) | Deferred |
 | Black Templars | `Imperium - Black Templars.cat` | Indexed | [15/16 ready; Sword Brethren remains ambiguous; 15-selection ROSZ subset validated](black-templars-aln-mapping-candidates.md) | Deferred |
 | Blood Angels | `Imperium - Blood Angels.cat` | Indexed | [Peio roster 8/14 ready; six blockers; eight-selection ROSZ subset validated](blood-angels-aln-mapping-candidates.md) | Deferred |
 | Dark Angels | `Imperium - Dark Angels.cat` | Indexed | [13/13 card records resolved; ROSZ archive validation added](dark-angels-aln-mapping-candidates.md) | Deferred |
