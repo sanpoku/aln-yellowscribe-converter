@@ -176,6 +176,14 @@ test("unit-level faction routing recognizes current Chaos faction labels", () =>
   );
 });
 
+test("Titanicus Traitoris unit keywords route to the Chaos Titanicus root", () => {
+  const routed = resolveFactionForUnit({
+    factionKeywords: ["Titanicus Traitoris"]
+  });
+  assert.equal(routed.faction.id, "chaos-titanicus");
+  assert.equal(routed.method, "unit_keyword");
+});
+
 test("PLAGUE LEGIONS is an ally keyword, not a standalone army-root alias", () => {
   for (const keyword of ["Legions de la Peste", "Plague Legions"]) {
     const withDeathGuardContext = resolveFactionForUnit(
