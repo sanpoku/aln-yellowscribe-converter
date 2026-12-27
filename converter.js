@@ -927,7 +927,9 @@ function extractAlnListJson(html) {
         remaining === 0 &&
         explicitTotal === totalModels &&
         modelEquipment.length === explicitCounts.size &&
-        explicitCounts.has(unitNameKey);
+        [...profileByName.keys()].some(key =>
+          !unassignedProfiles.includes(key) && explicitCounts.has(key)
+        );
       if (modelCompositionKnown && remaining >= 0 &&
           ((unassignedProfiles.length === 0 && remaining === 0) ||
            (unassignedProfiles.length === 1 && remaining > 0) ||
