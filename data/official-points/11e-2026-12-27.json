@@ -70,7 +70,8 @@
       "publisher": "Games Workshop",
       "document": "Munitorum Field Manual",
       "rulesUpdateVersion": "1.7",
-      "retrievedAt": "2026-12-27"
+      "retrievedAt": "2026-12-27",
+      "catalogueId": "bdc0-c0d-72d7-87e2"
     },
     {
       "documentVersion": "1.5",
@@ -136,7 +137,8 @@
       "publisher": "Games Workshop",
       "document": "Munitorum Field Manual",
       "rulesUpdateVersion": "1.7",
-      "retrievedAt": "2026-12-27"
+      "retrievedAt": "2026-12-27",
+      "catalogueId": "880c-c7e-4a43-a0c1"
     }
   ]
 }
