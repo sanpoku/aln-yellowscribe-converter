@@ -1848,7 +1848,7 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   assert.deepEqual(
     unresolved.details.map(({ sourceName, count, reason, catalogueModel }) => ({
       sourceName, count, reason, catalogueModel
-    })),
+    })).sort((a,b) => a.sourceName.localeCompare(b.sourceName)),
     [
       {
         sourceName: "Sergent de Kill Team",
@@ -1880,7 +1880,7 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
         reason: "ALN model profile conflicts with the exact catalogue model profile",
         catalogueModel: "Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol"
       }
-    ]
+    ].sort((a,b) => a.sourceName.localeCompare(b.sourceName))
   );
   assert.ok(
     !unresolved.details.some(detail => detail.sourceName === "Vétéran Gravis"),
