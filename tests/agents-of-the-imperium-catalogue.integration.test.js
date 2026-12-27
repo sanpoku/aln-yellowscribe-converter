@@ -1212,6 +1212,12 @@ test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolte
   assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
+  console.log("DEBUG RHINO REPORT", JSON.stringify({
+    ready: report.ready,
+    models: report.models,
+    issues: report.issues,
+    equipmentItems: sourceUnit.equipmentItems
+  }));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
