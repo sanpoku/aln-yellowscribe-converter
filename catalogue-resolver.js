@@ -2326,23 +2326,6 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       // across the squad before the ordinary option matcher sees each child
       // independently. This is required for lists such as three Allarus:
       // two launcher+spear loadouts and one launcher+spear+Vexilla loadout.
-      if (record.model.name === "Imperial Rhino") {
-        console.log("DEBUG RHINO MATCH INPUT", JSON.stringify({
-          requestedItems,
-          equipmentProfilesByName,
-          groups: record.model.selectionGroups.map(group => ({
-            name: group.name,
-            constraints: group.constraints,
-            options: group.options.map(option => ({
-              name: option.name,
-              parentOptionName: option.parentOptionName,
-              parentOptionId: option.parentOptionId,
-              linkConstraints: option.linkConstraints,
-              profiles: option.profiles
-            }))
-          }))
-        }));
-      }
       const composite = matchCountedCompositeModelGroup(
         record.model,
         requestedItems,
