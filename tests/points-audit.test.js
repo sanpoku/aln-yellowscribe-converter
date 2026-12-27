@@ -184,3 +184,43 @@ test("missing ALN points are not counted as zero in the roster total", () => {
   assert.equal(result.results[0].actualPoints, null);
   assert.equal(result.summary.actualPointsTotal, 0);
 });
+
+
+test("points audit rejects blank and non-numeric ALN point values instead of coercing them to numbers", () => {
+  for (const points of ["   ", true, false, [], {}]) {
+    const result = auditAlnUnitPoints({
+      name: "[FW] Warhound Titan",
+      models: 1,
+      points,
+      equipmentItems: []
+    }, CHAOS_TITAN_REFERENCE);
+    assert.equal(result.status, "unverifiable_invalid_aln_points");
+    assert.equal(result.actualPoints, null);
+  }
+
+  const paddedNumericValue = auditAlnUnitPoints({
+    name: "[FW] Warhound Titan",
+    models: " 1 ",
+    points: " 1100 ",
+    equipmentItems: []
+  }, CHAOS_TITAN_REFERENCE);
+  assert.equal(paddedNumericValue.status, "verified_match");
+  assert.equal(paddedNumericValue.actualPoints, 1100);
+});
+
+test("roster audit does not report blank or non-numeric points as zero when the faction reference is missing", () => {
+  const result = auditAlnRosterPoints([
+    { name: "Unknown Unit", models: 1, points: "   ", factionId: "space-marines" },
+    { name: "Unknown Unit", models: 1, points: true, factionId: "space-marines" }
+  ], [TITAN_REFERENCE]);
+
+  assert.deepEqual(result.results.map(item => item.actualPoints), [null, null]);
+  assert.equal(result.summary.actualPointsTotal, 0);
+});
+
+test("roster audit rejects duplicate official references for the same faction", () => {
+  assert.throws(() => auditAlnRosterPoints([], [
+    CHAOS_TITAN_REFERENCE,
+    { ...CHAOS_TITAN_REFERENCE, entries: [] }
+  ]), /Duplicate official points reference/);
+});
