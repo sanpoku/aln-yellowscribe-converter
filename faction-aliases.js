@@ -2747,6 +2747,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Sœur Supérieure": "Sister Superior",
       "Escouade de Soeurs de Bataille": "Battle Sister",
       "Sergent du Guet": "Watch Sergeant",
+      "Sergent de Kill Team": "Kill Team Sergeant",
+      "Vétéran Gravis": "Gravis Veteran",
       "Kill Team de la Deathwatch": "Deathwatch Veteran"
     },
     equipmentAliases: {
