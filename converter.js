@@ -532,6 +532,62 @@ function extractAlnListJson(html) {
           modelEquipment.length = 0;
         }
       }
+      // This ALN Rogue Trader card uses a plain-text .figs paragraph
+      // rather than .libelle elements. Its four model labels and four
+      // equipment sections are explicit and sum to the four-model unit.
+      // Recover only this complete, exact label set; otherwise keep the
+      // conservative generic parser path.
+      const rogueTraderModelLabels = parsedHeading.name === "Entourage de Libre Marchand"
+        ? [
+            "Adepte Réjuvénat",
+            "Assassin du Culte de la Mort",
+            "Lectro-Maestro",
+            "Libre-Marchand"
+          ]
+        : [];
+      if (rogueTraderModelLabels.length && equipmentLabels.length === 4) {
+        const escapedLabels = rogueTraderModelLabels.map(name =>
+          name.split("").map(character =>
+            "\\^$.*+?()[]{}|".includes(character) ? "\\" + character : character
+          ).join("")
+        );
+        const labelPattern = new RegExp(
+          "(^|\\s)(" + escapedLabels.join("|") +
+          ")(?:\\s*\\((\\d+)\\))?\\s*(?:Equipement|Équipement)\\s*:",
+          "gi"
+        );
+        const labels = [...extra.matchAll(labelPattern)];
+        const declaredTotal = labels.reduce((sum,label) => sum + Number(label[3] || 1),0);
+        if (
+          labels.length === rogueTraderModelLabels.length &&
+          new Set(labels.map(label => label[2].toLowerCase())).size === rogueTraderModelLabels.length &&
+          declaredTotal === parsedHeading.models
+        ) {
+          for (let index = 0; index < labels.length; index++) {
+            const label = labels[index];
+            const nextLabel = labels[index + 1];
+            const sectionEnd = nextLabel ? nextLabel.index : extra.length;
+            const section = extra.slice(label.index + label[0].length,sectionEnd);
+            const metadata = section.search(
+              /\\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\\s*:/i
+            );
+            const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
+            if (!equipmentText) {
+              modelEquipment.length = 0;
+              break;
+            }
+            modelEquipment.push({
+              modelName: clean(label[2]),
+              modelCount: Number(label[3] || 1),
+              equipment: equipmentText,
+              items: parseEquipmentItems(equipmentText)
+            });
+          }
+          if (modelEquipment.length === labels.length) return;
+          modelEquipment.length = 0;
+        }
+      }
+
       if (equipmentLabels.length > 1) {
         // Some ALN pages flatten several named model loadouts into one text
         // node instead of using .libelle elements. Recover the sections only
