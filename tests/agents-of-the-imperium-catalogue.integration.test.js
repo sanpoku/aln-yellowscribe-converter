@@ -1649,11 +1649,16 @@ test("Lolo Deathwatch Kill Team card is routed and its mixed model loadout is in
 
   const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
   assert.ok(unresolved);
-  assert.deepEqual(unresolved.details, [{
-    sourceName: "Sergent du Guet",
-    count: 1,
-    reason: "no unique catalogue model match"
-  }]);
+  assert.equal(unresolved.details.length, 1);
+  assert.equal(unresolved.details[0].sourceName, "Sergent du Guet");
+  assert.equal(unresolved.details[0].count, 1);
+  assert.equal(
+    unresolved.details[0].reason,
+    "ALN model profile conflicts with the exact catalogue model profile"
+  );
+  assert.equal(unresolved.details[0].catalogueModel, "Watch Sergeant");
+  assert.equal(unresolved.details[0].sourceStats.T, "4");
+  assert.equal(unresolved.details[0].catalogueStats.T, "5");
 
   const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
   assert.ok(unmatched);
