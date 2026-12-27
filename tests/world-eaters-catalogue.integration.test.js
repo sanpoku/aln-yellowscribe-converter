@@ -409,5 +409,5 @@ test("second public World Eaters V11 roster resolves through the pinned catalogu
   const defilerAmbiguity = defiler.issues.find(issue => issue.code === "ambiguous_equipment");
   assert.ok(defilerAmbiguity);
   assert.ok(defilerAmbiguity.details.some(detail => detail.sourceName === "Lance-missiles lourd"));
-  assert.ok(defilerAmbiguity.details.some(detail => detail.sourceName === "Canon laser Hades"));;
+  assert.ok(defilerAmbiguity.details.some(detail => detail.sourceName === "Canon laser Hades"));
 });
