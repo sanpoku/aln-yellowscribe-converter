@@ -29,8 +29,6 @@ const DEFAULT_FACTION_ALIASES = {
     equipmentAliases: {
       "Bolter": "Boltgun",
       "Pistolet bolter": "Bolt pistol",
-      "Arme de mêlée inquisitoriale": "Inquisitorial melee weapon",
-      "Protections bénites": "Blessed Wardings",
       "Décharge Psychique": "Psychic Blast",
       "Marteau tueur de Démons Némésis": "Nemesis daemon hammer",
       "Psyber-aigle Glovodéen": "Glovodan Psyber-eagle",
@@ -2818,6 +2816,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Poing tronçonneur": "Chainfist",
       "Bouclier d'Hoplite": "Endurant Shield",
       "Pistolet bolter": "Bolt pistol",
+      "Arme de mêlée inquisitoriale": "Inquisitorial melee weapon",
+      "Protections bénites": "Blessed Wardings",
       "Décharge Psychique": "Psychic Blast",
       "Marteau tueur de Démons Némésis": "Nemesis daemon hammer",
       "Psyber-aigle Glovodéen": "Glovodan Psyber-eagle",
