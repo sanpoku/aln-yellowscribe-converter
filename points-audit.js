@@ -38,11 +38,15 @@ function expectedCost(entry, modelCount, unitOrdinal) {
 
 function auditAlnUnitPoints(unit, rawReference, options = {}) {
   const reference = validateReference(rawReference);
-  const actualPoints = Number(unit?.points);
-  const modelCount = Number(unit?.models);
+  const actualPoints = unit?.points === null || unit?.points === undefined || unit?.points === ""
+    ? NaN
+    : Number(unit.points);
+  const modelCount = unit?.models === null || unit?.models === undefined || unit?.models === ""
+    ? NaN
+    : Number(unit.models);
   const unitOrdinal = Number(options.unitOrdinal || 1);
 
-  if (!Number.isFinite(actualPoints) || actualPoints < 0) {
+  if (!Number.isInteger(actualPoints) || actualPoints < 0) {
     return {
       status: "unverifiable_invalid_aln_points",
       unit: String(unit?.name || ""),
