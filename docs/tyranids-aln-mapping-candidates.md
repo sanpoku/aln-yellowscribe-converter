@@ -79,7 +79,7 @@ The Norn Emissary's `Vrille Psychique` alias is validated against all three ALN 
 
 ## Preserved blocker: Genestealers
 
-The source ALN profile for `Serres et griffes de Genestealers` has **Strength 4**. The pinned `Genestealers claws and talons` catalogue profile has **Strength 6**; the remaining weapon characteristics do not remove this contradiction. No equipment alias is configured for this row. It remains unmatched and prevents this particular selection from being declared ready.
+The source ALN profile for `Serres et griffes de Genestealers` has **Strength 4**. The pinned `Genestealers claws and talons` catalogue profile has **Strength 6**; the remaining weapon characteristics do not remove this contradiction. A Tyranids-unit-scoped name alias now maps the French label to `Genestealers claws and talons`, but it does not bypass weapon-profile validation: the option remains unmatched because Strength conflicts. No profile override is configured. The selection therefore remains blocked.
 
 This is intentional fail-closed behavior: a translated name is insufficient when the actual weapon profile conflicts with the pinned catalogue. A later ALN list using a matching V11 profile can be added as a separate regression fixture rather than weakening this assertion.
 
@@ -93,7 +93,7 @@ A diagnostic archive containing the **18 fully resolved selections** now passes 
 
 - `tests/tyranids-catalogue.integration.test.js` validates the source totals, duplicate Lictor cards, pinned root catalogue, all 19 routes, full-roster export rejection and an 18-selection diagnostic ROSZ archive.
 - `tests/faction-aliases.test.js` covers the new normalized Tyranids alias defaults and the three-profile Norn mapping.
-- The complete branch workflow passed **333/333 tests, 0 failures** after the Tyranids partial-ROSZ regression was added: [GitHub Actions run #51880331223](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880331223), on test commit `ec3964679738e8343c79f2b9ed721e609d6600e3`.
+- The complete branch workflow passed **367/367 tests, 0 failures** after the scoped Genestealers name alias was added: [GitHub Actions run #52037115743](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52037115743), on test commit `b40d34662b87b6538c6270bc80c655076a1fc3a2`.
 - The focused catalogue pipeline suite passes **47/47** in [run #51634531651](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51634531651).
 
 Tyranids remains **In progress** because this report covers one public roster, not the full faction option space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed; the manual acceptance campaign remains deferred until the end of the project.
