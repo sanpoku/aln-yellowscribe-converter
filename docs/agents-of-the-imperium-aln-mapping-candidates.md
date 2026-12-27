@@ -2,7 +2,7 @@
 
 ## Public ALN source cards
 
-Twelve public ALN snapshots now provide verified Agents of the Imperium card evidence:
+Thirteen public ALN snapshots now provide verified Agents of the Imperium card evidence:
 
 | Source list | ALN context | Card under test | Source status |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Twelve public ALN snapshots now provide verified Agents of the Imperium card evi
 | [Morzath Radicaux](https://40k.armylistnetwork.com/liste-2095651-radicaux.html) | 1,000-point Agents roster; isolated nine-model Sanctifiers card | Sanctificateurs / Sanctifiers (100 pts): exact model composition recovered; the two Missionary variants are split only when ALN's plasma gun, Ministorum flamer, two melee weapons and Holy fire profile all match the pinned catalogue's distinct bundles; full ROSZ export regression-tested | Captured 26 December 2026 |
 | [Sius Silence](https://40k.armylistnetwork.com/liste-2079859-silence.html) | 260 pts / 2 models / 2 units; mixed Deathwatch and Agents roster | Corvus Blackstar (180 pts): recognized under Agents; blocked on two weapon-profile conflicts and the mutually exclusive launcher group | Captured 26 December 2026 |
 | [Lolo Teste poins](https://40k.armylistnetwork.com/liste-2113537-teste_poins.html) | Public mixed Agents list; captured card-level source | Kill Team de la Deathwatch (10 models / 220 pts): exact 9 Veteran + 1 Watch Sergeant source breakdown; blocked on Sergeant profile and aggregate equipment ambiguity | Captured 26 December 2026 |
+| [Hardal Deathwatch](https://40k.armylistnetwork.com/liste-1955352-deathwatch.html) | 2,000-point Agents roster with two separate 10-model Aquila cards | Kill Team Aquila ×2 (200 pts each): exact 7 Veteran + 1 Sergeant + 2 Gravis breakdown recovered; pinned catalogue costs 210 pts for 10 models; blocked on Sergeant profile, generic Veteran allocation and Gravis composite loadout | Captured 27 December 2026 |
 
 Pandeus and Kevtor's first two cards are integrated into mixed Grey Knights rosters. Morrdred's 2024 list is retained only as a **historical profile-compatibility source**, and DreamIsCollapsing's 2,600-point list is used only for the 110-point Vindicare card because it exceeds the nominal limit by 600 points. Zitrus's Amaguedon list is a four-unit, 455-point Agents roster and is validated as a complete list. Gnoblare's Deathwatch list supplies a 100-point Inquisitor Kroyle card, tested separately as a card-level Agents export. The same list includes Watch Captain Artemis (75 points) and Watch Master (105 points); both route to the Agents root but remain deliberately blocked on ALN/catalogue weapon differences. ANT-MAN's 500-point source list provides four individually tested cards that export through the dedicated Agents root: Navigator (60 points), Ministorum Priest (40 points), generic Inquisitor (55 points) and Rogue Trader Entourage (75 points). The Rogue Trader test checks all four model loadouts and the resulting ROSZ. The other four ANT-MAN cards are inspected but remain blocked by measured catalogue composition limits or ambiguous equipment allocations, so they are not exported. The captured source pages and authors are registered in `tests/fixtures/ALN-SOURCES.md`.
 
@@ -36,7 +37,7 @@ The integration pack uses the dedicated Agents root and its complete matching li
 
 ## Verified mappings
 
-The fourteen fully resolved datasheets and most blocked boundary cards route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root. The Davout Grey Knights Terminator card is identified by its catalogue signature and remains blocked on unmatched wargear. The Sius Corvus Blackstar is an additional keyword-routed boundary case, blocked on weapon profiles and the catalogue's composite launcher group.
+The fourteen fully resolved datasheets and most blocked boundary cards route to stable faction ID `agents-of-the-imperium` by their per-unit `Agents de l'Imperium` keyword, not by inheriting the surrounding army's faction root. The Davout Grey Knights Terminator card is identified by its catalogue signature and remains blocked on unmatched wargear. The Sius Corvus Blackstar is an additional keyword-routed boundary case, blocked on weapon profiles and the catalogue's composite launcher group. Hardal's repeated Aquila Kill Teams now demonstrate a guarded legacy `.figs` recovery: the seven generic Deathwatch Veterans, one Kill Team Sergeant and two Gravis Veterans are reconstructed from the ALN profile table and two explicit model loadouts. The cards remain blocked because the Sergeant's ALN Toughness differs from the catalogue, the seven generic Veterans cannot be uniquely allocated to catalogue variants, and the Gravis composite equipment does not resolve exactly.
 
 | ALN label | Catalogue entry | Verified card |
 |---|---|---|
@@ -96,10 +97,21 @@ The fourteen fully resolved datasheets and most blocked boundary cards route to 
 | Médikit de Salvationniste | Salvationist Medikit | Sanctifiers |
 | Rhino Impérial | Imperial Rhino | Rhino |
 | Corvus Blackstar | Corvus Blackstar | Sius, blocked: twin assault cannon and Blackstar rocket launcher profiles conflict with the pinned catalogue |
-| Kill Team de la Deathwatch | Deathwatch Kill Team | Lolo, blocked: ten-model entry matches 220 pts but Sergeant profile and Veteran equipment allocation do not resolve |\n| Sergent du Guet | Watch Sergeant | Lolo, blocked: ALN Toughness 4 differs from the catalogue model profile |\n| Escouade de Soeurs de Bataille | Sisters of Battle Squad | Davout, blocked: unmatched Close combat weapon on Sister Superior and unit-level equipment |\n| Sœur Supérieure | Sister Superior | Davout Sisters of Battle Squad, blocked |\n| Escouade de Terminators des Grey Knights | Grey Knights Terminator Squad | Davout, blocked: catalogue-signature match; unmatched Storm bolter and Ancient's banner |
+| Kill Team de la Deathwatch | Deathwatch Kill Team | Lolo, blocked: ten-model entry matches 220 pts but Sergeant profile and Veteran equipment allocation do not resolve |
+| Kill Team Aquila | Aquila Kill Team | Hardal ×2, blocked: ALN 200 pts vs catalogue 210 pts at 10 models; mixed model composition recovered but model/equipment selections remain incomplete |\n| Sergent du Guet | Watch Sergeant | Lolo, blocked: ALN Toughness 4 differs from the catalogue model profile |
+| Vétéran de la Deathwatch | No unique model entry | Hardal, seven models: catalogue offers several equipment-specific Veteran variants, so no single alias is safe |
+| Sergent de Kill Team | Kill Team Sergeant | Hardal, blocked: ALN Toughness 4 vs catalogue Toughness 5 |
+| Vétéran Gravis | Gravis Veteran | Hardal, two models recognized; ALN Bolt pistol / Frag cannon / close-combat bundle remains unmatched |\n| Escouade de Soeurs de Bataille | Sisters of Battle Squad | Davout, blocked: unmatched Close combat weapon on Sister Superior and unit-level equipment |\n| Sœur Supérieure | Sister Superior | Davout Sisters of Battle Squad, blocked |\n| Escouade de Terminators des Grey Knights | Grey Knights Terminator Squad | Davout, blocked: catalogue-signature match; unmatched Storm bolter and Ancient's banner |
 | Bolter Storm | Storm bolter | Rhino; blocked by composite selection |
 | Canon d'assaut jumelé | Twin assault cannon | Corvus, blocked: ALN AP 0 vs catalogue AP -2 |\n| Lance-roquettes Blackstar | Blackstar rocket launcher | Corvus, blocked: ALN A D6+1 vs catalogue A 4 |\n| Lance-Missiles Stormstrike | Stormstrike missile launcher | Corvus, profile matches but its 2x catalogue bundle conflicts with the simultaneous Blackstar launcher |\n| Coque blindée | Armoured hull | Corvus |
 | Bolter | Boltgun | Lolo Deathwatch Kill Team, source count 6 |\n| Canon Frag | Frag cannon | Lolo Deathwatch Kill Team, blocked: no exact model equipment option selected |\n| Fusil à pompe Deathwatch | Deathwatch shotgun | Lolo Deathwatch Kill Team, blocked: no exact model equipment option selected |\n| Arme énergétique | Power weapon | Lolo Deathwatch Kill Team, ambiguous across two composite catalogue parents |\n| Arme combinée | Combi-weapon | Lolo Watch Sergeant, model-specific allocation blocked by source/catalogue statline mismatch |\n| Lame de Xenophase | Xenophase blade | Lolo Watch Sergeant, model-specific allocation blocked by source/catalogue statline mismatch |\n| Bolter lourd Infernus | Infernus heavy bolter | Lolo Deathwatch Kill Team |\n| Couteaux et poings | Knives and Fists | Lolo Deathwatch Kill Team, ambiguous across four composite catalogue parents |\n| Marteau Thunder Deathwatch | Heavy thunder hammer | Lolo Deathwatch Kill Team |
+| Pistolet bolter | Bolt pistol | Hardal Aquila Gravis loadout, blocked in composite selection |
+| Canon Frag | Frag cannon | Hardal Aquila Gravis loadout, blocked in composite selection |
+| Arme de corps à corps | Knives and Fists | Hardal Aquila Gravis loadout, blocked in composite selection |
+| Carabine Bolter d'élite Deathwatch | Deathwatch Marksman Bolt Carbine | Hardal Aquila, aggregate Veteran equipment not uniquely allocated |
+| Fusil Bolter Stalker | Stalker bolt rifle | Hardal Aquila, aggregate Veteran equipment not uniquely allocated |
+| Pistolet bolter spécialisé | Special-issue bolt pistol | Hardal Aquila, aggregate Veteran equipment not uniquely allocated |
+| Marteau Thunder Lourd | Heavy thunder hammer | Hardal Aquila, aggregate Veteran equipment not uniquely allocated
 | Entourage de Libre Marchand | Rogue Trader Entourage | Rogue Trader Entourage |
 | Libre-Marchand | Rogue Trader | Rogue Trader Entourage |
 | Adepte Réjuvénat | Rejuvenat Adept | Rogue Trader Entourage |
@@ -173,6 +185,7 @@ The regressions are implemented in `tests/agents-of-the-imperium-catalogue.integ
 - Morzath Sanctifiers: the integration test verifies the exact nine-model composition, both distinct Missionary loadouts, nested parent-group counts, and a complete 100-point ROSZ export.
 - Lolo Deathwatch Kill Team: the integration test verifies the 10-model / 220-point catalogue match, the 9 Veteran + 1 Watch Sergeant source split, the Sergeant Toughness conflict and unresolved/ambiguous composite equipment; no ROSZ is emitted.
 - Gnoblare five-model Deathwatch Kill Team: an independent 5-model / 115-point card confirms the same T4 ALN Watch Sergeant vs T5 catalogue profile conflict; export remains blocked.
+- Hardal Aquila Kill Team: two separate 10-model / 200-point cards are retained. The parser recovers 7 generic Veterans, 1 Kill Team Sergeant and 2 Gravis Veterans; the pinned catalogue sets 210 points for ten models. The Gravis model is identified, but its source equipment bundle remains unresolved; the seven generic Veterans have no unique catalogue model target and the Sergeant's T4 profile conflicts with the catalogue's T5. No ROSZ is emitted.
 
 No manual YellowScribe or Tabletop Simulator acceptance is claimed.
 
