@@ -29,3 +29,16 @@
 - Run focused World Eaters tests and the complete npm test GitHub Actions workflow.
 - Inspect the final commit diff and workflow result.
 - Do not deploy or merge.
+## Completion record — 27 December 2026
+
+**Status: Completed.**
+
+- Captured Alexandre63's public ALN page as a fixture and recorded its source URL and CC BY-NC-SA 3.0 attribution.
+- Parser regression confirms 13 cards, 54 models, 1,990 ALN points, three separate ten-model Berzerker squads and two separate Rhinos.
+- All 13 cards route to the pinned World Eaters catalogue. Eight are loadout-ready; five remain blocked: three Berzerker squads, Master of Executions and Defiler.
+- Added exact mappings for Angron's two-profile weapon bundle, both Chaos Rhinos, the Jakhal Icon, Slaughterbound's Archslaughterer enhancement and Master of Executions' catalogue model/equipment labels. The Master remains blocked on its Bolt pistol profile mismatch.
+- Preserved fail-closed behavior for the Berzerker aggregate/model-level equipment conflicts and the Defiler's ambiguous composite parent choices.
+- No complete or partial ROSZ was emitted for this second roster. The original Hull 12-card / 1,800-point roster remains the only complete World Eaters ROSZ acceptance fixture.
+- The Alexandre63 source's 1,990 ALN points differ from pinned catalogue costs on Angron, Berzerkers and Rhinos; these known changes add 60 points. The resolver currently does not validate ALN/catalogue point equality, so this source is not an exact point-preserving export.
+- Verification: full branch suite **372/372 passed, 0 failed**, [GitHub Actions #52114030161](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52114030161), commit e2ba8c97cf4599dfc663bbab651b6c2904eacec7; focused catalogue pipeline **48/48 passed**, [run #52113587523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52113587523).
+- No deployment or merge performed; manual YellowScribe/Tabletop Simulator acceptance remains deferred.
