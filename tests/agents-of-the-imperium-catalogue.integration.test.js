@@ -1776,18 +1776,43 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   assert.equal(sourceUnits.length, 2);
   assert.ok(sourceUnits.every(unit => unit.points === 200 && unit.models === 10));
   assert.deepEqual(
-    sourceUnits.map(unit => unit.modelBreakdown.map(model => ({
-      name: model.name,
-      count: model.count,
-      toughness: model.stats.T,
-      wounds: model.stats.W
-    }))),
-    sourceUnits.map(unit => unit.modelBreakdown.map(model => ({
-      name: model.name,
-      count: model.count,
-      toughness: model.stats.T,
-      wounds: model.stats.W
-    })))
+    sourceUnit.modelBreakdown.map(({ name, count, stats }) => ({
+      name,
+      count,
+      toughness: stats.T,
+      wounds: stats.W
+    })),
+    [
+      { name: "Vétéran de la Deathwatch", count: 7, toughness: "4", wounds: "2" },
+      { name: "Sergent de Kill Team", count: 1, toughness: "4", wounds: "2" },
+      { name: "Vétéran Gravis", count: 2, toughness: "6", wounds: "3" }
+    ]
+  );
+  assert.deepEqual(
+    sourceUnit.modelEquipment.map(({ modelName, modelCount, items }) => ({
+      modelName,
+      modelCount,
+      items: items.map(({ name, count }) => ({ name, count }))
+    })),
+    [
+      {
+        modelName: "Sergent de Kill Team",
+        modelCount: 1,
+        items: [
+          { name: "Pistolet à plasma", count: 1 },
+          { name: "Arme énergétique", count: 1 }
+        ]
+      },
+      {
+        modelName: "Vétéran Gravis",
+        modelCount: 2,
+        items: [
+          { name: "Pistolet bolter", count: 2 },
+          { name: "Canon Frag", count: 2 },
+          { name: "Arme de corps à corps", count: 2 }
+        ]
+      }
+    ]
   );
 
   const sourceUnit = sourceUnits[0];
@@ -1816,14 +1841,39 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   assert.ok(report);
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.matched, true);
-  console.log("HARDAL AQUILA DIAGNOSTIC", JSON.stringify({
-    points: sourceUnit.points,
-    models: sourceUnit.models,
-    modelBreakdown: sourceUnit.modelBreakdown,
-    modelEquipment: sourceUnit.modelEquipment,
-    equipmentItems: sourceUnit.equipmentItems,
-    ready: report.ready,
-    catalogueUnitName: report.catalogueUnitName,
-    issues: report.issues
-  }));
+  assert.equal(report.ready, false);
+  assert.equal(report.catalogueUnitName, "Aquila Kill Team");
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved);
+  assert.deepEqual(
+    unresolved.details.map(({ sourceName, count, reason, catalogueModel }) => ({
+      sourceName, count, reason, catalogueModel
+    })),
+    [
+      {
+        sourceName: "Vétéran de la Deathwatch",
+        count: 7,
+        reason: "no unique catalogue model match",
+        catalogueModel: undefined
+      },
+      {
+        sourceName: "Sergent de Kill Team",
+        count: 1,
+        reason: "ALN model profile conflicts with the exact catalogue model profile",
+        catalogueModel: "Kill Team Sergeant"
+      }
+    ]
+  );
+  assert.ok(
+    !unresolved.details.some(detail => detail.sourceName === "Vétéran Gravis"),
+    "the two Gravis Veterans must resolve to their exact catalogue model"
+  );
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: isolated.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
 });
