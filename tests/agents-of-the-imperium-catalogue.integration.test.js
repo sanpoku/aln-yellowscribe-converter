@@ -1871,6 +1871,20 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   const gravis = report.models.find(model => model.name === "Gravis Veteran");
   assert.ok(gravis);
   assert.equal(gravis.count, 2);
+  console.log("HARDAL GRAVIS STRUCTURE", JSON.stringify({
+    selectedOptionIds: gravis.selectedOptionIds,
+    selectedOptionCounts: gravis.selectedOptionCounts,
+    groups: gravis.model.selectionGroups.map(group => ({
+      name: group.name,
+      constraints: group.constraints,
+      options: group.options.map(option => ({
+        name: option.name,
+        parentOptionName: option.parentOptionName,
+        parentOptionId: option.parentOptionId,
+        linkConstraints: option.linkConstraints
+      }))
+    }))
+  }));
   assert.deepEqual(
     gravis.equipment.map(item => item.name).sort(),
     ["Bolt pistol", "Frag cannon", "Knives and Fists"].sort(),
