@@ -24,7 +24,7 @@ const FACTION_CATALOGUES = Object.freeze([
   { id: "death-guard", name: "Death Guard", rootFile: "Chaos - Death Guard.cat", aliases: ["Death Guard", "Garde de la Mort"] },
   { id: "emperors-children", name: "Emperor's Children", rootFile: "Chaos - Emperor's Children.cat", aliases: ["Emperor's Children", "Emperors Children", "Enfants de l'Empereur"] },
   { id: "thousand-sons", name: "Thousand Sons", rootFile: "Chaos - Thousand Sons.cat", aliases: ["Thousand Sons", "Mille Fils"] },
-  { id: "chaos-titanicus", name: "Chaos Titanicus Traitoris", rootFile: "Chaos - Titanicus Traitoris.cat", aliases: ["Chaos Titanicus Traitoris", "Traitoris Titanicus", "Titans du Chaos", "[FW] Chaos Titan Legions"] },
+  { id: "chaos-titanicus", name: "Chaos Titanicus Traitoris", rootFile: "Chaos - Titanicus Traitoris.cat", aliases: ["Chaos Titanicus Traitoris", "Titanicus Traitoris", "Traitoris Titanicus", "Titans du Chaos", "[FW] Chaos Titan Legions"] },
   { id: "world-eaters", name: "World Eaters", rootFile: "Chaos - World Eaters.cat", aliases: ["World Eaters", "Dévoreurs de Mondes"] },
   { id: "genestealer-cults", name: "Genestealer Cults", rootFile: "Genestealer Cults.cat", aliases: ["Genestealer Cults", "Cultes Genestealers", "Cultes Genestealer"] },
   { id: "adepta-sororitas", name: "Adepta Sororitas", rootFile: "Imperium - Adepta Sororitas.cat", aliases: ["Adepta Sororitas", "Sisters of Battle", "Sœurs de Bataille"] },
