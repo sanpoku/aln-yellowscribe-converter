@@ -1171,7 +1171,7 @@ test("Davout Inquisitorial Chimera card resolves and exports its six verified eq
   assert.equal(Number(selection.children("costs").children("cost").attr("value")), 60);
 });
 
-test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolter selection", async () => {
+test("Davout Imperial Rhino remains blocked by the incompatible Storm bolter profile", async () => {
   const sourceRoster = loadDavoutList();
   const sourceUnit = sourceRoster.units.find(unit =>
     unit.name === "Rhino Impérial"
@@ -1179,13 +1179,30 @@ test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolte
   assert.ok(sourceUnit, "the ALN source must contain the Imperial Rhino card");
   assert.equal(sourceUnit.points, 65);
   assert.equal(sourceUnit.models, 1);
-  console.log("DEBUG RHINO SOURCE", JSON.stringify({
-    equipmentItems: sourceUnit.equipmentItems,
-    modelEquipment: sourceUnit.modelEquipment,
-    modelBreakdown: sourceUnit.modelBreakdown,
-    equipment: sourceUnit.equipment,
-    weapons: sourceUnit.weapons
-  }));
+  const sourceStormBolter = sourceUnit.weapons.find(weapon =>
+    weapon.name.toLowerCase() === "bolter storm"
+  );
+  assert.ok(sourceStormBolter);
+  assert.equal(sourceStormBolter.S, "4");
+  assert.equal(sourceStormBolter.AP, "0");
+  const agentsLibraryXml = readFixture(
+    AGENTS,
+    "Imperium - Agents of the Imperium Library.cat"
+  );
+  const catalogueStormBolterStart = agentsLibraryXml.indexOf(
+    '<profile name="Storm Bolter"'
+  );
+  assert.notEqual(catalogueStormBolterStart, -1);
+  const catalogueStormBolterEnd = agentsLibraryXml.indexOf(
+    "</profile>",
+    catalogueStormBolterStart
+  );
+  const catalogueStormBolterProfile = agentsLibraryXml.slice(
+    catalogueStormBolterStart,
+    catalogueStormBolterEnd
+  );
+  assert.match(catalogueStormBolterProfile, /<characteristic name="S"[^>]*>5<\/characteristic>/);
+  assert.match(catalogueStormBolterProfile, /<characteristic name="AP"[^>]*>-1<\/characteristic>/);
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
   ));
@@ -1213,12 +1230,6 @@ test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolte
   assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.length, 1);
   const report = resolution.reports[0];
-  console.log("DEBUG RHINO REPORT", JSON.stringify({
-    ready: report.ready,
-    models: report.models,
-    issues: report.issues,
-    equipmentItems: sourceUnit.equipmentItems
-  }));
   assert.equal(report.factionId, "agents-of-the-imperium");
   assert.equal(report.routingMethod, "unit_keyword");
   assert.equal(report.matched, true);
@@ -1231,10 +1242,11 @@ test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolte
   assert.ok(report.models[0].equipment.some(item => item.name === "Storm bolter"));
   const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
   assert.ok(unmatched, "the source Storm bolter row must not be silently discarded");
-  assert.ok(unmatched.details.some(detail =>
-    detail.name === "Bolter Storm" &&
-    detail.reason === "no matching catalogue equipment option"
-  ));
+  assert.deepEqual(unmatched.details, [{
+    modelName: "Imperial Rhino",
+    name: "Bolter Storm",
+    reason: "no matching catalogue equipment option"
+  }]);
   assert.equal(resolution.groups.length, 1);
   assert.equal(resolution.groups[0].resolution.resolvedUnits.length, 0);
   await assert.rejects(
