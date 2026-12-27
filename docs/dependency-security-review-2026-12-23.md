@@ -40,3 +40,12 @@ The linear pre-scan in `aln-html-safety.js` limits the document to 10,000 elemen
 ## Status
 
 Source-level review complete; exact transitive dependency exposure remains unverified because the branch has no lockfile. No dependency versions, runtime code, deployment settings, or tests were changed as part of this review.
+
+
+## Follow-up review — 2026-12-27
+
+The current full-suite CI run completed successfully, but its install still emits a deprecation warning for `whatwg-encoding@3.1.1` and Node.js emits `DEP0040` for the deprecated built-in `punycode` module. These are warnings, not test failures, and the logs do not identify the importing package.
+
+A source-path review of the current ALN parser found that every `.find()` call in `converter.js` is made from a single-root Cheerio selection: an individual table, row, card ancestor, detached card scope, or other single DOM node. No current call was found that invokes `.find()` on a large multi-root selection, which is the specific context-array pattern described by the domutils advisory. The request path also calls `assertSafeAlnHtml()` before Cheerio parsing, with 10,000-element and 128-depth defaults.
+
+This narrows the presently visible application path to the advisory's problematic `removeSubsets()` workload, but it does not prove the transitive dependency is patched. The repository still has no committed lockfile, so the exact installed `cheerio` and `domutils` versions remain unverified. Keep this as an open dependency-provenance task; do not force `domutils@4` under a Cheerio release that declares domutils 3.x.
