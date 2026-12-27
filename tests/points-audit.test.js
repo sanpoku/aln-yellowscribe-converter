@@ -103,3 +103,35 @@ test("points audit applies duplicate-unit cost bands and refuses to extrapolate"
   assert.equal(fourth.status, "unverifiable_unit_ordinal");
   assert.equal(fourth.expectedPoints, null);
 });
+
+test("points audit refuses to claim a match when paid wargear treatment is unknown", () => {
+  const reference = {
+    ...TITAN_REFERENCE,
+    entries: [{
+      name: "Unpriced Walker",
+      costs: [{ models: 1, points: 100 }],
+      unitCountCosts: []
+    }]
+  };
+  const result = auditAlnUnitPoints({
+    name: "Unpriced Walker",
+    models: 1,
+    points: 100,
+    equipmentItems: [{ name: "Upgrade weapon", count: 1 }]
+  }, reference);
+
+  assert.equal(result.status, "unverifiable_wargear");
+  assert.equal(result.delta, null);
+});
+
+test("points audit rejects missing ALN point values instead of coercing null to zero", () => {
+  const result = auditAlnUnitPoints({
+    name: "Warhound Titan",
+    models: 1,
+    points: null,
+    equipmentItems: []
+  }, TITAN_REFERENCE);
+
+  assert.equal(result.status, "unverifiable_invalid_aln_points");
+  assert.equal(result.actualPoints, null);
+});
