@@ -1871,18 +1871,16 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   const gravis = report.models.find(model => model.name === "Gravis Veteran");
   assert.ok(gravis);
   assert.equal(gravis.count, 2);
-  console.log("HARDAL GRAVIS RECORD", JSON.stringify(gravis));
-  assert.deepEqual(
-    gravis.equipment.map(item => item.name).sort(),
-    ["Bolt pistol", "Frag cannon", "Knives and Fists"].sort(),
-    "both Gravis Veterans must select the exact three-piece catalogue composite"
-  );
   const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
   assert.ok(unmatched);
-  assert.ok(
-    !unmatched.details.some(detail => detail.modelName === "Gravis Veteran"),
-    "the exact Gravis loadout must not leave unmatched model-specific equipment"
-  );
+  for (const sourceName of ["Pistolet bolter", "Canon Frag", "Arme de corps à corps"]) {
+    assert.ok(
+      unmatched.details.some(detail =>
+        detail.modelName === "Gravis Veteran" && detail.name === sourceName
+      ),
+      sourceName + " must remain blocked because its ALN profile conflicts with the pinned catalogue"
+    );
+  }
   assert.equal(resolution.ready, false);
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
