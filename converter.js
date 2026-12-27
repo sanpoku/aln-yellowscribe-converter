@@ -596,6 +596,58 @@ function extractAlnListJson(html) {
           if (modelEquipment.length === resolvedLabels.length) return;
         }
 
+        // A legacy ALN .figs paragraph can explicitly describe all but one
+        // model type shown in the Unit-profile table. When every parsed label
+        // maps to a distinct profile and exactly one profile remains, preserve
+        // those explicit loadouts and let the composition resolver assign
+        // only the arithmetic remainder to that sole source-declared profile.
+        const profilesNotCoveredByNamedEquipment = statsProfiles.filter(profile =>
+          !resolvedLabels.some(label =>
+            label.profile &&
+            clean(label.profile.modelName).toLowerCase() === clean(profile.modelName).toLowerCase()
+          )
+        );
+        const explicitNamedModelCount = resolvedLabels.reduce(
+          (sum,label) => sum + label.count,
+          0
+        );
+        const canRecoverSingleRemainderProfile =
+          equipmentLabels.length === resolvedLabels.length &&
+          resolvedLabels.length === statsProfiles.length - 1 &&
+          resolvedLabels.length > 0 &&
+          resolvedLabels.every(label =>
+            Boolean(label.profile) && Number.isInteger(label.count) && label.count > 0
+          ) &&
+          new Set(resolvedLabels.map(label =>
+            clean(label.profile.modelName).toLowerCase()
+          )).size === resolvedLabels.length &&
+          profilesNotCoveredByNamedEquipment.length === 1 &&
+          explicitNamedModelCount < parsedHeading.models;
+        if (canRecoverSingleRemainderProfile) {
+          for (let index = 0; index < resolvedLabels.length; index++) {
+            const label = resolvedLabels[index];
+            const nextLabel = resolvedLabels[index + 1];
+            const sectionEnd = nextLabel ? nextLabel.match.index : extra.length;
+            const section = extra.slice(label.start,sectionEnd);
+            const metadata = section.search(
+              /\\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\\s*:/i
+            );
+            const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
+            if (!equipmentText) {
+              modelEquipment.length = 0;
+              break;
+            }
+            modelEquipment.push({
+              modelName:label.profile.modelName,
+              modelCount:label.count,
+              equipment:equipmentText,
+              items:parseEquipmentItems(equipmentText)
+            });
+          }
+          if (modelEquipment.length === resolvedLabels.length) return;
+          modelEquipment.length = 0;
+        }
+
         // Some ALN .figs blocks start with a named model loadout that is not
         // repeated in the Unit-profile table, then list the remaining model
         // profiles by name. Recover that leading model only when every other
