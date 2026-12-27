@@ -5,6 +5,8 @@
 - Public list: [World Eaters : 2000 we v11 1ere](https://40k.armylistnetwork.com/liste-2027815-2000_we_v11_1ere.html), by Hull.
 - Retained parser fixture: `tests/fixtures/aln-world-eaters-hull-v11.html`.
 - The page title advertises **2,000 points**, but the explicit card costs and footer both measure **1,800 points**, with **200 points remaining, 55 models and 9 ALN units**. The integration test asserts the measured 1,800-point figure, not the title.
+- Second public list: [World Eaters : V11](https://40k.armylistnetwork.com/liste-2051377-v11.html), by Alexandre63; fixture `tests/fixtures/aln-world-eaters-alexandre63-v11.html`.
+- The Alexandre63 page contains **13 card records / 54 models**, with a measured sum of **1,990 points**. The parser preserves three distinct 10-model Berzerker squads and two separate Chaos Rhinos.
 - The parser expands the two `[2X]` markers into two Octoliés records and two Ferrocerberus records. Together with separately represented attached leaders and the other cards, this produces **12 card records / 55 models** for the test input.
 - Source URL and author are recorded in `tests/fixtures/ALN-SOURCES.md`. The ALN page carries the site's CC BY-NC-SA 3.0 notice; the fixture retains the list table for parser and resolver regression tests.
 
@@ -21,7 +23,7 @@ Catalogue file provenance and the source project's CC BY 4.0 attribution are rec
 ## Resolution outcome
 
 
-The complete source roster currently resolves **12/12 card records**, with every record matched to the pinned World Eaters catalogue and no unresolved model, equipment, constraint or enhancement issues.
+The original Hull roster resolves **12/12 card records**. The second Alexandre63 roster resolves **8/13**; five cards remain blocked by source/profile or catalogue-equipment conflicts. Across both source rosters, **20/25 card records are ready**.
 
 | ALN card | Catalogue target | Verified composition and selected equipment |
 |---|---|---|
@@ -51,7 +53,20 @@ All French-to-catalogue aliases are scoped to the normalized World Eaters root k
 - Aggregate squad equipment is assigned to the catalogue model it belongs to: standard Khorne Berzerkers, Jakhals, Eightbound and Exalted Eightbound. Champion-specific and Dishonoured equipment remains attached to its named model.
 - The three source enhancements map to catalogue choices: Gateways to Glory, Archslaughterer and Berzerker Glaive.
 
-The integration tests assert the exact model counts, separate repeated cards, all resolved model/equipment selections, the multi-profile equipment aliases, and a clean resolution report for every one of the 12 records.
+The Hull integration test asserts the exact model counts, separate repeated cards, all resolved model/equipment selections, the multi-profile equipment aliases, and a clean resolution report for every one of its 12 records.
+
+## Second source resolution: Alexandre63
+
+<https://40k.armylistnetwork.com/liste-2051377-v11.html> is retained as a second independent source fixture. All **13 cards route to the pinned World Eaters catalogue**; **8 are loadout-ready and 5 remain blocked**.
+
+| Status | ALN card records | Verified result |
+|---|---|---|
+| Ready (8) | Angron; Khârn le Félon; Seigneur sur Juggernaut; Rhino du Chaos ×2; Chakhals; Octoliés Exaltés; Occilié | Angron's two-mode Samni'arius weapon bundle resolves; both Rhinos resolve their Combi-bolter / Havoc launcher / Armoured tracks package; the Jakhal Icon bearer is represented; Slaughterbound imports Archslaughterer. |
+| Blocked (5) | Berzerks de Khorne ×3 | The aggregate and Champion equipment rows still conflict with model-level Wargear maximums; the source Bolt pistol profile is S4/AP0 while the pinned catalogue Bolt pistol is S5/AP-1. The three cards remain fail-closed. |
+| Blocked (1) | Maître des Exécutions | The unit and Axe of dismemberment resolve, but the ALN Bolt pistol is BS3+, S4/AP0 versus the catalogue Bolt pistol's BS4+, S5/AP-1. |
+| Blocked (1) | Profanateur | Defiler equipment has multiple possible catalogue parent bundles for the Hades lascannon, Heavy baleflamer and Heavy missile launcher; no unique Wargear 2 selection can be inferred. |
+
+**Point-cost caveat:** the source totals 1,990 ALN points, but the pinned catalogue differs on Angron (330 → 350), each 10-model Berzerker squad (170 → 180) and each Chaos Rhino (75 → 80). These known changes add **60 points** before the unresolved Defiler options are priced. The current resolver does not reject a card solely for an ALN/catalogue point difference; a ROSZ uses pinned catalogue costs. The second list is therefore a diagnostic source, not a complete 1,990-point export, and its five blocked cards prevent the all-or-nothing export in any case.
 
 ## Full ROSZ export validation
 
@@ -59,8 +74,8 @@ The complete Hull roster now passes the production all-or-nothing export path. A
 
 ## Automated validation
 
-The full export regression is in `tests/world-eaters-catalogue.integration.test.js`. The complete branch workflow passed **330/330 tests, 0 failures**: [GitHub Actions run #51879568062](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51879568062), on test commit [`d01c483`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/d01c483a28c27eb64af1348c2b7478a9f0f5574e).
+The source-backed regressions are in `tests/world-eaters-catalogue.integration.test.js`. The complete branch workflow passed **372/372 tests, 0 failures**: [GitHub Actions run #52114030161](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52114030161), on test commit [`e2ba8c9`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/e2ba8c97cf4599dfc663bbab651b6c2904eacec7). The focused catalogue pipeline suite also passed: [run #52113587523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52113587523).
 
 ## Remaining scope
 
-This is one source-backed roster, not proof that every World Eaters unit, equipment option or detachment combination has been covered. **World Eaters remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
+These two source-backed rosters are not proof that every World Eaters unit, equipment option or detachment combination has been covered. The Hull roster has a complete ROSZ export; the Alexandre63 roster remains blocked on five card records and has known ALN/catalogue point drift. **World Eaters remains In progress** in the faction matrix. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction-wide mapping phase is complete.
