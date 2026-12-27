@@ -1183,7 +1183,8 @@ test("Davout Imperial Rhino is recognized but blocked by the bundled Storm bolte
     equipmentItems: sourceUnit.equipmentItems,
     modelEquipment: sourceUnit.modelEquipment,
     modelBreakdown: sourceUnit.modelBreakdown,
-    equipment: sourceUnit.equipment
+    equipment: sourceUnit.equipment,
+    weapons: sourceUnit.weapons
   }));
   assert.ok(sourceUnit.factionKeywords.some(value =>
     value.toLowerCase() === "agents de l'imperium"
