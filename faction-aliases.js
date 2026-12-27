@@ -2714,7 +2714,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Sanctificateurs": "Sanctifiers",
       "Escouade de Soeurs de Bataille": "Sisters of Battle Squad",
       "Escouade de Terminators des Grey Knights": "Grey Knights Terminator Squad",
-      "Kill Team de la Deathwatch": "Deathwatch Kill Team"
+      "Kill Team de la Deathwatch": "Deathwatch Kill Team",
+      "Kill Team Aquila": "Aquila Kill Team"
     },
     modelEntryAliases: {
       "Missionnaire - Fusil à plasma": "b60a-12c6-6ded-7cd4",
