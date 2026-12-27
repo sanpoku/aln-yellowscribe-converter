@@ -1621,6 +1621,11 @@ const DEFAULT_FACTION_ALIASES = {
           "Hurlement bioplasmique": "Bio-plasmic scream",
           "Griffes de Tueur-Hurleur": "Screamer-Killer talons"
         }
+      },
+      "Genestealers": {
+        equipmentAliases: {
+          "Serres et griffes de Genestealers": "Genestealers claws and talons"
+        }
       }
     }
   },
