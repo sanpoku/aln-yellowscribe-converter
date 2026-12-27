@@ -6,6 +6,8 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const { auditAlnRosterPoints } = require("../points-audit");
+const POINTS_DATA = require("../data/official-points/11e-2026-12-27.json");
 const JSZip = require("jszip");
 const cheerio = require("cheerio");
 
@@ -50,6 +52,17 @@ test("Adeptus Titanicus ALN roster resolves and exports Warhound and Warlord Tit
     ].sort()
   );
   assert.equal(parsed.units.reduce((sum,unit)=>sum+unit.models,0),2);
+
+  const pointsAudit = auditAlnRosterPoints(
+    parsed.units,
+    POINTS_DATA.references.find(reference => reference.factionId === "titan-legions")
+  );
+  assert.deepEqual(pointsAudit.results.map(result => result.status), [
+    "verified_match",
+    "verified_match"
+  ]);
+  assert.equal(pointsAudit.summary.actualPointsTotal, 4600);
+  assert.equal(pointsAudit.summary.verifiedReferencePointsTotal, 4600);
   assert.equal(pack.rootCatalogue.name, "Imperium - Adeptus Titanicus");
   assert.equal(pack.rootCatalogue.id, "bdc0-c0d-72d7-87e2");
   assert.equal(pack.rootCatalogue.revision, "10602");
