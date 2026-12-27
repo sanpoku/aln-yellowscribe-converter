@@ -64,7 +64,13 @@
           "unitCountCosts": [],
           "wargearPricing": "included"
         }
-      ]
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-27"
     },
     {
       "documentVersion": "1.5",
@@ -124,7 +130,13 @@
           "unitCountCosts": [],
           "wargearPricing": "included"
         }
-      ]
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-27"
     }
   ]
 }
