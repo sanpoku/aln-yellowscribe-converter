@@ -2869,6 +2869,14 @@ const DEFAULT_FACTION_ALIASES = {
       ],
     },
     units: {
+      "Entourage de Libre Marchand": {
+        modelAliases: {
+          "Adepte Réjuvénat": "Rejuvenat Adept",
+          "Assassin du Culte de la Mort": "Death Cult Assassin",
+          "Lectro-Maestro": "Lectro-Maester",
+          "Libre-Marchand": "Rogue Trader"
+        }
+      },
       "Escouade Vigilant": {
         modelAliases: {
           "Escouade Vigilant": "Vigilant",
