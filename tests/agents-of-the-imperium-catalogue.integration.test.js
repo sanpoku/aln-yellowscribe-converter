@@ -1775,6 +1775,7 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
   );
   assert.equal(sourceUnits.length, 2);
   assert.ok(sourceUnits.every(unit => unit.points === 200 && unit.models === 10));
+  const sourceUnit = sourceUnits[0];
   assert.deepEqual(
     sourceUnit.modelBreakdown.map(({ name, count, stats }) => ({
       name,
@@ -1815,7 +1816,6 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
     ]
   );
 
-  const sourceUnit = sourceUnits[0];
   const isolated = {
     ...parsed,
     title: "Hardal Aquila Kill Team diagnostic",
