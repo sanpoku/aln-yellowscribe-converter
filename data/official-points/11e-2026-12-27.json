@@ -7,64 +7,11 @@
   "retrievedAt": "2026-12-27",
   "references": [
     {
-      "documentVersion": "1.5",
+      "documentVersion": "1.7",
       "factionId": "titan-legions",
       "factionName": "Titan Legions",
       "sourceUrl": "https://mfm.warhammer-community.com/en/titan-legions",
-      "entries": [
-        {
-          "name": "Reaver Titan",
-          "aliases": [],
-          "costs": [
-            {
-              "models": 1,
-              "points": 2200
-            }
-          ],
-          "unitCountCosts": [],
-          "wargearPricing": "included"
-        },
-        {
-          "name": "Warbringer Nemesis Titan",
-          "aliases": [],
-          "costs": [
-            {
-              "models": 1,
-              "points": 2600
-            }
-          ],
-          "unitCountCosts": [],
-          "wargearPricing": "included"
-        },
-        {
-          "name": "Warhound Titan",
-          "aliases": [
-            "[FW] Warhound Titan"
-          ],
-          "costs": [
-            {
-              "models": 1,
-              "points": 1100
-            }
-          ],
-          "unitCountCosts": [],
-          "wargearPricing": "included"
-        },
-        {
-          "name": "Warlord Titan",
-          "aliases": [
-            "[FW] Warlord Titan"
-          ],
-          "costs": [
-            {
-              "models": 1,
-              "points": 3500
-            }
-          ],
-          "unitCountCosts": [],
-          "wargearPricing": "included"
-        }
-      ],
+      "entries": [],
       "schemaVersion": 1,
       "edition": "Warhammer 40,000 11th Edition",
       "publisher": "Games Workshop",
@@ -74,7 +21,7 @@
       "catalogueId": "bdc0-c0d-72d7-87e2"
     },
     {
-      "documentVersion": "1.5",
+      "documentVersion": "1.7",
       "factionId": "chaos-titan-legions",
       "factionName": "Chaos Titan Legions",
       "sourceUrl": "https://mfm.warhammer-community.com/en/chaos-titan-legions",
