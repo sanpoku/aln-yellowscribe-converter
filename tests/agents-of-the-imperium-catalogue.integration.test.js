@@ -1917,6 +1917,7 @@ test("Hardal Rogue Trader and Inquisitor enhancements resolve as exact Agents RO
     sourceRoster.units.find(unit => unit.name.trim() === "Inquisiteur")
   ];
   assert.ok(sourceUnits.every(Boolean));
+  console.log("HARDAL ROGUE TRADER PARSED", JSON.stringify(sourceUnits[0]));
   assert.deepEqual(
     sourceUnits.map(unit => ({
       name: unit.name,
