@@ -967,6 +967,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Berzerks de Khorne": "Khorne Berzerkers",
       "Seigneur sur Juggernaut": "Lord on Juggernaut",
       "Khârn le Félon": "Khârn the Betrayer",
+      "Maître des Exécutions": "Master of Executions",
+      "Rhino du Chaos": "Chaos Rhino",
       "Chakhals": "Jakhals",
       "Octoliés": "Eightbound",
       "Octoliés Exaltés": "Exalted Eightbound",
@@ -979,6 +981,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Berzerks de Khorne": "Khorne Berzerker",
       "Seigneur sur Juggernaut": "Lord on Juggernaut",
       "Khârn le Félon": "Khârn the Betrayer",
+      "Maître des Exécutions": "Master of Executions",
+      "Rhino du Chaos": "Chaos Rhino",
       "Déshonoré": "Dishonoured",
       "Chakhals": "Jakhal",
       "Champion Octolié": "Eightbound Champion",
@@ -989,6 +993,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Ferrocerberus": "Maulerfiend"
     },
     units: {
+      "Angron": {
+        equipmentAliases: {
+          "Samni'arius et Brise-échine": "Samni'arius and Spinegrinder"
+        },
+        equipmentProfileAliases: {
+          "Samni'arius et Brise-échine": [
+            "Samni'arius et Brise-échine - Balayage",
+            "Samni'arius et Brise-échine - Frappe"
+          ]
+        }
+      },
       "Prince Démon de Khorne": {
         equipmentAliases: {
           "Canon Infernal": "Infernal cannon",
@@ -1007,11 +1022,28 @@ const DEFAULT_FACTION_ALIASES = {
       "Berzerks de Khorne": {
         equipmentAliases: {
           "Pistolet bolter": "Bolt pistol",
-          "Tronçonneuse de Berzerk": "Chainblade"
+          "Pistolet à plasma": "Plasma pistol",
+          "Tronçonneuse de Berzerk": "Chainblade",
+          "Eviscerator de Khorneux": "Khornate eviscerator",
+          "Icône de Khorne": "Icon of Khorne"
+        },
+        equipmentProfileAliases: {
+          "Pistolet à plasma": [
+            "Pistolet à plasma - Standard",
+            "Pistolet à plasma - Surcharge"
+          ]
         },
         unitEquipmentAssignments: {
           "Pistolet bolter": "Khorne Berzerker",
-          "Tronçonneuse de Berzerk": "Khorne Berzerker"
+          "Pistolet à plasma": "Khorne Berzerker Champion",
+          "Tronçonneuse de Berzerk": "Khorne Berzerker",
+          "Icône de Khorne": "Khorne Berzerker Champion"
+        }
+      },
+      "Maître des Exécutions": {
+        equipmentAliases: {
+          "Pistolet bolter": "Bolt pistol",
+          "Hache de démembrement": "Axe of dismemberment"
         }
       },
       "Seigneur sur Juggernaut": {
@@ -1039,11 +1071,19 @@ const DEFAULT_FACTION_ALIASES = {
           ]
         }
       },
+      "Rhino du Chaos": {
+        equipmentAliases: {
+          "Combi-Bolter": "Combi-bolter",
+          "Lanceur Havoc": "Havoc launcher",
+          "Chenilles blindées": "Armoured tracks"
+        }
+      },
       "Chakhals": {
         equipmentAliases: {
           "Pistolet-mitrailleur": "Autopistol",
           "Lames tronçonneuses de Chakhal": "Chainblades",
-          "Paire de mutilateurs": "Paired manglers"
+          "Paire de mutilateurs": "Paired manglers",
+          "Icône de Khorne": "Icon of Khorne"
         },
         unitEquipmentAssignments: {
           "Pistolet-mitrailleur": "Jakhal",
@@ -1068,7 +1108,24 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Occilié": {
         enhancementAliases: {
-          "[Bande de Berzerks] Vouge de Berzerk": "Berzerker Glaive"
+          "[Bande de Berzerks] Vouge de Berzerk": "Berzerker Glaive",
+          "[Vaisseaux de la Colère] Archi-Massacreur": "Archslaughterer"
+        }
+      },
+      "Profanateur": {
+        equipmentAliases: {
+          "Lance-missiles lourd": "Heavy missile launcher",
+          "Pinces cisailleuses": "Shearing claws"
+        },
+        equipmentProfileAliases: {
+          "Lance-missiles lourd": [
+            "Lance-missiles lourd - Frag",
+            "Lance-missiles lourd - Krak"
+          ],
+          "Pinces cisailleuses": [
+            "Pinces cisailleuses - Balayage",
+            "Pinces cisailleuses - Frappe"
+          ]
         }
       }
     }
