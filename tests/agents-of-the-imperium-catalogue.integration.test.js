@@ -1868,6 +1868,11 @@ test("Hardal repeated Aquila Kill Teams route to Agents and expose catalogue com
     !unresolved.details.some(detail => detail.sourceName === "Vétéran Gravis"),
     "the two Gravis Veterans must resolve to their exact catalogue model"
   );
+  console.log("HARDAL AQUILA POST-ALIAS", JSON.stringify({
+    ready: report.ready,
+    models: report.models,
+    issues: report.issues
+  }));
   assert.equal(resolution.ready, false);
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
