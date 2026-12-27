@@ -1917,7 +1917,17 @@ test("Hardal Rogue Trader and Inquisitor enhancements resolve as exact Agents RO
     sourceRoster.units.find(unit => unit.name.trim() === "Inquisiteur")
   ];
   assert.ok(sourceUnits.every(Boolean));
-  console.log("HARDAL ROGUE TRADER PARSED", JSON.stringify(sourceUnits[0]));
+  assert.equal(sourceUnits[0].modelCompositionKnown, true);
+  assert.deepEqual(
+    sourceUnits[0].modelBreakdown.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Adepte Réjuvénat", 1],
+      ["Assassin du Culte de la Mort", 1],
+      ["Lectro-Maestro", 1],
+      ["Libre-Marchand", 1]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+  assert.equal(sourceUnits[0].enhancements[0], "[Classis Imperialis] Maître de Flotte");
   assert.deepEqual(
     sourceUnits.map(unit => ({
       name: unit.name,
