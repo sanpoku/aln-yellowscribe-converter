@@ -430,6 +430,20 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "chaos titanicus traitoris": {
+    unitAliases: {
+      "[FW] Warhound Titan": "Chaos Warhound Titan"
+    },
+    modelAliases: {
+      "[FW] Warhound Titan": "Chaos Warhound Titan"
+    },
+    equipmentProfileAliases: {
+      "Warhound plasma blastgun": [
+        "Warhound plasma blastgun - Standard",
+        "Warhound plasma blastgun - Surcharge"
+      ]
+    }
+  },
   "imperium adeptus titanicus": {
     unitAliases: {
       "[FW] Warhound Titan": "Warhound Titan",
