@@ -1876,7 +1876,7 @@ test("an exact model name cannot override contradictory ALN Unit characteristics
   const contradictory = resolveAlnModelLoadout([model], makeUnit(3));
   assert.equal(contradictory.ready, false);
   assert.equal(contradictory.unresolvedModels.length, 1);
-  assert.match(contradictory.unresolvedModels[0].reason, /no unique catalogue model match/);
+  assert.match(contradictory.unresolvedModels[0].reason, /ALN model profile conflicts with the exact catalogue model profile/);
 });
 
 
