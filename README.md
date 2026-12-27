@@ -23,6 +23,8 @@ The development branch now contains a separately versioned official-points audit
 
 The catalogue preview now shows per-unit official points status and aggregate counts. Automatic mixed-faction previews route by resolved faction ID; uploaded packs are routed only by exact official catalogue ID. These results are advisory and do not change download eligibility or the ALN costs written to ROSZ. See [the audit design](docs/superpowers/specs/2026-12-27-points-audit-preview-design.md) and [implementation plan](docs/superpowers/plans/2026-12-27-points-audit-preview-integration.md).
 
+Latest complete branch verification: **392/392 tests passed, 0 failed** on commit `911bd65156b1291c3dcd0d5a8289d427e14443df` ([GitHub Actions run](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52179532106)).
+
 ## Catalogue-driven export
 
 The catalogue-driven exporter builds model and equipment selections from BattleScribe faction catalogue definitions rather than assuming every roster is a single flat unit selection. The existing hand-authored regression fixtures currently demonstrate two representative mapping families:
