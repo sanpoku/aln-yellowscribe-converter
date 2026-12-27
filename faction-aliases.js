@@ -2927,6 +2927,13 @@ const DEFAULT_FACTION_ALIASES = {
             modelEquipmentOnly: true
           }
         }
+      },
+      "Kill Team Aquila": {
+        equipmentAliases: {
+          "Pistolet bolter": "Bolt pistol",
+          "Canon Frag": "Frag cannon",
+          "Arme de corps à corps": "Knives and Fists"
+        }
       }
     }
   },
