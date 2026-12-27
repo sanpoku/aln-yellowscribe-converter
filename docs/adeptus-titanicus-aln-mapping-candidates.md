@@ -46,4 +46,6 @@ The source title's 10,000-point target is intentionally not substituted for the 
 
 This is one source list with two positively validated Titan entries. It does not cover every Adeptus Titanicus unit, optional weapon package, detachment or mixed-faction interaction, and it does not establish support for Chaos Titanicus Traitoris. Manual YellowScribe import and Tabletop Simulator model generation remain part of the final acceptance campaign.
 
+The ROSZ serializer preserves the points parsed from ALN; this integration test does not independently recalculate every unit's cost from the pinned catalogue. Matching source and exported totals are therefore not evidence of full catalogue-cost reconciliation.
+
 Adeptus Titanicus therefore remains **In progress** in the faction matrix until its broader catalogue and ALN option coverage is accounted for.
