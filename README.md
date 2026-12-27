@@ -17,6 +17,10 @@ Open http://localhost:3000.
 - Runtime: Node
 - Region: Frankfurt
 
+## Official points audit
+
+The development branch now contains a separately versioned official-points audit engine. Its first dated Games Workshop Munitorum Field Manual snapshot covers Titan Legions and Chaos Titan Legions, with exact model-count costs and ALN aliases. The audit reports verified matches, mismatches and explicit unverifiable states; it never changes ALN points or treats the community catalogue XML as an official points source. Current scope, source versions and limitations are documented in [docs/official-points-audit.md](docs/official-points-audit.md). This first slice is tested against the Imperial 4,600-point Titan sample and the Chaos Warhound sample; it is not yet a full-faction points database or an export gate.
+
 ## Catalogue-driven export
 
 The catalogue-driven exporter builds model and equipment selections from BattleScribe faction catalogue definitions rather than assuming every roster is a single flat unit selection. The existing hand-authored regression fixtures currently demonstrate two representative mapping families:
