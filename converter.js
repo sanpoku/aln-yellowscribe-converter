@@ -569,7 +569,7 @@ function extractAlnListJson(html) {
             const sectionEnd = nextLabel ? nextLabel.index : extra.length;
             const section = extra.slice(label.index + label[0].length,sectionEnd);
             const metadata = section.search(
-              /\\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\\s*:/i
+              /\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\s*:/i
             );
             const equipmentText = clean(metadata >= 0 ? section.slice(0,metadata) : section);
             if (!equipmentText) {
