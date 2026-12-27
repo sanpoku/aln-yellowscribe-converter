@@ -102,7 +102,7 @@ test("roster audit resolves mixed-faction unit references independently", () => 
         ...entry,
         name: entry.name === "Warhound Titan" ? "Chaos Warhound Titan" :
           entry.name === "Warlord Titan" ? "Chaos Warlord Titan" : entry.name,
-        aliases: entry.aliases.map(name => name.replace("[FW] ", "[FW] Chaos "))
+        aliases: entry.aliases
       }))
     }
   ], {
