@@ -373,18 +373,41 @@ test("second public World Eaters V11 roster resolves through the pinned catalogu
   assert.deepEqual(slaughterbound.enhancements.preservedAsNotes, []);
   assert.ok(!slaughterbound.issues.some(issue => issue.code === "unmatched_enhancement"));
 
-  console.log("ALEXANDRE63 WORLD EATERS RESOLUTION", JSON.stringify(
-    resolution.reports.map(report => ({
-      unit: report.unit,
-      catalogueUnitName: report.catalogueUnitName,
-      matched: report.matched,
-      ready: report.ready,
-      issues: report.issues,
-      models: (report.models || []).map(model => ({
-        name: model.name,
-        count: model.count,
-        equipment: model.equipment.map(item => item.name)
-      }))
-    }))
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 8);
+  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.ready, false);
+  assert.ok(resolution.reports.every(report => report.matched));
+
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    [
+      "Angron",
+      "Chakhals",
+      "Khârn le Félon",
+      "Occilié",
+      "Octoliés Exaltés",
+      "Rhino du Chaos",
+      "Rhino du Chaos",
+      "Seigneur sur Juggernaut"
+    ].sort()
+  );
+
+  const berzerkerReports = resolution.reports.filter(report => report.unit === "Berzerks de Khorne");
+  assert.equal(berzerkerReports.length, 3);
+  assert.ok(berzerkerReports.every(report => !report.ready));
+  assert.ok(berzerkerReports.every(report =>
+    report.issues.some(issue => issue.code === "unmatched_equipment") &&
+    report.issues.some(issue => issue.code === "catalogue_constraints_or_warnings")
   ));
+
+  const masterIssue = executioner.issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(masterIssue.details.some(detail => detail.name === "Pistolet bolter"));
+
+  const defiler = findReport(resolution.reports, "Profanateur");
+  assert.equal(defiler.ready, false);
+  const defilerAmbiguity = defiler.issues.find(issue => issue.code === "ambiguous_equipment");
+  assert.ok(defilerAmbiguity);
+  assert.ok(defilerAmbiguity.details.some(detail => detail.sourceName === "Lance-missiles lourd"));
+  assert.ok(defilerAmbiguity.details.some(detail => detail.sourceName === "Canon laser Hades"));;
 });
