@@ -32,6 +32,7 @@ function expectedCost(entry, modelCount, unitOrdinal) {
     Number(cost.models) === modelCount
   );
   if (tiered) return tiered;
+  if ((entry.unitCountCosts || []).length) return null;
   return (entry.costs || []).find(cost => Number(cost.models) === modelCount) || null;
 }
 
@@ -76,8 +77,11 @@ function auditAlnUnitPoints(unit, rawReference, options = {}) {
 
   const cost = expectedCost(entry, modelCount, unitOrdinal);
   if (!cost) {
+    const hasOrdinalBands = (entry.unitCountCosts || []).length > 0;
     return {
-      status: "unverifiable_model_count",
+      status: hasOrdinalBands
+        ? "unverifiable_unit_ordinal"
+        : "unverifiable_model_count",
       unit: String(unit?.name || ""),
       referenceUnit: entry.name,
       actualPoints,
