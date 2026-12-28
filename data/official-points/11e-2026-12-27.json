@@ -442,7 +442,18 @@
               "points": 200
             }
           ],
-          "wargearPricing": "separately_priced"
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Praesidium Shield",
+              "aliases": [
+                "Bouclier praesidium",
+                "Bouclier Praesidium"
+              ],
+              "pointsPerItem": 35,
+              "unit": "per shield"
+            }
+          ]
         },
         {
           "name": "Shield-Captain in Allarus Terminator Armour",
