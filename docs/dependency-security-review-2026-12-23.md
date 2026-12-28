@@ -62,7 +62,7 @@ The full branch workflow runs these stages:
 5. Run syntax checks and the complete Node.js test suite.
 6. Retain the generated lockfile as a short-lived review artifact.
 
-The latest complete full-branch run is [52295420087](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52295420087), commit `60ef112e77cbe79132b2484575eae1e1a16f810a`: **420 tests passed, 0 failed, 0 skipped**. This run includes the generic Space Marines alias-scope regression and the mixed Space Marines/Deathwatch routing regression. It regenerated and installed the same production dependency tree, so the separate npm audit remains unchanged and still reports five high-severity findings. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
+The latest complete full-branch run is [52296144291](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52296144291), commit `134835bc17952ee59d10e8d92befd1f2876110d6`: **421 tests passed, 0 failed, 0 skipped**. This run includes the generic Space Marines alias-scope regression, the mixed Space Marines/Deathwatch routing regression and a five-card ALN HTML parser/routing integration test using the captured public source rows. It regenerated and installed the same production dependency tree, so the separate npm audit remains unchanged and still reports five high-severity findings. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
 
 ## Decision and next steps
 
