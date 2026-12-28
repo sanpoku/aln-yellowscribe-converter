@@ -42,7 +42,7 @@ The root catalogue registry is implemented in `catalogue-source.js`. This matrix
 | Iron Hands | `Imperium - Iron Hands.cat` | Indexed | [10/14 cards fully ready; 13/14 matched; four explicit blockers remain](iron-hands-aln-mapping-candidates.md) | Deferred |
 | Raven Guard | `Imperium - Raven Guard.cat` | Indexed | [9/14 cards fully ready; 13/14 matched; five explicit blockers documented](raven-guard-aln-mapping-candidates.md) | Deferred |
 | Salamanders | `Imperium - Salamanders.cat` | Indexed | [16/17 cards matched; 0/17 ready; source/catalogue profile conflicts documented](salamanders-aln-mapping-candidates.md) | Deferred |
-| Space Marines | `Imperium - Space Marines.cat` | Indexed | [Initial source-backed aliases; mixed Space Marines/Deathwatch ALN sample and remaining blockers documented](space-marines-aln-mapping-candidates.md) | Deferred |
+| Space Marines | `Imperium - Space Marines.cat` | Indexed | [Two five-card ALN batches captured; three Eliminators production-resolved and partially exported, two Eradicators blocked by a profile mismatch, seven source rows remain](space-marines-aln-mapping-candidates.md) | Deferred |
 | Space Wolves | `Imperium - Space Wolves.cat` | Indexed | [11/16 ready; five profile or wargear blockers; 11-selection ROSZ subset validated](space-wolves-aln-mapping-candidates.md) | Deferred |
 | Ultramarines | `Imperium - Ultramarines.cat` | Indexed | [11/11 cards matched; 5/11 ready; six profile/model blockers documented](ultramarines-aln-mapping-candidates.md) | Deferred |
 | White Scars | `Imperium - White Scars.cat` | Indexed | [Routing blocked by conflicting White Scars / Iron Hands tags; 2,030 pts, 19 expanded records, 64 models verified](white-scars-aln-mapping-candidates.md) | Deferred |
