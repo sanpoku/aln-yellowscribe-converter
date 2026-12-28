@@ -2057,6 +2057,734 @@
         "rootFile": "Imperium - Adepta Sororitas.cat",
         "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
       }
+    },
+    {
+      "documentVersion": "1.7",
+      "factionId": "adeptus-mechanicus",
+      "factionName": "Adeptus Mechanicus",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/adeptus-mechanicus",
+      "entries": [
+        {
+          "name": "Archaeopter Fusilave",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 160
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Archaeopter Stratoraptor",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 185
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Archaeopter Transvector",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Belisarius Cawl",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 245
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost: ▲ (+25)"
+          ]
+        },
+        {
+          "name": "Corpuscarii Electro-Priests",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 50
+            },
+            {
+              "models": 10,
+              "points": 100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost(5 models): ▼ (-10)",
+            "cost(10 models): ▼ (-20)"
+          ]
+        },
+        {
+          "name": "Cybernetica Datasmith",
+          "aliases": [
+            "Compilateur Cybernétique"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 20
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Fulgurite Electro-Priests",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 55
+            },
+            {
+              "models": 10,
+              "points": 110
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost(5 models): ▼ (-10)",
+            "cost(10 models): ▼ (-20)"
+          ]
+        },
+        {
+          "name": "Hastarii Exterminators",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 90
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 105
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost(1st to 2nd, 5 models): ▼ (-10)",
+            "cost(3rd+, 5 models): ▼ (-10)"
+          ]
+        },
+        {
+          "name": "Hastarii Fusiliers",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 105
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 120
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ironstrider Ballistarii",
+          "aliases": [
+            "Ferro-échassiers Ballistarii"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 100
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 170
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 185
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 265
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 280
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Twin Cognis Lascannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost(1st to 2nd, 1 model): ▲ (+5)",
+            "cost(1st to 2nd, 2 models): ▲ (+10)",
+            "cost(1st to 2nd, 3 models): ▲ (+15)",
+            "cost(3rd+, 1 model): ▲ (+5)",
+            "cost(3rd+, 2 models): ▲ (+10)",
+            "cost(3rd+, 3 models): ▲ (+15)",
+            "wargear: ▼ (-5)"
+          ]
+        },
+        {
+          "name": "Kastelan Robots",
+          "aliases": [
+            "Robots Kastelan"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 180
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 4,
+              "points": 320
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 4,
+              "points": 350
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost(1st to 2nd, 4 models): ▲ (+20)",
+            "cost(3rd+, 4 models): ▲ (+20)"
+          ]
+        },
+        {
+          "name": "Kataphron Breachers",
+          "aliases": [
+            "Brècheurs Kataphron"
+          ],
+          "costs": [
+            {
+              "models": 3,
+              "points": 130
+            },
+            {
+              "models": 6,
+              "points": 260
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost(3 models): ▼ (-10)",
+            "cost(6 models): ▼ (-30)"
+          ]
+        },
+        {
+          "name": "Kataphron Destroyers",
+          "aliases": [
+            "Destructeurs Kataphron"
+          ],
+          "costs": [
+            {
+              "models": 3,
+              "points": 100
+            },
+            {
+              "models": 6,
+              "points": 200
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Onager Dunecrawler",
+          "aliases": [
+            "Onagre des Dunes"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 160
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost: ▲ (+10)"
+          ]
+        },
+        {
+          "name": "Pteraxii Skystalkers",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Pteraxii Sterylizors",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Serberys Raiders",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 60
+            },
+            {
+              "models": 6,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Serberys Sulphurhounds",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 55
+            },
+            {
+              "models": 6,
+              "points": 95
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Servitor Battleclade",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 9,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 9,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sicarian Infiltrators",
+          "aliases": [
+            "Infiltrateurs Sicariens"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 155
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 165
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sicarian Ruststalkers",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 160
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 170
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Skitarii Marshal",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 30
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost: ▼ (-5)"
+          ]
+        },
+        {
+          "name": "Skitarii Rangers",
+          "aliases": [
+            "Rangers Skitarii"
+          ],
+          "costs": [
+            {
+              "models": 10,
+              "points": 85
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Skitarii Vanguard",
+          "aliases": [
+            "Patrouilleurs Skitarii"
+          ],
+          "costs": [
+            {
+              "models": 10,
+              "points": 80
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost: ▼ (-5)"
+          ]
+        },
+        {
+          "name": "Skorpius Disintegrator",
+          "aliases": [
+            "Désintégrateur Skorpius"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 170
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Ferrumite cannon",
+              "aliases": [
+                "Canon Ferrumite"
+              ],
+              "pointsPerItem": 10,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost: ▲ (+10)"
+          ]
+        },
+        {
+          "name": "Skorpius Dunerider",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 1,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sydonian Dragoons with Radium Jezzails",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 50
+            },
+            {
+              "models": 2,
+              "points": 90
+            },
+            {
+              "models": 3,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▼",
+            "cost(1 model): ▼ (-5)",
+            "cost(2 models): ▼ (-5)",
+            "cost(3 models): ▼ (-10)"
+          ]
+        },
+        {
+          "name": "Sydonian Dragoons with Taser Lances",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            },
+            {
+              "models": 2,
+              "points": 120
+            },
+            {
+              "models": 3,
+              "points": 170
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sydonian Skatros",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Technoarcheologist",
+          "aliases": [
+            "Technoarchéologue"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tech-Priest Dominus",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tech-Priest Enginseer",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 65
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost: ▲ (+10)"
+          ]
+        },
+        {
+          "name": "Tech-Priest Manipulus",
+          "aliases": [
+            "Technoprêtre Manipulus"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Thulia Ghuld",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 205
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "unitName: ▲",
+            "cost: ▲ (+25)"
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-28",
+      "catalogueId": "77b9-2f66-3f9b-5cf3",
+      "catalogueProvenance": {
+        "source": "40kdc-data",
+        "release": "bsdata-v1.6.2",
+        "commit": "3020ada1eab676da822502293880cc0828835bc8",
+        "rootFile": "Imperium - Adeptus Mechanicus",
+        "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
+      }
     }
   ]
 }

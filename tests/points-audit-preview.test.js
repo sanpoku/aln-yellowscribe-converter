@@ -240,3 +240,26 @@ test("uploaded Adepta Sororitas catalogue routes to its official v1.7 points ref
   assert.equal(result.results[0].expectedPoints,125);
   assert.equal(sororitas.catalogueId,"b39e-4401-8f3e-fdf7");
 });
+
+
+test("uploaded Adeptus Mechanicus catalogue routes to its official v1.7 points reference", () => {
+  const admech = POINTS_DATA.references.find(item=>item.factionId==="adeptus-mechanicus");
+  const unit = {
+    name:"Désintégrateur Skorpius",
+    models:1,
+    points:180,
+    equipmentItems:[{name:"Canon Ferrumite",count:1}]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"77b9-2f66-3f9b-5cf3"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].reference.factionId,"adeptus-mechanicus");
+  assert.equal(result.results[0].referenceUnit,"Skorpius Disintegrator");
+  assert.equal(result.results[0].expectedPoints,180);
+  assert.equal(admech.catalogueId,"77b9-2f66-3f9b-5cf3");
+});

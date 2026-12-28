@@ -4,7 +4,7 @@
 
 ArmyBridge keeps ALN as the source of the roster being converted, but ALN values are not an independent authority for game points. The audit compares each ALN unit cost with a separately versioned reference published by Games Workshop. It never rewrites ALN values or silently adjusts a ROSZ export.
 
-The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes, Adepta Sororitas and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
+The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes, Adepta Sororitas, Adeptus Mechanicus and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
 
 ## Official source and provenance
 
@@ -42,7 +42,7 @@ Regression coverage includes same-length reports reordered across different unit
 
 ## Coverage of the live official index
 
-The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures five of those pages: Adeptus Custodes (29 unit entries), Adepta Sororitas (33 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **25 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
+The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures six of those pages: Adeptus Custodes (29 unit entries), Adepta Sororitas (33 unit entries), Adeptus Mechanicus (34 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **24 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
 
 The v1.7 page layout can contain several distinct pricing dimensions: fixed unit costs, model-count bands, first/second versus third-and-later unit ordinals, per-item wargear surcharges, and detachment/enhancement costs. These must not be flattened into one generic unit cost. In particular, detachment points, enhancement points, and wargear surcharges must not be treated as the base cost of a unit. The official December 2026 update notes that the Munitorum Field Manual was updated on 9 December 2026 ([Games Workshop update notice](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)).
 
@@ -207,3 +207,56 @@ The four published surcharges are represented independently from the base cost. 
 The official page's ▲ entries are Castigator, Celestian Insidiants, Dominion Squad, Exorcist, Immolator, Intranzia Fraye, Mortifiers, Morvenn Vahl, Paragon Warsuits, Repentia Squad, Sororitas Rhino and Triumph of Saint Katherine. ▼ entries are Dialogus, Dogmata, Imagifier and Saint Celestine; Paragon Warsuits carries both markers. These markers are not point modifiers. The snapshot contains only unit costs and the four separately priced equipment options, not detachment or enhancement points.
 
 French ALN unit aliases in this points reference are limited to the exact names already evidenced by the existing Sororitas source roster and its faction-scoped alias mapping. This is not a declaration that all French unit names or equipment are covered. The separate ALN resolver report still has 10 of 16 source selections fully ready; the six composition/equipment blockers remain unchanged.
+
+## Added Adeptus Mechanicus reference, captured 2026-12-28
+
+The official [Adeptus Mechanicus MFM page](https://40k-rules.warhammer-community.com/en/adeptus-mechanicus) displays **v1.7**. The live browser extraction returned 34 unique named entries in its structured Faction Points data; its accompanying prose reported 33 rows, so the structured list cardinality was checked independently against the 34 non-Legends datasheets shown in a separate current faction inventory. The snapshot records the 34 unique non-Legends MFM entries below. Detachments and enhancements are excluded. Historical unit-name, cost and wargear markers are retained separately and are never applied as additional price adjustments.
+
+| Official unit | Current v1.7 points | Separately priced wargear |
+|---|---|---|
+| Archaeopter Fusilave | 1 model: 160 | None published |
+| Archaeopter Stratoraptor | 1 model: 185 | None published |
+| Archaeopter Transvector | 1 model: 145 | None published |
+| Belisarius Cawl | 1 model: 245 | None published |
+| Corpuscarii Electro-Priests | 5 / 10 models: 50 / 100 | None published |
+| Cybernetica Datasmith | 1 model: 20 | None published |
+| Fulgurite Electro-Priests | 5 / 10 models: 55 / 110 | None published |
+| Hastarii Exterminators | 5 models: 90 (1st–2nd); 105 (3rd+) | None published |
+| Hastarii Fusiliers | 5 models: 105 (1st–2nd); 120 (3rd+) | None published |
+| Ironstrider Ballistarii | 1 / 2 / 3 models: 85 / 170 / 265 (1st–2nd); 100 / 185 / 280 (3rd+) | Twin Cognis Lascannon: +5 per item |
+| Kastelan Robots | 2 / 4 models: 150 / 320 (1st–2nd); 180 / 350 (3rd+) | None published |
+| Kataphron Breachers | 3 / 6 models: 130 / 260 | None published |
+| Kataphron Destroyers | 3 / 6 models: 100 / 200 | None published |
+| Onager Dunecrawler | 1 model: 160 | None published |
+| Pteraxii Skystalkers | 5 / 10 models: 75 / 150 (1st–2nd); 85 / 160 (3rd+) | None published |
+| Pteraxii Sterylizors | 5 / 10 models: 75 / 150 (1st–2nd); 85 / 160 (3rd+) | None published |
+| Serberys Raiders | 3 / 6 models: 60 / 105 | None published |
+| Serberys Sulphurhounds | 3 / 6 models: 55 / 95 | None published |
+| Servitor Battleclade | 9 models: 75 (1st–2nd); 85 (3rd+) | None published |
+| Sicarian Infiltrators | 5 / 10 models: 75 / 155 (1st–2nd); 85 / 165 (3rd+) | None published |
+| Sicarian Ruststalkers | 5 / 10 models: 75 / 160 (1st–2nd); 85 / 170 (3rd+) | None published |
+| Skitarii Marshal | 1 model: 30 | None published |
+| Skitarii Rangers | 10 models: 85 | None published |
+| Skitarii Vanguard | 10 models: 80 | None published |
+| Skorpius Disintegrator | 1 model: 170 | Ferrumite cannon: +10 per item |
+| Skorpius Dunerider | 1 model: 75 (1st–3rd); 85 (4th+) | None published |
+| Sydonian Dragoons with Radium Jezzails | 1 / 2 / 3 models: 50 / 90 / 130 | None published |
+| Sydonian Dragoons with Taser Lances | 1 / 2 / 3 models: 60 / 120 / 170 | None published |
+| Sydonian Skatros | 1 model: 45 | None published |
+| Technoarcheologist | 1 model: 45 | None published |
+| Tech-Priest Dominus | 1 model: 60 | None published |
+| Tech-Priest Enginseer | 1 model: 65 | None published |
+| Tech-Priest Manipulus | 1 model: 60 | None published |
+| Thulia Ghuld | 1 model: 205 | None published |
+
+### Source identity and audit limits
+
+The official MFM page does not publish a BattleScribe catalogue ID. For preview routing, the JSON snapshot cross-references the exact pinned community root `77b9-2f66-3f9b-5cf3`, from `Imperium - Adeptus Mechanicus`, release `bsdata-v1.6.2`, source commit `3020ada1eab676da822502293880cc0828835bc8`. The ID is a separate catalogue-identity cross-reference, not an identifier attributed to Games Workshop.
+
+The only separately priced wargear entries on this faction page are Twin Cognis Lascannon (+5 per item) for Ironstrider Ballistarii and Ferrumite cannon (+10 per item) for Skorpius Disintegrator. The French ALN source mapping supports `Canon Ferrumite` as an alias of Ferrumite cannon; no French alias is assigned to Twin Cognis Lascannon. The audit engine requires every selected equipment item to match a published priced-wargear name or a supported alias, with a positive integer quantity. An unclassified extra equipment item remains **unverifiable_wargear**.
+
+The live page displays historical arrows and deltas for Belisarius Cawl, Electro-Priests, Hastarii Exterminators, Ironstrider Ballistarii, Kastelan Robots, Kataphron Breachers, Onager Dunecrawler, Skitarii Marshal, Skitarii Vanguard, Skorpius Disintegrator, Sydonian Dragoons, Tech-Priest Enginseer and Thulia Ghuld. The exact marker strings are retained in each entry's `changeMarkers` field for provenance; the current published values above, rather than marker deltas, drive the audit.
+
+French unit aliases are limited to names established by the existing Adeptus Mechanicus ALN source-mapping report, including Cybernetica Datasmith, Ironstrider Ballistarii, Kastelan Robots, Kataphron Breachers and Destroyers, Onager Dunecrawler, Sicarian Infiltrators, Skitarii Rangers and Vanguard, Skorpius Disintegrator, Technoarcheologist and Tech-Priest Manipulus. Unmapped rows remain available for exact official English-name matches; this snapshot does not claim exhaustive French alias coverage.
+
+The separate resolver sample is still 14/15 ready: the complete 2,000-point, 15-card source roster remains blocked by Kataphron Destroyers' mutually exclusive Wargear 2 choices. The MFM points snapshot does not change resolver readiness or imply that the full ALN roster exports.
