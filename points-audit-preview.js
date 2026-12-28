@@ -5,10 +5,12 @@ function buildRosterPointsAudit(units, reports, references, options = {}) {
     throw new Error("Preview ALN units must be an array.");
   }
   const referenceList = Array.isArray(references) ? references : [references];
-  const catalogueReference = options.catalogueId
-    ? referenceList.find(reference => reference.catalogueId === options.catalogueId)
+  const catalogueMatches = options.catalogueId
+    ? referenceList.filter(reference => reference.catalogueId === options.catalogueId)
+    : [];
+  const fallbackFactionId = catalogueMatches.length === 1
+    ? catalogueMatches[0].factionId
     : null;
-  const fallbackFactionId = catalogueReference?.factionId || null;
   const reportsAligned = Array.isArray(reports) &&
     reports.length === units.length &&
     reports.every((report, index) => {
