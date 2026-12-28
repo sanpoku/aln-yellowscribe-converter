@@ -1,4 +1,4 @@
-const MAX_CHEERIO_FIND_CONTEXTS = 128;
+const MAX_CHEERIO_FIND_CONTEXTS = 1024;
 
 function safeCheerioFind(selection, selector) {
   if (!selection || typeof selection.find !== "function" ||
