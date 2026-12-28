@@ -8,6 +8,7 @@ const {
 } = require("./catalogue-source");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
 const { normalizeCatalogueName } = require("./catalogue-resolver");
+const { getDefaultFactionAliases } = require("./faction-aliases");
 
 const FACTION_CONFIG_MAP_KEYS = [
   "unitAliases",
@@ -38,6 +39,10 @@ function mergeConfigMap(sharedValue, localValue) {
   }
   return merged;
 }
+
+const BUILTIN_SPACE_MARINES_CONFIG = getDefaultFactionAliases(
+  "Imperium Adeptus Astartes Space Marines"
+);
 
 const UNIT_NESTED_CONFIG_MAP_KEYS = [
   "modelAliases",
@@ -386,6 +391,17 @@ function getFactionCatalogueConfig(config, faction) {
       result[key] = mergedUnits;
     } else {
       result[key] = mergeConfigMap(sharedMap,localMap);
+    }
+  }
+
+  // Space Marines base-root aliases are built in after user configuration,
+  // so explicit local overrides retain precedence. Chapter and allied roots
+  // intentionally do not inherit this generic mapping scope.
+  if (faction?.id === "space-marines") {
+    for (const key of FACTION_CONFIG_MAP_KEYS) {
+      result[key] = key === "units"
+        ? mergeUnitConfigMaps(BUILTIN_SPACE_MARINES_CONFIG[key],result[key])
+        : mergeConfigMap(BUILTIN_SPACE_MARINES_CONFIG[key],result[key]);
     }
   }
 
