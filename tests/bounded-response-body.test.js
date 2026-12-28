@@ -1,0 +1,64 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readResponseTextLimited } = require("../bounded-response-body");
+
+function responseWithChunks(chunks, onCancel = () => {}) {
+  const encoded = chunks.map(chunk =>
+    typeof chunk === "string" ? new TextEncoder().encode(chunk) : chunk
+  );
+  return {
+    body: new ReadableStream({
+      start(controller) {
+        for (const chunk of encoded) controller.enqueue(chunk);
+        controller.close();
+      },
+      cancel(reason) {
+        onCancel(reason);
+      }
+    })
+  };
+}
+
+test("bounded response reader decodes split UTF-8 text within the byte limit", async () => {
+  const bytes = new TextEncoder().encode("Escouade Éradicator 🛡️");
+  const chunks = [bytes.slice(0, 10), bytes.slice(10, 17), bytes.slice(17)];
+  const result = await readResponseTextLimited(responseWithChunks(chunks), bytes.byteLength);
+
+  assert.equal(result, "Escouade Éradicator 🛡️");
+});
+
+test("bounded response reader accepts an empty response body", async () => {
+  assert.equal(await readResponseTextLimited({ body: null }, 10), "");
+});
+
+test("bounded response reader rejects a body as soon as the cumulative byte limit is exceeded", async () => {
+  let cancelled = false;
+  const response = responseWithChunks([
+    new Uint8Array(4),
+    new Uint8Array(4)
+  ], () => { cancelled = true; });
+
+  await assert.rejects(
+    () => readResponseTextLimited(response, 5),
+    /dépasse la taille maximale autorisée/
+  );
+  assert.equal(cancelled, true);
+});
+
+test("bounded response reader rejects invalid byte limits", async () => {
+  await assert.rejects(
+    () => readResponseTextLimited({ body: null }, 0),
+    /positive safe integer/
+  );
+  await assert.rejects(
+    () => readResponseTextLimited({ body: null }, 1.5),
+    /positive safe integer/
+  );
+});
+
+test("bounded response reader refuses a non-readable body", async () => {
+  await assert.rejects(
+    () => readResponseTextLimited({ body: {} }, 100),
+    /ReadableStream/
+  );
+});
