@@ -56,6 +56,8 @@ test("Custodian Guard and Sentinel Guard apply the 1st-to-3rd and 4th-plus unit 
   ], [CUSTODES]);
   const sentinel = auditAlnRosterPoints([
     unit("Sentinel Guard Sodality", 3, 230),
+    unit("Sentinel Guard Sodality", 3, 230),
+    unit("Sentinel Guard Sodality", 3, 230),
     unit("Sentinel Guard Sodality", 3, 260)
   ], [CUSTODES]);
 
