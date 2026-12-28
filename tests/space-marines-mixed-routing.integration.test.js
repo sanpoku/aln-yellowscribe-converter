@@ -131,3 +131,72 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
     undefined
   );
 });
+
+test("Plopbaku second five-card ALN batch parses model counts and stays on generic Space Marines root", async () => {
+  const fixture = path.join(
+    __dirname,
+    "fixtures",
+    "aln-space-marines-plopbaku-batch-2-v11.html"
+  );
+  const html = fs.readFileSync(fixture, "utf8");
+  const data = extractAlnListJson(html);
+
+  assert.equal(data.title, "Space Marines : 2000 par Plopbaku");
+  assert.equal(data.units.length, 5);
+  assert.equal(data.points, 455);
+  assert.equal(data.units.reduce((sum, unit) => sum + unit.models, 0), 15);
+  assert.deepEqual(data.units.map(unit => unit.points), [85, 85, 85, 100, 100]);
+  assert.deepEqual(data.units.map(unit => unit.name), [
+    "Escouade Eliminator",
+    "Escouade Eliminator",
+    "Escouade Eliminator",
+    "Escouade Eradicator avec fusils fuseurs",
+    "Escouade Eradicator avec fusils fuseurs"
+  ]);
+  assert.deepEqual(
+    data.units.map(unit => unit.modelBreakdown.map(model => [model.name, model.count])),
+    [
+      [["Sergent Eliminator", 1], ["Escouade Eliminator", 2]],
+      [["Sergent Eliminator", 1], ["Escouade Eliminator", 2]],
+      [["Sergent Eliminator", 1], ["Escouade Eliminator", 2]],
+      [["Sergent Eradicator", 1], ["Escouade Eradicator avec fusils fuseurs", 2]],
+      [["Sergent Eradicator", 1], ["Escouade Eradicator avec fusils fuseurs", 2]]
+    ]
+  );
+  assert.ok(data.units.every(unit => unit.modelCompositionKnown === true));
+  assert.ok(data.units.every(unit =>
+    JSON.stringify(unit.factionKeywords) === JSON.stringify(["Adeptus Astartes"])
+  ));
+
+  const loadedFactions = [];
+  const configs = new Map();
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => {
+      assert.equal(name, "Space Marines");
+      loadedFactions.push(name);
+      return fakePack({ id: "space-marines", name: "Space Marines" });
+    },
+    resolveAlnCatalogueUnits: (subset, pack, config) => {
+      configs.set(pack.rootCatalogue.name, config);
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.deepEqual(loadedFactions, ["Space Marines"]);
+  assert.deepEqual(result.reports.map(report => report.factionId), [
+    "space-marines",
+    "space-marines",
+    "space-marines",
+    "space-marines",
+    "space-marines"
+  ]);
+  assert.equal(result.groups.length, 1);
+  assert.equal(
+    configs.get("Space Marines").units["Escouade Eliminator"].modelAliases["Sergent Eliminator"],
+    "Eliminator Sergeant"
+  );
+  assert.equal(
+    configs.get("Space Marines").units["Escouade Eradicator avec fusils fuseurs"].equipmentAliases["Multi-fuseur"],
+    "Multi-melta"
+  );
+});
