@@ -1370,7 +1370,7 @@ function weaponProfile(w) {
 const DARK_ANGELS_CATALOGUE = {
   id: "470a-6daa-9014-12df", revision: "21",
   name: "Imperium - Adeptus Astartes - Dark Angels",
-  forceEntryId: "bb9d-299a-ed60-2d8a", costTypeId: "51b2-306e-1021-d207",
+  forceEntryId: "bb9d-299a-ed60-2d8a",
   units: {
     "Lion El'Jonson": { entryId: "b74b-59ba-5719-319d::15d3-ebc7-d28b-daf4", type: "model" },
     "Intercessor Squad": {
@@ -1431,7 +1431,6 @@ const canonicalUnitName = name => String(name || "").replace(/[’‘]/g, "'").r
 const AELDARI_CATALOGUE = {
   id: "34a5-8c7e-f468-82d1", revision: "2",
   name: "Xenos - Aeldari", forceEntryId: "bb9d-299a-ed60-2d8a",
-  costTypeId: "51b2-306e-1021-d207",
   units: {
     "Avatar of Khaine": {
       entryId: "115d-8239-dc6c-9e5d::554c-8b4f-1059-28a7", type: "model",
