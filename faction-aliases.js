@@ -2617,6 +2617,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Lieutenant en Armure Phobos": "Lieutenant in Phobos Armour",
       "Archiviste en Armure Phobos": "Librarian in Phobos Armour",
       "Lieutenant avec arme combinée": "Lieutenant with Combi-weapon",
+      "[DW] Escouade Terminator de la Deathwatch": "Deathwatch Terminator Squad",
       "Escouade Reiver": "Reiver Squad",
       "[DW] Kill Team Spectrus": "Spectrus Kill Team",
       "Escouade Incursor": "Incursor Squad",
