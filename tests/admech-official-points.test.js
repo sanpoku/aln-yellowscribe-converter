@@ -91,9 +91,16 @@ test("Adeptus Mechanicus duplicate tiers remain independent from model-count cho
   assert.deepEqual(ironstriders.results.map(item=>[
     item.unitOrdinal,item.modelCount,item.expectedPoints
   ]),[
-    [1,1,85],[2,2,170],[3,3,265],[4,1,100],[5,2,185],[6,3,280]
+    [1,1,85],[2,2,170],[3,3,280],[4,1,100],[5,2,185],[6,3,280]
   ]);
   assert.ok(ironstriders.results.every(item=>item.status==="verified_match"));
+
+  const firstBandThreeModels=auditAlnUnitPoints(
+    unit("Ironstrider Ballistarii",3,265),
+    ADMECH
+  );
+  assert.equal(firstBandThreeModels.status,"verified_match");
+  assert.equal(firstBandThreeModels.expectedPoints,265);
 
   const sicarians=auditAlnRosterPoints([
     unit("Sicarian Infiltrators",5,75),
