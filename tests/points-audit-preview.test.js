@@ -196,3 +196,24 @@ test("uploaded Custodes preview verifies Shield-Captain only after the exact pri
   assert.equal(result.results[0].expectedPoints,215);
   assert.equal(result.results[0].delta,0);
 });
+
+
+test("uploaded Death Guard catalogue routes to its official v1.7 points reference", () => {
+  const unit = {
+    name:"Intendant",
+    models:1,
+    points:60,
+    equipmentItems:[]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"5108-f98-63c2-53cb"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].reference.factionId,"death-guard");
+  assert.equal(result.results[0].referenceUnit,"Tallyman");
+  assert.equal(result.results[0].expectedPoints,60);
+});
