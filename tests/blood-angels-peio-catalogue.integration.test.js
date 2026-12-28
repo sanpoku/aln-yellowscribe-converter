@@ -180,3 +180,110 @@ test("Peio Blood Angels ROSZ export rejects the full roster but serializes its e
   assert.equal(exportedNames.length, 8);
   assert.deepEqual(exportedNames, expectedNames);
 });
+
+
+test("Tibz44 Blood Angels Vanguard Veterans allocate the named Sergeant and four standard model loadouts", async () => {
+  const source = extractAlnListJson(
+    readFixture(FIXTURES,"aln-blood-angels-vanguard-veterans-tibz44.html")
+  );
+  const candidates = source.units.filter(unit =>
+    unit.name === "Escouade de Vétérans d'Avant-garde à réacteurs dorsaux"
+  );
+  assert.equal(candidates.length,1);
+  const unit = candidates[0];
+  assert.equal(unit.models,5);
+  assert.deepEqual(
+    unit.equipmentItems.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Pistolet bolter Lourd",3],
+      ["Pistolet à plasma",1],
+      ["Arme énergétique de maître",4]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+  assert.equal(unit.modelEquipment.length,1);
+  assert.equal(unit.modelEquipment[0].modelName,"Sergent Vétéran d'Avant-garde");
+  assert.deepEqual(
+    unit.modelEquipment[0].items.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Pistolet bolter Lourd",1],
+      ["Lame relique",1]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const focused = {
+    ...source,
+    title:"Tibz44 Blood Angels five-model Vanguard Veteran regression",
+    units:[unit]
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused,pack);
+  assert.equal(
+    resolution.ready,
+    true,
+    JSON.stringify({
+      parsed:{
+        equipment:unit.equipmentItems,
+        modelEquipment:unit.modelEquipment,
+        modelBreakdown:unit.modelBreakdown
+      },
+      reports:resolution.reports,
+      issues:resolution.issues
+    },null,2)
+  );
+  assert.equal(resolution.reports.length,1);
+  assert.equal(resolution.reports[0].catalogueUnitName,"Vanguard Veteran Squad with Jump Packs");
+  assert.equal(resolution.reports[0].ready,true);
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title:focused.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const squad = $("roster > forces > force > selections > selection")
+    .filter((_,selection) => $(selection).attr("name") === "Vanguard Veteran Squad with Jump Packs");
+  assert.equal(squad.length,1);
+
+  const modelSelections = squad.children("selections").children("selection");
+  const modelCounts = {};
+  const equipmentCounts = {};
+  for (const modelNode of modelSelections.toArray()) {
+    const modelName = $(modelNode).attr("name");
+    modelCounts[modelName] = (modelCounts[modelName] || 0) +
+      Number($(modelNode).attr("number") || 1);
+    const modelEquipment = {};
+    $(modelNode).children("selections").children("selection").each((_,item) => {
+      const itemName = $(item).attr("name");
+      const count = Number($(item).attr("number") || 1);
+      modelEquipment[itemName] = (modelEquipment[itemName] || 0) + count;
+    });
+    equipmentCounts[modelName] = {
+      ...(equipmentCounts[modelName] || {}),
+      ...Object.fromEntries(Object.entries(modelEquipment).map(([name,count]) => [
+        name,(equipmentCounts[modelName]?.[name] || 0) + count
+      ]))
+    };
+  }
+  assert.deepEqual(modelCounts,{
+    "Vanguard Veteran Sergeant":1,
+    "Vanguard Veteran":4
+  });
+  assert.deepEqual(equipmentCounts,{
+    "Vanguard Veteran Sergeant":{
+      "Heavy Bolt Pistol":1,
+      "Relic blade":1
+    },
+    "Vanguard Veteran":{
+      "Heavy Bolt Pistol":3,
+      "Plasma pistol":1,
+      "Master-crafted power weapon":4
+    }
+  });
+  assert.equal($("roster > costs").length,0);
+  assert.equal($("selection > costs").length,0);
+});
