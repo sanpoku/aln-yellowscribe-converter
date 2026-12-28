@@ -5,7 +5,7 @@
 - ALN list: [Space Marines : 2000 par Plopbaku](https://40k.armylistnetwork.com/liste-2109437-2000.html).
 - The public page reports **2,000 points**, **51 models** and **17 unit-card rows**.
 - Its page summary distinguishes **1,610 Space Marines points** and **390 Deathwatch points**.
-- The three captured source batches contain fifteen distinct card rows, totaling **1,735 points / 45 models**. Two card rows remain outside the fixtures.
+- The four captured source batches contain all **17 distinct card rows**, totaling **2,000 points / 51 models**. No source card rows remain outside the fixtures.
 
 ## Pinned catalogue evidence
 
@@ -103,12 +103,26 @@ The two Land Speeder rows have distinct ALN IDs and each remains a distinct one-
 
 Across the three captured batches, **15 of the 17 source card rows** are represented: **1,735 points / 45 models**. Two rows, totaling the remaining **265 points / 6 models**, still need to be identified and inspected. No full-list export or manual YellowScribe/Tabletop Simulator acceptance is claimed.
 
+### Batch 4: second Impulsor and second Deathwatch Terminator Squad
+
+| ALN row ID | Source label | Points | Models | Production resolver result |
+|---|---|---:|---:|---|
+| `29265385` | Impulsor | 70 | 1 | Resolved against the generic Space Marines root |
+| `29265408` | [DW] Escouade Terminator de la Deathwatch (5) | 195 | 5 | Routed to the Deathwatch root and matched to Deathwatch Terminator Squad |
+| **Total** | **2 cards** | **265** | **6** | **2 catalogue matches / readiness still subject to loadout checks** |
+
+The ALN rows are distinct from the earlier Impulsor (`29265386`) and Deathwatch Terminator Squad (`29265407`). Both cards are retained as independent entries; the source parser does not deduplicate them by display name.
+
+The batch-four integration test runs the real ALN parser and the production multi-faction catalogue resolver against two pinned fixture packs. The generic Impulsor is routed by its `Adeptus Astartes` unit keyword to the Space Marines catalogue. The Deathwatch Terminator Squad carries the explicit `Deathwatch` chapter keyword and is routed to the separate Deathwatch root. The test verifies both catalogue matches and the five-model Deathwatch composition. The Space Marines fixture includes the Impulsor model and its eight linked wargear entries from `wn-mitch/40kdc-data` release `bsdata-v1.6.2`, commit `3020ada1eab676da822502293880cc0828835bc8`; the Deathwatch fixture uses the existing pinned root and shared Space Marines subset.
+
+The fourth-batch test deliberately checks matching and routing, not end-to-end export readiness. It preserves any remaining equipment or model-loadout blockers rather than asserting the two cards are ready. Across all four batches, **17 of 17 source card rows** are represented: **2,000 points / 51 models**. The complete roster is still not approved for a full ROSZ export until all card-level loadouts are ready and the downstream YellowScribe/Tabletop Simulator acceptance checks are completed.
+
 ## Routing and scope controls
 
-All new Space Marines mappings are scoped to the generic Space Marines root. Regression tests verify that the generic Apothecary, Terminator Ancient, Impulsor, Eliminator and Eradicator mappings do not bleed into Deathwatch or Black Templars configuration. A separate mixed-roster routing test protects the boundary between the generic Space Marines title and Deathwatch-tagged units.
+All generic Space Marines mappings are scoped to the generic Space Marines root. Regression tests verify that the generic Apothecary, Terminator Ancient, Impulsor, Eliminator, Eradicator and batch-three mappings do not bleed into Deathwatch or Black Templars configuration. The batch-four integration test exercises the real multi-faction resolver with the actual Space Marines and Deathwatch catalogue fixture packs; it verifies that the second Impulsor is routed by its Astartes keyword while the second Deathwatch Terminator card is routed by its explicit Deathwatch keyword.
 
 ## Remaining scope and acceptance boundary
 
-The three source fixtures preserve **15 of the 17 source card rows**. Two rows remain to be inspected and handled. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards; Batch 3 has one ready Reiver card, while its Terminator, Company Heroes and two Land Speeder cards remain blocked. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
+The four source fixtures now preserve **all 17 of the 17 source card rows**, totaling **2,000 points / 51 models**. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards. Batch 3 has one ready Reiver card; its Terminator, Company Heroes and two Land Speeder cards retain explicit blockers. Batch 4 verifies the second Impulsor and the second Deathwatch Terminator card against their separate faction catalogue roots, while its card-level export readiness remains subject to loadout validation. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
 
-No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list mapping, model composition, equipment resolution, complete ROSZ construction and downstream acceptance remain outstanding.
+No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list loadout resolution, complete ROSZ construction and downstream acceptance remain outstanding.
