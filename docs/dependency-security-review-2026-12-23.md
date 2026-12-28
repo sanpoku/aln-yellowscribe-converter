@@ -19,15 +19,21 @@ The lockfile is currently generated in CI rather than committed to the branch. T
 
 The npm audit step `npm audit --omit=dev --audit-level=moderate` reports **five high-severity vulnerabilities** in the production dependency tree, associated with the `domutils` dependency family. GitHub's reviewed [GHSA-42h4-gpjh-8xhf / CVE-2026-145165](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) affects `domutils >=1.3.0 <=4.0.2`, with a fix in `4.1.0`. The advisory describes quadratic work in `removeSubsets()` when many DOM roots are passed to selector operations, and also records a Cheerio 1.2.0 example. It explicitly states that Cheerio 1.2.0 depends on domutils 3.x and does not work with domutils 4.x. The other domutils advisories in the same npm report cover expensive traversal and stack-depth cases.
 
-At the time of this review, the published npm `cheerio` latest tag is still `1.2.0`; its released dependency graph requires `domutils ^3.2.2`. The Cheerio repository's current `main` manifest has moved to `domutils ^4.1.2`, `domhandler ^6`, and `htmlparser2 ^12`, but that repository state is not the same as a published npm release. Do not treat an unreleased source manifest as a production package. Sources: [npm Cheerio package](https://www.npmjs.com/package/cheerio), [Cheerio main package manifest](https://github.com/cheeriojs/cheerio/blob/main/package.json), [GitHub advisory](https://github.com/advisories/GHSA-42h4-gpjh-8xhf).
+At the time of this review, the published npm `cheerio` latest tag is still `1.2.0`; its released dependency graph requires `domutils ^3.2.2`. The latest tagged Cheerio release is still `v1.2.0` (published 2026-01-23). The upstream repository has merged dependency updates from `domutils@3.2.2` to `4.1.1` and then `4.1.2` (Cheerio PRs [#5863](https://github.com/cheeriojs/cheerio/pull/5863) and [#5869](https://github.com/cheeriojs/cheerio/pull/5869)); the current `main` manifest now specifies `domutils ^4.1.2`, `domhandler ^6`, and `htmlparser2 ^12`. However, these updates have not yet appeared in a newer published Cheerio release. Do not treat an unreleased source manifest as a production package. Sources: [Cheerio releases](https://github.com/cheeriojs/cheerio/releases), [npm Cheerio package](https://www.npmjs.com/package/cheerio), [Cheerio main package manifest](https://github.com/cheeriojs/cheerio/blob/main/package.json), [GitHub advisory](https://github.com/advisories/GHSA-42h4-gpjh-8xhf).
 
 The current lockfile inspection therefore confirms the vulnerable `domutils@3.2.2` version; the earlier uncertainty about the transitive version is resolved. The audit finding itself remains open.
 
 ## Application-side mitigations now in place
 
-### 1. Bound untrusted ALN HTML before Cheerio parses it
+### 1. Bound the ALN response while it is still streaming
 
-`server.js` validates the ALN host and URL, refuses redirects, applies a 15-second timeout and rejects responses larger than 3 MB. It calls `assertSafeAlnHtml()` before `cheerio.load()`.
+The earlier implementation checked the response length only after `response.text()` had buffered the complete body. That check was too late to protect memory from an oversized response. `server.js` now uses `readResponseTextLimited()` from `bounded-response-body.js`, which reads the Fetch `ReadableStream` in chunks, counts decoded response bytes, and cancels the stream as soon as the cumulative size would exceed 3,000,000 bytes. Cheerio is not called until the bounded read has completed.
+
+The focused tests cover exact-limit reads, split multi-byte UTF-8 characters, empty bodies, invalid limits, non-stream bodies, cancellation on overflow, and the server's read-before-scan-before-parse order. The server no longer calls `response.text()` for ALN HTML.
+
+### 2. Bound untrusted ALN HTML before Cheerio parses it
+
+The request path still validates the ALN host and URL, refuses redirects, applies a 15-second timeout and calls `assertSafeAlnHtml()` before `cheerio.load()`.
 
 The scanner in `aln-html-safety.js` now:
 
@@ -37,7 +43,7 @@ The scanner in `aln-html-safety.js` now:
 - ignores unmatched closing tags instead of allowing them to lower the measured depth;
 - treats the self-closing slash on non-void HTML tags according to HTML parsing rules, while respecting self-closing SVG/MathML elements and foreign-content integration points.
 
-### 2. Prevent multi-root Cheerio `.find()` calls
+### 3. Prevent multi-root Cheerio `.find()` calls
 
 The domutils advisory identifies Cheerio `.find()` as a path that can pass an array of context roots into `removeSubsets()`. The converter now routes its Cheerio `.find()` calls through `safeCheerioFind()`, which rejects any selection containing more than one root before invoking Cheerio. Empty and single-root selections remain supported.
 
@@ -56,7 +62,7 @@ The full branch workflow runs these stages:
 5. Run syntax checks and the complete Node.js test suite.
 6. Retain the generated lockfile as a short-lived review artifact.
 
-The latest complete run for this parser hardening is [52197229825](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52197229825), commit `23083864a83837be62002e4f61f0263a2bf1b148`: **406 tests passed, 0 failed, 0 skipped**. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
+The latest complete run for this parser hardening is [52279180711](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52279180711), commit `e16b98275d9150887d5f5abff19faf30f0c32cd9`: **413 tests passed, 0 failed, 0 skipped**. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
 
 ## Decision and next steps
 
