@@ -11,15 +11,18 @@ function unit(name, models, points = 100) {
 }
 
 test("Aeldari export keeps the NewRecruit catalogue and Guardian platform split", () => {
+  const pointFreeUnit = unit("Guardian Defenders (10 + 1)", 11);
+  delete pointFreeUnit.points;
   const xml = buildRosterXml({
     title: "Aeldari regression test",
     faction: "Aldari aln",
-    units: [unit("Guardian Defenders (10 + 1)", 11, 90)]
+    units: [pointFreeUnit]
   });
   assert.match(xml, /catalogueId="34a5-8c7e-f468-82d1"/);
   assert.match(xml, /entryId="db9e-df49-2d53-3dca::e78a-4442-4ed2-66bf"/);
   assert.match(xml, /name="Guardian Defender"[^>]*number="10"/);
   assert.match(xml, /name="Heavy Weapon Platform"[^>]*number="1"/);
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
 });
 
 test("Dark Angels export keeps its existing catalogue identity", () => {
@@ -2080,8 +2083,8 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     pack,
     title:"Death Guard ALN regression",
     units:[
-      {alnUnit:{name:"Marines de la Peste",points:95,abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
-      {alnUnit:{name:"Lord of Poxes",points:80,abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
+      {alnUnit:{name:"Marines de la Peste",abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
+      {alnUnit:{name:"Lord of Poxes",abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
     ]
   });
   assert.match(rosterXml,/gameSystemId="sys-352e-adc2-7639-d610"/);
@@ -2097,7 +2100,7 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
   assert.match(rosterXml,/name="Plague knives"[^>]*type="upgrade"/);
   assert.match(rosterXml,/name="Lord of Poxes"[^>]*type="model"/);
   assert.match(rosterXml,/name="Warlord" entryId="warlord-category"/);
-  assert.match(rosterXml,/name="pts" typeId="points-id" value="175"/);
+  assert.doesNotMatch(rosterXml,/<costs>|<cost\b/);
   assert.match(rosterXml,/Description complète non fournie par la page ALN/);
   assert.doesNotMatch(rosterXml,/This prose must not be imported/);
 
@@ -2106,8 +2109,8 @@ test("generic catalogue-driven exporter creates an 11e roster and a ROSZ archive
     pack,
     title:"Death Guard ALN regression",
     units:[
-      {alnUnit:{name:"Marines de la Peste",points:95,abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
-      {alnUnit:{name:"Lord of Poxes",points:80,abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
+      {alnUnit:{name:"Marines de la Peste",abilities:["Infused with the Blessings of Nurgle"]},resolvedEntry:plagueEntry,loadout:plagueLoadout},
+      {alnUnit:{name:"Lord of Poxes",abilities:[],isWarlord:true},resolvedEntry:poxEntry,loadout:poxLoadout}
     ]
   });
   assert.equal(archive.filename,"Death_Guard_ALN_regression.rosz");
@@ -4044,4 +4047,22 @@ test("adjacent inline ALN faction labels remain visible in one combined keyword 
   assert.deepEqual(parsed.units[0].factionKeywords, [
     "Adeptus Astartes Dark Angels Blood Angels"
   ]);
+});
+
+
+test("ALN cards remain parseable when unit points are absent", () => {
+  const html = '<html><body><table><tr><td>' +
+    '<p class="nom">Guardian Defenders (10 + 1)</p>' +
+    '<div class="profils"><div class="cont-profil type-profil-1"><table class="profil">' +
+    '<tr><td>M</td><td>E</td><td>SV</td><td>PV</td><td>CD</td><td>CO</td><td></td></tr>' +
+    '<tr><td>7</td><td>3</td><td>4+</td><td>1</td><td>7+</td><td>2</td><td>Guardian Defender</td></tr>' +
+    '</table></div></div>' +
+    '<div class="options"><p>Equipement : Catapulte shuriken</p><p>Mots-clés de faction : Asuryani</p></div>' +
+    '</td></tr></table></body></html>';
+  const parsed = extractAlnListJson(html);
+  assert.equal(parsed.units.length, 1);
+  assert.equal(parsed.units[0].name, "Guardian Defenders");
+  assert.equal(parsed.units[0].models, 11);
+  assert.equal(parsed.units[0].points, null);
+  assert.equal(parsed.points, null);
 });
