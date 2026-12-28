@@ -68,17 +68,14 @@ The model-specific ALN detail is accounted for before the squad-level equipment 
 
 The pinned root also contains `Eradicator Squad with melta rifles`, `Eradicator Sergeant` and `Eradicator`. The unit and model aliases are recognized, and the base Melta rifle, Bolt pistol and Ceramite Fists are resolved. However, the ALN `Multi-fuseur` profile is **not compatible** with the pinned catalogue `Multi-melta` profile:
 
-| Profile field | ALN `Multi-fuseur` | Pinned catalogue `Multi-melta` |
-|---|---:|---:|
-| Range | 18" | 18" |
-| Attacks | 2 | 2 |
-| Ballistic Skill | 4+ | 3+ |
-| Strength | 9 | 10 |
-| AP | -3 | -3 |
-| Damage | D3+2 | D3+2 |
-| Keyword | Melta 3 | Melta 3 |
+| Mode | ALN profile | Catalogue profile | BS | Strength | Result |
+|---|---|---|---:|---:|---|
+| Standard | `Multi-fuseur` | `➤ Multi-melta` | 4+ vs 3+ | 9 vs 10 | **Mismatch** |
+| Hunter | `Multi-fuseur - Chasseur: Monstre/Véhicule` | `➤ Multi-melta - Hunter` | 2+ vs 2+ | 12 vs 12 | **Match** |
 
-The `Multi-fuseur` name alias is only a candidate label mapping. The resolver's profile compatibility check correctly rejects the match. The two Eradicator cards therefore remain not ready; no profile override or silent conversion is applied. This points to a source-list and pinned-catalogue revision mismatch, but the exact historical rules revision of the ALN list has not been independently established.
+Both modes otherwise agree on range 18", 2 attacks, AP -3, damage D3+2 and Melta 3. The Hunter mode also carries the corresponding Hunter: Monster / Hunter: Vehicle keywords in the pinned catalogue. The standard mode still differs in Ballistic Skill and Strength, so the complete multi-melta selection cannot be accepted just because one of its two profiles matches.
+
+The `Multi-fuseur` name alias is only a candidate label mapping. The resolver's profile compatibility check correctly rejects the complete selection because every ALN weapon profile must be accounted for, not merely one mode. The two Eradicator cards therefore remain not ready; no profile override or silent conversion is applied. This points to a source-list and pinned-catalogue revision mismatch, but the exact historical rules revision of the ALN list has not been independently established.
 
 The production test `tests/space-marines-batch-2-catalogue.integration.test.js` exercises the real parser, the pinned Space Marines catalogue subset, the production resolver and ROSZ builder. It verifies all five unit names and compositions, confirms the three Eliminators are ready, confirms the two Eradicators are blocked by `Multi-fuseur`, and checks that full-batch export is rejected. It then builds a separate partial ROSZ containing only the three verified Eliminator selections. The partial archive contains **3 cards / 9 models / 255 points**. The two unresolved Eradicators are not silently included or dropped from a claimed full export.
 
