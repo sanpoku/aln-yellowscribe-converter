@@ -2688,7 +2688,8 @@ const DEFAULT_FACTION_ALIASES = {
   "imperium adeptus astartes space marines": {
     unitAliases: {
       "Apothicaire": "Apothecary",
-      "Capitaine en Armure Phobos": "Captain in Phobos Armour"
+      "Capitaine en Armure Phobos": "Captain in Phobos Armour",
+      "Doyen en armure Terminator": "Ancient in Terminator Armour"
     },
     equipmentAliases: {
       "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
@@ -2697,6 +2698,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Pistolet bolter": "Bolt Pistol",
       "Couteau de combat": "Combat knife",
       "Bolters Tempête": "Storm Bolters",
+      "Bolter Tempête": "Storm Bolter",
+      "Arme énergétique de maître": "Master-crafted power weapon",
+      "Bordée Grêle d'Acier Céleste": "Ironhail skytalon array",
       "Coque blindée": "Armoured Hull",
       "Dôme-bouclier": "Shield Dome"
     }
