@@ -4,7 +4,7 @@
 
 ArmyBridge keeps ALN as the source of the roster being converted, but ALN values are not an independent authority for game points. The audit compares each ALN unit cost with a separately versioned reference published by Games Workshop. It never rewrites ALN values or silently adjusts a ROSZ export.
 
-The first reference snapshot is deliberately narrow: the two Titan factions were checked against the current official 11th-edition Munitorum Field Manual on 2026-12-27. The Chaos Titan Legions page publishes four unit costs in v1.7. The Titan Legions page is also v1.7 but contains no unit-cost rows, so its reference is intentionally empty; values from its older v1.5 page are not carried forward. The snapshot is stored in `data/official-points/11e-2026-12-27.json`.
+The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
 
 ## Official source and provenance
 
@@ -42,7 +42,7 @@ Regression coverage includes same-length reports reordered across different unit
 
 ## Coverage of the live official index
 
-The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures three of those pages: Adeptus Custodes (29 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **27 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
+The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures four of those pages: Adeptus Custodes (29 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **26 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
 
 The v1.7 page layout can contain several distinct pricing dimensions: fixed unit costs, model-count bands, first/second versus third-and-later unit ordinals, per-item wargear surcharges, and detachment/enhancement costs. These must not be flattened into one generic unit cost. In particular, detachment points, enhancement points, and wargear surcharges must not be treated as the base cost of a unit. The official December 2026 update notes that the Munitorum Field Manual was updated on 9 December 2026 ([Games Workshop update notice](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)).
 
@@ -97,3 +97,62 @@ French unit-name aliases are limited to the exact names evidenced in the archive
 
 
 When a verified or mismatched unit includes an explicitly recognized priced wargear item, the audit result exposes both base unit points and the separate surcharge. The catalogue preview displays this as a breakdown, for example base unit cost plus the official Praesidium Shield surcharge. This breakdown is rendered as ordinary text and does not change the unit's resolution status or the ROSZ export cost.
+
+
+## Added Death Guard reference, captured 2026-12-28
+
+The official [Death Guard MFM page](https://40k-rules.warhammer-community.com/en/death-guard) displays **v1.7** and contains **36 unit entries**. All 36 entries were readable in the live page extraction. The table includes Nurgle daemon units shown on the Death Guard faction page; they are retained under the Death Guard page identity instead of being silently reclassified as a different MFM page. Detachment and enhancement prices are excluded, and historical ▲/▼ change markers are not applied.
+
+| Official unit | Current v1.7 points |
+|---|---|
+| Biologus Putrifier | 1 model: 60 |
+| Blightlord Terminators | 3 / 5 / 10 models: 115 / 185 / 390 (1st–2nd units); 145 / 215 / 420 (3rd+) |
+| Chaos Land Raider | 1 model: 220 (1st–2nd); 240 (3rd+) |
+| Chaos Predator Annihilator | 1 model: 130 (1st–2nd); 140 (3rd+) |
+| Chaos Predator Destructor | 1 model: 140 (1st–2nd); 150 (3rd+) |
+| Chaos Rhino | 1 model: 85 (1st–3rd); 95 (4th+) |
+| Chaos Spawn | 2 models: 80 |
+| Daemon Prince of Nurgle | 1 model: 170 |
+| Daemon Prince of Nurgle with Wings | 1 model: 160 |
+| Deathshroud Terminators | 3 / 6 models: 150 / 305 (1st–2nd); 160 / 315 (3rd+) |
+| Defiler | 1 model: 300 (1st); 350 (2nd+) |
+| Foetid Bloat-Drone | 1 model: 100 (1st–2nd); 110 (3rd+) |
+| Foetid Bloat-Drone with Heavy Blight Launcher | 1 model: 125 (1st–2nd); 135 (3rd+) |
+| Foul Blightspawn | 1 model: 60 |
+| Helbrute | 1 model: 105 |
+| Icon Bearer | 1 model: 45 |
+| Lord of Contagion | 1 model: 110 |
+| Lord of Poxes | 1 model: 65 |
+| Lord of Virulence | 1 model: 90 |
+| Malignant Plaguecaster | 1 model: 75 (1st–2nd); 85 (3rd+) |
+| Miasmic Malignifier | 1 model: 105 |
+| Mortarion | 1 model: 390 |
+| Myphitic Blight-haulers | 1 / 2 models: 105 / 190 (1st–2nd); 115 / 200 (3rd+) |
+| Noxious Blightbringer | 1 model: 50 |
+| Plagueburst Crawler | 1 model: 170 (1st–2nd); 200 (3rd+) |
+| Plague Marines | 5 / 7 / 10 models: 100 / 125 / 190 |
+| Plague Surgeon | 1 model: 50 |
+| Poxwalkers | 10 / 20 models: 65 / 140 |
+| Tallyman | 1 model: 60 |
+| Typhus | 1 model: 105 |
+| Beasts of Nurgle | 1 / 2 models: 70 / 140 |
+| Great Unclean One | 1 model: 255 (1st–2nd); 270 (3rd+) |
+| Nurglings | 3 / 6 models: 40 / 90 |
+| Plaguebearers | 10 models: 105 |
+| Plague Drones | 3 / 6 models: 100 / 200 |
+| Rotigus | 1 model: 270 |
+
+### Defiler, separately priced wargear
+
+The Death Guard v1.7 page lists two explicit per-item surcharges for the Defiler:
+
+- Heavy Reaper Autocannon: **+15 points per item**.
+- Hades Lascannon: **+10 points per item**.
+
+These are captured as separate wargearCosts records, not folded into the Defiler base cost. The audit engine adds a surcharge only when every submitted equipment item matches exactly one published priced-wargear name or alias and has a positive integer quantity. An additional unrecognized equipment item leaves the result **unverifiable_wargear**. No French surcharge alias is inferred from a similar-sounding but different weapon label.
+
+### Source identity and limitations
+
+The official MFM page does not display a numeric catalogue/root ID. The JSON cross-references the page to the exact Death Guard root ID 5108-f98-63c2-53cb from the pinned community BattleScribe catalogue Chaos - Death Guard.cat, release bsdata-v1.6.2, source commit 3020ada1eab676da822502293880cc0828835bc8. This is a separate catalogue-identity source, not a numeric ID published by Games Workshop.
+
+French ALN aliases are recorded only where the repository's existing Death Guard source mapping supports them, including Intendant → Tallyman, Profanateur → Defiler, Marines de la Peste → Plague Marines, and the evidenced character and squad names. The page's surcharge labels remain in English until a direct French-to-official priced-wargear mapping is verified.
