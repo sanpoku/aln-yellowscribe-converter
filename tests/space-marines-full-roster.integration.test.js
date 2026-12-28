@@ -177,13 +177,16 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
   );
   assert.equal(readyPoints, 535);
   assert.equal(readyModels, 17);
-  assert.equal(resolution.resolvedUnits.length, 7);
   assert.equal(resolution.ready, false);
 
   const spaceMarinesGroup = resolution.groups.find(group =>
     group.faction.id === "space-marines"
   );
   assert.ok(spaceMarinesGroup);
+  const readyResolvedUnits = resolution.groups.flatMap(group =>
+    group.resolution.resolvedUnits
+  );
+  assert.equal(readyResolvedUnits.length, 7);
   assert.equal(spaceMarinesGroup.resolution.resolvedUnits.length, 7);
 
   await assert.rejects(
