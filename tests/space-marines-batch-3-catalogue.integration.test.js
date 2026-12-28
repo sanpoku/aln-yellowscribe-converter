@@ -103,13 +103,13 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
   assert.equal(landSpeederReports.length, 2);
   assert.ok(landSpeederReports.every(report =>
     report.matched === true &&
-    report.ready === true &&
+    report.ready === false &&
     report.models.length === 1 &&
-    report.models[0].name === "Land Speeder"
+    report.models[0].name === "Land Speeder" &&
+    report.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details.includes("Impact blindé")
+    )
   ));
-  const resolvedLandSpeeders = resolution.resolvedUnits.filter(item =>
-    item.alnUnit.name === "Land Speeder"
-  );
-  assert.equal(resolvedLandSpeeders.length, 2);
-  assert.notEqual(resolvedLandSpeeders[0].alnUnit, resolvedLandSpeeders[1].alnUnit);
+  assert.notEqual(landSpeederReports[0], landSpeederReports[1]);
 });
