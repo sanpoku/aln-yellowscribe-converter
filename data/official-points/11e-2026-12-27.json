@@ -4,7 +4,7 @@
   "publisher": "Games Workshop",
   "document": "Munitorum Field Manual",
   "rulesUpdateVersion": "1.7",
-  "retrievedAt": "2026-12-27",
+  "retrievedAt": "2026-12-28",
   "references": [
     {
       "documentVersion": "1.7",
@@ -86,6 +86,627 @@
       "rulesUpdateVersion": "1.7",
       "retrievedAt": "2026-12-27",
       "catalogueId": "880c-c7e-4a43-a0c1"
+    },
+    {
+      "documentVersion": "1.7",
+      "factionId": "adeptus-custodes",
+      "factionName": "Adeptus Custodes",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/adeptus-custodes",
+      "entries": [
+        {
+          "name": "Allarus Custodians",
+          "aliases": [
+            "Custodiens Allarus (3)"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 180
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 270
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 210
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 300
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Aquilon Terminators with Solarite Power Gauntlets",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 270
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 300
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Aquilon Terminators with Solarite Power Talons",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 260
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 290
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ares Gunship",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 580
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 610
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Blade Champion",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 165
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 185
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Caladius Annihilator Grav-Tank",
+          "aliases": [
+            "Char antigrav Caladius Annihilator"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 250
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 280
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Caladius Grav-Tank",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Contemptor-Achillus Dreadnought",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Contemptor-Galatus Dreadnought",
+          "aliases": [
+            "Dreadnought Contemptor-Galatus"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Coronus Grav-Carrier",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 210
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 230
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Custodian Guard Sodality",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 3,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 3,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Custodian Wardens",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 190
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 285
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 220
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 315
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Gyrfalcon Jetbike Sodality",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 250
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 280
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Orion Assault Dropship",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 690
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 740
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Pallas Grav-Attack",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 125
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 135
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sentinel Guard Sodality",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 3,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 3,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Shield-Captain",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 180
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 200
+            }
+          ],
+          "wargearPricing": "separately_priced"
+        },
+        {
+          "name": "Shield-Captain in Allarus Terminator Armour",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 175
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 195
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Shield-Captain on Dawneagle Jetbike",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 205
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 225
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Telemon Heavy Dreadnought",
+          "aliases": [
+            "Dreadnought Lourd Telemon"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 290
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 320
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Trajann Valoris",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 280
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Venatari with Kinetic Destroyers",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 230
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 255
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Venatari with Verutum Lances",
+          "aliases": [
+            "Venatari avec lances verutum (3)"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 270
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 300
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Vertus Praetors",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 220
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 330
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 240
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 350
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Anathema Psykana Rhino",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 1,
+              "points": 70
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 80
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Knight-Centura",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 55
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Prosecutor Squad",
+          "aliases": [
+            "Escouade de Prosecutors (4)"
+          ],
+          "costs": [
+            {
+              "models": 4,
+              "points": 45
+            },
+            {
+              "models": 5,
+              "points": 50
+            },
+            {
+              "models": 9,
+              "points": 80
+            },
+            {
+              "models": 10,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Vigilator Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 4,
+              "points": 50
+            },
+            {
+              "models": 5,
+              "points": 55
+            },
+            {
+              "models": 9,
+              "points": 90
+            },
+            {
+              "models": 10,
+              "points": 100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Witchseeker Squad",
+          "aliases": [
+            "Escouade de Répurgatrices (4)"
+          ],
+          "costs": [
+            {
+              "models": 4,
+              "points": 55
+            },
+            {
+              "models": 5,
+              "points": 60
+            },
+            {
+              "models": 9,
+              "points": 100
+            },
+            {
+              "models": 10,
+              "points": 110
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        }
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-28",
+      "catalogueId": "1f19-6509-d906-ca10",
+      "catalogueProvenance": {
+        "source": "40kdc-data",
+        "release": "bsdata-v1.6.2",
+        "commit": "3020ada1eab676da822502293880cc0828835bc8",
+        "rootFile": "Imperium - Adeptus Custodes.cat",
+        "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
+      }
     }
   ]
 }
