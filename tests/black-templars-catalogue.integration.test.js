@@ -312,6 +312,21 @@ test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-mo
     return counts;
   });
 
+  const resolverDiagnostics = resolution.resolvedUnits.map(unit => ({
+    name: unit.alnUnit.name,
+    models: unit.loadout.models.map(model => ({
+      model: model.model.name,
+      number: model.number,
+      selectedOptionIds: model.selectedOptionIds,
+      selectedOptionCounts: model.selectedOptionCounts
+    })),
+    unitSelections: unit.unitSelectionLoadout?.models?.map(model => ({
+      model: model.model.name,
+      number: model.number,
+      selectedOptionIds: model.selectedOptionIds,
+      selectedOptionCounts: model.selectedOptionCounts
+    })) || []
+  }));
   assert.deepEqual(actualLoadouts, [
     {
       "Chainsword, Heavy bolt pistol": 5,
@@ -323,6 +338,6 @@ test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-mo
       "Heavy bolt pistol, Thunder hammer": 2,
       "Twin lightning claws": 2
     }
-  ]);
+  ], JSON.stringify({actualLoadouts,resolverDiagnostics,xml},null,2));
   assert.equal($("costs").length, 0, "ROSZ must remain point-free for YellowScribe/TTS.");
 });
