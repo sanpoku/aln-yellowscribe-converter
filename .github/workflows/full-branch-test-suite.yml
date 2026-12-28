@@ -44,8 +44,12 @@ jobs:
         with:
           node-version: 22
       - name: Generate a reproducible dependency lock
+        env:
+          NODE_OPTIONS: --trace-deprecation
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install exactly the generated dependency tree
+        env:
+          NODE_OPTIONS: --trace-deprecation
         run: npm ci --no-audit --no-fund
       - name: Report parser dependency provenance
         shell: bash
@@ -58,8 +62,12 @@ jobs:
           done
       - name: Check known dependency advisories
         continue-on-error: true
+        env:
+          NODE_OPTIONS: --trace-deprecation
         run: npm audit --omit=dev --audit-level=moderate
       - name: Run complete branch test suite and syntax checks
+        env:
+          NODE_OPTIONS: --trace-deprecation
         run: npm test
       - name: Preserve generated lockfile for review
         if: always() && hashFiles('package-lock.json') != ''
