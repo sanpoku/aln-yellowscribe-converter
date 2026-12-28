@@ -1088,7 +1088,7 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
 });
 
 
-test("a generic Space Marines list title keeps unchaptered Astartes cards out of a Deathwatch ally root", async () => {
+test("a generic Space Marines list title keeps unchaptered Astartes cards out of a Deathwatch ally root", async t => {
   const data = {
     title: "Space Marines : 2000 par Plopbaku",
     faction: "Non spécifiée",
@@ -1126,6 +1126,24 @@ test("a generic Space Marines list title keeps unchaptered Astartes cards out of
     }
   });
 
+  t.diagnostic(JSON.stringify({
+    ready: result.ready,
+    defaultFaction: result.defaultFaction,
+    loadedFactions,
+    groups: result.groups.map(group => ({
+      faction: group.faction.id,
+      units: group.resolution.reports.map(report => report.unit),
+      ready: group.resolution.ready,
+      issues: group.resolution.issues
+    })),
+    reports: result.reports.map(report => ({
+      unit: report.unit,
+      factionId: report.factionId,
+      routingMethod: report.routingMethod,
+      ready: report.ready
+    })),
+    issues: result.issues
+  }, null, 2));
   assert.equal(result.ready, true);
   assert.deepEqual(loadedFactions, ["space-marines", "deathwatch"]);
   assert.deepEqual(
