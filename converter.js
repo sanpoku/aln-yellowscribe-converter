@@ -53,7 +53,7 @@ function parseUnitHeading(line) {
   const copiesMatch = rawName.match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
   const name = rawName.replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
-  if (!name || copies < 1 || copies > 20) return null;
+  if (!name || !/[a-zÀ-ÿ]/i.test(name) || copies < 1 || copies > 20) return null;
   return { name, ...(points === null ? {} : { points }), copies };
 }
 const ALN_NON_MODEL_COMPONENT_RULES = Object.freeze([
@@ -1247,10 +1247,23 @@ function parseAlnHtml(html) {
 
     let heading = null;
     let headingIndex = i - 1;
+    let headingWithoutPoints = null;
     for (let back = 1; back <= 5 && i - back >= 0; back++) {
       const joined = lines.slice(i - back, i).join(" ").replace(/\s+/g, " ").trim();
       const parsed = parseUnitHeading(joined);
-      if (parsed) { heading = parsed; headingIndex = i - back; break; }
+      if (!parsed) continue;
+      if (Number.isFinite(parsed.points)) {
+        heading = parsed;
+        headingIndex = i - back;
+        break;
+      }
+      if (!headingWithoutPoints) {
+        headingWithoutPoints = { parsed, index: i - back };
+      }
+    }
+    if (!heading && headingWithoutPoints) {
+      heading = headingWithoutPoints.parsed;
+      headingIndex = headingWithoutPoints.index;
     }
     if (!heading) continue;
     const annotations = precedingHeadingAnnotations(headingIndex);
