@@ -5,7 +5,7 @@
 - ALN list: [Space Marines : 2000 par Plopbaku](https://40k.armylistnetwork.com/liste-2109437-2000.html).
 - The public page reports **2,000 points**, **51 models** and **17 unit-card rows**.
 - Its page summary distinguishes **1,610 Space Marines points** and **390 Deathwatch points**.
-- The two captured source batches contain ten distinct card rows, totaling **915 points / 24 models**. Seven card rows remain outside the fixtures.
+- The three captured source batches contain fifteen distinct card rows, totaling **1,735 points / 45 models**. Two card rows remain outside the fixtures.
 
 ## Pinned catalogue evidence
 
@@ -80,12 +80,35 @@ The `Multi-fuseur` name alias is only a candidate label mapping. The resolver's 
 
 The production test `tests/space-marines-batch-2-catalogue.integration.test.js` exercises the real parser, the pinned Space Marines catalogue subset, the production resolver and ROSZ builder. It verifies all five unit names and compositions, confirms the three Eliminators are ready, confirms the two Eradicators are blocked by `Multi-fuseur`, and checks that full-batch export is rejected. It then builds a separate partial ROSZ containing only the three verified Eliminator selections. The partial archive contains **3 cards / 9 models / 255 points**. The two unresolved Eradicators are not silently included or dropped from a claimed full export.
 
+### Batch 3: Terminators, Company Heroes, Reivers and two Land Speeders
+
+| ALN row ID | Source label | Points | Models | Production resolver result |
+|---|---|---:|---:|---|
+| `29265415` | Escouade Terminator (10) | 400 | 10 | Unit and models recognized; Cyclone launcher remains unresolved |
+| `29265387` | Héros de Compagnie (4) | 125 | 4 | All four catalogue model roles recognized; combat-knife count remains ambiguous |
+| `29265375` | Escouade Reiver (5) | 85 | 5 | Fully resolved and ready |
+| `29265436` | Land Speeder | 105 | 1 | Model recognized; `Impact blindé` remains unresolved |
+| `29265435` | Land Speeder | 105 | 1 | Separate duplicate card; same equipment blocker |
+| **Total** | **5 cards** | **820** | **21** | **1 exportable / 4 blocked** |
+
+The production resolver uses the pinned Space Marines catalogue subset in `tests/fixtures/space-marines-batch-3-11e/`. The third-batch integration test runs the real ALN HTML parser, catalogue parser, faction alias configuration and production resolver. It confirms the source footer's 820-point / 21-model subset and preserves both Land Speeder cards as separate roster records.
+
+The scoped configuration separates the Terminator Sergeant from the nine ordinary Terminators, and resolves five Chainfist Terminators plus four Power Fist Terminators. The remaining `Lance-missiles Cyclone` row does not yet resolve against the composite catalogue selection, so the Terminator card is not ready. No weapon-profile override is applied.
+
+The four Company Heroes roles are now recognized: Company Champion, Ancient, Company Veteran with heavy bolter and Company veteran with bolt rifle. The remaining `Couteau de combat` aggregate is ambiguous against the pinned model loadouts. The card stays blocked rather than assuming a knife allocation or silently changing the selected loadout.
+
+The Reiver configuration moves the aggregate `Carabine Bolter (4)` line away from the single Sergeant model row to the four ordinary Reivers, and treats the one-per-unit Grapnel launcher and Grav-chutes as selection-count options. The production resolver now verifies all five Reivers and their listed equipment without warnings; this is the one fully exportable card in batch 3.
+
+The two Land Speeder rows have distinct ALN IDs and each remains a distinct one-model selection. Both match the directly linked `Land Speeder` entry in the generic Space Marines root, but each retains an unmatched `Impact blindé` equipment row. The ALN price is 105 points while the pinned catalogue selection is 115 points. The historical point difference is recorded for audit and is not used as a blanket resolver rejection, because other legacy ALN fixtures also contain point revisions. The equipment blocker remains explicit, so neither card is exported as ready.
+
+Across the three captured batches, **15 of the 17 source card rows** are represented: **1,735 points / 45 models**. Two rows, totaling the remaining **265 points / 6 models**, still need to be identified and inspected. No full-list export or manual YellowScribe/Tabletop Simulator acceptance is claimed.
+
 ## Routing and scope controls
 
 All new Space Marines mappings are scoped to the generic Space Marines root. Regression tests verify that the generic Apothecary, Terminator Ancient, Impulsor, Eliminator and Eradicator mappings do not bleed into Deathwatch or Black Templars configuration. A separate mixed-roster routing test protects the boundary between the generic Space Marines title and Deathwatch-tagged units.
 
 ## Remaining scope and acceptance boundary
 
-The two fixtures preserve **10 of the 17 source card rows**. Seven rows remain to be inspected and handled in later batches. The second batch has a verified partial ROSZ, not a complete five-card export. The first batch has source parsing and faction-routing coverage, but still needs production-resolver and ROSZ validation.
+The three source fixtures preserve **15 of the 17 source card rows**. Two rows remain to be inspected and handled. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards; Batch 3 has one ready Reiver card, while its Terminator, Company Heroes and two Land Speeder cards remain blocked. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
 
-No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list mapping, model composition, equipment resolution and manual downstream acceptance remain outstanding.
+No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list mapping, model composition, equipment resolution, complete ROSZ construction and downstream acceptance remain outstanding.
