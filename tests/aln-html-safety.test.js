@@ -61,3 +61,18 @@ test("ALN HTML safety does not treat the HTML self-closing slash as closing a no
     /trop profondément imbriquée/
   );
 });
+
+
+test("ALN HTML safety counts void elements toward the document width limit", () => {
+  const html = "<img>".repeat(10_001);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop d'éléments HTML/
+  );
+});
+
+test("ALN HTML safety respects self-closing foreign SVG elements", () => {
+  const html = '<svg><path d="M0 0"/><path d="M1 1"/></svg><div>safe</div>';
+  const result = assertSafeAlnHtml(html);
+  assert.equal(result.maximumDepth, 2);
+});
