@@ -67,3 +67,23 @@ test("bounded response reader refuses a non-readable body", async () => {
     /ReadableStream/
   );
 });
+
+
+test("ALN network input is size-limited while streaming and before Cheerio parsing", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const server = fs.readFileSync(
+    path.join(__dirname, "..", "server.js"),
+    "utf8"
+  );
+  const boundedRead = server.indexOf(
+    "const html = await readResponseTextLimited(response, 3_000_000);"
+  );
+  const safetyCheck = server.indexOf("assertSafeAlnHtml(html);", boundedRead);
+  const parserLoad = server.indexOf("cheerio.load(html);", safetyCheck);
+
+  assert.ok(boundedRead >= 0, "server must use the streamed byte-limited reader");
+  assert.ok(safetyCheck > boundedRead, "HTML safety scan must follow bounded reading");
+  assert.ok(parserLoad > safetyCheck, "Cheerio must parse only after the safety scan");
+  assert.doesNotMatch(server, /await\\s+response\\.text\\s*\\(/);
+});
