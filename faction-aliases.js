@@ -2689,7 +2689,9 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Apothicaire": "Apothecary",
       "Capitaine en Armure Phobos": "Captain in Phobos Armour",
-      "Doyen en armure Terminator": "Ancient in Terminator Armour"
+      "Doyen en armure Terminator": "Ancient in Terminator Armour",
+      "Escouade Eliminator": "Eliminator Squad",
+      "Escouade Eradicator avec fusils fuseurs": "Eradicator Squad with melta rifles"
     },
     equipmentAliases: {
       "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
@@ -2703,6 +2705,29 @@ const DEFAULT_FACTION_ALIASES = {
       "Bordée Grêle d'Acier Céleste": "Ironhail skytalon array",
       "Coque blindée": "Armoured Hull",
       "Dôme-bouclier": "Shield Dome"
+    },
+    units: {
+      "Escouade Eliminator": {
+        modelAliases: {
+          "Sergent Eliminator": "Eliminator Sergeant",
+          "Escouade Eliminator": "Eliminator"
+        },
+        equipmentAliases: {
+          "Arquebuse laser": "Las Fusil",
+          "Poings de Céramite": "Ceramite Fists"
+        }
+      },
+      "Escouade Eradicator avec fusils fuseurs": {
+        modelAliases: {
+          "Sergent Eradicator": "Eradicator Sergeant",
+          "Escouade Eradicator avec fusils fuseurs": "Eradicator"
+        },
+        equipmentAliases: {
+          "Fusil fuseur": "Melta rifle",
+          "Multi-fuseur": "Multi-melta",
+          "Poings de Céramite": "Ceramite Fists"
+        }
+      }
     }
   },
   "imperium adeptus astartes space wolves": {
