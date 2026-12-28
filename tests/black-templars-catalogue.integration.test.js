@@ -297,47 +297,72 @@ test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-mo
     .filter((_, selection) => $(selection).attr("name") === "Sword Brethren Squad");
   assert.equal(swordSelections.length, 2);
 
-  const actualLoadouts = swordSelections.toArray().map(selection => {
-    const expectedNames = new Set([
-      "Chainsword, Heavy bolt pistol",
-      "Heavy bolt pistol, Master-crafted power weapon",
-      "Heavy bolt pistol, Thunder hammer",
-      "Twin lightning claws"
-    ]);
+  const collectOptions = groups => (groups || []).flatMap(group => [
+    ...(group.options || []),
+    ...collectOptions(group.selectionGroups)
+  ]);
+  const actualCompositeLoadouts = resolution.resolvedUnits.map(unit =>
+    unit.loadout.models.map(modelRecord => {
+      const selectedIds = new Set(modelRecord.selectedOptionIds);
+      const selectedOptions = collectOptions(modelRecord.model.selectionGroups)
+        .filter(option => selectedIds.has(option.entryId));
+      const parentCounts = new Map();
+      for (const option of selectedOptions) {
+        const key = option.parentOptionId || option.entryId;
+        const count = Number(modelRecord.selectedOptionCounts?.[option.entryId] ?? 1);
+        const previous = parentCounts.get(key);
+        if (previous && previous.count !== count) {
+          throw new Error("Linked children disagree on the selected composite quantity.");
+        }
+        parentCounts.set(key,{
+          name:option.parentOptionName || option.name,
+          count
+        });
+      }
+      return {
+        number:modelRecord.number,
+        composites:[...parentCounts.values()]
+          .map(item => ({name:item.name,count:item.count}))
+          .sort((a,b) => a.name.localeCompare(b.name))
+      };
+    })
+  );
+  assert.deepEqual(actualCompositeLoadouts, [
+    [
+      { number:5, composites:[{name:"Chainsword, Heavy bolt pistol",count:5}] },
+      { number:2, composites:[{name:"Heavy bolt pistol, Thunder hammer",count:2}] },
+      { number:2, composites:[{name:"Twin lightning claws",count:2}] }
+    ],
+    [
+      { number:5, composites:[{name:"Heavy bolt pistol, Master-crafted power weapon",count:5}] },
+      { number:2, composites:[{name:"Heavy bolt pistol, Thunder hammer",count:2}] },
+      { number:2, composites:[{name:"Twin lightning claws",count:2}] }
+    ]
+  ]);
+
+  const actualSerializedEquipment = swordSelections.toArray().map(selection => {
     const counts = {};
-    $(selection).find("selection").each((_, child) => {
-      const name = $(child).attr("name");
-      if (expectedNames.has(name)) counts[name] = (counts[name] || 0) + Number($(child).attr("number") || 1);
+    $(selection).children("selections").children("selection").each((_, model) => {
+      $(model).children("selections").children("selection").each((_, item) => {
+        const name = $(item).attr("name");
+        counts[name] = (counts[name] || 0) + Number($(item).attr("number") || 1);
+      });
     });
     return counts;
   });
-
-  const resolverDiagnostics = resolution.resolvedUnits.map(unit => ({
-    name: unit.alnUnit.name,
-    models: unit.loadout.models.map(model => ({
-      model: model.model.name,
-      number: model.number,
-      selectedOptionIds: model.selectedOptionIds,
-      selectedOptionCounts: model.selectedOptionCounts
-    })),
-    unitSelections: unit.unitSelectionLoadout?.models?.map(model => ({
-      model: model.model.name,
-      number: model.number,
-      selectedOptionIds: model.selectedOptionIds,
-      selectedOptionCounts: model.selectedOptionCounts
-    })) || []
-  }));
-  assert.deepEqual(actualLoadouts, [
+  assert.deepEqual(actualSerializedEquipment, [
     {
-      "Chainsword, Heavy bolt pistol": 5,
-      "Heavy bolt pistol, Thunder hammer": 2,
-      "Twin lightning claws": 2
+      "Chainsword":5,
+      "Heavy bolt pistol":7,
+      "Thunder hammer":2,
+      "Twin lightning claws":2
     },
     {
-      "Heavy bolt pistol, Master-crafted power weapon": 5,
-      "Heavy bolt pistol, Thunder hammer": 2,
-      "Twin lightning claws": 2
+      "Heavy bolt pistol":7,
+      "Master-crafted power weapon":5,
+      "Thunder hammer":2,
+      "Twin lightning claws":2
     }
-  ], JSON.stringify({actualLoadouts,resolverDiagnostics,xml},null,2));
+  ]);
   assert.equal($("costs").length, 0, "ROSZ must remain point-free for YellowScribe/TTS.");
 });
