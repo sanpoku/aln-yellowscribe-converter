@@ -473,8 +473,8 @@ function determineDefaultFaction(data, config, dependencies) {
     return { faction, forced: true };
   }
 
-  const direct = dependencies.resolveFactionKeyword(data.faction) ||
-    inferFactionFromListTitle(data,dependencies.resolveFactionKeyword);
+  const titleFaction = inferFactionFromListTitle(data,dependencies.resolveFactionKeyword);
+  const direct = dependencies.resolveFactionKeyword(data.faction) || titleFaction;
   const chapterContext = inferChapterRosterContext(data,dependencies);
 
   if (direct?.id === "unaligned-forces") {
@@ -495,6 +495,18 @@ function determineDefaultFaction(data, config, dependencies) {
   }
 
   if (direct?.id === "space-marines") {
+    // An explicit generic Space Marines list heading identifies the shared
+    // root. A Deathwatch or other chapter card in that list must not silently
+    // claim the generic Astartes cards; only its own chapter-tagged units use
+    // the chapter catalogue.
+    if (titleFaction?.id === "space-marines") {
+      return {
+        faction: direct,
+        chapterFallback: null,
+        chapterCandidates: [],
+        forced: false
+      };
+    }
     if (chapterContext.chapterFallback) {
       return {
         faction: chapterContext.chapterFallback,
