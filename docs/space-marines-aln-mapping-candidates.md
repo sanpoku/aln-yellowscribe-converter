@@ -28,6 +28,8 @@ The generic `imperium adeptus astartes space marines` mapping scope now includes
 
 These aliases are intentionally scoped to the generic Space Marines catalogue. A regression test verifies that the new generic Apothecary and Reductor pistol mappings do not leak into Deathwatch or Black Templars configuration.
 
+A separate five-card routing regression follows the ALN source pattern above: three unchaptered `Adeptus Astartes` cards (Apothicaire, Capitaine Phobos and Impulsor) remain in the generic Space Marines root, while the two cards explicitly carrying the `Deathwatch` faction keyword route to the Deathwatch root. The test uses injected catalogue packs and a stub resolver, so it proves the faction-routing boundary only; it is not a full parse, equipment-resolution or ROSZ acceptance test.
+
 ## Known gaps and validation boundary
 
 This is a first, source-backed alias slice, **not a completed 17-unit conversion**. The ALN label `Doyen en armure Terminator` has no directly confirmed matching selection entry in the pinned generic Space Marines catalogue, so it remains unmapped. The ALN `Bordée Grêle d'Acier Céleste` Impulsor weapon also remains unmapped until its correct catalogue target/profile is established. The two Deathwatch Terminator records belong to the separate Deathwatch root and are not assigned to Space Marines merely because the overall list heading says Space Marines.
