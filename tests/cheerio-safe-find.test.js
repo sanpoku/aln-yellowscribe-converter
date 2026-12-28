@@ -50,3 +50,16 @@ test("safeCheerioFind rejects objects that are not Cheerio selections", () => {
   assert.throws(() => safeCheerioFind(null, ".nom"), /Cheerio selection/);
   assert.throws(() => safeCheerioFind({ length: 1 }, ".nom"), /Cheerio selection/);
 });
+
+
+test("converter does not call Cheerio .find() without the single-root guard", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "converter.js"),
+    "utf8"
+  );
+
+  assert.doesNotMatch(source, /\\$[A-Za-z_$][\\w$]*\\s*\\.\\s*find\\s*\\(/);
+  assert.doesNotMatch(source, /\\$\\s*\\([^)]*\\)\\s*\\.\\s*find\\s*\\(/);
+});
