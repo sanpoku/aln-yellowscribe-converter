@@ -2,7 +2,7 @@
 
 ## Scope and reproducible dependency inspection
 
-A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The most recent inspected artifact is from full-suite run [52280177567](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52280177567), on commit `72e0feaf96a4b371c316a44674e1ba1bc865773e`.
+A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The most recent inspected artifact is from full-suite run [52280558569](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52280558569), on commit `420e3fe2016c13b1f849750cb7b441b24f04ec66`.
 
 The resolved production parser tree is:
 
@@ -45,7 +45,7 @@ The scanner in `aln-html-safety.js` now:
 
 ### 3. Prevent multi-root Cheerio `.find()` calls
 
-The domutils advisory identifies Cheerio `.find()` as a path that can pass an array of context roots into `removeSubsets()`. The converter now routes its Cheerio `.find()` calls through `safeCheerioFind()`. It rejects any selection containing more than one root and also caps the number of direct child nodes that Cheerio would expand into its selector context array at **1,024 per root**. That second limit matters because Cheerio 1.2.0's normal `.find()` path passes `this.children().toArray()` to the selector engine even when the original selection contains just one root. Empty and single-root selections with no more than 1,024 direct children remain supported.
+The domutils advisory identifies Cheerio `.find()` as a path that can pass an array of context roots into `removeSubsets()`. The converter now routes its Cheerio `.find()` calls through `safeCheerioFind()`. It rejects any selection containing more than one root and also caps the number of direct child nodes that Cheerio would expand into its selector context array at **1,024 per root**. That second limit matters because Cheerio 1.2.0's normal `.find()` path passes `this.children().toArray()` to the selector engine even when the original selection contains just one root. Empty and single-root selections with no more than 1,024 direct children remain supported. Dedicated tests exercise the guard with actual Cheerio selections, including a 1,025-child DOM, rather than only mock selections.
 
 A repository scan of `converter.js` confirmed that remaining `.find()` calls after this change are JavaScript array searches rather than Cheerio selection searches. The server's separate Cheerio usage does not call selection `.find()`. The full branch suite confirms that the current ALN fixtures still parse, resolve and export with the 1,024-child guard.
 
@@ -62,7 +62,7 @@ The full branch workflow runs these stages:
 5. Run syntax checks and the complete Node.js test suite.
 6. Retain the generated lockfile as a short-lived review artifact.
 
-The latest complete run for this parser hardening is [52280177567](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52280177567), commit `72e0feaf96a4b371c316a44674e1ba1bc865773e`: **415 tests passed, 0 failed, 0 skipped**. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
+The latest complete run for this parser hardening is [52280558569](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52280558569), commit `420e3fe2016c13b1f849750cb7b441b24f04ec66`: **418 tests passed, 0 failed, 0 skipped**. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
 
 ## Decision and next steps
 
