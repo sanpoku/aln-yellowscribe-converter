@@ -207,6 +207,15 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
   ), 5);
   assert.equal(reiverReport.ready, true);
 
+  const terminatorReport = resolution.reports.find(report =>
+    report.unit === "Escouade Terminator"
+  );
+  assert.ok(terminatorReport);
+  assert.equal(terminatorReport.ready, true);
+  assert.ok(terminatorReport.models.some(model =>
+    model.equipment.some(item => item.name === "Cyclone Missile Launcher")
+  ));
+
   const landSpeederReports = resolution.reports.filter(report =>
     report.unit === "Land Speeder"
   );
