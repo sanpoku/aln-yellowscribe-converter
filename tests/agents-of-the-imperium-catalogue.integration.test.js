@@ -556,6 +556,8 @@ test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents cat
   );
   assert.equal(selection.length, 1);
   assert.equal(selection.attr("name"), "Vindicare Assassin");
+  assert.equal(selection.children("costs").length, 0);
+  assert.equal($("roster > costs").length, 0);
 });
 
 test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Agents ROSZ", async () => {
