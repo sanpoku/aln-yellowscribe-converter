@@ -98,7 +98,7 @@ test("Adeptus Custodes points-change arrows are not applied as additional cost m
   assert.equal(galatus.expectedPoints,230);
 });
 
-test("Shield-Captain Praesidium Shield surcharge is captured but never treated as included base cost", () => {
+test("Shield-Captain Praesidium Shield surcharge is added only for an exact known equipment selection", () => {
   const entry = CUSTODES.entries.find(item=>item.name==="Shield-Captain");
   assert.deepEqual(entry.wargearCosts, [{
     name:"Praesidium Shield",
@@ -108,7 +108,30 @@ test("Shield-Captain Praesidium Shield surcharge is captured but never treated a
   }]);
 
   const result = auditAlnUnitPoints(
-    unit("Shield-Captain",1,180,[{name:"Bouclier praesidium",count:1}]),
+    unit("Shield-Captain",1,215,[{name:"Bouclier praesidium",count:1}]),
+    CUSTODES
+  );
+  assert.equal(result.status,"verified_match");
+  assert.equal(result.basePoints,180);
+  assert.equal(result.wargearSurchargePoints,35);
+  assert.equal(result.expectedPoints,215);
+  assert.equal(result.delta,0);
+
+  const twoShields = auditAlnUnitPoints(
+    unit("Shield-Captain",1,250,[{name:"Praesidium Shield",count:2}]),
+    CUSTODES
+  );
+  assert.equal(twoShields.status,"verified_match");
+  assert.equal(twoShields.wargearSurchargePoints,70);
+  assert.equal(twoShields.expectedPoints,250);
+});
+
+test("Shield-Captain with an unrecognized additional equipment item remains unverifiable", () => {
+  const result = auditAlnUnitPoints(
+    unit("Shield-Captain",1,215,[
+      {name:"Bouclier praesidium",count:1},
+      {name:"Guardian spear",count:1}
+    ]),
     CUSTODES
   );
   assert.equal(result.status,"unverifiable_wargear");
