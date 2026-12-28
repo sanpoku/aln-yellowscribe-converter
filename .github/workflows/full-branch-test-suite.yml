@@ -43,6 +43,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - name: Generate a reproducible dependency lock
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install exactly the generated dependency tree
+        run: npm ci --no-audit --no-fund
+      - name: Report parser dependency provenance
+        shell: bash
+        run: |
+          for package in cheerio domutils whatwg-encoding; do
+            echo "===== npm ls $package ====="
+            npm ls "$package" --all || true
+            echo "===== npm explain $package ====="
+            npm explain "$package" || true
+          done
+      - name: Check known dependency advisories
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Run complete branch test suite and syntax checks
         run: npm test
+      - name: Preserve generated lockfile for review
+        if: always() && hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-lock-review
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
