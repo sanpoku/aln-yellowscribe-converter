@@ -60,6 +60,6 @@ test("converter does not call Cheerio .find() without the single-root guard", ()
     "utf8"
   );
 
-  assert.doesNotMatch(source, /\\$[A-Za-z_$][\\w$]*\\s*\\.\\s*find\\s*\\(/);
-  assert.doesNotMatch(source, /\\$\\s*\\([^)]*\\)\\s*\\.\\s*find\\s*\\(/);
+  assert.doesNotMatch(source, /\$[A-Za-z_$][\w$]*\s*\.\s*find\s*\(/);
+  assert.doesNotMatch(source, /\$\s*\([^)]*\)\s*\.\s*find\s*\(/);
 });
