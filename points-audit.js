@@ -43,6 +43,42 @@ function expectedCost(entry, modelCount, unitOrdinal) {
   return (entry.costs || []).find(cost => Number(cost.models) === modelCount) || null;
 }
 
+
+function resolveWargearSurcharge(unit, entry) {
+  const items = Array.isArray(unit?.equipmentItems) ? unit.equipmentItems : [];
+  if (!items.length) return { supported: true, points: 0 };
+  if (entry.wargearPricing === "included" ||
+      entry.wargearPricing === "not_applicable") {
+    return { supported: true, points: 0 };
+  }
+  if (entry.wargearPricing !== "separately_priced" ||
+      !Array.isArray(entry.wargearCosts) ||
+      !entry.wargearCosts.length) {
+    return { supported: false, points: null };
+  }
+
+  let total = 0;
+  for (const item of items) {
+    const itemName = normalizeName(item?.name);
+    if (!itemName) return { supported: false, points: null };
+    const matches = entry.wargearCosts.filter(rule =>
+      [rule.name, ...(rule.aliases || [])]
+        .some(candidate => normalizeName(candidate) === itemName)
+    );
+    if (matches.length !== 1) return { supported: false, points: null };
+
+    const quantity = parseIntegerInput(item.count ?? 1);
+    const pointsPerItem = parseIntegerInput(matches[0].pointsPerItem);
+    if (!Number.isSafeInteger(quantity) || quantity < 1 ||
+        !Number.isSafeInteger(pointsPerItem) || pointsPerItem < 0) {
+      return { supported: false, points: null };
+    }
+    total += quantity * pointsPerItem;
+    if (!Number.isSafeInteger(total)) return { supported: false, points: null };
+  }
+  return { supported: true, points: total };
+}
+
 function auditAlnUnitPoints(unit, rawReference, options = {}) {
   const reference = validateReference(rawReference);
   const actualPoints = parseIntegerInput(unit?.points);
@@ -98,22 +134,25 @@ function auditAlnUnitPoints(unit, rawReference, options = {}) {
     };
   }
 
-  if ((unit.equipmentItems || []).length && entry.wargearPricing !== "included" &&
-      entry.wargearPricing !== "not_applicable") {
+  const basePoints = parseIntegerInput(cost.points);
+  if (!Number.isSafeInteger(basePoints) || basePoints < 0) {
+    throw new Error("Invalid official points value for " + entry.name + ".");
+  }
+  const wargear = resolveWargearSurcharge(unit,entry);
+  if (!wargear.supported) {
     return {
       status: "unverifiable_wargear",
       unit: String(unit?.name || ""),
       referenceUnit: entry.name,
       actualPoints,
-      expectedPoints: Number(cost.points),
+      expectedPoints: basePoints,
       delta: null,
       reference: referenceMetadata(reference)
     };
   }
-
-  const expectedPoints = parseIntegerInput(cost.points);
-  if (!Number.isSafeInteger(expectedPoints) || expectedPoints < 0) {
-    throw new Error("Invalid official points value for " + entry.name + ".");
+  const expectedPoints = basePoints + wargear.points;
+  if (!Number.isSafeInteger(expectedPoints)) {
+    throw new Error("Official points total exceeds the safe integer range for " + entry.name + ".");
   }
   const delta = actualPoints - expectedPoints;
   return {
@@ -122,6 +161,8 @@ function auditAlnUnitPoints(unit, rawReference, options = {}) {
     referenceUnit: entry.name,
     modelCount,
     unitOrdinal,
+    basePoints,
+    wargearSurchargePoints: wargear.points,
     actualPoints,
     expectedPoints,
     delta,
