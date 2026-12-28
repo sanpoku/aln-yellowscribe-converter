@@ -9,7 +9,7 @@ const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 
 const FIXTURES = path.join(__dirname, "fixtures");
-const SPACE_MARINES = path.join(FIXTURES, "space-marines-batch-2-11e");
+const SPACE_MARINES = path.join(FIXTURES, "space-marines-batch-4-11e");
 const DEATHWATCH = path.join(FIXTURES, "deathwatch-11e");
 const GAME_SYSTEM = path.join(FIXTURES, "space-wolves-11e");
 
