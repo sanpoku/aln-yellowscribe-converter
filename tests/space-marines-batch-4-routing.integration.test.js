@@ -88,7 +88,7 @@ test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes
     "deathwatch"
   ]);
   assert.deepEqual(result.reports.map(report => report.routingMethod), [
-    "roster_default",
+    "unit_keyword",
     "chapter_keyword"
   ]);
   assert.equal(result.reports[0].matched, true);
