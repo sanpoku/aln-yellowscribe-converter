@@ -47,3 +47,50 @@ The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhamm
 The v1.7 page layout can contain several distinct pricing dimensions: fixed unit costs, model-count bands, first/second versus third-and-later unit ordinals, per-item wargear surcharges, and detachment/enhancement costs. These must not be flattened into one generic unit cost. In particular, detachment points, enhancement points, and wargear surcharges must not be treated as the base cost of a unit. The official December 2026 update notes that the Munitorum Field Manual was updated on 9 December 2026 ([Games Workshop update notice](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)).
 
 Before adding another faction snapshot, capture its exact official page URL, its displayed page version, retrieval date, catalogue ID if available, every unit's valid model-count and ordinal pricing bands, and any separately priced wargear. Missing or ambiguously extracted rows remain unverifiable; neither balance-update article summaries nor community catalogue XML may fill gaps in the official price table.
+
+
+## Added Adeptus Custodes reference — captured 2026-12-28
+
+The official [Adeptus Custodes MFM page](https://40k-rules.warhammer-community.com/en/adeptus-custodes) was inspected in a live browser, including the complete unit-cost section. It displays **v1.7** and contains **29 unit entries**: 24 main Adeptus Custodes entries and five Anathema Psykana entries. The current snapshot records every visible unit cost and model-count band. The green ▲/▼ values are historical change indicators, not additional points, and are not applied to the final published cost.
+
+Ordinal shorthand in the table is relative to repeated instances of the same official unit entry in the ALN roster: *1–2 → 3+* means the first and second units use the first value, and the third and later units use the second. *1 → 2+* means the first unit has a separate value from later duplicates.
+
+| Official unit | Model count and current v1.7 costs | Separately priced wargear |
+|---|---|---|
+| Allarus Custodians | 2 models: 180 → 210; 3 models: 270 → 300 (1–2 → 3+) | None published |
+| Aquilon Terminators with Solarite Power Gauntlets | 3 models: 270 → 300 (1–2 → 3+) | None published |
+| Aquilon Terminators with Solarite Power Talons | 3 models: 260 → 290 (1–2 → 3+) | None published |
+| Ares Gunship | 1 model: 580 → 610 (1 → 2+) | None published |
+| Blade Champion | 1 model: 165 → 185 (1–2 → 3+) | None published |
+| Caladius Annihilator Grav-Tank | 1 model: 250 → 280 (1–2 → 3+) | None published |
+| Caladius Grav-Tank | 1 model: 230 → 260 (1–2 → 3+) | None published |
+| Contemptor-Achillus Dreadnought | 1 model: 230 → 260 (1–2 → 3+) | None published |
+| Contemptor-Galatus Dreadnought | 1 model: 230 → 260 (1–2 → 3+) | None published |
+| Coronus Grav-Carrier | 1 model: 210 → 230 (1–2 → 3+) | None published |
+| Custodian Guard Sodality | 3 models: 230 (1–3) → 260 (4+) | None published |
+| Custodian Wardens | 2 models: 190 → 220; 3 models: 285 → 315 (1–2 → 3+) | None published |
+| Gyrfalcon Jetbike Sodality | 2 models: 250 → 280 (1–2 → 3+) | None published |
+| Orion Assault Dropship | 1 model: 690 → 740 (1 → 2+) | None published |
+| Pallas Grav-Attack | 1 model: 125 → 135 (1–2 → 3+) | None published |
+| Sentinel Guard Sodality | 3 models: 230 (1–3) → 260 (4+) | None published |
+| Shield-Captain | 1 model: 180 → 200 (1 → 2+) | Praesidium Shield: +35 per shield |
+| Shield-Captain in Allarus Terminator Armour | 1 model: 175 → 195 (1 → 2+) | None published |
+| Shield-Captain on Dawneagle Jetbike | 1 model: 205 → 225 (1 → 2+) | None published |
+| Telemon Heavy Dreadnought | 1 model: 290 → 320 (1–2 → 3+) | None published |
+| Trajann Valoris | 1 model: 280 (single band) | None published |
+| Venatari with Kinetic Destroyers | 3 models: 230 → 255 (1–2 → 3+) | None published |
+| Venatari with Verutum Lances | 3 models: 270 → 300 (1–2 → 3+) | None published |
+| Vertus Praetors | 2 models: 220 → 240; 3 models: 330 → 350 (1–2 → 3+) | None published |
+| Anathema Psykana Rhino | 1 model: 70 (1–3) → 80 (4+) | None published |
+| Knight-Centura | 1 model: 55 (single band) | None published |
+| Prosecutor Squad | 4 models: 45; 5: 50; 9: 80; 10: 90 | None published |
+| Vigilator Squad | 4 models: 50; 5: 55; 9: 90; 10: 100 | None published |
+| Witchseeker Squad | 4 models: 55; 5: 60; 9: 100; 10: 110 | None published |
+
+### Source identity and safety boundaries
+
+The official MFM page does not display a numeric catalogue/root ID. For automatic preview routing, the snapshot cross-references the page to the exact Adeptus Custodes root ID 1f19-6509-d906-ca10 from the pinned community BattleScribe catalogue Imperium - Adeptus Custodes.cat, release bsdata-v1.6.2, source commit 3020ada1eab676da822502293880cc0828835bc8. This is a separate catalogue-identity source, explicitly recorded as such in the JSON; it is not represented as an ID published by Games Workshop.
+
+The Shield-Captain's +35-point Praesidium Shield surcharge is captured as a separate pricing record. The current audit engine does not yet calculate item-specific surcharges, so a Shield-Captain ALN record containing equipment remains **unverifiable_wargear** rather than being certified at its base cost or having the surcharge silently added. A no-equipment Shield-Captain row can be compared with its published base cost. The other 28 unit entries have no separately priced wargear line on this MFM page and are recorded with their published unit costs.
+
+French unit-name aliases are limited to the exact names evidenced in the archived Custodes ALN source list: Allarus Custodians, Caladius Annihilator, Contemptor-Galatus Dreadnought, Prosecutor Squad, Witchseeker Squad, Venatari with Verutum Lances and Telemon Heavy Dreadnought. Other official entries remain available for exact English-name matches; this snapshot does not claim complete French ALN alias coverage.
