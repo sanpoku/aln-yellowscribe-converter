@@ -135,3 +135,23 @@ test("preview audit does not choose the first faction when catalogue IDs are dup
   assert.equal(result.results[0].status, "unverifiable_missing_faction_reference");
   assert.equal(result.results[0].reference.factionId, null);
 });
+
+
+test("preview audit never infers a faction from a singleton reference without explicit identity", () => {
+  const unit = { name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] };
+  const unsupportedCatalogue = buildRosterPointsAudit(
+    [unit],
+    [{ unit: unit.name }],
+    [CHAOS_TITAN],
+    { catalogueId: "unknown-root-catalogue" }
+  );
+  const exactCatalogue = buildRosterPointsAudit(
+    [unit],
+    [{ unit: unit.name }],
+    [CHAOS_TITAN],
+    { catalogueId: CHAOS_TITAN.catalogueId }
+  );
+
+  assert.equal(unsupportedCatalogue.results[0].status, "unverifiable_missing_faction_reference");
+  assert.equal(exactCatalogue.results[0].status, "verified_match");
+});
