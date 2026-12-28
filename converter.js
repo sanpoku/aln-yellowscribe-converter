@@ -45,15 +45,16 @@ function parseUnitCount(name) {
   return match ? match[1].split("+").reduce((sum, value) => sum + Number(value.trim()), 0) : 1;
 }
 function parseUnitHeading(line) {
-  const m = line.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
-  if (!m || !m[1].trim()) return null;
-  const copiesMatch = m[1].match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
+  const text = String(line || "").trim();
+  const m = text.match(/^(.*?)\s+([\d][\d\s,]*)\s*(?:pts?)?$/i);
+  const rawName = m && m[1].trim() ? m[1].trim() : text;
+  const points = m ? Number(m[2].replace(/[\s,]/g, "")) : null;
+  if (m && (!Number.isFinite(points) || points < 0 || points > 10000)) return null;
+  const copiesMatch = rawName.match(/^\[\s*(\d+)\s*[xX]\s*\]\s*/);
   const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
-  const name = m[1].replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
-  const points = Number(m[2].replace(/[\s,]/g, ""));
-  if (!name || !Number.isFinite(points) || points > 10000 || copies < 1 || copies > 20) return null;
-  return { name, points, copies };
-  return { name, points };
+  const name = rawName.replace(/^\[\s*\d+\s*[xX]\s*\]\s*/, "").replace(/\s*:\s*$/, "").trim();
+  if (!name || copies < 1 || copies > 20) return null;
+  return { name, ...(points === null ? {} : { points }), copies };
 }
 const ALN_NON_MODEL_COMPONENT_RULES = Object.freeze([
   {
@@ -337,8 +338,8 @@ function extractAlnListJson(html) {
 
     const pointsText = clean(safeCheerioFind($scope, ".cout").first().text());
     const pointsMatch = pointsText.match(/\d[\d\s]*/);
-    const unitPoints = pointsMatch ? Number(pointsMatch[0].replace(/\s/g, "")) : NaN;
-    if (!Number.isFinite(unitPoints) || unitPoints < 0 || unitPoints > 10000) return;
+    const unitPoints = pointsMatch ? Number(pointsMatch[0].replace(/\s/g, "")) : null;
+    if (unitPoints !== null && (!Number.isFinite(unitPoints) || unitPoints < 0 || unitPoints > 10000)) return;
 
     const $options = safeCheerioFind($scope, ".options").first().clone();
     safeCheerioFind($options, ".figs").remove();
@@ -1141,7 +1142,11 @@ function extractAlnListJson(html) {
   }
   if (!units.length) warnings.push("Aucune unité détectée à partir des blocs ALN.");
 
-  const baseUnitPoints = units.reduce((sum, unit) => sum + unit.points, 0);
+  const hasCompleteUnitPointValues = units.length > 0 &&
+    units.every(unit => Number.isFinite(unit.points));
+  const baseUnitPoints = hasCompleteUnitPointValues
+    ? units.reduce((sum, unit) => sum + unit.points, 0)
+    : null;
   const sectionPointTotals = $("td.repart").toArray().map(node => {
     const sectionText = clean($(node).text());
     const match = sectionText.match(/(\d[\d\s]*)\s+points?\b/i);
@@ -1152,7 +1157,7 @@ function extractAlnListJson(html) {
     : null;
   const points = sectionPointTotal === null ? baseUnitPoints : sectionPointTotal;
 
-  if (sectionPointTotal !== null && sectionPointTotal !== baseUnitPoints) {
+  if (sectionPointTotal !== null && baseUnitPoints !== null && sectionPointTotal !== baseUnitPoints) {
     warnings.push(
       "La somme des sous-totaux ALN (" + sectionPointTotal +
       " points) diffère de la somme des coûts de base des cartes (" +
@@ -1162,7 +1167,7 @@ function extractAlnListJson(html) {
   const titlePointsMatch = title.match(/\[\s*(\d[\d\s]*)\s*points?\s*\]/i);
   if (titlePointsMatch) {
     const titlePoints = Number(titlePointsMatch[1].replace(/\s/g,""));
-    if (titlePoints !== points) {
+    if (points !== null && titlePoints !== points) {
       warnings.push(
         "Le titre ALN annonce " + titlePoints +
         " points, alors que les sous-totaux des sections totalisent " +
@@ -1285,7 +1290,7 @@ function parseAlnHtml(html) {
     const unitName = s.heading.name.replace(/\s+\\[.*\\]$/, "");
     const parsedUnit = {
       name: unitName,
-      points: s.heading.points,
+      points: s.heading.points ?? null,
       models: parseUnitCount(unitName),
       category: s.category,
       roleLabel:s.heading.roleLabel || "",
@@ -1313,7 +1318,11 @@ function parseAlnHtml(html) {
     }
   }
   if (!faction) warnings.push("Faction non identifiée automatiquement à partir de la page.");
-  if (!armyPoints) armyPoints = units.reduce((sum, u) => sum + u.points, 0);
+  if (armyPoints === null) {
+    armyPoints = units.length && units.every(unit => Number.isFinite(unit.points))
+      ? units.reduce((sum, unit) => sum + unit.points, 0)
+      : null;
+  }
   if (!units.length) warnings.push("Le format de cette page ALN n'a pas été reconnu.");
   return { title: "Liste ALN", faction: faction || "Non spécifiée", points: armyPoints, units, warnings, sourceUrl: "" };
 }
@@ -1522,7 +1531,6 @@ function buildRosterXml(data) {
     throw new Error("Faction non prise en charge pour le moment : " + (faction || "non identifiée") + ". Les catalogues actuellement validés sont Aeldari et Dark Angels.");
   }
   const catalogue = isAeldari ? AELDARI_CATALOGUE : DARK_ANGELS_CATALOGUE;
-  const total = data.units.reduce((sum, u) => sum + u.points, 0);
   const unitSelections = data.units.map(unit => {
     const canonical = canonicalUnitName(unit.name).replace(/\s*:\s*$/, "");
     const entry = catalogue.units[canonical];
@@ -1568,13 +1576,12 @@ function buildRosterXml(data) {
     return '<selection id="' + uid() + '" name="' + esc(canonical) + '" entryId="' + entry.entryId +
       '" number="1" type="' + selectionType + '" from="entry"><profiles>' + parentProfiles +
       '</profiles><categories>' + categoryXml + '</categories>' + childSelections +
-      '<costs><cost name="pts" typeId="' + catalogue.costTypeId + '" value="' + unit.points + '"/></costs></selection>';
+      '</selection>';
   }).join("");
   const rosterName = esc(data.title || "Liste ALN");
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<roster id="' + uid() + '" name="' + rosterName + '" battleScribeVersion="2.03" generatedBy="ArmyBridge" gameSystemId="' +
     GAME_SYSTEM_ID + '" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="31" xmlns="' + NS + '">' +
-    '<costs><cost name="pts" typeId="' + catalogue.costTypeId + '" value="' + total + '"/></costs>' +
     '<forces><force id="' + uid() + '" name="Matched Play" entryId="' + catalogue.forceEntryId +
     '" catalogueName="' + catalogue.name + '" catalogueId="' + catalogue.id +
     '" catalogueRevision="' + catalogue.revision + '"><selections>' + unitSelections +
