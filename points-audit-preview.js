@@ -1,4 +1,4 @@
-const { auditAlnRosterPoints } = require("./points-audit");
+const { auditAlnRosterPoints, normalizePointsUnitName } = require("./points-audit");
 
 function buildRosterPointsAudit(units, reports, references, options = {}) {
   if (!Array.isArray(units)) {
@@ -9,7 +9,16 @@ function buildRosterPointsAudit(units, reports, references, options = {}) {
     ? referenceList.find(reference => reference.catalogueId === options.catalogueId)
     : null;
   const fallbackFactionId = catalogueReference?.factionId || null;
-  const reportsAligned = Array.isArray(reports) && reports.length === units.length;
+  const reportsAligned = Array.isArray(reports) &&
+    reports.length === units.length &&
+    reports.every((report, index) => {
+      const sourceName = normalizePointsUnitName(
+        units[index]?.name || units[index]?.sourceName || "Unnamed ALN unit"
+      );
+      const reportName = normalizePointsUnitName(report?.unit);
+      return sourceName === reportName &&
+        (report?.sourceIndex === undefined || report.sourceIndex === index);
+    });
 
   const auditUnits = units.map((unit, index) => ({
     ...unit,
