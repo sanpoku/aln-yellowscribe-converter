@@ -2685,6 +2685,22 @@ const DEFAULT_FACTION_ALIASES = {
       }
     }
   },
+  "imperium adeptus astartes space marines": {
+    unitAliases: {
+      "Apothicaire": "Apothecary",
+      "Capitaine en Armure Phobos": "Captain in Phobos Armour"
+    },
+    equipmentAliases: {
+      "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
+      "Pistolet Reductor": "Reductor pistol",
+      "Carabine bolter Instigator": "Instigator bolt carbine",
+      "Pistolet bolter": "Bolt Pistol",
+      "Couteau de combat": "Combat knife",
+      "Bolters Tempête": "Storm Bolters",
+      "Coque blindée": "Armoured Hull",
+      "Dôme-bouclier": "Shield Dome"
+    }
+  },
   "imperium adeptus astartes space wolves": {
     unitAliases: {
       "[SW] Björn Main Funeste": "Bjorn the Fell-Handed",
