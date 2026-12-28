@@ -96,4 +96,14 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
   }, null, 2));
 
   assert.equal(resolution.reports.length, 5);
+
+  const landSpeederReports = resolution.reports.filter(report =>
+    report.unit === "Land Speeder"
+  );
+  assert.equal(landSpeederReports.length, 2);
+  assert.ok(landSpeederReports.every(report =>
+    report.matched === false &&
+    report.ready === false &&
+    report.issues.some(issue => issue.code === "catalogue_entry_not_unit")
+  ));
 });
