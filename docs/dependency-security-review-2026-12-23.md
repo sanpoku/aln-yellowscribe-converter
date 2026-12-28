@@ -2,7 +2,7 @@
 
 ## Scope and reproducible dependency inspection
 
-A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The latest full-suite run is [52375476996](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52375476996), on commit `6755164aa5b9591b48fcaa1830dc85a810ae0b77`; its CI log confirms the same resolved production parser tree and it retained lockfile artifact [18083681353](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52375476996).
+A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The latest full-suite run is [52385378122](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52385378122), on commit `4581ebe7092daa61c7115d179cf07c955b5ccf5a`; its CI log confirms the same resolved production parser tree and it retained lockfile artifact [18087716627](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52385378122).
 
 The resolved production parser tree is:
 
@@ -70,7 +70,7 @@ The latest complete full-branch run is [52375476996](https://github.com/sanpoku/
 
 ### Latest verification — 28 December 2026
 
-The full suite is at **449 passing tests**. All eight workflow files now use the Node 24-compatible action majors `checkout@v7` and `setup-node@v7`; the full suite also uses `upload-artifact@v7`. The project runtime remains Node 22, within the declared `>=20.19.0 <25.0.0` engine range. The latest run `52375476996` generated a temporary lockfile and artifact `18083681353`; CI provenance output confirms that the parser dependency tree remains unchanged and still pins vulnerable `domutils@3.2.2`. The workflow retains the file as a seven-day artifact rather than committing it, so repository installs still generate a fresh lockfile from the manifest. The input-size, DOM-depth and selector-context protections remain active and covered by the green suite, but the upstream dependency advisory is still **open**.
+The full suite is at **458 passing tests, 0 failed and 0 skipped**. This run includes the 33-entry Adepta Sororitas v1.7 points reference, the four exact wargear surcharge checks, model-count and duplicate-unit ordinal bands, source-backed French unit aliases, and exact uploaded Sororitas catalogue-root routing. All eight workflow files use the Node 24-compatible action majors `checkout@v7` and `setup-node@v7`; the full suite also uses `upload-artifact@v7`. The project runtime remains Node 22, within the declared `>=20.19.0 <25.0.0` engine range. The latest run `52385378122` generated a temporary lockfile and artifact `18087716627`; CI provenance output confirms that the parser dependency tree remains unchanged and still pins vulnerable `domutils@3.2.2`. The workflow retains the file as a seven-day artifact rather than committing it, so repository installs still generate a fresh lockfile from the manifest. The input-size, DOM-depth and selector-context protections remain active and covered by the green suite. The npm audit still reports **five high-severity vulnerabilities** and the upstream dependency advisory is **open**.
 
 ## Decision and next steps
 
@@ -83,3 +83,4 @@ The full suite is at **449 passing tests**. All eight workflow files now use the
 ## Remaining warnings
 
 The lockfile still includes deprecated `whatwg-encoding@3.1.1`, pulled by `encoding-sniffer@0.2.1` beneath Cheerio 1.2.0. The most recent CI run no longer emits the previous Node `punycode` or `url.parse()` runtime warnings after the workflow actions were upgraded. Do not replace `whatwg-encoding` with an unrelated package override; wait for a compatible upstream Cheerio/encoding-sniffer release or perform a deliberate parser migration.
+
