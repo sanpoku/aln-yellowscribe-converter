@@ -718,6 +718,673 @@
         "rootFile": "Imperium - Adeptus Custodes.cat",
         "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
       }
+    },
+    {
+      "documentVersion": "1.7",
+      "factionId": "death-guard",
+      "factionName": "Death Guard",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
+      "entries": [
+        {
+          "name": "Biologus Putrifier",
+          "aliases": [
+            "Biologus Putréfacteur"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Blightlord Terminators",
+          "aliases": [
+            "Terminators Rouillarques",
+            "Terminators Rouillarques (5)"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 115
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 185
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 390
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 145
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 215
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 420
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Land Raider",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 220
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 240
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Predator Annihilator",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 130
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 140
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Predator Destructor",
+          "aliases": [
+            "Predator Destructor du Chaos"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 140
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 150
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Rhino",
+          "aliases": [
+            "Rhino du Chaos"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 1,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 95
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chaos Spawn",
+          "aliases": [
+            "Rejeton du Chaos"
+          ],
+          "costs": [
+            {
+              "models": 2,
+              "points": 80
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Daemon Prince of Nurgle",
+          "aliases": [
+            "Prince Démon de Nurgle"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 170
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Daemon Prince of Nurgle with Wings",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 160
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Deathshroud Terminators",
+          "aliases": [
+            "Terminators du Linceul",
+            "Terminators du Linceul (3)"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 6,
+              "points": 305
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 160
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 6,
+              "points": 315
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Defiler",
+          "aliases": [
+            "Profanateur"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 300
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 350
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Heavy Reaper Autocannon",
+              "aliases": [],
+              "pointsPerItem": 15,
+              "unit": "per item"
+            },
+            {
+              "name": "Hades Lascannon",
+              "aliases": [],
+              "pointsPerItem": 10,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Foetid Bloat-Drone",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 100
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 110
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Foetid Bloat-Drone with Heavy Blight Launcher",
+          "aliases": [
+            "Drone fétide avec Lance-peste lourd"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 125
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 135
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Foul Blightspawn",
+          "aliases": [
+            "Corrupteur Nidoreux"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Helbrute",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Icon Bearer",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Lord of Contagion",
+          "aliases": [
+            "Seigneur de la Contagion"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 110
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Lord of Poxes",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 65
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Lord of Virulence",
+          "aliases": [
+            "Seigneur de la Virulence"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Malignant Plaguecaster",
+          "aliases": [
+            "Essaimeur Répugnant"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Miasmic Malignifier",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Mortarion",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 390
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Myphitic Blight-haulers",
+          "aliases": [
+            "Semi-chenillé méphitique"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 105
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 2,
+              "points": 190
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 115
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 2,
+              "points": 200
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Noxious Blightbringer",
+          "aliases": [
+            "Délabreur Délétère"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 50
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Plagueburst Crawler",
+          "aliases": [
+            "Chenillé Crachepeste"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 170
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 200
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Plague Marines",
+          "aliases": [
+            "Marines de la Peste"
+          ],
+          "costs": [
+            {
+              "models": 5,
+              "points": 100
+            },
+            {
+              "models": 7,
+              "points": 125
+            },
+            {
+              "models": 10,
+              "points": 190
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Plague Surgeon",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 50
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Poxwalkers",
+          "aliases": [
+            "Véroleux"
+          ],
+          "costs": [
+            {
+              "models": 10,
+              "points": 65
+            },
+            {
+              "models": 20,
+              "points": 140
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tallyman",
+          "aliases": [
+            "Intendant"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Typhus",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Beasts of Nurgle",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            },
+            {
+              "models": 2,
+              "points": 140
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Great Unclean One",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 255
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 270
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Nurglings",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 40
+            },
+            {
+              "models": 6,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Plaguebearers",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Plague Drones",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 100
+            },
+            {
+              "models": 6,
+              "points": 200
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Rotigus",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 270
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        }
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-28",
+      "catalogueId": "5108-f98-63c2-53cb",
+      "catalogueProvenance": {
+        "source": "40kdc-data",
+        "release": "bsdata-v1.6.2",
+        "commit": "3020ada1eab676da822502293880cc0828835bc8",
+        "rootFile": "Chaos - Death Guard.cat",
+        "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
+      }
     }
   ]
 }
