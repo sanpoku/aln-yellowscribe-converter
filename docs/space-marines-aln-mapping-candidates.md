@@ -107,15 +107,17 @@ Across the three captured batches, **15 of the 17 source card rows** are represe
 
 | ALN row ID | Source label | Points | Models | Production resolver result |
 |---|---|---:|---:|---|
-| `29265385` | Impulsor | 70 | 1 | Resolved against the generic Space Marines root |
-| `29265408` | [DW] Escouade Terminator de la Deathwatch (5) | 195 | 5 | Routed to the Deathwatch root and matched to Deathwatch Terminator Squad |
-| **Total** | **2 cards** | **265** | **6** | **2 catalogue matches / readiness still subject to loadout checks** |
+| `29265385` | Impulsor | 70 | 1 | Matched to the generic Space Marines root; blocked by a Wargear 1 selection-constraint conflict |
+| `29265408` | [DW] Escouade Terminator de la Deathwatch (5) | 195 | 5 | Routed and matched to Deathwatch Terminator Squad; model composition remains unresolved |
+| **Total** | **2 cards** | **265** | **6** | **2 unit-entry matches / 0 export-ready** |
 
 The ALN rows are distinct from the earlier Impulsor (`29265386`) and Deathwatch Terminator Squad (`29265407`). Both cards are retained as independent entries; the source parser does not deduplicate them by display name.
 
-The batch-four integration test runs the real ALN parser and the production multi-faction catalogue resolver against two pinned fixture packs. The generic Impulsor is routed by its `Adeptus Astartes` unit keyword to the Space Marines catalogue. The Deathwatch Terminator Squad carries the explicit `Deathwatch` chapter keyword and is routed to the separate Deathwatch root. The test verifies both catalogue matches and the five-model Deathwatch composition. The Space Marines fixture includes the Impulsor model and its eight linked wargear entries from `wn-mitch/40kdc-data` release `bsdata-v1.6.2`, commit `3020ada1eab676da822502293880cc0828835bc8`; the Deathwatch fixture uses the existing pinned root and shared Space Marines subset.
+The batch-four integration test runs the real ALN parser and the production multi-faction catalogue resolver against two pinned fixture packs. The generic Impulsor is routed by its `Adeptus Astartes` unit keyword to the Space Marines catalogue. The Deathwatch Terminator Squad carries the explicit `Deathwatch` chapter keyword and is routed to the separate Deathwatch root. Both unit entries now match their catalogue roots, but neither loadout is ready. The Impulsor report records a Wargear 1 selection-constraint conflict: two option selections are being counted against a one-selection maximum, so the resolver refuses to serialize that loadout.
 
-The fourth-batch test deliberately checks matching and routing, not end-to-end export readiness. It preserves any remaining equipment or model-loadout blockers rather than asserting the two cards are ready. Across all four batches, **17 of 17 source card rows** are represented: **2,000 points / 51 models**. The complete roster is still not approved for a full ROSZ export until all card-level loadouts are ready and the downstream YellowScribe/Tabletop Simulator acceptance checks are completed.
+For the Deathwatch Terminators, the ALN unit profile reports 4 wounds per model, whereas the two selectable model profiles in the pinned catalogue (`Deathwatch Terminator Sergeant` and `Deathwatch Terminator`) each report 3 wounds. The resolver therefore cannot safely select the five-model composition; all five source models remain unresolved, and the equipment rows cannot yet be assigned to specific catalogue models. This is a genuine ALN/catalogue profile discrepancy, not a missing name alias. The shared Deathwatch supplement now includes the official `Deathwatch Terminator Squad` selection entry and its eleven linked wargear entries from `wn-mitch/40kdc-data` release `bsdata-v1.6.2`, commit `3020ada1eab676da822502293880cc0828835bc8`. The Space Marines fixture includes the Impulsor model and its eight linked wargear entries from the same official release.
+
+The fourth-batch test checks real routing and root-entry matching while asserting that the remaining equipment and model-profile blockers prevent export. Across all four batches, **17 of 17 source card rows** are represented: **2,000 points / 51 models**. The complete roster is still not approved for a full ROSZ export until all card-level loadouts are ready and the downstream YellowScribe/Tabletop Simulator acceptance checks are completed.
 
 ## Routing and scope controls
 
@@ -123,6 +125,6 @@ All generic Space Marines mappings are scoped to the generic Space Marines root.
 
 ## Remaining scope and acceptance boundary
 
-The four source fixtures now preserve **all 17 of the 17 source card rows**, totaling **2,000 points / 51 models**. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards. Batch 3 has one ready Reiver card; its Terminator, Company Heroes and two Land Speeder cards retain explicit blockers. Batch 4 verifies the second Impulsor and the second Deathwatch Terminator card against their separate faction catalogue roots, while its card-level export readiness remains subject to loadout validation. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
+The four source fixtures now preserve **all 17 of the 17 source card rows**, totaling **2,000 points / 51 models**. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards. Batch 3 has one ready Reiver card; its Terminator, Company Heroes and two Land Speeder cards retain explicit blockers. Batch 4 now verifies both unit-entry matches and separate faction routing, but its Impulsor Wargear 1 constraint conflict and Deathwatch 4-versus-3-wound model-profile discrepancy keep both cards blocked. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
 
 No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list loadout resolution, complete ROSZ construction and downstream acceptance remain outstanding.
