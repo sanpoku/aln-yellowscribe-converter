@@ -2048,13 +2048,18 @@ const DEFAULT_FACTION_ALIASES = {
     units: {
       "[BT] Escouade de Frères d'Epée": {
         equipmentAliases: {
-          "Arme énergétique de maître": "Master-crafted power weapon"
+          "Arme énergétique de maître": "Master-crafted power weapon",
+          "Epée tronçonneuse": "Chainsword",
+          "Marteau Tonnerre": "Thunder hammer",
+          "Paire de Griffes Eclair": "Twin lightning claws"
         },
         equipmentProfileAliases: {
           "Pistolet à plasma": [
             "Pistolet à plasma - Standard",
             "Pistolet à plasma - Surcharge"
-          ]
+          ],
+          "Epée tronçonneuse Astartes": "Chainsword",
+          "Paire de Griffes Lightning": "Twin lightning claws"
         }
       },
       "Escouade de Vétérans Gardelames": {
