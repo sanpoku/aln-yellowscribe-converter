@@ -80,3 +80,40 @@ test("preview audit preserves point mismatches and never changes ALN values", ()
   assert.equal(result.results[0].delta, -100);
   assert.equal(unit.points, 3400);
 });
+
+
+test("preview audit refuses positional faction routing when same-length reports identify different source units", () => {
+  const units = [
+    { name: "[FW] Warhound Titan", models: 1, points: 1100, equipmentItems: [] },
+    { name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] }
+  ];
+  const reports = [
+    { unit: "[FW] Warlord Titan", factionId: "chaos-titan-legions" },
+    { unit: "[FW] Warhound Titan", factionId: "titan-legions" }
+  ];
+
+  const result = buildRosterPointsAudit(units, reports, [TITAN, CHAOS_TITAN]);
+
+  assert.deepEqual(result.results.map(item => item.status), [
+    "unverifiable_missing_faction_reference",
+    "unverifiable_missing_faction_reference"
+  ]);
+  assert.deepEqual(result.results.map(item => item.reference.factionId), [null, null]);
+});
+
+test("preview audit checks original source indexes when repeated ALN unit names are present", () => {
+  const unit = { name: "[FW] Warhound Titan", models: 1, points: 1100, equipmentItems: [] };
+  const result = buildRosterPointsAudit(
+    [unit, { ...unit }],
+    [
+      { unit: unit.name, factionId: "titan-legions", sourceIndex: 1 },
+      { unit: unit.name, factionId: "chaos-titan-legions", sourceIndex: 0 }
+    ],
+    [TITAN, CHAOS_TITAN]
+  );
+
+  assert.deepEqual(result.results.map(item => item.status), [
+    "unverifiable_missing_faction_reference",
+    "unverifiable_missing_faction_reference"
+  ]);
+});
