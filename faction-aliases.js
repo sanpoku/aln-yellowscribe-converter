@@ -2279,6 +2279,7 @@ const DEFAULT_FACTION_ALIASES = {
         },
         unitEquipmentAssignments: {
           "Pistolet bolter Lourd": "Vanguard Veteran",
+          "Pistolet à plasma": "Vanguard Veteran",
           "Arme énergétique de maître": "Vanguard Veteran"
         }
       },
