@@ -267,78 +267,78 @@ The official [Astra Militarum MFM page](https://40k-rules.warhammer-community.co
 
 | Official unit | Current v1.7 points | Separately priced wargear |
 |---|---|---|
-| Aegis Defence Line | 1 model(s): 145 | None published |
-| Armoured Sentinels | 1 model(s): 65; 2 model(s): 120 | None published |
-| Artillery Team | 1 model(s): 95 | None published |
+| Aegis Defence Line | 1 model: 145 | None published |
+| Armoured Sentinels | 1 model: 65; 2 models: 120 | None published |
+| Artillery Team | 1 model: 95 | None published |
 | Attilan Rough Riders | 1st–2nd: 5 models: 60 / 10 models: 120; 3rd+: 5 models: 65 / 10 models: 125 | None published |
-| Avenger Strike Fighter | 1 model(s): 130 | None published |
-| Baneblade | 1st: 1 models: 415; 2rd+: 1 models: 450 | None published |
-| Banehammer | 1st: 1 models: 385; 2rd+: 1 models: 420 | None published |
-| Banesword | 1st: 1 models: 415; 2rd+: 1 models: 450 | None published |
-| Basilisk | 1st–2nd: 1 models: 115; 3rd+: 1 models: 145 | None published |
+| Avenger Strike Fighter | 1 model: 130 | None published |
+| Baneblade | 1st: 1 model: 415; 2nd+: 1 model: 450 | None published |
+| Banehammer | 1st: 1 model: 385; 2nd+: 1 model: 420 | None published |
+| Banesword | 1st: 1 model: 415; 2nd+: 1 model: 450 | None published |
+| Basilisk | 1st–2nd: 1 model: 115; 3rd+: 1 model: 145 | None published |
 | Bullgryn Squad | 1st–2nd: 3 models: 90 / 6 models: 200; 3rd+: 3 models: 120 / 6 models: 230 | None published |
-| Cadian Castellan | 1 model(s): 55 | None published |
-| Cadian Command Squad | 5 model(s): 60 | None published |
-| Cadian Heavy Weapons Squad | 3 model(s): 65 | None published |
-| Cadian Recon Squad | 10 model(s): 80 | None published |
-| Cadian Shock Troops | 10 model(s): 65; 20 model(s): 130 | None published |
-| Catachan Command Squad | 5 model(s): 60 | None published |
-| Catachan Heavy Weapons Squad | 3 model(s): 70 | None published |
-| Catachan Jungle Fighters | 10 model(s): 65; 20 model(s): 120 | None published |
-| Centaur RSV | 1st–3rd: 1 models: 65; 4rd+: 1 models: 75 | None published |
-| Chimera | 1st–3rd: 1 models: 75; 4rd+: 1 models: 85 | None published |
-| Commissar | 1 model(s): 30 | None published |
-| Commissar Graves | 1 model(s): 125 | None published |
-| Commissar Graves on Foot | 1 model(s): 65 | None published |
-| Commissar Yarrick | 1 model(s): 130 | None published |
-| Cyclops Demolition Vehicle | 1st–2nd: 1 models: 40; 3rd+: 1 models: 45 | None published |
-| Death Korps of Krieg | 10 model(s): 65; 20 model(s): 130 | None published |
-| Death Riders | 5 model(s): 60; 10 model(s): 110 | None published |
-| Deathstrike | 1st–2nd: 1 models: 125; 3rd+: 1 models: 145 | None published |
-| Doomhammer | 1st: 1 models: 380; 2rd+: 1 models: 410 | None published |
-| Field Ordnance Battery | 2 model(s): 90 | Bombast Field Gun: +10/item |
-| Gaunt's Ghosts | 6 model(s): 95 | None published |
-| Hellhammer | 1st: 1 models: 385; 2rd+: 1 models: 415 | None published |
-| Hellhound | 1st–2nd: 1 models: 105; 3rd+: 1 models: 115 | None published |
-| Hippogriff AFV | 1 model(s): 70; 2 model(s): 130 | None published |
-| Hydra | 1 model(s): 90 | None published |
+| Cadian Castellan | 1 model: 55 | None published |
+| Cadian Command Squad | 5 models: 60 | None published |
+| Cadian Heavy Weapons Squad | 3 models: 65 | None published |
+| Cadian Recon Squad | 10 models: 80 | None published |
+| Cadian Shock Troops | 10 models: 65; 20 models: 130 | None published |
+| Catachan Command Squad | 5 models: 60 | None published |
+| Catachan Heavy Weapons Squad | 3 models: 70 | None published |
+| Catachan Jungle Fighters | 10 models: 65; 20 models: 120 | None published |
+| Centaur RSV | 1st–3rd: 1 model: 65; 4th+: 1 model: 75 | None published |
+| Chimera | 1st–3rd: 1 model: 75; 4th+: 1 model: 85 | None published |
+| Commissar | 1 model: 30 | None published |
+| Commissar Graves | 1 model: 125 | None published |
+| Commissar Graves on Foot | 1 model: 65 | None published |
+| Commissar Yarrick | 1 model: 130 | None published |
+| Cyclops Demolition Vehicle | 1st–2nd: 1 model: 40; 3rd+: 1 model: 45 | None published |
+| Death Korps of Krieg | 10 models: 65; 20 models: 130 | None published |
+| Death Riders | 5 models: 60; 10 models: 110 | None published |
+| Deathstrike | 1st–2nd: 1 model: 125; 3rd+: 1 model: 145 | None published |
+| Doomhammer | 1st: 1 model: 380; 2nd+: 1 model: 410 | None published |
+| Field Ordnance Battery | 2 models: 90 | Bombast Field Gun: +10/item |
+| Gaunt's Ghosts | 6 models: 95 | None published |
+| Hellhammer | 1st: 1 model: 385; 2nd+: 1 model: 415 | None published |
+| Hellhound | 1st–2nd: 1 model: 105; 3rd+: 1 model: 115 | None published |
+| Hippogriff AFV | 1 model: 70; 2 models: 130 | None published |
+| Hydra | 1 model: 90 | None published |
 | Kasrkin | 1st–2nd: 10 models: 105; 3rd+: 10 models: 120 | None published |
 | Krieg Combat Engineers | 1st–2nd: 5 models: 65 / 10 models: 95; 3rd+: 5 models: 75 / 10 models: 105 | None published |
-| Krieg Command Squad | 6 model(s): 60 | None published |
-| Krieg Heavy Weapons Squad | 4 model(s): 70 | Krieg Heavy Flamer: +5/item |
-| Leman Russ Battle Tank | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Commander | 1st–2nd: 1 models: 180; 3rd+: 1 models: 195 | Demolisher Battle Cannon: +15/item; Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Demolisher | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Eradicator | 1st–2nd: 1 models: 145; 3rd+: 1 models: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Executioner | 1st–2nd: 1 models: 145; 3rd+: 1 models: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Exterminator | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Punisher | 1st–2nd: 1 models: 130; 3rd+: 1 models: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Leman Russ Vanquisher | 1st–2nd: 1 models: 130; 3rd+: 1 models: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
-| Lord Marshal Dreir | 1 model(s): 70 | None published |
-| Lord Solar Leontus | 1 model(s): 120 | None published |
-| Manticore | 1st–2nd: 1 models: 150; 3rd+: 1 models: 180 | None published |
+| Krieg Command Squad | 6 models: 60 | None published |
+| Krieg Heavy Weapons Squad | 4 models: 70 | Krieg Heavy Flamer: +5/item |
+| Leman Russ Battle Tank | 1st–2nd: 1 model: 160; 3rd+: 1 model: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Commander | 1st–2nd: 1 model: 180; 3rd+: 1 model: 195 | Demolisher Battle Cannon: +15/item; Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Demolisher | 1st–2nd: 1 model: 160; 3rd+: 1 model: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Eradicator | 1st–2nd: 1 model: 145; 3rd+: 1 model: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Executioner | 1st–2nd: 1 model: 145; 3rd+: 1 model: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Exterminator | 1st–2nd: 1 model: 160; 3rd+: 1 model: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Punisher | 1st–2nd: 1 model: 130; 3rd+: 1 model: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Vanquisher | 1st–2nd: 1 model: 130; 3rd+: 1 model: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Lord Marshal Dreir | 1 model: 70 | None published |
+| Lord Solar Leontus | 1 model: 120 | None published |
+| Manticore | 1st–2nd: 1 model: 150; 3rd+: 1 model: 180 | None published |
 | Militarum Tempestus Command Squad | 1st–2nd: 5 models: 90; 3rd+: 5 models: 110 | None published |
-| Ministorum Priest | 1 model(s): 35 | None published |
-| Nork Deddog | 1 model(s): 60 | None published |
-| Ogryn Bodyguard | 1 model(s): 40 | None published |
-| Ogryn Squad | 3 model(s): 60; 6 model(s): 120 | None published |
-| Primaris Psyker | 1 model(s): 60 | None published |
-| Ratlings | 5 model(s): 60; 10 model(s): 100 | None published |
-| Rogal Dorn Battle Tank | 1st: 1 models: 245; 2rd+: 1 models: 260 | None published |
-| Rogal Dorn Commander | 1st: 1 models: 275; 2rd+: 1 models: 290 | None published |
-| Scout Sentinels | 1 model(s): 55; 2 model(s): 100 | None published |
-| Shadowsword | 1st: 1 models: 375; 2rd+: 1 models: 405 | None published |
-| Sly Marbo | 1 model(s): 55 | None published |
-| Stormlord | 1st: 1 models: 395; 2rd+: 1 models: 430 | None published |
-| Stormsword | 1st: 1 models: 430; 2rd+: 1 models: 465 | None published |
-| Taurox | 1st–3rd: 1 models: 65; 4rd+: 1 models: 75 | None published |
-| Taurox Prime | 1st–3rd: 1 models: 75; 4rd+: 1 models: 85 | None published |
-| Tech-Priest Enginseer | 1 model(s): 45 | None published |
-| Tempestus Aquilons | 10 model(s): 95 | None published |
-| Tempestus Scions | 5 model(s): 70; 10 model(s): 150 | None published |
-| Ursula Creed | 1 model(s): 70 | None published |
-| Valkyrie | 1st–2nd: 1 models: 170; 3rd+: 1 models: 180 | None published |
-| Wyvern | 1st–2nd: 1 models: 95; 3rd+: 1 models: 125 | None published |
+| Ministorum Priest | 1 model: 35 | None published |
+| Nork Deddog | 1 model: 60 | None published |
+| Ogryn Bodyguard | 1 model: 40 | None published |
+| Ogryn Squad | 3 models: 60; 6 models: 120 | None published |
+| Primaris Psyker | 1 model: 60 | None published |
+| Ratlings | 5 models: 60; 10 models: 100 | None published |
+| Rogal Dorn Battle Tank | 1st: 1 model: 245; 2nd+: 1 model: 260 | None published |
+| Rogal Dorn Commander | 1st: 1 model: 275; 2nd+: 1 model: 290 | None published |
+| Scout Sentinels | 1 model: 55; 2 models: 100 | None published |
+| Shadowsword | 1st: 1 model: 375; 2nd+: 1 model: 405 | None published |
+| Sly Marbo | 1 model: 55 | None published |
+| Stormlord | 1st: 1 model: 395; 2nd+: 1 model: 430 | None published |
+| Stormsword | 1st: 1 model: 430; 2nd+: 1 model: 465 | None published |
+| Taurox | 1st–3rd: 1 model: 65; 4th+: 1 model: 75 | None published |
+| Taurox Prime | 1st–3rd: 1 model: 75; 4th+: 1 model: 85 | None published |
+| Tech-Priest Enginseer | 1 model: 45 | None published |
+| Tempestus Aquilons | 10 models: 95 | None published |
+| Tempestus Scions | 5 models: 70; 10 models: 150 | None published |
+| Ursula Creed | 1 model: 70 | None published |
+| Valkyrie | 1st–2nd: 1 model: 170; 3rd+: 1 model: 180 | None published |
+| Wyvern | 1st–2nd: 1 model: 95; 3rd+: 1 model: 125 | None published |
 
 ### Source identity and audit limits
 
