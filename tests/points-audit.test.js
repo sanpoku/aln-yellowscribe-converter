@@ -143,7 +143,11 @@ test("points audit rejects missing ALN point values instead of coercing null to 
 });
 
 test("pinned Games Workshop Titan references contain only current v1.7 unit values", () => {
-  const values = POINTS_DATA.references.flatMap(reference =>
+  const titanReferences = POINTS_DATA.references.filter(reference =>
+    reference.factionId === "titan-legions" ||
+    reference.factionId === "chaos-titan-legions"
+  );
+  const values = titanReferences.flatMap(reference =>
     reference.entries.map(entry => [
       reference.factionId,
       entry.name,
@@ -159,7 +163,7 @@ test("pinned Games Workshop Titan references contain only current v1.7 unit valu
     ["chaos-titan-legions", "Chaos Warhound Titan", 1, 1100],
     ["chaos-titan-legions", "Chaos Warlord Titan", 1, 3500]
   ]);
-  assert.ok(POINTS_DATA.references.every(reference =>
+  assert.ok(titanReferences.every(reference =>
     reference.publisher === "Games Workshop" &&
     reference.document === "Munitorum Field Manual" &&
     reference.documentVersion === "1.7" &&
