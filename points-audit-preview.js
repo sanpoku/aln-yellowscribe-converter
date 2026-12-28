@@ -29,7 +29,12 @@ function buildRosterPointsAudit(units, reports, references, options = {}) {
       : (unit.factionId || null)
   }));
 
-  return auditAlnRosterPoints(auditUnits, referenceList);
+  return auditAlnRosterPoints(auditUnits, referenceList, {
+    // Preview routing must be grounded in an explicit unit faction or the
+    // exact single-root catalogue identity attached above. A one-item
+    // reference list is not proof that every source unit belongs to it.
+    factionForUnit: unit => unit.factionId || null
+  });
 }
 
 module.exports = { buildRosterPointsAudit };
