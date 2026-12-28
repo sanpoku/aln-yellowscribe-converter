@@ -38,7 +38,7 @@ The integration test `tests/adeptus-titanicus-catalogue.integration.test.js` val
 - Both ALN cards resolve without blockers and are included in one ROSZ archive.
 - The embedded ROS roster uses the pinned Adeptus Titanicus root catalogue ID and revision, and the matching Warhammer 40,000 game-system ID.
 - The two top-level selections are exactly Warhound Titan and Warlord Titan.
-- Exported selection costs remain 1,100 and 3,500 points, for a 4,600-point roster total.
+- ALN source metadata records 1,100 and 3,500 points (4,600 total); these values are not serialized into the ROSZ, which contains no point-cost nodes.
 
 The source title's 10,000-point target is intentionally not substituted for the measured 4,600-point card/footer total.
 
@@ -46,6 +46,6 @@ The source title's 10,000-point target is intentionally not substituted for the 
 
 This is one source list with two positively validated Titan entries. It does not cover every Adeptus Titanicus unit, optional weapon package, detachment or mixed-faction interaction, and it does not establish support for Chaos Titanicus Traitoris. Manual YellowScribe import and Tabletop Simulator model generation remain part of the final acceptance campaign.
 
-The ROSZ serializer preserves the points parsed from ALN; this integration test does not independently recalculate every unit's cost from the pinned catalogue. Matching source and exported totals are therefore not evidence of full catalogue-cost reconciliation.
+The ROSZ serializer omits all roster- and unit-level point costs. This integration test validates the two model selections and their catalogue metadata; ALN point values remain separate source metadata and are not exported or recalculated by the serializer.
 
 Adeptus Titanicus therefore remains **In progress** in the faction matrix until its broader catalogue and ALN option coverage is accounted for.
