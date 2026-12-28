@@ -1050,3 +1050,39 @@ test("combined chapter labels create roster-wide candidates and block generic As
     "Space Marines"
   ]);
 });
+
+
+test("base Space Marines ALN aliases are scoped to the generic Astartes root", () => {
+  const spaceMarines = getFactionCatalogueConfig({}, { id: "space-marines" });
+  assert.equal(spaceMarines.unitAliases["Apothicaire"], "Apothecary");
+  assert.equal(
+    spaceMarines.unitAliases["Capitaine en Armure Phobos"],
+    "Captain in Phobos Armour"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Pistolet bolter Absolvor"],
+    "Absolvor Bolt Pistol"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Pistolet Reductor"],
+    "Reductor pistol"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Carabine bolter Instigator"],
+    "Instigator bolt carbine"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Dôme-bouclier"],
+    "Shield Dome"
+  );
+
+  const deathwatch = getFactionCatalogueConfig({}, { id: "deathwatch" });
+  assert.equal(deathwatch.unitAliases["Apothicaire"], undefined);
+  assert.equal(
+    deathwatch.equipmentAliases["Pistolet Reductor"],
+    undefined
+  );
+
+  const blackTemplars = getFactionCatalogueConfig({}, { id: "black-templars" });
+  assert.equal(blackTemplars.unitAliases["Apothicaire"], undefined);
+});
