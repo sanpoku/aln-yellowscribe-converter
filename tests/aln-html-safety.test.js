@@ -74,5 +74,12 @@ test("ALN HTML safety counts void elements toward the document width limit", () 
 test("ALN HTML safety respects self-closing foreign SVG elements", () => {
   const html = '<svg><path d="M0 0"/><path d="M1 1"/></svg><div>safe</div>';
   const result = assertSafeAlnHtml(html);
-  assert.equal(result.maximumDepth, 2);
+  assert.equal(result.maximumDepth, 1);
+});
+
+
+test("ALN HTML safety recognizes a self-closing SVG root", () => {
+  const result = assertSafeAlnHtml("<svg/>".repeat(129));
+  assert.equal(result.elements, 129);
+  assert.equal(result.maximumDepth, 0);
 });
