@@ -7,6 +7,13 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { getFactionCatalogueConfig } = require("../catalogue-multi-faction");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries,
+  matchModelEquipmentOptions
+} = require("../catalogue-resolver");
+const { buildEquipmentProfilesByName } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const SPACE_MARINES = path.join(FIXTURES, "space-marines-batch-3-11e");
@@ -58,11 +65,74 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
     unit.factionKeywords.includes("Adeptus Astartes")
   ));
 
+  const pack = loadPack();
+  const factionConfig = getFactionCatalogueConfig({}, { id: "space-marines" });
   const resolution = resolveAlnCatalogueUnits(
     parsed,
-    loadPack(),
-    getFactionCatalogueConfig({}, { id: "space-marines" })
+    pack,
+    factionConfig
   );
+
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue =>
+      catalogue.id !== pack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const terminatorUnit = parsed.units.find(unit =>
+    unit.name === "Escouade Terminator"
+  );
+  const terminatorEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Terminator Squad",
+    terminatorUnit,
+    pack.topLevelCatalogues,
+    entryIndex
+  );
+  const terminatorModels = resolveModelEntries(
+    terminatorEntry.entryId,
+    terminatorEntry.target,
+    catalogueContext,
+    entryIndex
+  );
+  const terminatorModel = terminatorModels.find(model =>
+    model.name === "Terminator"
+  );
+  const terminatorScoped = factionConfig.units["Escouade Terminator"];
+  const profileIndex = buildEquipmentProfilesByName(
+    terminatorUnit,
+    factionConfig.equipmentProfileAliases || {}
+  );
+  const cycloneProbe = matchModelEquipmentOptions(
+    terminatorModel,
+    [{ name: "Lance-missiles Cyclone", count: 2 }],
+    factionConfig.equipmentAliases || {},
+    profileIndex
+  );
+  t.diagnostic(JSON.stringify({
+    terminatorModel: {
+      directOptions: (terminatorModel.directOptions || []).map(option => ({
+        name: option.name,
+        entryId: option.entryId,
+        profiles: (option.profiles || []).map(profile => profile.name)
+      })),
+      groups: (function flatten(groups) {
+        return (groups || []).flatMap(group => [{
+          name: group.name,
+          options: (group.options || []).map(option => ({
+            name: option.name,
+            entryId: option.entryId,
+            parentOptionId: option.parentOptionId,
+            profiles: (option.profiles || []).map(profile => profile.name)
+          }))
+        }, ...flatten(group.selectionGroups)]);
+      })(terminatorModel.selectionGroups)
+    },
+    cycloneProbe,
+    unitScopedConfig: terminatorScoped
+  }, null, 2));
   t.diagnostic(JSON.stringify({
     points: parsed.points,
     cardCount: parsed.units.length,
