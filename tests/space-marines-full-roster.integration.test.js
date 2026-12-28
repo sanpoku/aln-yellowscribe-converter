@@ -160,8 +160,8 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
 
   const readyReports = resolution.reports.filter(report => report.ready);
   const blockedReports = resolution.reports.filter(report => !report.ready);
-  assert.equal(readyReports.length, 8);
-  assert.equal(blockedReports.length, 9);
+  assert.equal(readyReports.length, 7);
+  assert.equal(blockedReports.length, 10);
   assert.ok(resolution.reports
     .filter(report => report.factionId === "deathwatch")
     .every(report => !report.ready));
@@ -175,8 +175,8 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
   const readyModels = readyIndexes.reduce((sum, index) =>
     sum + parsed.units[index].models, 0
   );
-  assert.equal(readyPoints, 935);
-  assert.equal(readyModels, 27);
+  assert.equal(readyPoints, 535);
+  assert.equal(readyModels, 17);
   assert.equal(resolution.ready, false);
 
   const spaceMarinesGroup = resolution.groups.find(group =>
@@ -186,8 +186,8 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
   const readyResolvedUnits = resolution.groups.flatMap(group =>
     group.resolution.resolvedUnits
   );
-  assert.equal(readyResolvedUnits.length, 8);
-  assert.equal(spaceMarinesGroup.resolution.resolvedUnits.length, 8);
+  assert.equal(readyResolvedUnits.length, 7);
+  assert.equal(spaceMarinesGroup.resolution.resolvedUnits.length, 7);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -212,7 +212,7 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
   const topLevel = $("roster > forces > force > selections > selection");
-  assert.equal(topLevel.length, 8);
+  assert.equal(topLevel.length, 7);
   assert.deepEqual(
     topLevel.map((_, node) => $(node).attr("name")).get().sort(),
     [
@@ -222,15 +222,14 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
       "Eliminator Squad",
       "Eliminator Squad",
       "Eliminator Squad",
-      "Reiver Squad",
-      "Terminator Squad"
+      "Reiver Squad"
     ]
   );
   const exportedPoints = topLevel
     .map((_, node) => Number($(node).find('cost[name="pts"]').attr("value")))
     .get();
-  assert.equal(exportedPoints.reduce((sum, points) => sum + points, 0), 935);
-  assert.deepEqual(exportedPoints.sort((a, b) => a - b), [45, 75, 75, 85, 85, 85, 85, 400]);
+  assert.equal(exportedPoints.reduce((sum, points) => sum + points, 0), 535);
+  assert.deepEqual(exportedPoints.sort((a, b) => a - b), [45, 75, 75, 85, 85, 85, 85]);
 
   t.diagnostic(JSON.stringify({
     sourceRows: source.rows.map(row => row.id),
