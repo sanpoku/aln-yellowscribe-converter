@@ -83,3 +83,19 @@ test("ALN HTML safety recognizes a self-closing SVG root", () => {
   assert.equal(result.elements, 129);
   assert.equal(result.maximumDepth, 0);
 });
+
+
+test("ALN HTML safety counts raw-text elements but ignores tag-like text inside them", () => {
+  const html = "<script>" + "<img>".repeat(10_001) + "</script>";
+  const result = assertSafeAlnHtml(html);
+  assert.equal(result.elements, 1);
+  assert.equal(result.maximumDepth, 1);
+});
+
+test("ALN HTML safety rejects documents containing too many raw-text elements", () => {
+  const html = "<script>safe</script>".repeat(10_001);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop d'éléments HTML/
+  );
+});
