@@ -2,7 +2,7 @@
 
 ## Scope and reproducible dependency inspection
 
-A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The most recent inspected artifact is from full-suite run [52280558569](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52280558569), on commit `420e3fe2016c13b1f849750cb7b441b24f04ec66`.
+A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The most recent inspected artifact is from full-suite run [52357366466](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52357366466), on commit `fa256565bb0f6b431c4d2620753e327439ffa070`; the retained lockfile artifact is [18076021961](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52357366466).
 
 The resolved production parser tree is:
 
