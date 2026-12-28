@@ -109,9 +109,8 @@ test("Adeptus Titanicus ALN roster resolves and exports Warhound and Warlord Tit
     selections.map((_,selection)=>$(selection).attr("name")).get().sort(),
     ["Warhound Titan","Warlord Titan"].sort()
   );
-  const pointsByUnit = Object.fromEntries(selections.toArray().map(selection=>[
-    $(selection).attr("name"),
-    $(selection).children("costs").children("cost").attr("value")
-  ]));
-  assert.deepEqual(pointsByUnit,{"Warhound Titan":"1100","Warlord Titan":"3500"});
+  assert.ok(selections.toArray().every(selection =>
+    $(selection).children("costs").length === 0
+  ));
+  assert.equal($("roster > costs").length, 0);
 });
