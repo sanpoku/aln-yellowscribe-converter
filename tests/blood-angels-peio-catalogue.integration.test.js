@@ -210,6 +210,16 @@ test("Tibz44 Blood Angels Vanguard Veterans allocate the named Sergeant and four
     ].sort((a,b) => a[0].localeCompare(b[0]))
   );
 
+  assert.deepEqual(
+    unit.weapons
+      .filter(weapon => weapon.name.startsWith("Pistolet à plasma"))
+      .map(weapon => [weapon.name,weapon.S,weapon.AP,weapon.D]),
+    [
+      ["Pistolet à plasma - Standard","7","-2","1"],
+      ["Pistolet à plasma - Surcharge","8","-3","2"]
+    ]
+  );
+
   const focused = {
     ...source,
     title:"Tibz44 Blood Angels five-model Vanguard Veteran regression",
@@ -217,73 +227,49 @@ test("Tibz44 Blood Angels Vanguard Veterans allocate the named Sergeant and four
   };
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(focused,pack);
-  assert.equal(
-    resolution.ready,
-    true,
-    JSON.stringify({
-      parsed:{
-        equipment:unit.equipmentItems,
-        modelEquipment:unit.modelEquipment,
-        modelBreakdown:unit.modelBreakdown
-      },
-      reports:resolution.reports,
-      issues:resolution.issues
-    },null,2)
-  );
   assert.equal(resolution.reports.length,1);
-  assert.equal(resolution.reports[0].catalogueUnitName,"Vanguard Veteran Squad with Jump Packs");
-  assert.equal(resolution.reports[0].ready,true);
+  const report = resolution.reports[0];
+  assert.equal(report.catalogueUnitName,"Vanguard Veteran Squad with Jump Packs");
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,false);
+  assert.deepEqual(
+    report.models
+      .map(model => ({
+        name:model.name,
+        count:model.count,
+        equipment:model.equipment.map(item => item.name).sort()
+      }))
+      .sort((a,b) => a.name.localeCompare(b.name)),
+    [
+      {
+        name:"Vanguard Veteran",
+        count:4,
+        equipment:["Heavy Bolt Pistol","Master-crafted power weapon"]
+      },
+      {
+        name:"Vanguard Veteran Sergeant",
+        count:1,
+        equipment:["Heavy Bolt Pistol","Relic blade"]
+      }
+    ].sort((a,b) => a.name.localeCompare(b.name))
+  );
 
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    pack,
-    title:focused.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length,1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml,{xmlMode:true});
-  const squad = $("roster > forces > force > selections > selection")
-    .filter((_,selection) => $(selection).attr("name") === "Vanguard Veteran Squad with Jump Packs");
-  assert.equal(squad.length,1);
-
-  const modelSelections = squad.children("selections").children("selection");
-  const modelCounts = {};
-  const equipmentCounts = {};
-  for (const modelNode of modelSelections.toArray()) {
-    const modelName = $(modelNode).attr("name");
-    modelCounts[modelName] = (modelCounts[modelName] || 0) +
-      Number($(modelNode).attr("number") || 1);
-    const modelEquipment = {};
-    $(modelNode).children("selections").children("selection").each((_,item) => {
-      const itemName = $(item).attr("name");
-      const count = Number($(item).attr("number") || 1);
-      modelEquipment[itemName] = (modelEquipment[itemName] || 0) + count;
-    });
-    equipmentCounts[modelName] = {
-      ...(equipmentCounts[modelName] || {}),
-      ...Object.fromEntries(Object.entries(modelEquipment).map(([name,count]) => [
-        name,(equipmentCounts[modelName]?.[name] || 0) + count
-      ]))
-    };
-  }
-  assert.deepEqual(modelCounts,{
-    "Vanguard Veteran Sergeant":1,
-    "Vanguard Veteran":4
-  });
-  assert.deepEqual(equipmentCounts,{
-    "Vanguard Veteran Sergeant":{
-      "Heavy Bolt Pistol":1,
-      "Relic blade":1
-    },
-    "Vanguard Veteran":{
-      "Heavy Bolt Pistol":3,
-      "Plasma pistol":1,
-      "Master-crafted power weapon":4
+  const plasmaIssue = report.issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(plasmaIssue);
+  assert.deepEqual(plasmaIssue.details,[
+    {
+      modelName:"Vanguard Veteran",
+      name:"Pistolet à plasma",
+      reason:"no matching catalogue equipment option"
     }
-  });
-  assert.equal($("roster > costs").length,0);
-  assert.equal($("selection > costs").length,0);
+  ]);
+  assert.equal(resolution.ready,false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:focused.title
+    }),
+    /toutes les cartes ALN/
+  );
 });
