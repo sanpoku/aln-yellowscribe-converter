@@ -155,3 +155,44 @@ test("preview audit never infers a faction from a singleton reference without ex
   assert.equal(unsupportedCatalogue.results[0].status, "unverifiable_missing_faction_reference");
   assert.equal(exactCatalogue.results[0].status, "verified_match");
 });
+
+
+test("uploaded Adeptus Custodes catalogue routes to its official v1.7 points reference", () => {
+  const custodes = POINTS_DATA.references.find(item=>item.factionId==="adeptus-custodes");
+  const unit = {
+    name:"Trajann Valoris",
+    models:1,
+    points:280,
+    equipmentItems:[]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"1f19-6509-d906-ca10"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].reference.factionId,"adeptus-custodes");
+  assert.equal(result.results[0].expectedPoints,280);
+  assert.equal(custodes.catalogueId,"1f19-6509-d906-ca10");
+});
+
+test("uploaded Custodes preview verifies Shield-Captain only after the exact priced shield is identified", () => {
+  const unit = {
+    name:"Shield-Captain",
+    models:1,
+    points:215,
+    equipmentItems:[{name:"Bouclier praesidium",count:1}]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"1f19-6509-d906-ca10"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].expectedPoints,215);
+  assert.equal(result.results[0].delta,0);
+});
