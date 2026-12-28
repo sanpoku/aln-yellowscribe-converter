@@ -312,6 +312,8 @@ test("legacy Necron partial ROSZ preserves the Translocation Shroud Tetrarch War
 
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
+  assert.equal($("selection > costs").length, 0);
   const selections = $("force > selections > selection");
   const exportedNames = selections
     .map((_, selection) => $(selection).attr("name"))
