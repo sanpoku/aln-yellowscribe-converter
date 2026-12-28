@@ -131,6 +131,22 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
     resolveAlnCatalogueUnits
   });
 
+  t.diagnostic(JSON.stringify(resolution.reports.map((report, index) => ({
+    rowId: sourceIds[index],
+    sourceName: parsed.units[index].name,
+    sourcePoints: parsed.units[index].points,
+    factionId: report.factionId,
+    routingMethod: report.routingMethod,
+    matched: report.matched,
+    ready: report.ready,
+    catalogueUnitName: report.catalogueUnitName,
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      message: issue.message,
+      details: issue.details
+    }))
+  })), null, 2));
+
   assert.deepEqual(loadedFactions, ["space-marines", "deathwatch"]);
   assert.equal(resolution.reports.length, 17);
   assert.ok(resolution.reports.every(report => report.matched));
