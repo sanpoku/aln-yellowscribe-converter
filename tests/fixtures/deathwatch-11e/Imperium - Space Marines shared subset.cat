@@ -3575,5 +3575,1732 @@ You can:
         <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
       </costs>
     </selectionEntry>
+<selectionEntry name="Deathwatch Terminator Squad" id="390e-706b-a059-378b" hidden="false" import="true" type="unit">
+      <modifiers>
+        <modifier field="51b2-306e-1021-d207" type="set" value="400">
+          <conditions>
+            <condition childId="model" field="selections" includeChildSelections="true" scope="390e-706b-a059-378b" shared="true" type="atLeast" value="10"/>
+          </conditions>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="2">
+          <conditions>
+            <condition childId="d62d-db22-4893-4bc0" field="selections" includeChildForces="true" includeChildSelections="true" scope="roster" shared="true" type="atLeast" value="1"/>
+          </conditions>
+        </modifier>
+        <modifier field="category" type="add" value="3b0b-4d46-991e-5f12">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditionGroups>
+                <conditionGroup type="and">
+                  <conditions>
+                    <condition childId="5eb6-4ed2-6aca-c7f1" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+                  </conditions>
+                </conditionGroup>
+              </conditionGroups>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="3000-9a97-6f30-5a00" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="3000-9a97-6f30-5a00" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="0039-32e7-d0ff-adc4" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="0039-32e7-d0ff-adc4" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="dd81-2af4-e7d9-bd07" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="dd81-2af4-e7d9-bd07" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="e073-8fe8-5b59-48f0" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="e073-8fe8-5b59-48f0" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="6d9d-6462-1738-6bb3" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="6d9d-6462-1738-6bb3" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="hidden" type="set" value="true">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="0256-e74f-0e54-3e45" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+        <modifier field="fb3f-488f-152e-d04b" type="set" value="0">
+          <conditionGroups>
+            <conditionGroup type="and">
+              <conditions>
+                <condition childId="0256-e74f-0e54-3e45" field="selections" includeChildSelections="true" scope="force" shared="true" type="atLeast" value="1"/>
+              </conditions>
+            </conditionGroup>
+          </conditionGroups>
+        </modifier>
+      </modifiers>
+      <constraints>
+        <constraint id="fb3f-488f-152e-d04b" field="selections" includeChildSelections="true" scope="force" shared="true" type="max" value="3"/>
+      </constraints>
+      <profiles>
+        <profile name="Deep Strike" id="dfa7-c3da-9d35-2536" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">When this unit ends an Ingress move, while this unit has the Deep Strike ability, the triggering unit can be set up on the battlefield more than 8" away from all enemy models.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Teleport Homer" id="22f1-6fb1-e965-5886" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">At the start of the battle, you can use this ability: place a teleport homer token marker.
+When you target this unit with the Rapid Ingress Stratagem, you can use this ability, for this activation:
+  - Reduce the CP cost of that use of the Stratagem by 1 CP, to a minimum of 0 CP.
+  - This unit must be set up on the battlefield within 3" of a teleport homer token marker more than 8" away from all enemy models.
+  - Remove that teleport homer token marker from the battlefield.
+Each time an enemy unit ends a move, while the triggering unit is within 1" of a teleport homer token marker, remove that teleport homer token marker from the battlefield.</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="Terminatus Assault" id="f3d8-2c8f-1df1-0572" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">You can re-roll the Charge roll.
+When this unit ends a Charge move:
+  For each enemy unit within Engagement Range of this unit:
+    - (excluding Chaos or Imperium units), that unit must take a Battle-shock test, applying -1 to that test.
+    - If this unit has the CHAOS keyword or if this unit has the IMPERIUM keyword, that unit must take a Battle-shock test.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <infoLinks>
+        <infoLink name="Combat Doctrines" id="7817-532c-7bb3-e3df" hidden="false" targetId="d40b-6141-ce98-83a4" type="rule"/>
+      </infoLinks>
+      <categoryLinks>
+        <categoryLink name="Infantry" id="fcf7-3084-b730-fd46" hidden="false" primary="true" targetId="cf47-a0d7-7207-29dc"/>
+        <categoryLink name="Faction: Adeptus Astartes" id="2008-392e-45b9-e159" hidden="false" primary="false" targetId="6e7-40c-58d9-e402"/>
+        <categoryLink name="Faction: Deathwatch" id="161b-cc7d-632a-d4a0" hidden="false" primary="false" targetId="d39c-9989-db7f-d815"/>
+        <categoryLink name="Imperium" id="fd43-4b2f-0d3a-6a1f" hidden="false" primary="false" targetId="db06-0e8a-d112-5a40"/>
+        <categoryLink name="Terminator" id="d6d4-8f04-e6a2-6165" hidden="false" primary="false" targetId="2723-f2fc-48ad-a161"/>
+        <categoryLink name="Kill Team" id="b946-73d4-5273-45a5" hidden="false" primary="false" targetId="74da-b7d4-0205-02c7"/>
+        <categoryLink name="Deathwatch Terminator Squad" id="55ed-9585-57f3-1b79" hidden="false" primary="false" targetId="8311-8645-4ce3-8b3"/>
+      </categoryLinks>
+      <selectionEntryGroups>
+        <selectionEntryGroup name="Models" id="7ab5-b767-7614-8f9c" hidden="false">
+          <modifiers>
+            <modifier field="e517-b72e-975c-a2b8" type="set" value="10">
+              <conditions>
+                <condition childId="model" field="selections" includeChildSelections="true" scope="390e-706b-a059-378b" shared="true" type="atLeast" value="6"/>
+              </conditions>
+            </modifier>
+            <modifier field="53ba-2338-834f-8d69" type="set" value="0">
+              <conditionGroups>
+                <conditionGroup type="and">
+                  <conditions>
+                    <condition childId="be63-73c9-2bd2-8bcb" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="1"/>
+                    <condition childId="b48f-9a13-c753-c31b" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                  </conditions>
+                  <conditionGroups>
+                    <conditionGroup type="or">
+                      <conditions>
+                        <condition childId="be63-73c9-2bd2-8bcb" field="selections" includeChildSelections="true" scope="unit" shared="true" type="lessThan" value="1"/>
+                        <condition childId="be63-73c9-2bd2-8bcb" field="selections" includeChildSelections="true" scope="unit" shared="true" type="greaterThan" value="1"/>
+                        <condition childId="b48f-9a13-c753-c31b" field="selections" includeChildSelections="true" scope="unit" shared="true" type="lessThan" value="4"/>
+                        <condition childId="b48f-9a13-c753-c31b" field="selections" includeChildSelections="true" scope="unit" shared="true" type="greaterThan" value="4"/>
+                      </conditions>
+                    </conditionGroup>
+                    <conditionGroup type="or">
+                      <conditions>
+                        <condition childId="be63-73c9-2bd2-8bcb" field="selections" includeChildSelections="true" scope="unit" shared="true" type="lessThan" value="1"/>
+                        <condition childId="be63-73c9-2bd2-8bcb" field="selections" includeChildSelections="true" scope="unit" shared="true" type="greaterThan" value="1"/>
+                        <condition childId="b48f-9a13-c753-c31b" field="selections" includeChildSelections="true" scope="unit" shared="true" type="lessThan" value="9"/>
+                        <condition childId="b48f-9a13-c753-c31b" field="selections" includeChildSelections="true" scope="unit" shared="true" type="greaterThan" value="9"/>
+                      </conditions>
+                    </conditionGroup>
+                  </conditionGroups>
+                </conditionGroup>
+              </conditionGroups>
+            </modifier>
+          </modifiers>
+          <constraints>
+            <constraint id="e517-b72e-975c-a2b8" field="selections" includeChildSelections="false" scope="parent" shared="true" type="min" value="5"/>
+            <constraint id="53ba-2338-834f-8d69" field="selections" includeChildSelections="false" scope="parent" shared="true" type="max" value="10"/>
+          </constraints>
+          <selectionEntries>
+            <selectionEntry name="Deathwatch Terminator Sergeant" id="be63-73c9-2bd2-8bcb" hidden="false" import="true" type="model">
+              <constraints>
+                <constraint id="90af-c35f-f8f2-47b5" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                <constraint id="23da-0316-3a5b-2213" field="selections" scope="parent" shared="true" type="max" value="1"/>
+              </constraints>
+              <profiles>
+                <profile name="Deathwatch Terminator Sergeant" id="0149-1d8a-87c6-735b" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+                  <characteristics>
+                    <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">5"</characteristic>
+                    <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">6</characteristic>
+                    <characteristic name="Sv" typeId="450-a17e-9d5e-29da">2+</characteristic>
+                    <characteristic name="W" typeId="750a-a2ec-90d3-21fe">3</characteristic>
+                    <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                    <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+                    <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+                    <characteristic name="Base" typeId="nr-base-size">40mm</characteristic>
+                  </characteristics>
+                </profile>
+              </profiles>
+              <selectionEntryGroups>
+                <selectionEntryGroup name="Wargear 1" id="3b23-7e46-9423-ea73" hidden="false" defaultSelectionEntryId="0fbc-80ab-bd56-7b2f">
+                  <constraints>
+                    <constraint id="8cbb-e618-1c92-e591" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="42b2-58ca-b10d-273e" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                  <selectionEntries>
+                    <selectionEntry name="Chainfist, Storm Bolters" id="95cd-80ce-9447-788f" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="44a9-f3a1-2af0-5ea1" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Chainfist" id="da63-6cbf-0e3e-68df" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="3260-0de0-09e3-d39a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="1c55-f944-ac86-ec24" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="b5d7-3357-368a-d738" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="b496-ced5-a4bb-b24a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="219c-b3ba-0ac2-83db" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Power fist, Storm Bolters" id="0fbc-80ab-bd56-7b2f" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="fbcc-2cb8-c48e-257e" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Power fist" id="c5cf-e7f8-6102-b568" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="5af2-d0d8-f528-f83c" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="0d42-252c-73a8-c3bd" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="727a-2bca-5691-8852" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="ebd2-35b3-2ab4-e9e5" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="3b88-abd2-8f1a-02bb" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Power weapon, Storm Bolters" id="c9c9-2ed7-fcf4-3d81" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="2293-aa94-f724-3624" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Power weapon" id="509f-4369-b16a-70fb" collective="true" hidden="false" import="true" targetId="3a88-663e-a6f5-8429" type="selectionEntry">
+                          <constraints>
+                            <constraint id="e750-80b5-8893-8968" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="8f76-48f7-1b6b-899d" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="cdce-c963-a024-11f7" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="3d22-035c-6d76-4d5b" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="4776-bf2c-3e43-c552" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Storm Shield, Thunder hammer" id="d120-9e37-67e5-92d0" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="200d-0a0d-6099-c447" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <profiles>
+                        <profile name="Deathwatch Terminator Sergeant w/ Storm Shield" id="0e4b-55e0-3b98-2aec" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+                          <characteristics>
+                            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">5"</characteristic>
+                            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">6</characteristic>
+                            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">2+</characteristic>
+                            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">3</characteristic>
+                            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+                            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+                            <characteristic name="Base" typeId="nr-base-size">40mm</characteristic>
+                          </characteristics>
+                        </profile>
+                      </profiles>
+                      <entryLinks>
+                        <entryLink name="Storm Shield" id="f359-ab38-5a1a-9725" collective="true" hidden="false" import="true" targetId="d5a1-cc42-074b-8805" type="selectionEntry">
+                          <constraints>
+                            <constraint id="6e68-a20a-4842-cf44" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="b4fc-9be1-5180-4941" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Thunder hammer" id="d81a-7ba4-697e-5583" collective="true" hidden="false" import="true" targetId="f499-2f1b-c8cf-65cf" type="selectionEntry">
+                          <constraints>
+                            <constraint id="b880-9a35-68a6-563b" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="2b88-bc2c-52d8-59ac" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Twin lightning claws" id="8135-6323-b173-324d" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="297e-fc1a-2d79-e3cc" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Twin lightning claws" id="dcb4-5cba-9dc2-dffa" collective="true" hidden="false" import="true" targetId="9c7f-400e-471b-fd75" type="selectionEntry">
+                          <constraints>
+                            <constraint id="3e6d-b403-5b86-5384" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="da34-a6f7-c5f8-2159" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                  </selectionEntries>
+                </selectionEntryGroup>
+              </selectionEntryGroups>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
+            <selectionEntry name="Deathwatch Terminator" id="b48f-9a13-c753-c31b" hidden="false" import="true" type="model">
+              <constraints>
+                <constraint id="e88a-22fd-de25-329b" field="selections" scope="parent" shared="true" type="min" value="4"/>
+                <constraint id="ff52-3863-bcfd-3458" field="selections" scope="parent" shared="true" type="max" value="9"/>
+              </constraints>
+              <profiles>
+                <profile name="Deathwatch Terminator" id="4c7d-fbe4-a414-c6a0" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+                  <characteristics>
+                    <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">5"</characteristic>
+                    <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">6</characteristic>
+                    <characteristic name="Sv" typeId="450-a17e-9d5e-29da">2+</characteristic>
+                    <characteristic name="W" typeId="750a-a2ec-90d3-21fe">3</characteristic>
+                    <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                    <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+                    <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+                    <characteristic name="Base" typeId="nr-base-size">40mm</characteristic>
+                  </characteristics>
+                </profile>
+              </profiles>
+              <selectionEntryGroups>
+                <selectionEntryGroup name="Wargear 2" id="d2ff-34ad-15c6-8602" hidden="false" defaultSelectionEntryId="cf24-74cf-78e4-9e17">
+                  <constraints>
+                    <constraint id="522a-7475-decf-803b" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                    <constraint id="6e2e-841a-81d1-f559" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                  </constraints>
+                  <selectionEntries>
+                    <selectionEntry name="Assault Cannon, Chainfist" id="4e79-8248-0763-7601" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="1a64-5e76-a9dc-79b9" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="1a64-5e76-a9dc-79b9" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="f8dc-2f68-9caa-75f9" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="1a64-5e76-a9dc-79b9" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="6e32-c124-cba2-083f" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Assault Cannon" id="9f03-30fb-a68b-eabe" collective="true" hidden="false" import="true" targetId="2e57-0ea4-b96a-43ec" type="selectionEntry">
+                          <constraints>
+                            <constraint id="095a-6a03-9bca-9168" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="dc7c-2477-39e3-53c3" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Chainfist" id="0d07-5120-eec5-1064" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="ce3c-71ce-0181-28ea" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="51a6-ed80-fd98-bde5" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Assault Cannon, Power fist" id="cef0-7d1c-ff21-9215" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="fdf4-316c-b191-53cd" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="fdf4-316c-b191-53cd" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="96e8-7cd3-89a9-c538" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="fdf4-316c-b191-53cd" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="fce1-1ea1-567b-32cc" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Assault Cannon" id="453a-02cb-e6a3-a939" collective="true" hidden="false" import="true" targetId="2e57-0ea4-b96a-43ec" type="selectionEntry">
+                          <constraints>
+                            <constraint id="168a-240a-3cce-24ee" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="d752-a597-c437-31ca" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Power fist" id="21e3-a5a6-72af-430c" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="03ae-b39f-666a-dda6" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="f0c6-6749-bc9c-3a1a" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Chainfist, Cyclone missile launcher, Storm Bolters" id="4fa6-926e-9028-fcd8" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="cd8c-57b1-520c-4df4" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="cd8c-57b1-520c-4df4" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="a3e6-41ab-726c-258d" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="cd8c-57b1-520c-4df4" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="17da-2cbe-9b47-4181" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Chainfist" id="59fb-ccd4-cbe9-8a02" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="b95c-f65b-1401-f4a7" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="70c0-7085-27d1-5a56" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Cyclone missile launcher" id="6b09-cb58-f755-21a1" collective="true" hidden="false" import="true" targetId="d287-cb62-5021-4725" type="selectionEntry">
+                          <constraints>
+                            <constraint id="29ea-20c7-0f24-2b1a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="13f4-3813-1240-2475" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="4e01-ae5a-edeb-e7a3" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="3d91-a145-7473-43c1" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="0ee7-f2e4-0e23-51e0" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Chainfist, Heavy flamer" id="9d6b-132c-d0a1-48d7" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ee8d-f938-9f5d-5d3e" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="ee8d-f938-9f5d-5d3e" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="efbd-3207-56d2-4fb4" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="ee8d-f938-9f5d-5d3e" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="9f9b-bf44-9b52-a086" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Chainfist" id="d681-f0b0-4f7d-6746" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="7126-8947-3ebb-ddc2" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="73af-01ef-1049-32eb" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Heavy flamer" id="d690-8618-650f-8f39" collective="true" hidden="false" import="true" targetId="b2ad-28cb-cbf2-2ec0" type="selectionEntry">
+                          <constraints>
+                            <constraint id="da4a-fe73-403f-084d" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="633c-81f7-fc3f-f031" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Chainfist, Plasma cannon" id="ec8e-fbc0-4826-e921" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5d06-d8fb-e0ef-b1f7" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="5d06-d8fb-e0ef-b1f7" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="9954-9694-8534-84b8" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="5d06-d8fb-e0ef-b1f7" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="b95e-0690-4f20-89b8" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Chainfist" id="2b81-0126-1881-b741" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="5bb4-2f08-ad1e-b5eb" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="515a-438d-a591-f32b" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Plasma cannon" id="eb9f-30c8-128a-6aa0" collective="true" hidden="false" import="true" targetId="b0dc-db14-6d1b-df89" type="selectionEntry">
+                          <constraints>
+                            <constraint id="abe5-9eb1-f65f-d7e7" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="2e2e-87c4-da01-027a" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Chainfist, Storm Bolters" id="a2f1-3407-3bbc-84ff" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="c6b3-8f73-1c71-91ac" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Chainfist" id="56e8-7822-e1d3-7bfb" collective="true" hidden="false" import="true" targetId="477c-8e26-fe9d-9799" type="selectionEntry">
+                          <constraints>
+                            <constraint id="ffbc-fa36-7d6e-9db0" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="a843-fe08-fd0f-aefa" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="5"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="40ea-bcdf-8d51-058a" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="59d5-b03a-2536-a4a8" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="99f6-3f4e-0955-97a0" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Cyclone missile launcher, Power fist, Storm Bolters" id="8a59-e243-466f-b0a2" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="ddda-7f39-0e29-dd77" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="ddda-7f39-0e29-dd77" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="be2f-c454-4eef-4813" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="ddda-7f39-0e29-dd77" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="7a29-c7ef-41d5-78ef" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Cyclone missile launcher" id="cd7d-7409-7b1b-12d3" collective="true" hidden="false" import="true" targetId="d287-cb62-5021-4725" type="selectionEntry">
+                          <constraints>
+                            <constraint id="2986-9597-94a3-6219" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="c541-7ff0-88de-3330" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Power fist" id="c44d-78f8-76fc-39fa" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="4167-1771-4845-0dcb" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="f292-0a6c-44c7-066d" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="d004-ef3a-3a1d-b358" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="f844-d9e3-9eba-628e" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="106a-f741-3df5-5d47" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Cyclone missile launcher, Power weapon, Storm Bolters" id="997b-d003-b60e-7490" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="535c-46d5-3739-f4da" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="535c-46d5-3739-f4da" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="91b1-46b1-0d7d-aa47" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="535c-46d5-3739-f4da" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="2dc8-e3ac-678f-11dd" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Cyclone missile launcher" id="d91a-fe06-7253-119d" collective="true" hidden="false" import="true" targetId="d287-cb62-5021-4725" type="selectionEntry">
+                          <constraints>
+                            <constraint id="8815-eb98-5de8-8d14" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="06f6-99b1-7ce8-41f5" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Power weapon" id="af19-edcb-5d1d-b221" collective="true" hidden="false" import="true" targetId="3a88-663e-a6f5-8429" type="selectionEntry">
+                          <constraints>
+                            <constraint id="1040-bc3d-6cbe-549a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="f68a-9608-3b63-2e16" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="3ed1-0d2b-8ebb-1e9f" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="68db-c5da-901f-296a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="adbc-538a-e458-65fc" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Heavy flamer, Power fist" id="69a0-835f-f0d4-9e58" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="05ed-7856-fafc-0098" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="05ed-7856-fafc-0098" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="933a-c4f1-1530-f7fb" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="05ed-7856-fafc-0098" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="73f5-f336-305a-1df1" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Heavy flamer" id="23f6-35e7-836b-5178" collective="true" hidden="false" import="true" targetId="b2ad-28cb-cbf2-2ec0" type="selectionEntry">
+                          <constraints>
+                            <constraint id="35f8-528a-889f-802a" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="9653-b4e3-e504-429a" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Power fist" id="ef1a-52fa-bf75-899d" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="a0b3-d602-8422-fd40" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="6598-842f-ba39-8cba" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Heavy flamer, Power weapon" id="66e0-77c6-250e-ed33" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="a70b-6110-677d-fa7e" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="a70b-6110-677d-fa7e" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="47d8-7246-971e-6d0a" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="a70b-6110-677d-fa7e" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="9998-3275-2564-2f94" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Heavy flamer" id="d7ed-3aee-cb62-4763" collective="true" hidden="false" import="true" targetId="b2ad-28cb-cbf2-2ec0" type="selectionEntry">
+                          <constraints>
+                            <constraint id="4879-36ba-8a66-fc6e" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="5b8f-2afc-6eb2-a2dc" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Power weapon" id="574e-9f5b-8268-0f04" collective="true" hidden="false" import="true" targetId="3a88-663e-a6f5-8429" type="selectionEntry">
+                          <constraints>
+                            <constraint id="cd6a-10f1-e4f0-d254" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="06fc-ef1b-2a1b-990c" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Plasma cannon, Power fist" id="7751-9641-890b-5169" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="8821-8b98-a036-68d0" value="1">
+                          <repeats>
+                            <repeat childId="1ce5-9de2-cf76-6c39" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="8821-8b98-a036-68d0" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="3a91-b721-8b4d-292d" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="8821-8b98-a036-68d0" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="6c91-1c86-e248-2bd7" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Plasma cannon" id="9480-d6f6-fa66-3fc9" collective="true" hidden="false" import="true" targetId="b0dc-db14-6d1b-df89" type="selectionEntry">
+                          <constraints>
+                            <constraint id="93f5-abfe-b877-e17b" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="9e5a-5eae-f440-61ca" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Power fist" id="27fd-58a2-8407-d621" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="d9bb-69f6-fbb3-9156" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="96e9-4218-2566-d737" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Plasma cannon, Power weapon" id="1ce5-9de2-cf76-6c39" hidden="false" collective="true" import="true" type="upgrade">
+                      <modifiers>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="4e79-8248-0763-7601" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="cef0-7d1c-ff21-9215" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="4fa6-926e-9028-fcd8" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="9d6b-132c-d0a1-48d7" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="ec8e-fbc0-4826-e921" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="8a59-e243-466f-b0a2" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="997b-d003-b60e-7490" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="69a0-835f-f0d4-9e58" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="66e0-77c6-250e-ed33" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier type="decrement" field="5b48-b857-6c18-9eb9" value="1">
+                          <repeats>
+                            <repeat childId="7751-9641-890b-5169" field="selections" scope="unit" value="1" repeats="1" roundUp="false" shared="true" includeChildSelections="true"/>
+                          </repeats>
+                        </modifier>
+                        <modifier field="5b48-b857-6c18-9eb9" type="set" value="0">
+                          <conditions>
+                            <condition childId="f36c-2e7b-0cc2-7566" field="selections" includeChildSelections="true" scope="unit" shared="true" type="atLeast" value="4"/>
+                          </conditions>
+                        </modifier>
+                      </modifiers>
+                      <constraints>
+                        <constraint id="afae-b254-6c6f-e8ff" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                        <constraint id="5b48-b857-6c18-9eb9" field="selections" includeChildSelections="true" scope="unit" shared="true" type="max" value="3"/>
+                      </constraints>
+                      <categoryLinks>
+                        <categoryLink name="Deathwatch Terminator Squad wargear limit 1 [adeptus-astartes]" id="9962-9a8c-968b-8111" hidden="false" primary="false" targetId="f36c-2e7b-0cc2-7566"/>
+                      </categoryLinks>
+                      <entryLinks>
+                        <entryLink name="Plasma cannon" id="6b9d-8a72-b689-a072" collective="true" hidden="false" import="true" targetId="b0dc-db14-6d1b-df89" type="selectionEntry">
+                          <constraints>
+                            <constraint id="5402-ce78-c656-e397" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="afd0-169f-3a3e-afad" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Power weapon" id="3a20-2ed7-1d31-dbb3" collective="true" hidden="false" import="true" targetId="3a88-663e-a6f5-8429" type="selectionEntry">
+                          <constraints>
+                            <constraint id="1390-3490-de08-36ac" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="4be0-7331-73b8-0885" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Power fist, Storm Bolters" id="cf24-74cf-78e4-9e17" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="3da8-4df0-1bbf-2f61" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Power fist" id="ccbb-2047-1189-caf1" collective="true" hidden="false" import="true" targetId="7986-30d5-ae3c-03fd" type="selectionEntry">
+                          <constraints>
+                            <constraint id="e57d-129b-1c3f-53e5" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="a4cf-4380-67d7-b939" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="2277-25ff-0817-814e" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="647a-d1c7-671a-46d0" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="f257-9268-057b-5921" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Power weapon, Storm Bolters" id="ca91-c8a6-1f5f-98c7" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="7a9c-07f4-7535-4fa3" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Power weapon" id="55e6-d6b9-6966-d289" collective="true" hidden="false" import="true" targetId="3a88-663e-a6f5-8429" type="selectionEntry">
+                          <constraints>
+                            <constraint id="1b66-9312-42f1-ee1f" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="f3f5-0e22-8150-1f71" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                        <entryLink name="Storm Bolters" id="7335-1abe-65ff-3f36" collective="true" hidden="false" import="true" targetId="4303-ed32-4b40-3e66" type="selectionEntry">
+                          <constraints>
+                            <constraint id="6057-0664-0732-146f" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="df5c-75bf-16ab-245f" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Storm Shield, Thunder hammer" id="1e3f-5387-dd64-44a6" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="a2a2-e375-9d43-eb22" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <profiles>
+                        <profile name="Deathwatch Terminator w/ Storm Shield" id="101d-6983-ed42-4ebe" hidden="false" typeId="c547-1836-d8a-ff4f" typeName="Unit">
+                          <characteristics>
+                            <characteristic name="M" typeId="e703-ecb6-5ce7-aec1">5"</characteristic>
+                            <characteristic name="T" typeId="d29d-cf75-fc2d-34a4">6</characteristic>
+                            <characteristic name="Sv" typeId="450-a17e-9d5e-29da">2+</characteristic>
+                            <characteristic name="W" typeId="750a-a2ec-90d3-21fe">3</characteristic>
+                            <characteristic name="LD" typeId="58d2-b879-49c7-43bc">6+</characteristic>
+                            <characteristic name="OC" typeId="bef7-942a-1a23-59f8">1</characteristic>
+                            <characteristic name="InSv" typeId="55a7-5b54-c60d-11dc">4+</characteristic>
+                            <characteristic name="Base" typeId="nr-base-size">40mm</characteristic>
+                          </characteristics>
+                        </profile>
+                      </profiles>
+                      <entryLinks>
+                        <entryLink name="Storm Shield" id="8252-9174-9c16-ebcf" collective="true" hidden="false" import="true" targetId="d5a1-cc42-074b-8805" type="selectionEntry">
+                          <constraints>
+                            <constraint id="0652-1b24-4d73-34ea" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="d6d2-c4a0-5a0f-47e0" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                          <costs>
+                            <cost name="pts" typeId="51b2-306e-1021-d207" value="10"/>
+                          </costs>
+                        </entryLink>
+                        <entryLink name="Thunder hammer" id="1d53-9f6a-9d9a-c375" collective="true" hidden="false" import="true" targetId="f499-2f1b-c8cf-65cf" type="selectionEntry">
+                          <constraints>
+                            <constraint id="a30c-76f1-a7fc-b381" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="2f0c-3537-6495-176e" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                    <selectionEntry name="Twin lightning claws" id="ef18-367d-09d1-3e8c" hidden="false" collective="true" import="true" type="upgrade">
+                      <constraints>
+                        <constraint id="4121-64e8-5d68-4e5e" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                      </constraints>
+                      <entryLinks>
+                        <entryLink name="Twin lightning claws" id="71a9-1765-aae6-3f69" collective="true" hidden="false" import="true" targetId="9c7f-400e-471b-fd75" type="selectionEntry">
+                          <constraints>
+                            <constraint id="a408-b728-ea7b-e9d4" field="selections" scope="parent" shared="true" type="min" value="1"/>
+                            <constraint id="7b62-aef5-38fb-1c63" field="selections" scope="parent" shared="true" type="max" value="1"/>
+                          </constraints>
+                        </entryLink>
+                      </entryLinks>
+                      <costs>
+                        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                      </costs>
+                    </selectionEntry>
+                  </selectionEntries>
+                </selectionEntryGroup>
+              </selectionEntryGroups>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+            </selectionEntry>
+          </selectionEntries>
+        </selectionEntryGroup>
+      </selectionEntryGroups>
+      <entryLinks>
+        <entryLink name="Enhancements" id="a9f9-a80e-ca08-6126" hidden="false" import="true" targetId="bb38-5e2c-f140-748e" type="selectionEntryGroup"/>
+      </entryLinks>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="190"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Chainfist" id="477c-8e26-fe9d-9799" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="➤ Chainfist - Hunter" id="8622-3812-e7fd-e637" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">12</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">3</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Hunter: Monster, Hunter: Vehicle</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="➤ Chainfist - Standard" id="1103-d668-cc9b-7b37" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">2</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">4+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">8</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e"></characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Storm Bolters" id="4303-ed32-4b40-3e66" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Storm Bolter" id="c7d7-5884-63a0-8ffb" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">24"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">2</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">5</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-1</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Rapid Fire 2</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Power fist" id="7986-30d5-ae3c-03fd" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Power fist" id="1e9c-5553-2c91-1aeb" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">8</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">2</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e"></characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Power weapon" id="3a88-663e-a6f5-8429" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Power Weapon" id="8ed4-b0e1-4f12-dcd1" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">5</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">5</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">1</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e"></characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Storm Shield" id="d5a1-cc42-074b-8805" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Storm Shield" id="c948-8c80-2420-649d" hidden="false" typeId="9cc3-6d83-4dd3-9b64" typeName="Abilities">
+          <characteristics>
+            <characteristic name="Description" typeId="9b8f-694b-e5e-b573">Add 1 to this model's Wounds characteristic.</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Thunder hammer" id="f499-2f1b-c8cf-65cf" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Thunder Hammer" id="299c-43cc-a65b-8ddf" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">3</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">8</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">3</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Devastating Wounds</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Twin lightning claws" id="9c7f-400e-471b-fd75" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Twin Lightning Claws" id="f4ac-b279-7136-a9d7" hidden="false" typeId="8a40-4aaa-c780-9046" typeName="Melee Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="914c-b413-91e3-a132">Melee</characteristic>
+            <characteristic name="A" typeId="2337-daa1-6682-b110">6</characteristic>
+            <characteristic name="WS" typeId="95d1-95f-45b4-11d6">3+</characteristic>
+            <characteristic name="S" typeId="ab33-d393-96ce-ccba">5</characteristic>
+            <characteristic name="AP" typeId="41a0-1301-112a-e2f2">-2</characteristic>
+            <characteristic name="D" typeId="3254-9fe6-d824-513e">1</characteristic>
+            <characteristic name="Keywords" typeId="893f-9000-ccf7-648e">Twin-linked</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Assault Cannon" id="2e57-0ea4-b96a-43ec" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Assault Cannon" id="908f-921f-8f2e-15d4" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">24"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">6</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">6</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Sustained Hits 1</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Cyclone missile launcher" id="d287-cb62-5021-4725" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="➤ Cyclone missile launcher - Frag" id="814b-c4f0-6660-db2e" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">8</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">4</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-1</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast 2</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="➤ Cyclone missile launcher - Krak" id="6645-67de-9b23-13af" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">2</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">10</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">D3+3</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c"></characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Heavy flamer" id="b2ad-28cb-cbf2-2ec0" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="Heavy Flamer" id="3759-5124-b175-e714" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">12"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">3</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">N/A</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">5</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-1</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">1</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast 2, Torrent</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
+<selectionEntry name="Plasma cannon" id="b0dc-db14-6d1b-df89" hidden="false" import="true" type="upgrade">
+      <profiles>
+        <profile name="➤ Plasma cannon - Standard" id="ffe6-3747-b82c-8d3e" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">3</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">7</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-2</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">2</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast 1</characteristic>
+          </characteristics>
+        </profile>
+        <profile name="➤ Plasma cannon - Supercharge" id="4774-a746-064c-f53b" hidden="false" typeId="f77d-b953-8fa4-b762" typeName="Ranged Weapons">
+          <characteristics>
+            <characteristic name="Range" typeId="9896-9419-16a1-92fc">36"</characteristic>
+            <characteristic name="A" typeId="3bb-c35f-f54-fb08">3</characteristic>
+            <characteristic name="BS" typeId="94d-8a98-cf90-183e">3+</characteristic>
+            <characteristic name="S" typeId="2229-f494-25db-c5d3">8</characteristic>
+            <characteristic name="AP" typeId="9ead-8a10-520-de15">-3</characteristic>
+            <characteristic name="D" typeId="a354-c1c8-a745-f9e3">3</characteristic>
+            <characteristic name="Keywords" typeId="7f1b-8591-2fcf-d01c">Blast 1, Hazardous</characteristic>
+          </characteristics>
+        </profile>
+      </profiles>
+      <costs>
+        <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+      </costs>
+    </selectionEntry>
 </sharedSelectionEntries>
 </catalogue>
