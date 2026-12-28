@@ -78,6 +78,14 @@ The source Crozius profile has **5 attacks**, WS 2+, S6, AP-2 and D2. The pinned
 
 The Sergeant's Relic Blade and the four Veterans' Heavy Bolt Pistol / Master-crafted Power Weapon selections resolve. The Sergeant's Plasma Pistol does not: the source Standard profile is 12", A1, BS3+, S7, AP-2, D1, while the pinned catalogue `Plasma pistol` option in this model's Wargear 1 slot is 12", A1, BS3+, S8, AP-3, D2. It therefore remains unmatched.
 
+### 7. Separate Tibz44 source: named Vanguard Sergeant
+
+The public [Tibz44 "Les Dés Rangés" Blood Angels list](https://40k.armylistnetwork.com/liste-2103826-les_des_ranges.html) contains a separate five-model Vanguard Veteran card. Its `.figs` block explicitly identifies one `Sergent Vétéran d'Avant-garde` carrying a Heavy Bolt Pistol and Relic Blade; the remaining four models are ordinary Vanguard Veterans. Their aggregate equipment totals are three Heavy Bolt Pistols, one Plasma Pistol and four Master-crafted Power Weapons.
+
+The faction-scoped assignment routes the Plasma Pistol to the ordinary Vanguard Veteran model group, while the named Sergeant retains only the two items explicitly recorded in its `.figs` block. The test confirms the exact model split and equipment allocation. It does **not** make the card export-ready: ALN provides both the Standard plasma-pistol profile (S7 / AP-2 / D1) and the Overcharged profile (S8 / AP-3 / D2), but the pinned catalogue option exposes only the Overcharged profile (S8 / AP-3 / D2). The Standard profile therefore remains unmatched, and the all-or-nothing ROSZ gate rejects this card rather than discarding a weapon mode.
+
+This is a parser and allocation regression from a second Blood Angels source, not a new ready card in the Peio roster.
+
 ## ROSZ export boundary
 
 The full 14-card Peio roster is **not exportable** while six records remain blocked by incompatible weapon profiles or ambiguous model-level allocation. The all-or-nothing gate rejects the complete list rather than silently dropping Dante, Lemartes, the jump-pack Captain, Assault Intercessors, Death Company or Vanguard Veterans.
@@ -88,7 +96,7 @@ Temporary console diagnostics were removed from the Peio integration test; the n
 
 ## Validation boundary
 
-- `tests/blood-angels-peio-catalogue.integration.test.js` validates the source totals, 14-card count, chapter routing, all eight ready records and the six intentional block conditions.
-- Full branch workflow after the ROSZ and diagnostic-cleanup regressions: **328 tests passed, 0 failed** ([GitHub Actions #51874928596](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874928596)).
+- `tests/blood-angels-peio-catalogue.integration.test.js` validates the Peio source totals, 14-card count, chapter routing, all eight ready records and the six intentional block conditions; it also exercises the Tibz44 named-Sergeant / four-Veteran split and keeps the mismatched Standard plasma-pistol profile blocked.
+- Latest full branch workflow: **482 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52398576682](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52398576682), tested code commit `382eccdd994cc13d2f05a84d032564a1ac44b0bc`). The added Tibz44 regression validates named model allocation while preserving the Plasma pistol profile blocker.
 - The six blocked records prevent a complete 14-card ROSZ archive from being emitted by the all-or-nothing conversion pipeline. No partial archive is presented as a complete army.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until all card records can be safely serialized and the five-unit manual acceptance batches have been completed.
