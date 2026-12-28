@@ -335,6 +335,7 @@ test("Adepta Sororitas ROSZ export rejects the full roster but serializes the 10
   );
   assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
+  assert.equal($("costs").length, 0, "YellowScribe/TTS exports must omit point costs.");
 
   const $ = cheerio.load(xml, { xmlMode: true });
   const forces = $("roster > forces > force");
