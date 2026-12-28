@@ -44,3 +44,20 @@ test("ALN HTML safety allows callers to supply stricter bounds", () => {
     /trop d'éléments HTML/
   );
 });
+
+
+test("ALN HTML safety ignores unmatched closing tags when enforcing the nesting limit", () => {
+  const html = "<div></not-a-div>".repeat(129) + "</div>".repeat(129);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop profondément imbriquée/
+  );
+});
+
+test("ALN HTML safety does not treat the HTML self-closing slash as closing a non-void element", () => {
+  const html = "<div/>".repeat(129) + "</div>".repeat(129);
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop profondément imbriquée/
+  );
+});
