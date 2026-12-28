@@ -2720,6 +2720,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Escouade Eradicator avec fusils fuseurs": {
+        unitEquipmentCountsIncludeNamedModels: true,
         modelAliases: {
           "Sergent Eradicator": "Eradicator Sergeant",
           "Escouade Eradicator avec fusils fuseurs": "Eradicator"
