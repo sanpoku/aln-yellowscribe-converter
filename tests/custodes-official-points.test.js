@@ -62,7 +62,7 @@ test("Custodian Guard and Sentinel Guard apply the 1st-to-3rd and 4th-plus unit 
   ], [CUSTODES]);
 
   assert.deepEqual(guard.results.map(item=>item.expectedPoints),[230,230,230,260]);
-  assert.deepEqual(sentinel.results.map(item=>item.expectedPoints),[230,260]);
+  assert.deepEqual(sentinel.results.map(item=>item.expectedPoints),[230,230,230,260]);
   assert.ok([...guard.results,...sentinel.results].every(item=>item.status==="verified_match"));
 });
 
