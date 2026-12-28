@@ -1086,3 +1086,58 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
   const blackTemplars = getFactionCatalogueConfig({}, { id: "black-templars" });
   assert.equal(blackTemplars.unitAliases["Apothicaire"], undefined);
 });
+
+
+test("a generic Space Marines list title keeps unchaptered Astartes cards out of a Deathwatch ally root", async () => {
+  const data = {
+    title: "Space Marines : 2000 par Plopbaku",
+    faction: "Non spécifiée",
+    units: [
+      { name: "Apothicaire", factionKeywords: ["Adeptus Astartes"] },
+      { name: "Capitaine en Armure Phobos", factionKeywords: ["Adeptus Astartes"] },
+      { name: "Impulsor", factionKeywords: ["Adeptus Astartes"] },
+      {
+        name: "[DW] Escouade Terminator de la Deathwatch (5)",
+        factionKeywords: ["Adeptus Astartes", "Deathwatch"]
+      },
+      {
+        name: "[DW] Escouade Terminator de la Deathwatch (5)",
+        factionKeywords: ["Adeptus Astartes", "Deathwatch"]
+      }
+    ]
+  };
+  const loadedFactions = [];
+  const configs = new Map();
+  const factions = {
+    "Space Marines": { id: "space-marines", name: "Space Marines" },
+    "Deathwatch": { id: "deathwatch", name: "Deathwatch" }
+  };
+
+  const result = await resolveAlnMultiFactionCatalogueUnits(data, {}, {
+    loadFactionCataloguePack: async name => {
+      const faction = factions[name];
+      assert.ok(faction, "Unexpected faction catalogue request: " + name);
+      loadedFactions.push(faction.id);
+      return fakePack(faction);
+    },
+    resolveAlnCatalogueUnits: (subset, pack, config) => {
+      configs.set(pack.faction.id, config);
+      return fakeResolver(subset);
+    }
+  });
+
+  assert.equal(result.ready, true);
+  assert.deepEqual(loadedFactions, ["space-marines", "deathwatch"]);
+  assert.deepEqual(
+    result.reports.map(report => report.factionId),
+    ["space-marines", "space-marines", "space-marines", "deathwatch", "deathwatch"]
+  );
+  assert.equal(
+    configs.get("space-marines").unitAliases["Apothicaire"],
+    "Apothecary"
+  );
+  assert.equal(
+    configs.get("deathwatch").unitAliases["Apothicaire"],
+    undefined
+  );
+});
