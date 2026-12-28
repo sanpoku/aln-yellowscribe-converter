@@ -147,9 +147,6 @@ test("second five-card Space Marines batch resolves safe Eliminators and blocks 
     "Eliminator Squad"
   ]);
   assert.equal(topLevel.length, 3);
-  const exportedPoints = topLevel
-    .map((_, node) => Number($(node).find('cost[name="pts"]').attr("value")))
-    .get();
-  assert.deepEqual(exportedPoints, [85, 85, 85]);
-  assert.equal(exportedPoints.reduce((sum, points) => sum + points, 0), 255);
+  assert.ok(topLevel.toArray().every(node => $(node).children("costs").length === 0));
+  assert.equal($("roster > costs").length, 0);
 });
