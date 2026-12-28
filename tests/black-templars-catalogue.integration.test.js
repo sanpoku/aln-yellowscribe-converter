@@ -366,3 +366,80 @@ test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-mo
   ]);
   assert.equal($("costs").length, 0, "ROSZ must remain point-free for YellowScribe/TTS.");
 });
+
+
+test("Eamonn source-backed four-model Sword Brethren resolve one exact paired-weapon choice", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-black-templars-sword-brethren-eamonn.html")
+  );
+  const swords = parsed.units.filter(unit =>
+    unit.name === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.equal(swords.length, 1);
+  assert.equal(swords[0].models, 4);
+  assert.deepEqual(
+    swords[0].equipmentItems.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme énergétique de maître",4],
+      ["Pistolet bolter Lourd",4]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const focused = {
+    ...parsed,
+    title: "Eamonn four-model Sword Brethren composite regression",
+    units: swords
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused, pack);
+  assert.equal(resolution.ready, true, JSON.stringify(resolution.reports,null,2));
+  assert.equal(resolution.reports.length, 1);
+  assert.equal(resolution.reports[0].catalogueUnitName, "Sword Brethren Squad");
+  assert.equal(resolution.reports[0].ready, true);
+
+  const modelRecord = resolution.resolvedUnits[0].loadout.models[0];
+  assert.equal(modelRecord.number,4);
+  const selectedIds = new Set(modelRecord.selectedOptionIds);
+  const selectedOptions = collectSelectionOptions(modelRecord.model.selectionGroups)
+    .filter(option => selectedIds.has(option.entryId));
+  assert.ok(selectedOptions.length >= 2);
+  assert.ok(selectedOptions.every(option =>
+    option.parentOptionName === "Heavy bolt pistol, Master-crafted power weapon"
+  ));
+  assert.ok(selectedOptions.every(option =>
+    modelRecord.selectedOptionCounts[option.entryId] === 4
+  ));
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title: focused.title
+  });
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const sword = $("roster > forces > force > selections > selection")
+    .filter((_,selection) => $(selection).attr("name") === "Sword Brethren Squad");
+  assert.equal(sword.length,1);
+  const model = sword.children("selections").children('selection[name="Sword Brother"]');
+  assert.equal(model.length,1);
+  assert.equal(model.attr("number"),"4");
+  const equipment = {};
+  model.children("selections").children("selection").each((_,item) => {
+    equipment[$(item).attr("name")] = Number($(item).attr("number") || 1);
+  });
+  assert.deepEqual(equipment,{
+    "Heavy bolt pistol":4,
+    "Master-crafted power weapon":4
+  });
+  assert.equal($("costs").length,0,"The generated ROSZ must contain no point-cost nodes.");
+});
+
+function collectSelectionOptions(groups) {
+  return (groups || []).flatMap(group => [
+    ...(group.options || []),
+    ...collectSelectionOptions(group.selectionGroups)
+  ]);
+}
