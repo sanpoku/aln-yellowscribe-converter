@@ -102,3 +102,6 @@
 ### Follow-up integrity hardening
 
 After the initial preview integration, a review found that matching array lengths alone did not prove that the report at each position belonged to the corresponding source ALN unit. The adapter now validates normalized unit-name identity and, for automatic mixed-faction reports, the preserved zero-based source index. Two regression cases cover a same-length reordered report array and duplicate unit names with swapped source indexes. The correction passed the full branch workflow [52369693655](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52369693655): 429 tests passed, 0 failed, 0 skipped.
+
+
+A second follow-up test then exposed that an uploaded root-catalogue ID could be duplicated across official references, in which case a first-match lookup would silently select one faction. The adapter now accepts the catalogue fallback only when exactly one reference matches the ID. The regression was first observed failing against the old lookup, then passed after the fix. Latest verification is [run 52370223664](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52370223664): 430 tests passed, 0 failed, 0 skipped.
