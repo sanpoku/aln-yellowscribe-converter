@@ -33,7 +33,7 @@ function makeFactionPack(name, id, pack) {
   };
 }
 
-test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes the Deathwatch Terminators separately", async () => {
+test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes the Deathwatch Terminators separately", async t => {
   const parsed = extractAlnListJson(
     readFixture(FIXTURES, "aln-space-marines-plopbaku-batch-4-v11.html")
   );
@@ -83,6 +83,22 @@ test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes
 
   assert.deepEqual(loadedFactions, ["space-marines", "deathwatch"]);
   assert.equal(result.groups.length, 2);
+  t.diagnostic(JSON.stringify(result.reports.map(report => ({
+    unit: report.unit,
+    factionId: report.factionId,
+    matched: report.matched,
+    ready: report.ready,
+    catalogueUnitName: report.catalogueUnitName,
+    models: (report.models || []).map(model => ({
+      name: model.name,
+      count: model.count,
+      equipment: (model.equipment || []).map(item => item.name)
+    })),
+    issues: (report.issues || []).map(issue => ({
+      code: issue.code,
+      details: issue.details
+    }))
+  })), null, 2));
   assert.deepEqual(result.reports.map(report => report.factionId), [
     "space-marines",
     "deathwatch"
