@@ -2719,8 +2719,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Carabine Bolter": "Bolt carbine",
       "Pistolet bolter spécialisé": "Special-issue bolt pistol",
       "Couteau de combat monomoléculaire": "Monomolecular Combat Knife",
-      "Lance-grappin": "Grapnel launcher",
-      "Impact blindé": "Armoured Impact"
+      "Lance-grappin": "Grapnel launcher"
     },
     units: {
       "Escouade Eliminator": {
