@@ -105,3 +105,6 @@ After the initial preview integration, a review found that matching array length
 
 
 A second follow-up test then exposed that an uploaded root-catalogue ID could be duplicated across official references, in which case a first-match lookup would silently select one faction. The adapter now accepts the catalogue fallback only when exactly one reference matches the ID. The regression was first observed failing against the old lookup, then passed after the fix. Latest verification is [run 52370223664](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52370223664): 430 tests passed, 0 failed, 0 skipped.
+
+
+A third follow-up caught the audit engine's generic one-reference fallback: with one official faction snapshot available, an uploaded catalogue with an unrelated root ID could still have been marked as verified. The preview adapter now supplies explicit faction resolution so that only report faction IDs or a unique exact catalogue-ID match can certify a unit. The regression first failed against the previous behaviour, then passed after the guard. Latest full validation: [run 52370818118](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52370818118), 431 tests passed, 0 failed, 0 skipped.
