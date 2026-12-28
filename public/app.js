@@ -207,11 +207,15 @@ function renderCatalogueReport(data){
         unverifiable_invalid_model_count:"Nombre de figurines invalide"
       };
       let auditLine=auditLabels[pointResult.status]||"Points non vérifiables";
+      const officialBreakdown=Number(pointResult.wargearSurchargePoints)>0 &&
+        Number.isSafeInteger(pointResult.basePoints)
+        ? ` (base ${pointResult.basePoints} + équipement ${pointResult.wargearSurchargePoints})`
+        : "";
       if(pointResult.status==="verified_match"){
-        auditLine+=` · ${pointResult.actualPoints} pts`;
+        auditLine+=` · ${pointResult.actualPoints} pts${officialBreakdown}`;
       }else if(pointResult.status==="mismatch"){
         const delta=pointResult.delta>0?"+"+pointResult.delta:String(pointResult.delta);
-        auditLine+=` · ALN ${pointResult.actualPoints} pts / officiel ${pointResult.expectedPoints} pts (${delta})`;
+        auditLine+=` · ALN ${pointResult.actualPoints} pts / officiel ${pointResult.expectedPoints} pts${officialBreakdown} (${delta})`;
       }else if(pointResult.actualPoints!==null && pointResult.actualPoints!==undefined){
         auditLine+=` · ALN ${pointResult.actualPoints} pts`;
       }
