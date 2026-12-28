@@ -66,6 +66,7 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
   assert.equal(data.title, "Space Marines : 2000 par Plopbaku");
   assert.equal(data.units.length, 5);
   assert.equal(data.points, 580);
+  assert.equal(data.units.reduce((sum, unit) => sum + unit.models, 0), 13);
   assert.deepEqual(data.units.map(unit => unit.points), [45, 75, 70, 195, 195]);
   assert.deepEqual(data.units.map(unit => unit.name), [
     "Apothicaire",
