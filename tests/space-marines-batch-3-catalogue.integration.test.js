@@ -97,6 +97,46 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
 
   assert.equal(resolution.reports.length, 5);
 
+  const terminatorReport = resolution.reports.find(report =>
+    report.unit === "Escouade Terminator"
+  );
+  assert.ok(terminatorReport);
+  assert.equal(terminatorReport.models.find(model =>
+    model.name === "Terminator Sergeant"
+  ).count, 1);
+  assert.deepEqual(
+    terminatorReport.models
+      .filter(model => model.name === "Terminator")
+      .map(model => model.count)
+      .sort((a, b) => a - b),
+    [4, 5]
+  );
+  assert.equal(terminatorReport.ready, false);
+
+  const companyHeroesReport = resolution.reports.find(report =>
+    report.unit === "Héros de Compagnie"
+  );
+  assert.ok(companyHeroesReport);
+  assert.equal(companyHeroesReport.models.reduce((sum, model) =>
+    sum + model.count, 0
+  ), 4);
+  assert.ok(companyHeroesReport.models.some(model =>
+    model.name === "Company Veteran with heavy bolter"
+  ));
+  assert.ok(companyHeroesReport.models.some(model =>
+    model.name === "Company veteran with bolt rifle"
+  ));
+  assert.equal(companyHeroesReport.ready, false);
+
+  const reiverReport = resolution.reports.find(report =>
+    report.unit === "Escouade Reiver"
+  );
+  assert.ok(reiverReport);
+  assert.equal(reiverReport.models.reduce((sum, model) =>
+    sum + model.count, 0
+  ), 5);
+  assert.equal(reiverReport.ready, true);
+
   const landSpeederReports = resolution.reports.filter(report =>
     report.unit === "Land Speeder"
   );
