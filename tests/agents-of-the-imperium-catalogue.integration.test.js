@@ -237,6 +237,7 @@ test("Pandeus Grey Knights list routes its Eversor ally to the dedicated Agents 
 
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const rosterForces = $("roster > forces > force");
   const agentForce = rosterForces.filter((_, force) =>
     $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
@@ -246,10 +247,7 @@ test("Pandeus Grey Knights list routes its Eversor ally to the dedicated Agents 
   const agentSelection = agentForce.children("selections").children("selection")
     .filter((_, selection) => $(selection).attr("name") === "Eversor Assassin");
   assert.equal(agentSelection.length, 1);
-  assert.equal(
-    Number(agentSelection.children("costs").children("cost").attr("value")),
-    110
-  );
+  assert.equal(agentSelection.children("costs").length, 0);
 });
 
 
@@ -335,6 +333,7 @@ test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents 
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const agentForce = $("roster > forces > force").filter((_, force) =>
     $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
   );
@@ -342,10 +341,7 @@ test("Kevtor Grey Knights list routes its Callidus ally to the dedicated Agents 
   const agentSelection = agentForce.children("selections").children("selection")
     .filter((_, selection) => $(selection).attr("name") === "Callidus Assassin");
   assert.equal(agentSelection.length, 1);
-  assert.equal(
-    Number(agentSelection.children("costs").children("cost").attr("value")),
-    100
-  );
+  assert.equal(agentSelection.children("costs").length, 0);
 });
 
 
@@ -419,6 +415,7 @@ test("Morrdred Agents roster resolves Draxus against the pinned Agents catalogue
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const agentForce = $("roster > forces > force").filter((_, force) =>
     $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
   );
@@ -426,10 +423,7 @@ test("Morrdred Agents roster resolves Draxus against the pinned Agents catalogue
   const draxusSelection = agentForce.children("selections").children("selection")
     .filter((_, selection) => $(selection).attr("name") === "Inquisitor Draxus");
   assert.equal(draxusSelection.length, 1);
-  assert.equal(
-    Number(draxusSelection.children("costs").children("cost").attr("value")),
-    75
-  );
+  assert.equal(draxusSelection.children("costs").length, 0);
 });
 
 test("DreamIsCollapsing mixed Sororitas roster routes all 22 cards without unit point data", async () => {
@@ -547,6 +541,7 @@ test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents cat
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const agentForce = $("roster > forces > force").filter((_, force) =>
     $(force).attr("catalogueId") === "b00-cd86-4b4c-97ba"
   );
@@ -630,6 +625,7 @@ test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Age
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const forces = $("roster > forces > force");
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -638,7 +634,7 @@ test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Age
   for (const expected of Object.values(expectedCards)) {
     const selection = selections.filter((_, item) => $(item).attr("name") === expected.catalogueName);
     assert.equal(selection.length, 1);
-    assert.equal(Number(selection.children("costs").children("cost").attr("value")), expected.points);
+    assert.equal(selection.children("costs").length, 0);
   }
 });
 
@@ -691,6 +687,7 @@ test("Gnoblare Deathwatch list resolves Inquisitor Kroyle against the Agents cat
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -698,7 +695,7 @@ test("Gnoblare Deathwatch list resolves Inquisitor Kroyle against the Agents cat
     $(item).attr("name") === "Inquisitor Kroyle"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 100);
+  assert.equal(selection.children("costs").length, 0);
 });
 
 test("Deathwatch Artemis and Watch Master remain blocked on conflicting weapon profiles", async () => {
@@ -796,12 +793,13 @@ test("ANT-MAN Navigator and Ministorum Priest cards resolve under the Agents cat
     assert.equal(files.length, 1);
     const xml = await files[0].async("string");
     const $ = cheerio.load(xml, { xmlMode: true });
+    assert.equal($("roster > costs").length, 0);
     const force = $("roster > forces > force");
     assert.equal(force.length, 1);
     assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
     const selection = force.children("selections").children("selection").filter((_, item) => $(item).attr("name") === card.catalogueName);
     assert.equal(selection.length, 1);
-    assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
+    assert.equal(selection.children("costs").length, 0);
   }
 });
 
@@ -868,6 +866,7 @@ test("ANT-MAN Rogue Trader Entourage exports as a complete Agents ROSZ card", as
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -875,7 +874,7 @@ test("ANT-MAN Rogue Trader Entourage exports as a complete Agents ROSZ card", as
     $(item).attr("name") === "Rogue Trader Entourage"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 75);
+  assert.equal(selection.children("costs").length, 0);
 });
 
 
@@ -1117,6 +1116,7 @@ test("Lucifer Inquisitor Greyfax card resolves and exports with its three verifi
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -1124,7 +1124,7 @@ test("Lucifer Inquisitor Greyfax card resolves and exports with its three verifi
     $(item).attr("name") === "Inquisitor Greyfax"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 65);
+  assert.equal(selection.children("costs").length, 0);
 });
 
 
@@ -1255,6 +1255,7 @@ test("Davout Inquisitorial Chimera card resolves and exports its six verified eq
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -1262,7 +1263,7 @@ test("Davout Inquisitorial Chimera card resolves and exports its six verified eq
     $(item).attr("name") === "Inquisitorial Chimera"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 60);
+  assert.equal(selection.children("costs").length, 0);
 });
 
 test("Davout Imperial Rhino remains blocked by the incompatible Storm bolter profile", async () => {
@@ -1417,6 +1418,7 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -1424,7 +1426,7 @@ test("Davout Inquisitor Coteaz resolves at the catalogue's base 75-point cost", 
     $(item).attr("name") === "Inquisitor Coteaz"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 75);
+  assert.equal(selection.children("costs").length, 0);
 });
 
 
@@ -1513,6 +1515,7 @@ test("Morzath Sanctifiers resolve both distinct Missionary catalogue loadouts an
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -1520,7 +1523,7 @@ test("Morzath Sanctifiers resolve both distinct Missionary catalogue loadouts an
     $(item).attr("name") === "Sanctifiers"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 100);
+  assert.equal(selection.children("costs").length, 0);
   assert.equal(selection.find('selection[name="Missionary"]').length, 2);
   assert.equal(selection.find('selection[name="Sanctifier"]').length, 1);
 });
@@ -2144,6 +2147,7 @@ test("Hardal Rogue Trader and Inquisitor enhancements resolve as exact Agents RO
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
   const $ = cheerio.load(xml, { xmlMode: true });
+  assert.equal($("roster > costs").length, 0);
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
   assert.equal(force.attr("catalogueId"), "b00-cd86-4b4c-97ba");
@@ -2152,7 +2156,7 @@ test("Hardal Rogue Trader and Inquisitor enhancements resolve as exact Agents RO
       $(item).attr("name") === card.catalogueName
     );
     assert.equal(selection.length, 1);
-    assert.equal(Number(selection.children("costs").children("cost").attr("value")), card.points);
+    assert.equal(selection.children("costs").length, 0);
   }
   assert.ok(xml.includes("Fleetmaster"));
   assert.ok(xml.includes("Clandestine Operation"));
