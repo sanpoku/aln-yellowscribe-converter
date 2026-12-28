@@ -1100,6 +1100,14 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     "Eradicator Squad with melta rifles"
   );
   assert.equal(
+    spaceMarines.units["Escouade Eliminator"].unitEquipmentCountsIncludeNamedModels,
+    true
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eradicator avec fusils fuseurs"].unitEquipmentCountsIncludeNamedModels,
+    true
+  );
+  assert.equal(
     spaceMarines.units["Escouade Eliminator"].modelAliases["Sergent Eliminator"],
     "Eliminator Sergeant"
   );
