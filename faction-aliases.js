@@ -2714,7 +2714,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Fusil bolter de maître": "Master-crafted bolt rifle",
       "Pistolet bolter de maître": "Master-crafted Bolt Pistol",
       "Bolter Tempête": "Storm Bolter",
-      "Lance-missiles Cyclone": "Cyclone Missile Launcher, Storm Bolter",
+      "Lance-missiles Cyclone": "Cyclone Missile Launcher",
       "Gantelet énergétique": "Power Fist",
       "Poing tronçonneur": "Chainfist",
       "Carabine Bolter": "Bolt carbine",
@@ -2756,6 +2756,12 @@ const DEFAULT_FACTION_ALIASES = {
           "Gantelet énergétique": "Terminator",
           "Poing tronçonneur": "Terminator",
           "Lance-missiles Cyclone": "Terminator"
+        },
+        equipmentProfileAliases: {
+          "Lance-missiles Cyclone": [
+            "Lance-missiles Cyclone - Frag",
+            "Lance-missiles Cyclone - Antichar"
+          ]
         }
       },
       "Héros de Compagnie": {
