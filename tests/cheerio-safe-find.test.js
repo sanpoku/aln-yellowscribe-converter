@@ -108,3 +108,36 @@ test("safeCheerioFind permits bounded direct-child contexts", () => {
 
   assert.equal(safeCheerioFind(selection, ".nom"), expected);
 });
+
+
+test("safeCheerioFind works with an actual Cheerio single-root selection", () => {
+  const cheerio = require("cheerio");
+  const $ = cheerio.load(
+    "<main><article class='unit'><span class='name'>Warhound</span></article></main>"
+  );
+  const result = safeCheerioFind($("article.unit"), ".name");
+
+  assert.equal(result.length, 1);
+  assert.equal(result.text(), "Warhound");
+});
+
+test("safeCheerioFind rejects an actual multi-root Cheerio selection", () => {
+  const cheerio = require("cheerio");
+  const $ = cheerio.load("<main><article></article><article></article></main>");
+
+  assert.throws(
+    () => safeCheerioFind($("article"), ".name"),
+    /single root/
+  );
+});
+
+test("safeCheerioFind rejects an actual root with more than 1,024 direct children", () => {
+  const cheerio = require("cheerio");
+  const children = "<li class='unit'></li>".repeat(1025);
+  const $ = cheerio.load("<ul>" + children + "</ul>");
+
+  assert.throws(
+    () => safeCheerioFind($("ul"), ".unit"),
+    /direct child nodes/
+  );
+});
