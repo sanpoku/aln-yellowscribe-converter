@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { safeCheerioFind } = require("../cheerio-safe-find");
+const { MAX_CHEERIO_FIND_CONTEXTS, safeCheerioFind } = require("../cheerio-safe-find");
 
 test("safeCheerioFind delegates searches from a single root", () => {
   const expected = { length: 1 };
@@ -79,7 +79,7 @@ test("safeCheerioFind rejects a single root with too many direct children", () =
   const selection = {
     length: 1,
     children() {
-      return { length: 129 };
+      return { length: MAX_CHEERIO_FIND_CONTEXTS + 1 };
     },
     find() {
       called = true;
@@ -99,7 +99,7 @@ test("safeCheerioFind permits bounded direct-child contexts", () => {
   const selection = {
     length: 1,
     children() {
-      return { length: 128 };
+      return { length: MAX_CHEERIO_FIND_CONTEXTS };
     },
     find() {
       return expected;
