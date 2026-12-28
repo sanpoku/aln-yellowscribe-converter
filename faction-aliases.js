@@ -2692,7 +2692,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Capitaine en Armure Phobos": "Captain in Phobos Armour",
       "Doyen en armure Terminator": "Ancient in Terminator Armour",
       "Escouade Eliminator": "Eliminator Squad",
-      "Escouade Eradicator avec fusils fuseurs": "Eradicator Squad with melta rifles"
+      "Escouade Eradicator avec fusils fuseurs": "Eradicator Squad with melta rifles",
+      "Escouade Terminator": "Terminator Squad",
+      "Héros de Compagnie": "Company Heroes",
+      "Escouade Reiver": "Reiver Squad"
     },
     equipmentAliases: {
       "Pistolet bolter Absolvor": "Absolvor Bolt Pistol",
@@ -2705,7 +2708,18 @@ const DEFAULT_FACTION_ALIASES = {
       "Arme énergétique de maître": "Master-crafted power weapon",
       "Bordée Grêle d'Acier Céleste": "Ironhail skytalon array",
       "Coque blindée": "Armoured Hull",
-      "Dôme-bouclier": "Shield Dome"
+      "Dôme-bouclier": "Shield Dome",
+      "Bolter lourd de maître": "Master-crafted heavy bolter",
+      "Fusil bolter de maître": "Master-crafted bolt rifle",
+      "Pistolet bolter de maître": "Master-crafted Bolt Pistol",
+      "Bolter Tempête": "Storm Bolter",
+      "Lance-missiles Cyclone": "Cyclone Missile Launcher, Storm Bolter",
+      "Gantelet énergétique": "Power Fist",
+      "Poing tronçonneur": "Chainfist",
+      "Carabine Bolter": "Bolt carbine",
+      "Pistolet bolter spécialisé": "Special-issue bolt pistol",
+      "Couteau de combat monomoléculaire": "Monomolecular Combat Knife",
+      "Lance-grappin": "Grapnel launcher"
     },
     units: {
       "Escouade Eliminator": {
@@ -2729,6 +2743,25 @@ const DEFAULT_FACTION_ALIASES = {
           "Fusil fuseur": "Melta rifle",
           "Multi-fuseur": "Multi-melta",
           "Poings de Céramite": "Ceramite Fists"
+        }
+      },
+      "Escouade Terminator": {
+        unitEquipmentCountsIncludeNamedModels: true,
+        modelAliases: {
+          "Sergent Terminator": "Terminator Sergeant",
+          "Escouade Terminator": "Terminator"
+        }
+      },
+      "Héros de Compagnie": {
+        unitEquipmentCountsIncludeNamedModels: true,
+        modelAliases: {
+          "Champion de Compagnie": "Company Champion",
+          "Doyen": "Ancient"
+        }
+      },
+      "Escouade Reiver": {
+        modelAliases: {
+          "Escouade Reiver": "Reiver"
         }
       }
     }
