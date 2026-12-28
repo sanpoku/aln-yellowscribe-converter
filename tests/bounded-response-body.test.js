@@ -85,5 +85,5 @@ test("ALN network input is size-limited while streaming and before Cheerio parsi
   assert.ok(boundedRead >= 0, "server must use the streamed byte-limited reader");
   assert.ok(safetyCheck > boundedRead, "HTML safety scan must follow bounded reading");
   assert.ok(parserLoad > safetyCheck, "Cheerio must parse only after the safety scan");
-  assert.doesNotMatch(server, /await\\s+response\\.text\\s*\\(/);
+  assert.doesNotMatch(server, /await\s+response\.text\s*\(/);
 });
