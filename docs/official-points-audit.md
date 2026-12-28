@@ -31,3 +31,10 @@ The current Titan Legions v1.7 page contains no unit-cost rows. The four Imperia
 ## Input validation and failure handling
 
 ALN point values are accepted only as non-negative safe integers supplied as numbers or numeric strings. Surrounding whitespace on a non-empty numeric string is allowed; blank strings, booleans, arrays, objects, fractional values, negative values and unsafe integers are unverifiable rather than coerced. When a faction has no pinned reference, the audit still preserves a valid ALN integer for reporting but does not certify it. Duplicate official references for the same faction are rejected so a later entry cannot silently shadow the earlier source.
+
+
+## Preview report alignment
+
+The preview adapter does not treat an equal report count as proof of positional alignment. It also compares each report's normalized ALN unit name with the source unit at that position. Automatic multi-faction reports retain the zero-based original ALN source index, allowing repeated cards with the same displayed name to be checked as distinct source records. If the count, unit identity or preserved source index differs, positional faction routing is disabled for the complete audit batch; an independently supplied unit faction ID or exact uploaded root-catalogue ID may still provide a reference. This check is advisory and does not change resolver readiness, download eligibility, ALN points or ROSZ serialization.
+
+Regression coverage includes same-length reports reordered across different unit names and repeated unit names whose preserved source indexes are swapped.
