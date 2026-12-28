@@ -3,6 +3,7 @@ const cheerio = require("cheerio");
 const JSZip = require("jszip");
 const crypto = require("crypto");
 const { assertSafeAlnHtml } = require("./aln-html-safety");
+const { readResponseTextLimited } = require("./bounded-response-body");
 const { parseAlnHtml, buildRosterXml, extractAlnListJson } = require("./converter");
 const { loadCataloguePackArchive } = require("./catalogue-pack-archive");
 const { resolveAlnCatalogueUnits } = require("./catalogue-pipeline");
@@ -41,8 +42,7 @@ async function loadAlnHtml(value) {
       headers: { "User-Agent": "ALN-Yellowscribe-Converter/0.1 (public list converter)", "Accept": "text/html" }
     });
     if (!response.ok) throw new Error(`ALN a répondu avec le statut ${response.status}.`);
-    const html = await response.text();
-    if (html.length > 3_000_000) throw new Error("La page ALN dépasse la taille maximale autorisée.");
+    const html = await readResponseTextLimited(response, 3_000_000);
     // ALN HTML is external input. Bound its DOM size/depth before Cheerio
     // traverses it, mitigating pathological nested or extremely wide pages.
     assertSafeAlnHtml(html);
