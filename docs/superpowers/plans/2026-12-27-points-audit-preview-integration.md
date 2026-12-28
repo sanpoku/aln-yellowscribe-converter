@@ -97,3 +97,8 @@
 - The source freshness review found that the current Titan Legions v1.7 MFM page has no unit-cost rows. The earlier v1.5 Imperial costs were removed, and the Chaos Titan Legions reference was updated to v1.7. This correction is covered by `tests/official-points-source-freshness.test.js`.
 - Additional error audit: a red-first regression run confirmed that blank whitespace and non-numeric types were coerced into numbers, and duplicate references silently overwrote earlier references. `points-audit.js` now accepts only non-negative safe integers supplied as numbers or numeric strings, preserves padded numeric strings, and rejects duplicate faction references. The regression tests cover all three cases.
 - Final verification: GitHub Actions run [52182701227](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52182701227), commit `3d0021650ebc486a4958950c20a4cf01e3bc4278`, 395 tests passed, 0 failed, 0 skipped.
+
+
+### Follow-up integrity hardening
+
+After the initial preview integration, a review found that matching array lengths alone did not prove that the report at each position belonged to the corresponding source ALN unit. The adapter now validates normalized unit-name identity and, for automatic mixed-faction reports, the preserved zero-based source index. Two regression cases cover a same-length reordered report array and duplicate unit names with swapped source indexes. The correction passed the full branch workflow [52369693655](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52369693655): 429 tests passed, 0 failed, 0 skipped.
