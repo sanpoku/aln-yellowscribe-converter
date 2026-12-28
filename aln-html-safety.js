@@ -55,7 +55,10 @@ function assertSafeAlnHtml(html, options = {}) {
 
   const scanSource = html
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+    .replace(
+      /<(script|style|textarea|title)\b([^>]*)>[\s\S]*?<\/\1\s*>/gi,
+      (_whole, tagName, attributes) => `<${tagName}${attributes}></${tagName}>`
+    );
 
   const tagPattern = /<\s*(\/?)\s*([a-z][a-z0-9:-]*)\b[^>]*>/gi;
   const openElements = [];
