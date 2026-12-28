@@ -83,7 +83,7 @@ test("Adeptus Mechanicus duplicate tiers remain independent from model-count cho
   const ironstriders=auditAlnRosterPoints([
     unit("Ironstrider Ballistarii",1,85),
     unit("Ironstrider Ballistarii",2,170),
-    unit("Ironstrider Ballistarii",3,265),
+    unit("Ironstrider Ballistarii",3,280),
     unit("Ironstrider Ballistarii",1,100),
     unit("Ironstrider Ballistarii",2,185),
     unit("Ironstrider Ballistarii",3,280)
