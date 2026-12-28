@@ -1075,6 +1075,22 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     spaceMarines.equipmentAliases["Dôme-bouclier"],
     "Shield Dome"
   );
+  assert.equal(
+    spaceMarines.unitAliases["Doyen en armure Terminator"],
+    "Ancient in Terminator Armour"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Bolter Tempête"],
+    "Storm Bolter"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Arme énergétique de maître"],
+    "Master-crafted power weapon"
+  );
+  assert.equal(
+    spaceMarines.equipmentAliases["Bordée Grêle d'Acier Céleste"],
+    "Ironhail skytalon array"
+  );
 
   const deathwatch = getFactionCatalogueConfig({}, { id: "deathwatch" });
   assert.equal(deathwatch.unitAliases["Apothicaire"], undefined);
@@ -1082,9 +1098,21 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     deathwatch.equipmentAliases["Pistolet Reductor"],
     undefined
   );
+  assert.equal(
+    deathwatch.unitAliases["Doyen en armure Terminator"],
+    undefined
+  );
+  assert.equal(
+    deathwatch.equipmentAliases["Bordée Grêle d'Acier Céleste"],
+    undefined
+  );
 
   const blackTemplars = getFactionCatalogueConfig({}, { id: "black-templars" });
   assert.equal(blackTemplars.unitAliases["Apothicaire"], undefined);
+  assert.equal(
+    blackTemplars.unitAliases["Doyen en armure Terminator"],
+    undefined
+  );
 });
 
 
