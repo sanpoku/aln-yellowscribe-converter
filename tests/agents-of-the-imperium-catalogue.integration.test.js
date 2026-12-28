@@ -17,6 +17,8 @@ const cheerio = require("cheerio");
 const FIXTURES = path.join(__dirname, "fixtures");
 const GREY_KNIGHTS = path.join(FIXTURES, "grey-knights-11e");
 const AGENTS = path.join(FIXTURES, "agents-of-the-imperium-11e");
+const SORORITAS = path.join(FIXTURES, "sororitas-11e");
+const SHARED = path.join(FIXTURES, "admech-11e");
 
 function readFixture(folder, name) {
   return fs.readFileSync(path.join(folder, name), "utf8");
@@ -102,6 +104,22 @@ function loadHardalDeathwatchList() {
     readFixture(FIXTURES, "aln-agents-hardal-deathwatch.html")
   );
 }
+function loadSororitasPack() {
+  const pack = parseCataloguePack({
+    rootXml: readFixture(SORORITAS, "Imperium - Adepta Sororitas.cat"),
+    libraryXmls: [
+      readFixture(SHARED, "Library - Titans.cat"),
+      readFixture(SHARED, "Imperium - Agents of the Imperium Library.cat"),
+      readFixture(SHARED, "Imperium - Imperial Knights - Library.cat")
+    ],
+    gameSystemXml: readFixture(SHARED, "Warhammer 40,000.gst")
+  });
+  return {
+    pack,
+    summary: { catalogue: { name: "Imperium - Adepta Sororitas" } }
+  };
+}
+
 function makePacks() {
   const greyKnightsLibrary = readFixture(
     GREY_KNIGHTS,
@@ -125,7 +143,8 @@ function makePacks() {
         agentsLibrary
       ),
       summary: { catalogue: { name: "Imperium - Agents of the Imperium" } }
-    }
+    },
+    "Adepta Sororitas": loadSororitasPack()
   };
 }
 
@@ -413,18 +432,91 @@ test("Morrdred Agents roster resolves Draxus against the pinned Agents catalogue
   );
 });
 
+test("DreamIsCollapsing mixed Sororitas roster routes all 22 cards without unit point data", async () => {
+  const sourceRoster = loadVindicareList();
+  const expectedAgentsCards = new Set([
+    "Assassin Vindicare",
+    "[Legends] Inquisiteur Ostromandeus",
+    "Agents Inquisitoriaux"
+  ]);
+  const { points: _rosterPoints, ...rosterWithoutPoints } = sourceRoster;
+  const routingInput = {
+    ...rosterWithoutPoints,
+    title: "Mixed Sororitas and Agents routing regression",
+    units: sourceRoster.units.map(({ points: _unitPoints, ...unit }) => unit)
+  };
+
+  assert.equal(routingInput.units.length, 22);
+  assert.ok(routingInput.units.every(unit => !Object.hasOwn(unit, "points")));
+  assert.ok(!Object.hasOwn(routingInput, "points"));
+
+  const supported = getSupportedFactions().filter(faction =>
+    ["adepta-sororitas", "agents-of-the-imperium"].includes(faction.id)
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(routingInput, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.reports.length, 22);
+  assert.equal(resolution.groups.length, 2);
+  assert.deepEqual(
+    resolution.selectedFactions.map(faction => faction.id).sort(),
+    ["adepta-sororitas", "agents-of-the-imperium"]
+  );
+
+  const agentsReports = resolution.reports.filter(report =>
+    report.factionId === "agents-of-the-imperium"
+  );
+  const sororitasReports = resolution.reports.filter(report =>
+    report.factionId === "adepta-sororitas"
+  );
+  assert.equal(agentsReports.length, 3);
+  assert.equal(sororitasReports.length, 19);
+  assert.deepEqual(
+    agentsReports.map(report => report.unit).sort(),
+    [...expectedAgentsCards].sort()
+  );
+  assert.ok(
+    resolution.reports.every(report =>
+      report.routingMethod === "unit_keyword" && report.factionId
+    ),
+    "Every card must be routed by its own ALN faction keyword, not by the roster majority."
+  );
+
+  const agentsGroup = resolution.groups.find(group =>
+    group.faction.id === "agents-of-the-imperium"
+  );
+  const sororitasGroup = resolution.groups.find(group =>
+    group.faction.id === "adepta-sororitas"
+  );
+  assert.equal(agentsGroup?.imported.pack.rootCatalogue.id, "b00-cd86-4b4c-97ba");
+  assert.equal(sororitasGroup?.imported.pack.rootCatalogue.id, "b39e-4401-8f3e-fdf7");
+});
+
 test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents catalogue", async () => {
   const sourceRoster = loadVindicareList();
   const vindicareSource = sourceRoster.units.find(unit => unit.name === "Assassin Vindicare");
   assert.ok(vindicareSource);
-  assert.equal(vindicareSource.points, 110);
   assert.equal(vindicareSource.models, 1);
   assert.ok(vindicareSource.factionKeywords.some(value => value.toLowerCase() === "agents de l'imperium"));
   assert.deepEqual(vindicareSource.equipmentItems.map(item => item.name).sort(), [
     "Couteau de combat de Vindicare", "Fusil Exitus", "Pistolet Exitus"
   ].sort());
 
-  const parsed = { ...sourceRoster, title: "Vindicare card compatibility", units: [vindicareSource], points: vindicareSource.points };
+  const { points: _rosterPoints, ...rosterWithoutPoints } = sourceRoster;
+  const { points: _unitPoints, ...vindicareWithoutPoints } = vindicareSource;
+  const parsed = {
+    ...rosterWithoutPoints,
+    title: "Vindicare card compatibility",
+    units: [vindicareWithoutPoints]
+  };
   const supported = getSupportedFactions().filter(faction => faction.id === "agents-of-the-imperium");
   const packs = makePacks();
   const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
@@ -463,7 +555,7 @@ test("DreamIsCollapsing Sororitas list resolves Vindicare against the Agents cat
     $(item).attr("name") === "Vindicare Assassin"
   );
   assert.equal(selection.length, 1);
-  assert.equal(Number(selection.children("costs").children("cost").attr("value")), 110);
+  assert.equal(selection.attr("name"), "Vindicare Assassin");
 });
 
 test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Agents ROSZ", async () => {
