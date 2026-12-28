@@ -1133,11 +1133,11 @@ test("a generic Space Marines list title keeps unchaptered Astartes cards out of
     ["space-marines", "space-marines", "space-marines", "deathwatch", "deathwatch"]
   );
   assert.equal(
-    configs.get("space-marines").unitAliases["Apothicaire"],
+    configs.get("Space Marines").unitAliases["Apothicaire"],
     "Apothecary"
   );
   assert.equal(
-    configs.get("deathwatch").unitAliases["Apothicaire"],
+    configs.get("Deathwatch").unitAliases["Apothicaire"],
     undefined
   );
 });
