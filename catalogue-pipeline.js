@@ -137,6 +137,25 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     }
 
     const matchedCatalogueUnitName = resolvedEntry.name || catalogueUnitName;
+    if (resolvedEntry.type !== "unit") {
+      const issue = {
+        code: "catalogue_entry_not_unit",
+        unit: unitName,
+        catalogueUnitName: matchedCatalogueUnitName,
+        catalogueEntryType: resolvedEntry.type || "unknown",
+        message: "An ALN roster card must resolve to a selectable catalogue unit; a standalone model entry cannot be exported as a unit."
+      };
+      issues.push(issue);
+      reports.push({
+        unit: unitName,
+        catalogueUnitName: matchedCatalogueUnitName,
+        matched: false,
+        ready: false,
+        issues: [issue]
+      });
+      continue;
+    }
+
     const models = resolveModelEntries(
       resolvedEntry.entryId,
       resolvedEntry.target,
