@@ -1091,6 +1091,42 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     spaceMarines.equipmentAliases["Bordée Grêle d'Acier Céleste"],
     "Ironhail skytalon array"
   );
+  assert.equal(
+    spaceMarines.unitAliases["Escouade Eliminator"],
+    "Eliminator Squad"
+  );
+  assert.equal(
+    spaceMarines.unitAliases["Escouade Eradicator avec fusils fuseurs"],
+    "Eradicator Squad with melta rifles"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eliminator"].modelAliases["Sergent Eliminator"],
+    "Eliminator Sergeant"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eliminator"].modelAliases["Escouade Eliminator"],
+    "Eliminator"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eliminator"].equipmentAliases["Arquebuse laser"],
+    "Las Fusil"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eradicator avec fusils fuseurs"].modelAliases["Sergent Eradicator"],
+    "Eradicator Sergeant"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eradicator avec fusils fuseurs"].modelAliases["Escouade Eradicator avec fusils fuseurs"],
+    "Eradicator"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eradicator avec fusils fuseurs"].equipmentAliases["Fusil fuseur"],
+    "Melta rifle"
+  );
+  assert.equal(
+    spaceMarines.units["Escouade Eradicator avec fusils fuseurs"].equipmentAliases["Multi-fuseur"],
+    "Multi-melta"
+  );
 
   const deathwatch = getFactionCatalogueConfig({}, { id: "deathwatch" });
   assert.equal(deathwatch.unitAliases["Apothicaire"], undefined);
@@ -1106,6 +1142,12 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     deathwatch.equipmentAliases["Bordée Grêle d'Acier Céleste"],
     undefined
   );
+  assert.equal(deathwatch.unitAliases["Escouade Eliminator"], undefined);
+  assert.equal(deathwatch.units["Escouade Eliminator"], undefined);
+  assert.equal(
+    deathwatch.units["Escouade Eradicator avec fusils fuseurs"],
+    undefined
+  );
 
   const blackTemplars = getFactionCatalogueConfig({}, { id: "black-templars" });
   assert.equal(blackTemplars.unitAliases["Apothicaire"], undefined);
@@ -1113,6 +1155,8 @@ test("base Space Marines ALN aliases are scoped to the generic Astartes root", (
     blackTemplars.unitAliases["Doyen en armure Terminator"],
     undefined
   );
+  assert.equal(blackTemplars.unitAliases["Escouade Eliminator"], undefined);
+  assert.equal(blackTemplars.units["Escouade Eradicator avec fusils fuseurs"], undefined);
 });
 
 
