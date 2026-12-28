@@ -181,7 +181,7 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
       .sort((a, b) => a - b),
     [4, 5]
   );
-  assert.equal(terminatorReport.ready, false);
+  assert.equal(terminatorReport.ready, true);
 
   const companyHeroesReport = resolution.reports.find(report =>
     report.unit === "Héros de Compagnie"
@@ -207,11 +207,6 @@ test("third five-card Space Marines batch is parsed as five independent ALN reco
   ), 5);
   assert.equal(reiverReport.ready, true);
 
-  const terminatorReport = resolution.reports.find(report =>
-    report.unit === "Escouade Terminator"
-  );
-  assert.ok(terminatorReport);
-  assert.equal(terminatorReport.ready, true);
   assert.ok(terminatorReport.models.some(model =>
     model.equipment.some(item => item.name === "Cyclone Missile Launcher")
   ));
