@@ -141,15 +141,6 @@ function parseCatalogueLink(node, $) {
   };
 }
 
-function parseCost(node, $) {
-  const $cost = $(node);
-  return {
-    name: attr($cost, "name"),
-    typeId: attr($cost, "typeId"),
-    value: numberAttr($cost, "value")
-  };
-}
-
 function parseCategoryLink(node, $) {
   const $link = $(node);
   return {
@@ -190,8 +181,6 @@ function parseEntry(node, $) {
     constraints:parseConstraints($entry,$),
     modifiers:parseModifiers($entry,$)
   };
-  const costs = parseCollection($entry, "costs", "cost", parseCost, $);
-  if (costs.length) result.costs = costs;
   const amount = numberAttr($entry, "defaultAmount");
   if (amount !== undefined) result.defaultAmount = amount;
   return result;
