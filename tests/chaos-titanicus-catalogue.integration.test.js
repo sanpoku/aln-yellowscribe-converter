@@ -118,7 +118,7 @@ test("a Titanicus Traitoris Warhound in a mixed CSM list routes to the Chaos roo
   const $ = cheerio.load(xml, { xmlMode: true });
   const roster = $("roster");
   assert.equal(roster.attr("gameSystemId"), "sys-352e-adc2-7639-d610");
-  assert.equal($("roster > costs > cost").attr("value"), "1100");
+  assert.equal($("roster > costs").length, 0);
 
   const force = $("roster > forces > force");
   assert.equal(force.length, 1);
@@ -127,5 +127,5 @@ test("a Titanicus Traitoris Warhound in a mixed CSM list routes to the Chaos roo
   const selection = force.children("selections").children("selection");
   assert.equal(selection.length, 1);
   assert.equal(selection.attr("name"), "Chaos Warhound Titan");
-  assert.equal(selection.children("costs").children("cost").attr("value"), "1100");
+  assert.equal(selection.children("costs").length, 0);
 });
