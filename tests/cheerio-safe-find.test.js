@@ -7,6 +7,9 @@ test("safeCheerioFind delegates searches from a single root", () => {
   let receivedSelector = null;
   const selection = {
     length: 1,
+    children() {
+      return { length: 3 };
+    },
     find(selector) {
       receivedSelector = selector;
       return expected;
@@ -21,6 +24,9 @@ test("safeCheerioFind accepts empty selections without widening the search conte
   const expected = { length: 0 };
   const selection = {
     length: 0,
+    children() {
+      return { length: 0 };
+    },
     find() {
       return expected;
     }
@@ -33,6 +39,9 @@ test("safeCheerioFind rejects multi-root selections before reaching domutils", (
   let called = false;
   const selection = {
     length: 2,
+    children() {
+      return { length: 0 };
+    },
     find() {
       called = true;
       return { length: 0 };
