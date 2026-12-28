@@ -87,7 +87,10 @@ function assertSafeAlnHtml(html, options = {}) {
     if (VOID_ELEMENTS.has(tagName)) continue;
 
     const selfClosingSyntax = /\/\s*>$/.test(match[0]);
-    if (selfClosingSyntax && isForeignContent(openElements)) continue;
+    if (selfClosingSyntax &&
+        (tagName === "svg" || tagName === "math" || isForeignContent(openElements))) {
+      continue;
+    }
 
     // In HTML namespace, <div/> is still an open <div>. Treating it as
     // closed would allow an attacker to hide arbitrary nesting from this scan.
