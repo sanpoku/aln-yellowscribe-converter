@@ -1867,6 +1867,7 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Escouade Eradicator avec fusils fuseurs": {
+        unitEquipmentCountsIncludeNamedModels: true,
         modelAliases: {
           "Sergent Eradicator": "Eradicator Sergeant",
           "Escouade Eradicator avec fusils fuseurs": "Eradicator"
@@ -2708,6 +2709,7 @@ const DEFAULT_FACTION_ALIASES = {
     },
     units: {
       "Escouade Eliminator": {
+        unitEquipmentCountsIncludeNamedModels: true,
         modelAliases: {
           "Sergent Eliminator": "Eliminator Sergeant",
           "Escouade Eliminator": "Eliminator"
