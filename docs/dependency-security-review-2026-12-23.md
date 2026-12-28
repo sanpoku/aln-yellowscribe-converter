@@ -1,51 +1,71 @@
-# Dependency security review — 2026-12-23
+# Dependency security review — 2026-12-28
 
-## Scope
+## Scope and reproducible dependency inspection
 
-This is a source-level review of the `feat/all-factions-resolution-v2` branch. It does not claim that `npm audit` or the test suite was executed. The branch has no committed `package-lock.json`, so the exact installed transitive dependency tree cannot be reconstructed from the repository snapshot alone.
+A GitHub Actions run generated a temporary npm lockfile, installed that exact tree with `npm ci`, reported parser dependency provenance and retained the lockfile as a seven-day review artifact. The inspected artifact is from full-suite run [52197229825](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52197229825), on commit `23083864a83837be62002e4f61f0263a2bf1b148`.
 
-The current `package.json` declares:
+The resolved production parser tree is:
 
-- `cheerio: ^1.0.0`
-- `express: ^4.21.2`
-- `jszip: ^3.10.1`
-- overrides for `parse5`, `parse5-htmlparser2-tree-adapter`, `parse5-parser-stream`, and `css-what`
-- Node.js `>=20.19.0 <25.0.0`
+- `cheerio@1.2.0`
+- `cheerio-select@2.1.0`
+- `css-select@5.2.2`
+- `htmlparser2@10.1.0`
+- `domutils@3.2.2`
+- `whatwg-encoding@3.1.1`
 
-## Newly disclosed advisory
+The lockfile is currently generated in CI rather than committed to the branch. This makes the captured tree inspectable and the run internally reproducible, but does not yet make future installs deterministic. Keep the artifact as provenance for this audit; do not infer that a lockfile is committed.
 
-GitHub published [GHSA-42h4-gpjh-8xhf / CVE-2026-145165](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) on 2026-12-22. It describes excessive CPU use in `domutils.removeSubsets()` when many nodes from deeply nested or wide untrusted documents are passed to it. The affected range is `domutils >=1.3.0 <=4.0.2`; the fix is in `4.1.0`. The advisory explicitly notes that Cheerio 1.2.0 depends on domutils 3.x and is not compatible with forcing domutils 4.x underneath it.
+## Known upstream parser advisories
 
-Because ArmyBridge declares a floating Cheerio range and does not commit a lockfile, the exact resolved `domutils` version must be confirmed from a reproducible install before assigning a definitive dependency status.
+The npm audit step `npm audit --omit=dev --audit-level=moderate` reports **five high-severity vulnerabilities** in the production dependency tree, associated with the `domutils` dependency family. GitHub's reviewed [GHSA-42h4-gpjh-8xhf / CVE-2026-145165](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) affects `domutils >=1.3.0 <=4.0.2`, with a fix in `4.1.0`. The advisory describes quadratic work in `removeSubsets()` when many DOM roots are passed to selector operations, and also records a Cheerio 1.2.0 example. It explicitly states that Cheerio 1.2.0 depends on domutils 3.x and does not work with domutils 4.x. The other domutils advisories in the same npm report cover expensive traversal and stack-depth cases.
 
-## Existing application-side mitigation
+At the time of this review, the published npm `cheerio` latest tag is still `1.2.0`; its released dependency graph requires `domutils ^3.2.2`. The Cheerio repository's current `main` manifest has moved to `domutils ^4.1.2`, `domhandler ^6`, and `htmlparser2 ^12`, but that repository state is not the same as a published npm release. Do not treat an unreleased source manifest as a production package. Sources: [npm Cheerio package](https://www.npmjs.com/package/cheerio), [Cheerio main package manifest](https://github.com/cheeriojs/cheerio/blob/main/package.json), [GitHub advisory](https://github.com/advisories/GHSA-42h4-gpjh-8xhf).
 
-The production ALN fetch path in `server.js`:
+The current lockfile inspection therefore confirms the vulnerable `domutils@3.2.2` version; the earlier uncertainty about the transitive version is resolved. The audit finding itself remains open.
 
-1. accepts only HTTPS URLs on `40k.armylistnetwork.com` matching the public-list path shape;
-2. rejects redirects and applies a 15-second request timeout;
-3. rejects responses larger than 3 MB;
-4. calls `assertSafeAlnHtml()` before loading the response into Cheerio.
+## Application-side mitigations now in place
 
-The linear pre-scan in `aln-html-safety.js` limits the document to 10,000 elements and a nesting depth of 128. This materially constrains the advisory's wide/deep input shape, but it is a mitigation rather than proof that the vulnerable transitive code is absent or that every selector workload is harmless.
+### 1. Bound untrusted ALN HTML before Cheerio parses it
 
-## Decision
+`server.js` validates the ALN host and URL, refuses redirects, applies a 15-second timeout and rejects responses larger than 3 MB. It calls `assertSafeAlnHtml()` before `cheerio.load()`.
 
-- Do not add a blanket `domutils: ^4.1.x` override to the current Cheerio dependency graph. The advisory states that Cheerio 1.2.0 is not compatible with domutils 4, and the project history records selector regressions from an earlier override attempt.
-- Do not loosen the existing ALN HTML limits.
-- Before changing parser dependencies, establish a reproducible dependency tree with a committed lockfile and confirm which Cheerio/domutils versions are actually installed.
-- Prefer an upstream Cheerio release whose declared dependency range includes patched domutils 4.1.x. If no compatible release is available, evaluate a deliberate parser/selector migration rather than overriding an incompatible major version.
-- After the dependency path is selected, add focused hostile-markup coverage for both maximum allowed breadth and nesting. Do not execute the full automated suite or YellowScribe/TTS acceptance campaign during the faction-development phase.
+The scanner in `aln-html-safety.js` now:
 
-## Status
+- limits the document to 10,000 start elements, including void and raw-text elements;
+- limits nesting to 128 open elements;
+- ignores tag-like strings inside comments and raw-text contents while still counting the raw-text element itself;
+- ignores unmatched closing tags instead of allowing them to lower the measured depth;
+- treats the self-closing slash on non-void HTML tags according to HTML parsing rules, while respecting self-closing SVG/MathML elements and foreign-content integration points.
 
-Source-level review complete; exact transitive dependency exposure remains unverified because the branch has no lockfile. No dependency versions, runtime code, deployment settings, or tests were changed as part of this review.
+### 2. Prevent multi-root Cheerio `.find()` calls
 
+The domutils advisory identifies Cheerio `.find()` as a path that can pass an array of context roots into `removeSubsets()`. The converter now routes its Cheerio `.find()` calls through `safeCheerioFind()`, which rejects any selection containing more than one root before invoking Cheerio. Empty and single-root selections remain supported.
 
-## Follow-up review — 2026-12-27
+A repository scan of `converter.js` confirmed that remaining `.find()` calls after this change are JavaScript array searches rather than Cheerio selection searches. The server's separate Cheerio usage does not call selection `.find()`.
 
-The current full-suite CI run completed successfully, but its install still emits a deprecation warning for `whatwg-encoding@3.1.1` and Node.js emits `DEP0040` for the deprecated built-in `punycode` module. These are warnings, not test failures, and the logs do not identify the importing package.
+These are workarounds, not a substitute for upgrading to a compatible, patched upstream release. They reduce the known vulnerable workload by bounding input shape and excluding multi-root search contexts; they do not justify declaring the npm audit clean.
 
-A source-path review of the current ALN parser found that every `.find()` call in `converter.js` is made from a single-root Cheerio selection: an individual table, row, card ancestor, detached card scope, or other single DOM node. No current call was found that invokes `.find()` on a large multi-root selection, which is the specific context-array pattern described by the domutils advisory. The request path also calls `assertSafeAlnHtml()` before Cheerio parsing, with 10,000-element and 128-depth defaults.
+## CI and test status
 
-This narrows the presently visible application path to the advisory's problematic `removeSubsets()` workload, but it does not prove the transitive dependency is patched. The repository still has no committed lockfile, so the exact installed `cheerio` and `domutils` versions remain unverified. Keep this as an open dependency-provenance task; do not force `domutils@4` under a Cheerio release that declares domutils 3.x.
+The full branch workflow runs these stages:
+
+1. Generate a temporary dependency lock with scripts disabled.
+2. Install exactly that generated tree with `npm ci`.
+3. Report the installed versions of Cheerio, domutils and related parser packages.
+4. Run the production dependency audit as a non-blocking, visible check while the upstream compatibility issue remains open.
+5. Run syntax checks and the complete Node.js test suite.
+6. Retain the generated lockfile as a short-lived review artifact.
+
+The latest complete run for this parser hardening is [52197229825](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52197229825), commit `23083864a83837be62002e4f61f0263a2bf1b148`: **406 tests passed, 0 failed, 0 skipped**. This green test result does not mean the separate npm audit is clean; the audit step still surfaces the five high-severity findings.
+
+## Decision and next steps
+
+- Do not use `npm audit fix --force`: npm proposes downgrading Cheerio to `0.22.0`, a major compatibility break.
+- Do not force `domutils@4.1.x` under the published Cheerio 1.2.0 dependency graph.
+- Keep the input limits and single-root guard, with tests, until a compatible upstream Cheerio release is published.
+- Recheck the published Cheerio package metadata and changelog for a release depending on patched `domutils >=4.1.0`; then upgrade Cheerio and the related parser packages together and run the complete conversion suite.
+- A committed lockfile is still desirable for production repeatability, but it should be committed only after reviewing the exact generated file and validating the same lock with `npm ci` in CI.
+
+## Remaining warnings
+
+The CI log still reports deprecations for `whatwg-encoding@3.1.1`, Node's `punycode` module, and Node's legacy `url.parse()` API. They are warnings rather than test failures; their import paths should be traced separately before changing parser dependencies.
