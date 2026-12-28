@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { safeCheerioFind } = require("./cheerio-safe-find");
 const GAME_SYSTEM_ID = "sys-352e-adc2-7639-d610";
 const NS = "http://www.battlescribe.net/schema/rosterSchema";
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -174,8 +175,8 @@ function extractAlnListJson(html) {
     }).filter(Boolean);
   }
   function rowsOf(table) {
-    return $(table).find("tr").toArray().map(row =>
-      $(row).find("td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
+    return safeCheerioFind($(table), "tr").toArray().map(row =>
+      safeCheerioFind($(row), "td,th").toArray().map(cell => clean($(cell).text())).filter(Boolean)
     ).filter(cells => cells.length);
   }
   function precedingHeadingAnnotations($heading) {
@@ -196,27 +197,27 @@ function extractAlnListJson(html) {
   function findCardScope($heading) {
     const ancestors = $heading.parents().toArray().map(node => $(node));
     const valid = ancestors.filter($candidate =>
-      $candidate.find(".nom").length === 1 &&
-      $candidate.find(".cout").length === 1 &&
-      $candidate.find(".options").length > 0
+      safeCheerioFind($candidate, ".nom").length === 1 &&
+      safeCheerioFind($candidate, ".cout").length === 1 &&
+      safeCheerioFind($candidate, ".options").length > 0
     );
     // Do not rely on the traversal order returned by Cheerio's parents().
     // ALN pages often omit table wrappers, and an outer roster container can
     // otherwise become the first candidate and lend its first .cout/.options
     // block to every card. Choose the smallest valid card explicitly.
     const bySize = (left,right) =>
-      left.find("*").length - right.find("*").length;
+      safeCheerioFind(left, "*").length - safeCheerioFind(right, "*").length;
     const withModelEquipment = valid
-      .filter($candidate => $candidate.find(".figs").length > 0)
+      .filter($candidate => safeCheerioFind($candidate, ".figs").length > 0)
       .sort(bySize);
     if (withModelEquipment.length) return withModelEquipment[0];
     if (valid.length) return valid.sort(bySize)[0];
 
     const $row = $heading.closest("tr");
     if ($row.length &&
-        $row.find(".nom").length === 1 &&
-        $row.find(".cout").length === 1 &&
-        $row.find(".options").length > 0) {
+        safeCheerioFind($row, ".nom").length === 1 &&
+        safeCheerioFind($row, ".cout").length === 1 &&
+        safeCheerioFind($row, ".options").length > 0) {
       return $row;
     }
 
@@ -232,7 +233,7 @@ function extractAlnListJson(html) {
       let end = siblings.length;
       for (let index = start + 1; index < siblings.length; index++) {
         const $sibling = $(siblings[index]);
-        if ($sibling.hasClass("nom") || $sibling.find(".nom").length > 0) {
+        if ($sibling.hasClass("nom") || safeCheerioFind($sibling, ".nom").length > 0) {
           end = index;
           break;
         }
@@ -241,7 +242,7 @@ function extractAlnListJson(html) {
       for (const node of siblings.slice(start,end)) {
         $scope.append($(node).clone());
       }
-      if ($scope.find(".cout").length === 1 && $scope.find(".options").length > 0) {
+      if (safeCheerioFind($scope, ".cout").length === 1 && safeCheerioFind($scope, ".options").length > 0) {
         return $scope;
       }
     }
@@ -334,13 +335,13 @@ function extractAlnListJson(html) {
       parsedHeading.isSupport = /^(Appui|Support)$/i.test(precedingAnnotations.roleLabel);
     }
 
-    const pointsText = clean($scope.find(".cout").first().text());
+    const pointsText = clean(safeCheerioFind($scope, ".cout").first().text());
     const pointsMatch = pointsText.match(/\d[\d\s]*/);
     const unitPoints = pointsMatch ? Number(pointsMatch[0].replace(/\s/g, "")) : NaN;
     if (!Number.isFinite(unitPoints) || unitPoints < 0 || unitPoints > 10000) return;
 
-    const $options = $scope.find(".options").first().clone();
-    $options.find(".figs").remove();
+    const $options = safeCheerioFind($scope, ".options").first().clone();
+    safeCheerioFind($options, ".figs").remove();
     const optionsText = clean(textWithSeparators($options[0]));
     const equipment = labelledValue(optionsText,
       ["Equipement", "Équipement", "Equipment"],
@@ -369,7 +370,7 @@ function extractAlnListJson(html) {
         "Mots clés de faction", "Faction keywords", "Etiquettes", "Étiquettes"]);
 
     const statsProfiles = [];
-    $scope.find(".cont-profil.type-profil-1 table.profil, .type-profil-1 table.profil").each((__, table) => {
+    safeCheerioFind($scope, ".cont-profil.type-profil-1 table.profil, .type-profil-1 table.profil").each((__, table) => {
       const rows = rowsOf(table);
       for (const cells of rows) {
         if (cells[0] && /^M$/i.test(cells[0])) continue;
@@ -412,7 +413,7 @@ function extractAlnListJson(html) {
     }] : [];
 
     const weapons = [];
-    $scope.find(".cont-profil.type-profil-4 table.profil, .type-profil-4 table.profil").each((__, table) => {
+    safeCheerioFind($scope, ".cont-profil.type-profil-4 table.profil, .type-profil-4 table.profil").each((__, table) => {
       for (const cells of rowsOf(table)) {
         const first = cells[0] || "";
         if (!first || /^(Portée|M|E|SV|PV|CD|CO)$/i.test(first)) continue;
@@ -442,7 +443,7 @@ function extractAlnListJson(html) {
         .replace(/[’‘]/g,"'").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     }
     const modelEquipment = [];
-    $scope.find(".figs").each((__, figsNode) => {
+    safeCheerioFind($scope, ".figs").each((__, figsNode) => {
       const $figs = $(figsNode);
       const childNodes = $figs.contents().toArray();
       const modelLabels = childNodes
@@ -862,7 +863,7 @@ function extractAlnListJson(html) {
     // inside .figs rather than in the ordinary .options paragraph. Read that
     // explicit metadata separately; never infer an enhancement from model
     // equipment or free-form notes.
-    const figsEnhancements = $scope.find(".figs").toArray().map(figsNode =>
+    const figsEnhancements = safeCheerioFind($scope, ".figs").toArray().map(figsNode =>
       labelledValue(
         clean(textWithSeparators(figsNode)),
         ["Optimisations", "Enhancements"],
