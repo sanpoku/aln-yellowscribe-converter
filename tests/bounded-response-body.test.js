@@ -6,11 +6,15 @@ function responseWithChunks(chunks, onCancel = () => {}) {
   const encoded = chunks.map(chunk =>
     typeof chunk === "string" ? new TextEncoder().encode(chunk) : chunk
   );
+  let cursor = 0;
   return {
     body: new ReadableStream({
-      start(controller) {
-        for (const chunk of encoded) controller.enqueue(chunk);
-        controller.close();
+      pull(controller) {
+        if (cursor >= encoded.length) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(encoded[cursor++]);
       },
       cancel(reason) {
         onCancel(reason);
@@ -34,6 +38,7 @@ test("bounded response reader accepts an empty response body", async () => {
 test("bounded response reader rejects a body as soon as the cumulative byte limit is exceeded", async () => {
   let cancelled = false;
   const response = responseWithChunks([
+    new Uint8Array(4),
     new Uint8Array(4),
     new Uint8Array(4)
   ], () => { cancelled = true; });
