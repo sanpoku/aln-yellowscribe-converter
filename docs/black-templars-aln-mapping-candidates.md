@@ -68,11 +68,17 @@ The integration regression runs both records through the production parser and r
 
 This is a card-level validation of two Sword Brethren entries, not a full export of the surrounding eight-unit list. The other units on that page have not been claimed as ready by this test. The original Dark Crusade five-model card remains deliberately blocked because its aggregate counts still admit multiple valid-looking partitions.
 
+## Third source: Eamonn four-model Sword Brethren
+
+The public [Eamonn "FOR THE EMPERORLKVKHKTKKL" list](https://40k.armylistnetwork.com/liste-2109790-for_the_emperorlkvkhktkkl.html) contains one four-model Sword Brethren card with exactly four Heavy bolt pistols and four Master-crafted power weapons. Both equipment labels and their quantities match the same single catalogue composite option: `Heavy bolt pistol, Master-crafted power weapon`.
+
+The production test confirms that the resolver selects that parent option four times, creates one four-model `Sword Brother` model selection, serializes both linked child weapons at quantity four, and writes no point-cost nodes to the ROSZ. This is another focused card-level export, not a full export of Eamonn's surrounding list.
+
 ## Validation boundary
 
 - Chapter routing and the 16-card source total are covered by `tests/black-templars-faction-routing.test.js`.
-- Unit, model and equipment resolution, including the intentional Dark Crusade Sword Brethren ambiguity and the two uniquely partitioned Coldush Sword Brethren cards, are covered by `tests/black-templars-catalogue.integration.test.js`.
+- Unit, model and equipment resolution, including the intentional Dark Crusade Sword Brethren ambiguity, the two uniquely partitioned Coldush nine-model cards and Eamonn's four-model paired-weapon card, are covered by `tests/black-templars-catalogue.integration.test.js`.
 - The generic composite-equipment matcher now ignores same-named options in unrelated imported groups, but only accepts a unique integer partition of the requested counts. Its regression is covered in `tests/converter.test.js`.
-- Latest full branch workflow: **480 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52396061590](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52396061590)). The new Coldush test confirms the two nine-model composite loadouts and point-free ROSZ serialization.
+- Latest full branch workflow: **481 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52396637395](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52396637395)). The Coldush and Eamonn tests confirm three source-backed Sword Brethren cards across two independent lists, exact composite selections and point-free ROSZ serialization.
 - A full 16-card ROSZ export is not yet possible because the all-or-nothing conversion gate correctly rejects the remaining ambiguous Sword Brethren card.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until the source ambiguity is resolved and the five-unit manual acceptance batches are completed.
