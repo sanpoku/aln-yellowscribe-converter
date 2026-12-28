@@ -110,19 +110,34 @@ test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes
   assert.equal(result.reports[0].matched, true);
   assert.equal(result.reports[0].catalogueUnitName, "Impulsor");
   assert.equal(result.reports[0].ready, false);
-  assert.ok(result.reports[0].issues.some(issue =>
+  assert.ok(parsed.units[0].equipmentItems.some(item =>
+    item.name === "Bordée Grêle d'Acier Céleste"
+  ));
+  assert.ok(parsed.units[0].equipmentItems.some(item =>
+    item.name === "Dôme-bouclier"
+  ));
+  const impulsorConstraintIssue = result.reports[0].issues.find(issue =>
     issue.code === "catalogue_constraints_or_warnings"
+  );
+  assert.ok(impulsorConstraintIssue);
+  assert.ok(impulsorConstraintIssue.details.some(detail =>
+    String(detail).includes("Wargear 1") && String(detail).includes("2 selections")
   ));
   assert.equal(result.reports[1].matched, true);
   assert.equal(result.reports[1].catalogueUnitName, "Deathwatch Terminator Squad");
   assert.equal(result.reports[1].ready, false);
   assert.equal(result.reports[1].models.length, 0);
-  assert.ok(result.reports[1].issues.some(issue =>
+  const deathwatchModelIssue = result.reports[1].issues.find(issue =>
     issue.code === "unresolved_models"
+  );
+  assert.ok(deathwatchModelIssue);
+  assert.ok(deathwatchModelIssue.details.some(detail =>
+    detail.count === 5 && detail.reason === "no unique catalogue model match"
   ));
   assert.ok(result.reports[1].issues.some(issue =>
     issue.code === "unmatched_equipment"
   ));
+  assert.equal(parsed.units[1].stats.W, "4");
   const deathwatchAlnUnit = parsed.units[1];
   t.diagnostic(JSON.stringify({
     deathwatchSourceStats: deathwatchAlnUnit.stats,
