@@ -63,3 +63,39 @@ test("converter does not call Cheerio .find() without the single-root guard", ()
   assert.doesNotMatch(source, /\$[A-Za-z_$][\w$]*\s*\.\s*find\s*\(/);
   assert.doesNotMatch(source, /\$\s*\([^)]*\)\s*\.\s*find\s*\(/);
 });
+
+
+test("safeCheerioFind rejects a single root with too many direct children", () => {
+  let called = false;
+  const selection = {
+    length: 1,
+    children() {
+      return { length: 129 };
+    },
+    find() {
+      called = true;
+      return { length: 0 };
+    }
+  };
+
+  assert.throws(
+    () => safeCheerioFind(selection, ".nom"),
+    /direct child nodes/
+  );
+  assert.equal(called, false);
+});
+
+test("safeCheerioFind permits bounded direct-child contexts", () => {
+  const expected = { length: 1 };
+  const selection = {
+    length: 1,
+    children() {
+      return { length: 128 };
+    },
+    find() {
+      return expected;
+    }
+  };
+
+  assert.equal(safeCheerioFind(selection, ".nom"), expected);
+});
