@@ -176,7 +176,7 @@ test("complete ALN-to-catalogue pipeline resolves a real-shaped squad and genera
   assert.match(xml, /<characteristic name="M" typeId="move">6&quot;<\/characteristic>/);
   assert.match(xml, /name="Bolter"[^>]*number="2"[^>]*type="upgrade"/);
   assert.match(xml, /name="Test Ability"/);
-  assert.match(xml, /name="pts" typeId="points-id" value="120"/);
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
 });
 
 
@@ -439,11 +439,10 @@ test("complete ALN-to-catalogue pipeline resolves a Death Guard Foetid Bloat-Dro
   assert.match(xml,/name="Plague probe"/);
   assert.match(xml,/name="Vehicle" entryId="dbd4-63-af05-998"/);
   assert.match(xml,/characteristic name="InSv"[^>]*>5\+<\/characteristic>/);
-  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="125"/);
-
-  // YellowScribe reads categories from the top-level model/unit selection.
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
+// YellowScribe reads categories from the top-level model/unit selection.
   assert.ok(xml.includes("</selections><categories><category"));
-  assert.ok(xml.includes("</categories><costs><cost name=\"pts\" typeId=\"51b2-306e-1021-d207\" value=\"125\"/></costs></selection></selections></force>"));
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
   const heavyNameIndex = xml.indexOf('name="Heavy blight launcher"');
   const heavySelectionStart = xml.lastIndexOf("<selection",heavyNameIndex);
   const heavySelectionEnd = xml.indexOf("</selection>",heavySelectionStart);
@@ -795,8 +794,8 @@ test("complete ALN-to-catalogue pipeline resolves a Plagueburst Crawler's three 
   assert.match(xml,/name="Entropy cannon"/);
   assert.match(xml,/name="Heavy slugger"/);
   assert.match(xml,/name="Vehicle" entryId="vehicle-category"/);
-  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="185"/);
-  assert.ok(xml.includes('characteristic name="T"') && xml.includes(">10</characteristic>"));
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
+assert.ok(xml.includes('characteristic name="T"') && xml.includes(">10</characteristic>"));
   assert.ok(xml.includes('characteristic name="W"') && xml.includes(">12</characteristic>"));
   assert.ok(xml.includes('characteristic name="InSv"') && xml.includes(">5+</characteristic>"));
   assert.ok(xml.includes('name="Entropy cannon"'));
@@ -1024,8 +1023,8 @@ test("complete ALN-to-catalogue pipeline resolves a ten-model Poxwalker squad an
   assert.match(xml,/name="Poxwalker"[^>]*number="10"[^>]*type="model"/);
   assert.match(xml,/name="Improvised weapon"/);
   assert.match(xml,/name="Infantry" entryId="infantry-category"/);
-  assert.match(xml,/name="pts" typeId="51b2-306e-1021-d207" value="65"/);
-  assert.ok(xml.includes('number="10"'));
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
+assert.ok(xml.includes('number="10"'));
   assert.ok(xml.includes("Lethal Hits"));
 });
 
@@ -1915,7 +1914,7 @@ test("serializes one roster with separate forces for multiple catalogues", async
   assert.match(xml,/catalogueId="test-root"/);
   assert.match(xml,/catalogueId="second-root"/);
   assert.match(xml,/name="Second Force"/);
-  assert.match(xml,/name="pts" typeId="points-id" value="240"/);
+  assert.doesNotMatch(xml, /<costs>|<cost\b/);
 });
 
 test("refuses a library-only catalogue as a standalone force root", () => {
