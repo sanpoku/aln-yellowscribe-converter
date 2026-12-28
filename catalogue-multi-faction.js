@@ -876,7 +876,9 @@ async function resolveAlnMultiFactionCatalogueUnits(data, config = {}, injected 
       : null,
     groups,
     forces,
-    reports: reportsByIndex.filter(Boolean),
+    reports: reportsByIndex.flatMap((report, sourceIndex) =>
+      report ? [{ ...report, sourceIndex }] : []
+    ),
     issues,
     selectedFactions: groups.map(group => ({
       id: group.faction.id,
