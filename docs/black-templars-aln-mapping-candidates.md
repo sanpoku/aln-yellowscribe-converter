@@ -26,7 +26,7 @@ The scoped alias table covers the roster's French unit, model and equipment labe
 
 ## Resolver outcome
 
-**15 of 16 card records are ready.** The one deliberately blocked card is `[BT] Escouade de Frères d'Epée`, which resolves to `Sword Brethren Squad` but does not have a safely inferable per-model loadout. The other 15 records resolve their model and equipment selections.
+**Dark Crusade: 15 of 16 card records are ready.** The one deliberately blocked card is `[BT] Escouade de Frères d'Epée`, which resolves to `Sword Brethren Squad` but does not have a safely inferable per-model loadout. The other 15 records resolve their model and equipment selections. A separate Coldush source now supplies two nine-model Sword Brethren cards whose composite loadouts are uniquely recoverable and validated independently; this does not retroactively resolve the ambiguous five-model Dark Crusade card.
 
 The parser sees five Sword Brothers as one aggregate model row and these roster-wide equipment quantities:
 
@@ -55,11 +55,24 @@ A diagnostic subset containing the **15 verified selections** serializes success
 
 The temporary catalogue and source console diagnostics have also been removed; chapter-routing, source totals and the five explicit Sword Brethren ambiguities remain covered by assertions.
 
+## Second source: Coldush Sword Brethren
+
+The public [Coldush "Sword brethern" list](https://40k.armylistnetwork.com/liste-2114268-sword_brethern.html) contains two separate nine-model `[BT] Escouade de Frères d'Epée` cards. Unlike the five-model Dark Crusade card above, these cards provide aggregate equipment quantities that identify one unique partition of the pinned catalogue's `Wargear 1` composite choices.
+
+| Card | Verified catalogue composite choices | Result |
+|---|---|---|
+| First nine-model card | 5 `Chainsword, Heavy bolt pistol`; 2 `Heavy bolt pistol, Thunder hammer`; 2 `Twin lightning claws` | Ready |
+| Second nine-model card | 5 `Heavy bolt pistol, Master-crafted power weapon`; 2 `Heavy bolt pistol, Thunder hammer`; 2 `Twin lightning claws` | Ready |
+
+The integration regression runs both records through the production parser and resolver, confirms the exact parent-option partition and then exports a focused ROSZ with **2 selections / 18 models**. In the embedded XML, each selected composite is represented by its linked child equipment entries and their catalogue paths, as required by the ROS format. The test verifies the exact serialized weapon totals and confirms that the archive contains no roster- or unit-level point-cost nodes. ALN's 1,995-point list total remains source metadata and is not included in the export.
+
+This is a card-level validation of two Sword Brethren entries, not a full export of the surrounding eight-unit list. The other units on that page have not been claimed as ready by this test. The original Dark Crusade five-model card remains deliberately blocked because its aggregate counts still admit multiple valid-looking partitions.
+
 ## Validation boundary
 
 - Chapter routing and the 16-card source total are covered by `tests/black-templars-faction-routing.test.js`.
-- Unit, model and equipment resolution, including the intentional Sword Brethren ambiguity, are covered by `tests/black-templars-catalogue.integration.test.js`.
+- Unit, model and equipment resolution, including the intentional Dark Crusade Sword Brethren ambiguity and the two uniquely partitioned Coldush Sword Brethren cards, are covered by `tests/black-templars-catalogue.integration.test.js`.
 - The generic composite-equipment matcher now ignores same-named options in unrelated imported groups, but only accepts a unique integer partition of the requested counts. Its regression is covered in `tests/converter.test.js`.
-- Full branch workflow after the partial ROSZ and diagnostic-cleanup regressions: **328 tests passed, 0 failed** ([GitHub Actions #51874928596](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874928596)).
+- Latest full branch workflow: **480 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52396061590](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52396061590)). The new Coldush test confirms the two nine-model composite loadouts and point-free ROSZ serialization.
 - A full 16-card ROSZ export is not yet possible because the all-or-nothing conversion gate correctly rejects the remaining ambiguous Sword Brethren card.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until the source ambiguity is resolved and the five-unit manual acceptance batches are completed.
