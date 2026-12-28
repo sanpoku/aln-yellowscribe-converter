@@ -15,12 +15,12 @@ Catalogue evidence is checked against `wn-mitch/40kdc-data`, release `bsdata-v1.
 
 | ALN row ID | Source label | Points | Models | Catalogue target or route |
 |---|---|---:|---:|---|
-| `29265380` | Apothicaire | 45 | 1 | `Apothecary` |
-| `29265379` | Capitaine en Armure Phobos | 75 | 1 | `Captain in Phobos Armour` |
-| `29265386` | Impulsor | 70 | 1 | `Impulsor` |
-| `29265407` | Escouade Terminator de la Deathwatch | 195 | 5 | Routed to the separate Deathwatch root |
-| `29265418` | Doyen en armure Terminator | 75 | 1 | `Ancient in Terminator Armour` |
-| **Total** | **5 cards** | **460** | **9** | **4 Space Marines / 1 Deathwatch** |
+| `29265380` | Apothicaire | 45 | 1 | `Apothecary`; fully resolved and ready |
+| `29265379` | Capitaine en Armure Phobos | 75 | 1 | `Captain in Phobos Armour`; fully resolved and ready |
+| `29265386` | Impulsor | 70 | 1 | `Impulsor`; matched but blocked by mutually exclusive Wargear 1 choices |
+| `29265407` | Escouade Terminator de la Deathwatch | 195 | 5 | Routed to Deathwatch and matched; model composition blocked by ALN/catalogue profile mismatch |
+| `29265418` | Doyen en armure Terminator | 75 | 1 | `Ancient in Terminator Armour`; fully resolved and ready |
+| **Total** | **5 cards** | **460** | **9** | **5 matched / 3 ready / 2 blocked** |
 
 The initial alias slice covers the following exact source-to-catalogue labels:
 
@@ -42,7 +42,9 @@ The Doyen mapping was checked against the `Ancient in Terminator Armour` entry, 
 
 The Impulsor weapon was compared against the other official candidate profiles. `Ironhail skytalon array` matches the ALN row exactly: 36", A6, BS3+, S4, AP-1, D1, Rapid Fire 6. It is not `Bellicatus missile array`, whose range and weapon profile differ.
 
-The first-batch integration test runs the real ALN HTML parser and confirms that four unchaptered `Adeptus Astartes` cards stay under the generic Space Marines root, while the explicitly Deathwatch-tagged card routes to Deathwatch. Catalogue packs and the final resolver are stubs in this first-batch test, so its result validates parsing and faction routing, not production loadout resolution.
+The first-batch production integration test runs the real ALN HTML parser, both pinned faction catalogue packs and the production multi-faction resolver. It confirms four generic `Adeptus Astartes` cards route to Space Marines and the explicitly Deathwatch-tagged card routes to the separate Deathwatch root. All five unit entries match their catalogue roots. The Apothecary, Captain in Phobos Armour and Ancient in Terminator Armour are fully resolved and ready to export.
+
+The first-batch Impulsor remains blocked because the ALN loadout selects both `Ironhail skytalon array` and `Shield Dome`, which the official catalogue places in the same `Wargear 1` group with a maximum of one selection. The Deathwatch Terminator card is routed and matched, but its source profile reports 4 wounds per model while both selectable catalogue model profiles report 3 wounds; the resolver consequently leaves all five model records and their equipment unresolved rather than guessing a composition. The test asserts the three ready cards and preserves both blocked cards as explicit failures of readiness.
 
 ### Batch 2: three Eliminator cards and two Eradicator cards
 
@@ -125,6 +127,6 @@ All generic Space Marines mappings are scoped to the generic Space Marines root.
 
 ## Remaining scope and acceptance boundary
 
-The four source fixtures now preserve **all 17 of the 17 source card rows**, totaling **2,000 points / 51 models**. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards. Batch 3 has one ready Reiver card; its Terminator, Company Heroes and two Land Speeder cards retain explicit blockers. Batch 4 now verifies both unit-entry matches and separate faction routing, but its Impulsor Wargear 1 constraint conflict and Deathwatch 4-versus-3-wound model-profile discrepancy keep both cards blocked. Batch 1 still has parsing and faction-routing coverage but requires production-resolver and ROSZ validation.
+The four source fixtures preserve **all 17 of the 17 source card rows**, totaling **2,000 points / 51 models**. Batch 1 now has production-resolver coverage with three ready cards and two explicit blockers. Batch 2 has a verified partial ROSZ for its three ready Eliminator cards. Batch 3 has one ready Reiver card; its Terminator, Company Heroes and two Land Speeder cards retain explicit blockers. Batch 4 verifies both unit-entry matches and separate faction routing, but its Impulsor Wargear 1 constraint conflict and Deathwatch 4-versus-3-wound model-profile discrepancy keep both cards blocked.
 
 No manual YellowScribe or Tabletop Simulator acceptance run has been completed. The full 2,000-point list is therefore **not export-ready**; full-list loadout resolution, complete ROSZ construction and downstream acceptance remain outstanding.
