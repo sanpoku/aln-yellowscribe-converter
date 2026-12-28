@@ -253,3 +253,76 @@ test("Black Templars Dark Crusade ROSZ export rejects the full roster but serial
   assert.equal(exportedNames.length, 15);
   assert.deepEqual(exportedNames, expectedNames);
 });
+
+
+test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-model composite loadouts", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-black-templars-sword-brethren-coldush.html")
+  );
+  const swords = parsed.units.filter(unit =>
+    unit.name === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.equal(swords.length, 2);
+  assert.ok(swords.every(unit => unit.models === 9));
+
+  const focused = {
+    ...parsed,
+    title: "Coldush Sword Brethren composite-loadout regression",
+    units: swords
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused, pack);
+  assert.equal(resolution.reports.length, 2);
+  assert.equal(
+    resolution.ready,
+    true,
+    JSON.stringify(resolution.reports, null, 2)
+  );
+  assert.ok(resolution.reports.every(report =>
+    report.catalogueUnitName === "Sword Brethren Squad" && report.ready
+  ));
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title: focused.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const swordSelections = $("roster > forces > force > selections > selection")
+    .filter((_, selection) => $(selection).attr("name") === "Sword Brethren Squad");
+  assert.equal(swordSelections.length, 2);
+
+  const actualLoadouts = swordSelections.toArray().map(selection => {
+    const expectedNames = new Set([
+      "Chainsword, Heavy bolt pistol",
+      "Heavy bolt pistol, Master-crafted power weapon",
+      "Heavy bolt pistol, Thunder hammer",
+      "Twin lightning claws"
+    ]);
+    const counts = {};
+    $(selection).find("selection").each((_, child) => {
+      const name = $(child).attr("name");
+      if (expectedNames.has(name)) counts[name] = (counts[name] || 0) + Number($(child).attr("number") || 1);
+    });
+    return counts;
+  });
+
+  assert.deepEqual(actualLoadouts, [
+    {
+      "Chainsword, Heavy bolt pistol": 5,
+      "Heavy bolt pistol, Thunder hammer": 2,
+      "Twin lightning claws": 2
+    },
+    {
+      "Heavy bolt pistol, Master-crafted power weapon": 5,
+      "Heavy bolt pistol, Thunder hammer": 2,
+      "Twin lightning claws": 2
+    }
+  ]);
+  assert.equal($("costs").length, 0, "ROSZ must remain point-free for YellowScribe/TTS.");
+});
