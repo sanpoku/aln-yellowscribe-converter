@@ -263,3 +263,26 @@ test("uploaded Adeptus Mechanicus catalogue routes to its official v1.7 points r
   assert.equal(result.results[0].expectedPoints,180);
   assert.equal(admech.catalogueId,"77b9-2f66-3f9b-5cf3");
 });
+
+
+test("uploaded Astra Militarum catalogue routes to its official v1.7 points reference", () => {
+  const astra = POINTS_DATA.references.find(item=>item.factionId==="astra-militarum");
+  const unit = {
+    name:"Fantômes de Gaunt",
+    models:6,
+    points:95,
+    equipmentItems:[]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"b0ae-12a5-c84-ea45"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].reference.factionId,"astra-militarum");
+  assert.equal(result.results[0].referenceUnit,"Gaunt's Ghosts");
+  assert.equal(result.results[0].expectedPoints,95);
+  assert.equal(astra.catalogueId,"b0ae-12a5-c84-ea45");
+});

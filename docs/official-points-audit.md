@@ -4,7 +4,7 @@
 
 ArmyBridge keeps ALN as the source of the roster being converted, but ALN values are not an independent authority for game points. The audit compares each ALN unit cost with a separately versioned reference published by Games Workshop. It never rewrites ALN values or silently adjusts a ROSZ export.
 
-The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes, Adepta Sororitas, Adeptus Mechanicus and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
+The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes, Adepta Sororitas, Adeptus Mechanicus, Astra Militarum and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
 
 ## Official source and provenance
 
@@ -42,7 +42,7 @@ Regression coverage includes same-length reports reordered across different unit
 
 ## Coverage of the live official index
 
-The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures six of those pages: Adeptus Custodes (29 unit entries), Adepta Sororitas (33 unit entries), Adeptus Mechanicus (34 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **24 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
+The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures seven of those pages: Adeptus Custodes (29 unit entries), Adepta Sororitas (33 unit entries), Adeptus Mechanicus (34 unit entries), Astra Militarum (72 unit entries, including 27 separately priced wargear rules), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **23 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
 
 The v1.7 page layout can contain several distinct pricing dimensions: fixed unit costs, model-count bands, first/second versus third-and-later unit ordinals, per-item wargear surcharges, and detachment/enhancement costs. These must not be flattened into one generic unit cost. In particular, detachment points, enhancement points, and wargear surcharges must not be treated as the base cost of a unit. The official December 2026 update notes that the Munitorum Field Manual was updated on 9 December 2026 ([Games Workshop update notice](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)).
 
@@ -260,3 +260,92 @@ The live page displays historical arrows and deltas for Belisarius Cawl, Electro
 French unit aliases are limited to names established by the existing Adeptus Mechanicus ALN source-mapping report, including Cybernetica Datasmith, Ironstrider Ballistarii, Kastelan Robots, Kataphron Breachers and Destroyers, Onager Dunecrawler, Sicarian Infiltrators, Skitarii Rangers and Vanguard, Skorpius Disintegrator, Technoarcheologist and Tech-Priest Manipulus. Unmapped rows remain available for exact official English-name matches; this snapshot does not claim exhaustive French alias coverage.
 
 The separate resolver sample is still 14/15 ready: the complete 2,000-point, 15-card source roster remains blocked by Kataphron Destroyers' mutually exclusive Wargear 2 choices. The MFM points snapshot does not change resolver readiness or imply that the full ALN roster exports.
+
+## Added Astra Militarum reference, captured 2026-12-28
+
+The official [Astra Militarum MFM page](https://40k-rules.warhammer-community.com/en/astra-militarum) displays **v1.7**. The live browser extraction confirmed that all **72 unit rows** are visible in the Faction Points section after page load. Detachments and enhancements are excluded. The source lists model-size prices and, where applicable, separate ordinal bands for the first, second, third-plus or later duplicate units. When a unit has ordinal costs, the JSON stores those as `unitCountCosts` and omits the duplicate model-cost rows from `costs`, so the same price is never counted twice. Historical ▲/▼ markers are retained separately and are never applied as additional point changes.
+
+| Official unit | Current v1.7 points | Separately priced wargear |
+|---|---|---|
+| Aegis Defence Line | 1 model(s): 145 | None published |
+| Armoured Sentinels | 1 model(s): 65; 2 model(s): 120 | None published |
+| Artillery Team | 1 model(s): 95 | None published |
+| Attilan Rough Riders | 1st–2nd: 5 models: 60 / 10 models: 120; 3rd+: 5 models: 65 / 10 models: 125 | None published |
+| Avenger Strike Fighter | 1 model(s): 130 | None published |
+| Baneblade | 1st: 1 models: 415; 2rd+: 1 models: 450 | None published |
+| Banehammer | 1st: 1 models: 385; 2rd+: 1 models: 420 | None published |
+| Banesword | 1st: 1 models: 415; 2rd+: 1 models: 450 | None published |
+| Basilisk | 1st–2nd: 1 models: 115; 3rd+: 1 models: 145 | None published |
+| Bullgryn Squad | 1st–2nd: 3 models: 90 / 6 models: 200; 3rd+: 3 models: 120 / 6 models: 230 | None published |
+| Cadian Castellan | 1 model(s): 55 | None published |
+| Cadian Command Squad | 5 model(s): 60 | None published |
+| Cadian Heavy Weapons Squad | 3 model(s): 65 | None published |
+| Cadian Recon Squad | 10 model(s): 80 | None published |
+| Cadian Shock Troops | 10 model(s): 65; 20 model(s): 130 | None published |
+| Catachan Command Squad | 5 model(s): 60 | None published |
+| Catachan Heavy Weapons Squad | 3 model(s): 70 | None published |
+| Catachan Jungle Fighters | 10 model(s): 65; 20 model(s): 120 | None published |
+| Centaur RSV | 1st–3rd: 1 models: 65; 4rd+: 1 models: 75 | None published |
+| Chimera | 1st–3rd: 1 models: 75; 4rd+: 1 models: 85 | None published |
+| Commissar | 1 model(s): 30 | None published |
+| Commissar Graves | 1 model(s): 125 | None published |
+| Commissar Graves on Foot | 1 model(s): 65 | None published |
+| Commissar Yarrick | 1 model(s): 130 | None published |
+| Cyclops Demolition Vehicle | 1st–2nd: 1 models: 40; 3rd+: 1 models: 45 | None published |
+| Death Korps of Krieg | 10 model(s): 65; 20 model(s): 130 | None published |
+| Death Riders | 5 model(s): 60; 10 model(s): 110 | None published |
+| Deathstrike | 1st–2nd: 1 models: 125; 3rd+: 1 models: 145 | None published |
+| Doomhammer | 1st: 1 models: 380; 2rd+: 1 models: 410 | None published |
+| Field Ordnance Battery | 2 model(s): 90 | Bombast Field Gun: +10/item |
+| Gaunt's Ghosts | 6 model(s): 95 | None published |
+| Hellhammer | 1st: 1 models: 385; 2rd+: 1 models: 415 | None published |
+| Hellhound | 1st–2nd: 1 models: 105; 3rd+: 1 models: 115 | None published |
+| Hippogriff AFV | 1 model(s): 70; 2 model(s): 130 | None published |
+| Hydra | 1 model(s): 90 | None published |
+| Kasrkin | 1st–2nd: 10 models: 105; 3rd+: 10 models: 120 | None published |
+| Krieg Combat Engineers | 1st–2nd: 5 models: 65 / 10 models: 95; 3rd+: 5 models: 75 / 10 models: 105 | None published |
+| Krieg Command Squad | 6 model(s): 60 | None published |
+| Krieg Heavy Weapons Squad | 4 model(s): 70 | Krieg Heavy Flamer: +5/item |
+| Leman Russ Battle Tank | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Commander | 1st–2nd: 1 models: 180; 3rd+: 1 models: 195 | Demolisher Battle Cannon: +15/item; Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Demolisher | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Eradicator | 1st–2nd: 1 models: 145; 3rd+: 1 models: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Executioner | 1st–2nd: 1 models: 145; 3rd+: 1 models: 160 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Exterminator | 1st–2nd: 1 models: 160; 3rd+: 1 models: 175 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Punisher | 1st–2nd: 1 models: 130; 3rd+: 1 models: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Leman Russ Vanquisher | 1st–2nd: 1 models: 130; 3rd+: 1 models: 145 | Multi-melta: +5/item; Lascannon: +5/item; Plasma cannon: +5/item |
+| Lord Marshal Dreir | 1 model(s): 70 | None published |
+| Lord Solar Leontus | 1 model(s): 120 | None published |
+| Manticore | 1st–2nd: 1 models: 150; 3rd+: 1 models: 180 | None published |
+| Militarum Tempestus Command Squad | 1st–2nd: 5 models: 90; 3rd+: 5 models: 110 | None published |
+| Ministorum Priest | 1 model(s): 35 | None published |
+| Nork Deddog | 1 model(s): 60 | None published |
+| Ogryn Bodyguard | 1 model(s): 40 | None published |
+| Ogryn Squad | 3 model(s): 60; 6 model(s): 120 | None published |
+| Primaris Psyker | 1 model(s): 60 | None published |
+| Ratlings | 5 model(s): 60; 10 model(s): 100 | None published |
+| Rogal Dorn Battle Tank | 1st: 1 models: 245; 2rd+: 1 models: 260 | None published |
+| Rogal Dorn Commander | 1st: 1 models: 275; 2rd+: 1 models: 290 | None published |
+| Scout Sentinels | 1 model(s): 55; 2 model(s): 100 | None published |
+| Shadowsword | 1st: 1 models: 375; 2rd+: 1 models: 405 | None published |
+| Sly Marbo | 1 model(s): 55 | None published |
+| Stormlord | 1st: 1 models: 395; 2rd+: 1 models: 430 | None published |
+| Stormsword | 1st: 1 models: 430; 2rd+: 1 models: 465 | None published |
+| Taurox | 1st–3rd: 1 models: 65; 4rd+: 1 models: 75 | None published |
+| Taurox Prime | 1st–3rd: 1 models: 75; 4rd+: 1 models: 85 | None published |
+| Tech-Priest Enginseer | 1 model(s): 45 | None published |
+| Tempestus Aquilons | 10 model(s): 95 | None published |
+| Tempestus Scions | 5 model(s): 70; 10 model(s): 150 | None published |
+| Ursula Creed | 1 model(s): 70 | None published |
+| Valkyrie | 1st–2nd: 1 models: 170; 3rd+: 1 models: 180 | None published |
+| Wyvern | 1st–2nd: 1 models: 95; 3rd+: 1 models: 125 | None published |
+
+### Source identity and audit limits
+
+The official page does not publish a BattleScribe catalogue ID. For preview routing, the JSON snapshot cross-references the exact pinned community root `b0ae-12a5-c84-ea45`, from `Imperium - Astra Militarum.cat`, release `bsdata-v1.6.2`, source commit `3020ada1eab676da822502293880cc0828835bc8`, revision `10602`. This is a separate catalogue-identity cross-reference, not an identifier attributed to Games Workshop.
+
+The 27 separately priced wargear rules appear across ten unit entries: Field Ordnance Battery; Krieg Heavy Weapons Squad; and the eight Leman Russ variants/commander entries. The reference keeps each published rule attached only to its owning unit and applies it only when every submitted equipment item matches one exact priced option or a supported alias with a positive integer quantity. Source-backed French aliases are present only for the already established faction mappings: `Multi-fuseur` for Multi-melta and `Canon laser` for Lascannon, alongside the exact ALN unit aliases in the candidate report. No French names are invented for Bombast Field Gun, Krieg Heavy Flamer, Demolisher Battle Cannon or Plasma cannon. Unknown additional gear remains **unverifiable_wargear**.
+
+The source page shows historical markers on Cadian Shock Troops, Catachan Jungle Fighters, Commissar Yarrick, Death Korps of Krieg, Hellhound, Hippogriff AFV, Leman Russ Commander, Militarum Tempestus Command Squad, Rogal Dorn Battle Tank, Rogal Dorn Commander, Tempestus Scions and Ursula Creed. Exact marker text is retained in `changeMarkers`; the current published values above, rather than marker deltas, drive the audit.
+
+French unit aliases are limited to the exact ALN labels already recorded in the source-backed Astra Militarum roster mapping. The independent resolver sample still has **11/17 selections ready** and six blocked by source/profile or catalogue constraints. Capturing official point values does not change resolver readiness or imply that the complete list exports.

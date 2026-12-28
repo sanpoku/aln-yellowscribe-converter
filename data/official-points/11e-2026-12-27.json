@@ -2785,6 +2785,1476 @@
         "rootFile": "Imperium - Adeptus Mechanicus",
         "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
       }
+    },
+    {
+      "documentVersion": "1.7",
+      "factionId": "astra-militarum",
+      "factionName": "Astra Militarum",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/astra-militarum",
+      "entries": [
+        {
+          "name": "Aegis Defence Line",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Armoured Sentinels",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 65
+            },
+            {
+              "models": 2,
+              "points": 120
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Artillery Team",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 95
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Attilan Rough Riders",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 5,
+              "points": 60,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 1,
+              "models": 10,
+              "points": 120,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 65
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 125
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Avenger Strike Fighter",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Baneblade",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 415,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 450
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Banehammer",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 385,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 420
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Banesword",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 415,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 450
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Basilisk",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 115,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Bullgryn Squad",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 3,
+              "points": 90,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 1,
+              "models": 6,
+              "points": 200,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 120
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 6,
+              "points": 230
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Cadian Castellan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 55
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Cadian Command Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Cadian Heavy Weapons Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 65
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Cadian Recon Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 80
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Cadian Shock Troops",
+          "aliases": [
+            "Troupes de Choc Cadiennes"
+          ],
+          "costs": [
+            {
+              "models": 10,
+              "points": 65
+            },
+            {
+              "models": 20,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-5) on 10 models",
+            "▼ (-15) on 20 models"
+          ]
+        },
+        {
+          "name": "Catachan Command Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Catachan Heavy Weapons Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 70
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Catachan Jungle Fighters",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 65
+            },
+            {
+              "models": 20,
+              "points": 120
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-5) on 10 models",
+            "▼ (-15) on 20 models"
+          ]
+        },
+        {
+          "name": "Centaur RSV",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 65,
+              "unitNumberTo": 3
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 75
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Chimera",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 75,
+              "unitNumberTo": 3
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Commissar",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 30
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Commissar Graves",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 125
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Commissar Graves on Foot",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 65
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Commissar Yarrick",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲ (+20)"
+          ]
+        },
+        {
+          "name": "Cyclops Demolition Vehicle",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 40,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Death Korps of Krieg",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 65
+            },
+            {
+              "models": 20,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-5) on 10 models",
+            "▼ (-5) on 20 models"
+          ]
+        },
+        {
+          "name": "Death Riders",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 60
+            },
+            {
+              "models": 10,
+              "points": 110
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Deathstrike",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 125,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Doomhammer",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 380,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 410
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Field Ordnance Battery",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 2,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Bombast Field Gun",
+              "aliases": [],
+              "pointsPerItem": 10,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Gaunt's Ghosts",
+          "aliases": [
+            "Fantômes de Gaunt"
+          ],
+          "costs": [
+            {
+              "models": 6,
+              "points": 95
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Hellhammer",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 385,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 415
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Hellhound",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 105,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 115
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-10) on all tiers"
+          ]
+        },
+        {
+          "name": "Hippogriff AFV",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            },
+            {
+              "models": 2,
+              "points": 130
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-10) on 2 models"
+          ]
+        },
+        {
+          "name": "Hydra",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Kasrkin",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 10,
+              "points": 105,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 120
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Krieg Combat Engineers",
+          "aliases": [
+            "Sapeurs de Krieg"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 5,
+              "points": 65,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 1,
+              "models": 10,
+              "points": 95,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 105
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Krieg Command Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 6,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Krieg Heavy Weapons Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 4,
+              "points": 70
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Krieg Heavy Flamer",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Battle Tank",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 160,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 175
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Commander",
+          "aliases": [
+            "Commandant de Leman Russ"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 180,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 195
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Demolisher Battle Cannon",
+              "aliases": [],
+              "pointsPerItem": 15,
+              "unit": "per item"
+            },
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "▼ (-15) on all tiers"
+          ]
+        },
+        {
+          "name": "Leman Russ Demolisher",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 160,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 175
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Eradicator",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 145,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Executioner",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 145,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Exterminator",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 160,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 175
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Punisher",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 130,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Leman Russ Vanquisher",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 130,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 145
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Lascannon",
+              "aliases": [
+                "Canon laser"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            },
+            {
+              "name": "Plasma cannon",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Lord Marshal Dreir",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Lord Solar Leontus",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 120
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Manticore",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 150,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 180
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Militarum Tempestus Command Squad",
+          "aliases": [
+            "Escouade d'état-major du Militarum Tempestus"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 5,
+              "points": 90,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 110
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲ (+5) on 1st-2nd",
+            "▲ (+15) on 3rd+"
+          ]
+        },
+        {
+          "name": "Ministorum Priest",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 35
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Nork Deddog",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ogryn Bodyguard",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 40
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ogryn Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 60
+            },
+            {
+              "models": 6,
+              "points": 120
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Primaris Psyker",
+          "aliases": [
+            "Psyker Primaris"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ratlings",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 5,
+              "points": 60
+            },
+            {
+              "models": 10,
+              "points": 100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Rogal Dorn Battle Tank",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 245,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 260
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-15) on all tiers"
+          ]
+        },
+        {
+          "name": "Rogal Dorn Commander",
+          "aliases": [
+            "Commandant de Rogal Dorn"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 275,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 290
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-15) on all tiers"
+          ]
+        },
+        {
+          "name": "Scout Sentinels",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 55
+            },
+            {
+              "models": 2,
+              "points": 100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Shadowsword",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 375,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 405
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sly Marbo",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 55
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Stormlord",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 395,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 430
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Stormsword",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 430,
+              "unitNumberTo": 1
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 465
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Taurox",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 65,
+              "unitNumberTo": 3
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 75
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Taurox Prime",
+          "aliases": [
+            "Taurox Primus"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 75,
+              "unitNumberTo": 3
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tech-Priest Enginseer",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tempestus Aquilons",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 95
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Tempestus Scions",
+          "aliases": [
+            "Pupilles du Tempestus"
+          ],
+          "costs": [
+            {
+              "models": 5,
+              "points": 70
+            },
+            {
+              "models": 10,
+              "points": 150
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-5) on 5 models"
+          ]
+        },
+        {
+          "name": "Ursula Creed",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼ (-15)"
+          ]
+        },
+        {
+          "name": "Valkyrie",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 170,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 180
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Wyvern",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "models": 1,
+              "points": 95,
+              "unitNumberTo": 2
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 125
+            }
+          ],
+          "wargearPricing": "included"
+        }
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-28",
+      "catalogueId": "b0ae-12a5-c84-ea45",
+      "catalogueProvenance": {
+        "source": "40kdc-data",
+        "release": "bsdata-v1.6.2",
+        "commit": "3020ada1eab676da822502293880cc0828835bc8",
+        "rootFile": "Imperium - Astra Militarum.cat",
+        "revision": "10602",
+        "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
+      }
     }
   ]
 }
