@@ -2750,6 +2750,11 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Sergent Terminator": "Terminator Sergeant",
           "Escouade Terminator": "Terminator"
+        },
+        unitEquipmentAssignments: {
+          "Gantelet énergétique": "Terminator",
+          "Poing tronçonneur": "Terminator",
+          "Lance-missiles Cyclone": "Terminator"
         }
       },
       "Héros de Compagnie": {
@@ -2757,11 +2762,31 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Champion de Compagnie": "Company Champion",
           "Doyen": "Ancient"
+        },
+        modelCompositionAliases: {
+          "Bolter lourd de maître": {
+            sourceModelName: "Héros de Compagnie",
+            modelName: "Company Veteran with heavy bolter"
+          },
+          "Fusil bolter de maître": {
+            sourceModelName: "Héros de Compagnie",
+            modelName: "Company veteran with bolt rifle"
+          }
         }
       },
       "Escouade Reiver": {
         modelAliases: {
           "Escouade Reiver": "Reiver"
+        },
+        modelEquipmentQuantityAssignments: {
+          "Carabine Bolter": {
+            sourceModelName: "Reiver Sergeant",
+            targetModelName: "Escouade Reiver"
+          }
+        },
+        unitEquipmentSelectionCounts: {
+          "Grav-chutes": { selectionCount: 1, requireAllModels: true },
+          "Lance-grappin": { selectionCount: 1, requireAllModels: true }
         }
       }
     }
