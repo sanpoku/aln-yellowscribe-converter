@@ -65,15 +65,15 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
 
   assert.equal(data.title, "Space Marines : 2000 par Plopbaku");
   assert.equal(data.units.length, 5);
-  assert.equal(data.points, 580);
-  assert.equal(data.units.reduce((sum, unit) => sum + unit.models, 0), 13);
-  assert.deepEqual(data.units.map(unit => unit.points), [45, 75, 70, 195, 195]);
+  assert.equal(data.points, 460);
+  assert.equal(data.units.reduce((sum, unit) => sum + unit.models, 0), 9);
+  assert.deepEqual(data.units.map(unit => unit.points), [45, 75, 70, 195, 75]);
   assert.deepEqual(data.units.map(unit => unit.name), [
     "Apothicaire",
     "Capitaine en Armure Phobos",
     "Impulsor",
     "[DW] Escouade Terminator de la Deathwatch",
-    "[DW] Escouade Terminator de la Deathwatch"
+    "Doyen en armure Terminator"
   ]);
   assert.deepEqual(data.units.slice(0, 3).map(unit => unit.factionKeywords), [
     ["Adeptus Astartes"],
@@ -82,7 +82,7 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
   ]);
   assert.deepEqual(data.units.slice(3).map(unit => unit.factionKeywords), [
     ["Adeptus Astartes", "Deathwatch"],
-    ["Adeptus Astartes", "Deathwatch"]
+    ["Adeptus Astartes"]
   ]);
 
   const loadedFactions = [];
@@ -107,7 +107,7 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
   assert.deepEqual(loadedFactions, ["space-marines", "deathwatch"]);
   assert.deepEqual(
     result.reports.map(report => report.factionId),
-    ["space-marines", "space-marines", "space-marines", "deathwatch", "deathwatch"]
+    ["space-marines", "space-marines", "space-marines", "deathwatch", "space-marines"]
   );
   assert.equal(result.groups.length, 2);
   assert.equal(
@@ -116,6 +116,18 @@ test("Plopbaku five-card ALN source parses and routes generic Astartes separatel
   );
   assert.equal(
     configs.get("Deathwatch").unitAliases["Apothicaire"],
+    undefined
+  );
+  assert.equal(
+    configs.get("Space Marines").unitAliases["Doyen en armure Terminator"],
+    "Ancient in Terminator Armour"
+  );
+  assert.equal(
+    configs.get("Space Marines").equipmentAliases["Bordée Grêle d'Acier Céleste"],
+    "Ironhail skytalon array"
+  );
+  assert.equal(
+    configs.get("Deathwatch").unitAliases["Doyen en armure Terminator"],
     undefined
   );
 });
