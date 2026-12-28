@@ -117,3 +117,21 @@ test("preview audit checks original source indexes when repeated ALN unit names 
     "unverifiable_missing_faction_reference"
   ]);
 });
+
+
+test("preview audit does not choose the first faction when catalogue IDs are duplicated", () => {
+  const ambiguousTitanReference = {
+    ...TITAN,
+    catalogueId: CHAOS_TITAN.catalogueId
+  };
+  const unit = { name: "[FW] Warlord Titan", models: 1, points: 3500, equipmentItems: [] };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{ unit: unit.name }],
+    [CHAOS_TITAN, ambiguousTitanReference],
+    { catalogueId: CHAOS_TITAN.catalogueId }
+  );
+
+  assert.equal(result.results[0].status, "unverifiable_missing_faction_reference");
+  assert.equal(result.results[0].reference.factionId, null);
+});
