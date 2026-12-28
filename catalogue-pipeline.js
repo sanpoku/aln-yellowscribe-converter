@@ -137,19 +137,34 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     }
 
     const matchedCatalogueUnitName = resolvedEntry.name || catalogueUnitName;
-    if (resolvedEntry.type !== "unit") {
+    // Some official one-model selections (notably Titans) are correctly
+    // represented as type="model" catalogue entries. Do not reject them by
+    // type alone: block the card only when the pinned catalogue gives that
+    // entry an explicit positive points cost that contradicts the ALN card.
+    const cataloguePointCosts = (resolvedEntry.target.costs || []).filter(cost =>
+      normalizeCatalogueName(cost.name) === "pts" &&
+      Number.isFinite(Number(cost.value)) &&
+      Number(cost.value) > 0
+    );
+    const sourcePoints = Number(alnUnit.points);
+    if (resolvedEntry.type === "model" &&
+        cataloguePointCosts.length === 1 &&
+        Number.isFinite(sourcePoints) &&
+        sourcePoints !== Number(cataloguePointCosts[0].value)) {
+      const cataloguePoints = Number(cataloguePointCosts[0].value);
       const issue = {
-        code: "catalogue_entry_not_unit",
+        code: "catalogue_model_points_mismatch",
         unit: unitName,
         catalogueUnitName: matchedCatalogueUnitName,
-        catalogueEntryType: resolvedEntry.type || "unknown",
-        message: "An ALN roster card must resolve to a selectable catalogue unit; a standalone model entry cannot be exported as a unit."
+        sourcePoints,
+        cataloguePoints,
+        message: "The ALN model card points do not match the explicit points cost of the selected catalogue model."
       };
       issues.push(issue);
       reports.push({
         unit: unitName,
         catalogueUnitName: matchedCatalogueUnitName,
-        matched: false,
+        matched: true,
         ready: false,
         issues: [issue]
       });
