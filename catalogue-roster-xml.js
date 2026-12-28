@@ -118,16 +118,30 @@ function renderCategories(categoryLinks, isWarlord, gameSystem) {
   ).join("");
 }
 
-function renderCost(costType, points) {
+function getUnitPointValue(unit) {
+  const points = unit?.alnUnit?.points;
+  if (points === undefined || points === null || points === "") return null;
   const value = Number(points);
   if (!Number.isFinite(value) || value < 0) {
     throw new Error("ALN unit points must be a non-negative number.");
+  }
+  return value;
+}
+
+function renderCost(costType, points) {
+  if (points === undefined || points === null) return "";
+  const value = Number(points);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error("ALN unit points must be a non-negative number.");
+  }
+  if (!costType?.id || !costType?.name) {
+    throw new Error("A valid game-system cost type is required when point data is included.");
   }
   return '<costs><cost name="' + esc(costType.name) + '" typeId="' +
     esc(costType.id) + '" value="' + value + '"/></costs>';
 }
 
-function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoadout }, gameSystem, costType) {
+function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoadout }, gameSystem, costType, includeCosts = true) {
   if (!alnUnit || !resolvedEntry?.entryId || !resolvedEntry?.target) {
     throw new Error("Each resolved ALN unit must include its parsed unit and catalogue entry.");
   }
@@ -145,7 +159,6 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoad
     throw new Error("Loadout is not safe to export for " + alnUnit.name + ": " + unresolved.join("; "));
   }
   const entry = resolvedEntry.target;
-  const points = alnUnit.points;
   const categories = renderCategories(entry.categoryLinks || [], alnUnit.isWarlord, gameSystem);
   const abilityProfiles = (alnUnit.abilities || []).map(name => renderAbilityName(name,gameSystem)).join("");
   const enhancementProfiles = (loadout.unresolvedEnhancements || []).map(name =>
@@ -165,7 +178,7 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoad
     )
   ).join("");
   const profileXml = (entry.profiles || []).map(profile => renderProfile(profile,gameSystem)).join("");
-  const costs = renderCost(costType,points);
+  const costs = includeCosts ? renderCost(costType,alnUnit.points) : "";
 
   if (entry.type === "model") {
     if (loadout.models.length !== 1) {
@@ -254,6 +267,14 @@ function buildResolvedRosterXml(options = {}) {
     throw new Error("At least one resolved catalogue force is required.");
   }
 
+  const pointValues = forceGroups.flatMap(group =>
+    Array.isArray(group?.units) ? group.units.map(getUnitPointValue) : []
+  );
+  // Point data is optional for YellowScribe/TTS exports. Keep the legacy cost
+  // nodes only when every selected unit provides a valid value, so a partial
+  // point column can never create a misleading roster total.
+  const includeCosts = pointValues.length > 0 && pointValues.every(value => value !== null);
+
   let rosterSystem = null;
   let rosterSystemId = "";
   let rosterSystemRevision = "";
@@ -311,30 +332,35 @@ function buildResolvedRosterXml(options = {}) {
       );
     }
 
-    const requestedCostTypeName = group.costTypeName ?? costTypeName;
-    const costTypes = forcePack.costTypes || system.costTypes || [];
-    const costType = costTypes.find(type => type.name === requestedCostTypeName);
-    if (!costType?.id) {
-      throw new Error(
-        'The .gst file does not define the requested cost type: ' + requestedCostTypeName + "."
-      );
+    let costType = null;
+    if (includeCosts) {
+      const requestedCostTypeName = group.costTypeName ?? costTypeName;
+      const costTypes = forcePack.costTypes || system.costTypes || [];
+      costType = costTypes.find(type => type.name === requestedCostTypeName);
+      if (!costType?.id) {
+        throw new Error(
+          'The .gst file does not define the requested cost type: ' + requestedCostTypeName + "."
+        );
+      }
+      if (rosterCostType && (costType.id !== rosterCostType.id || costType.name !== rosterCostType.name)) {
+        throw new Error("Every force in a single ROSZ roster must use the same points cost type.");
+      }
+      if (!rosterCostType) rosterCostType = costType;
     }
-    if (rosterCostType && (costType.id !== rosterCostType.id || costType.name !== rosterCostType.name)) {
-      throw new Error("Every force in a single ROSZ roster must use the same points cost type.");
-    }
-    if (!rosterCostType) rosterCostType = costType;
 
     const unitXml = forceUnits.map(unit =>
-      renderResolvedUnit(unit,system,costType)
+      renderResolvedUnit(unit,system,costType,includeCosts)
     ).join("");
-    const forcePoints = forceUnits.reduce(
-      (sum,unit) => sum + Number(unit.alnUnit?.points || 0),
-      0
-    );
-    if (!Number.isFinite(forcePoints) || forcePoints < 0) {
-      throw new Error("Force points total is invalid for " + root.name + ".");
+    if (includeCosts) {
+      const forcePoints = forceUnits.reduce(
+        (sum,unit) => sum + getUnitPointValue(unit),
+        0
+      );
+      if (!Number.isFinite(forcePoints) || forcePoints < 0) {
+        throw new Error("Force points total is invalid for " + root.name + ".");
+      }
+      totalPoints += forcePoints;
     }
-    totalPoints += forcePoints;
 
     const forceDisplayName = group.forceName ?? forceName ?? forceEntry.name;
     forceXml.push(
@@ -353,7 +379,7 @@ function buildResolvedRosterXml(options = {}) {
     esc(rosterSystemId) + '" gameSystemName="' +
     esc(rosterSystem.name) + '" gameSystemRevision="' + esc(rosterSystemRevision) +
     '" xmlns="' + NS + '">' +
-    renderCost(rosterCostType,totalPoints) +
+    (includeCosts ? renderCost(rosterCostType,totalPoints) : "") +
     '<forces>' + forceXml.join("") + '</forces></roster>';
 }
 
