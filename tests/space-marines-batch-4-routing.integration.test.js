@@ -109,6 +109,10 @@ test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes
   ]);
   assert.equal(result.reports[0].matched, true);
   assert.equal(result.reports[0].catalogueUnitName, "Impulsor");
+  assert.equal(result.reports[0].ready, false);
+  assert.ok(result.reports[0].issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings"
+  ));
   assert.equal(result.reports[1].matched, true);
   assert.equal(result.reports[1].catalogueUnitName, "Deathwatch Terminator Squad");
   assert.equal(result.reports[1].models.reduce((sum, model) => sum + model.count, 0), 5);
