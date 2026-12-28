@@ -242,8 +242,8 @@ app.post("/api/catalogue/preview", catalogueArchiveUpload, async (req, res) => {
     const rosterIssues = [];
 
     // A unit-by-unit match is not enough: preflight the complete ROS serializer
-    // so the UI only enables download when force, cost and profile metadata are
-    // also sufficient to build a valid roster document.
+    // so the UI only enables download when force and profile metadata are
+    // sufficient to build a valid roster document.
     if (resolution.ready) {
       try {
         buildResolvedRosterXml({
@@ -252,7 +252,6 @@ app.post("/api/catalogue/preview", catalogueArchiveUpload, async (req, res) => {
           units: resolution.resolvedUnits,
           forceEntryName: config.forceEntryName,
           forceName: config.forceName,
-          costTypeName: config.costTypeName || "pts"
         });
       } catch (error) {
         rosterIssues.push({
@@ -298,7 +297,6 @@ app.post("/api/catalogue/convert", catalogueArchiveUpload, async (req, res) => {
       title: data.title,
       forceEntryName: config.forceEntryName,
       forceName: config.forceName,
-      costTypeName: config.costTypeName || "pts"
     });
     res.set({
       "Content-Type": "application/zip",
