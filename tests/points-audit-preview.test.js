@@ -217,3 +217,26 @@ test("uploaded Death Guard catalogue routes to its official v1.7 points referenc
   assert.equal(result.results[0].referenceUnit,"Tallyman");
   assert.equal(result.results[0].expectedPoints,60);
 });
+
+
+test("uploaded Adepta Sororitas catalogue routes to its official v1.7 points reference", () => {
+  const sororitas = POINTS_DATA.references.find(item=>item.factionId==="adepta-sororitas");
+  const unit = {
+    name:"Sainte Célestine",
+    models:3,
+    points:125,
+    equipmentItems:[]
+  };
+  const result = buildRosterPointsAudit(
+    [unit],
+    [{unit:unit.name}],
+    POINTS_DATA.references,
+    {catalogueId:"b39e-4401-8f3e-fdf7"}
+  );
+
+  assert.equal(result.results[0].status,"verified_match");
+  assert.equal(result.results[0].reference.factionId,"adepta-sororitas");
+  assert.equal(result.results[0].referenceUnit,"Saint Celestine");
+  assert.equal(result.results[0].expectedPoints,125);
+  assert.equal(sororitas.catalogueId,"b39e-4401-8f3e-fdf7");
+});

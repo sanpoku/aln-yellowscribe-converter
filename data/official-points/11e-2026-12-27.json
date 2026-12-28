@@ -1385,6 +1385,678 @@
         "rootFile": "Chaos - Death Guard.cat",
         "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
       }
+    },
+    {
+      "documentVersion": "1.7",
+      "factionId": "adepta-sororitas",
+      "factionName": "Adepta Sororitas",
+      "sourceUrl": "https://40k-rules.warhammer-community.com/en/adepta-sororitas",
+      "entries": [
+        {
+          "name": "Aestred Thurga and Agathae Dolan",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 2,
+              "points": 80
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Arco-Flagellants",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 3,
+              "points": 50
+            },
+            {
+              "models": 10,
+              "points": 140
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Battle Sisters Squad",
+          "aliases": [
+            "Escouade de Soeurs de Bataille"
+          ],
+          "costs": [
+            {
+              "models": 10,
+              "points": 100
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Canoness",
+          "aliases": [
+            "Chanoinesse"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 60
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Canoness with Jump Pack",
+          "aliases": [
+            "Chanoinesse à réacteur dorsal"
+          ],
+          "costs": [
+            {
+              "models": 1,
+              "points": 75
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Castigator",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 175
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 195
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Celestian Insidiants",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 115
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 125
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Celestian Sacresants",
+          "aliases": [
+            "Célestes Sacro-saintes"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Daemonifuge",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 2,
+              "points": 85
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Dialogus",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 30
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼"
+          ]
+        },
+        {
+          "name": "Dogmata",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 35
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼"
+          ]
+        },
+        {
+          "name": "Dominion Squad",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 100
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 110
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Meltagun",
+              "aliases": [],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Exorcist",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 1,
+              "points": 180
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 1,
+              "points": 220
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Hospitaller",
+          "aliases": [
+            "Hospitalière"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 1,
+              "models": 1,
+              "points": 65
+            },
+            {
+              "unitNumberFrom": 2,
+              "models": 1,
+              "points": 75
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Imagifier",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 45
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼"
+          ]
+        },
+        {
+          "name": "Immolator",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 1,
+              "points": 110
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 125
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Twin Multi-melta",
+              "aliases": [],
+              "pointsPerItem": 15,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Intranzia Fraye",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 155
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Junith Eruita",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 105
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Ministorum Priest",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 50
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Mortifiers",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            },
+            {
+              "models": 2,
+              "points": 140
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Morvenn Vahl",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 245
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Palatine",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 50
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Paragon Warsuits",
+          "aliases": [
+            "Exo-harnais Parangon"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 3,
+              "points": 185
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 3,
+              "points": 195
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ],
+          "changeMarkers": [
+            "▲",
+            "▼"
+          ]
+        },
+        {
+          "name": "Penitent Engines",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 70
+            },
+            {
+              "models": 2,
+              "points": 140
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Repentia Squad",
+          "aliases": [
+            "Escouade Repentia"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 70
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 80
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Retributor Squad",
+          "aliases": [
+            "Escouade Retributor"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 105
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 115
+            }
+          ],
+          "wargearPricing": "separately_priced",
+          "wargearCosts": [
+            {
+              "name": "Multi-melta",
+              "aliases": [
+                "Multi-fuseur"
+              ],
+              "pointsPerItem": 5,
+              "unit": "per item"
+            }
+          ]
+        },
+        {
+          "name": "Saint Celestine",
+          "aliases": [
+            "Sainte Célestine"
+          ],
+          "costs": [
+            {
+              "models": 3,
+              "points": 125
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▼"
+          ]
+        },
+        {
+          "name": "Sanctifiers",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 9,
+              "points": 110
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Seraphim Squad",
+          "aliases": [
+            "Escouade Séraphine"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sisters Novitiate Squad",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 10,
+              "points": 90
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included"
+        },
+        {
+          "name": "Sororitas Rhino",
+          "aliases": [],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 3,
+              "models": 1,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 4,
+              "models": 1,
+              "points": 85
+            }
+          ],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Triumph of Saint Katherine",
+          "aliases": [],
+          "costs": [
+            {
+              "models": 1,
+              "points": 260
+            }
+          ],
+          "unitCountCosts": [],
+          "wargearPricing": "included",
+          "changeMarkers": [
+            "▲"
+          ]
+        },
+        {
+          "name": "Zephyrim Squad",
+          "aliases": [
+            "Escouade Zéphyrine"
+          ],
+          "costs": [],
+          "unitCountCosts": [
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 5,
+              "points": 75
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 5,
+              "points": 85
+            },
+            {
+              "unitNumberFrom": 1,
+              "unitNumberTo": 2,
+              "models": 10,
+              "points": 150
+            },
+            {
+              "unitNumberFrom": 3,
+              "models": 10,
+              "points": 160
+            }
+          ],
+          "wargearPricing": "included"
+        }
+      ],
+      "schemaVersion": 1,
+      "edition": "Warhammer 40,000 11th Edition",
+      "publisher": "Games Workshop",
+      "document": "Munitorum Field Manual",
+      "rulesUpdateVersion": "1.7",
+      "retrievedAt": "2026-12-28",
+      "catalogueId": "b39e-4401-8f3e-fdf7",
+      "catalogueProvenance": {
+        "source": "40kdc-data",
+        "release": "bsdata-v1.6.2",
+        "commit": "3020ada1eab676da822502293880cc0828835bc8",
+        "rootFile": "Imperium - Adepta Sororitas.cat",
+        "note": "Catalogue ID is a routing cross-reference from the pinned community catalogue, not an identifier published on the Games Workshop MFM page."
+      }
     }
   ]
 }

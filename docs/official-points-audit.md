@@ -4,7 +4,7 @@
 
 ArmyBridge keeps ALN as the source of the roster being converted, but ALN values are not an independent authority for game points. The audit compares each ALN unit cost with a separately versioned reference published by Games Workshop. It never rewrites ALN values or silently adjusts a ROSZ export.
 
-The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
+The snapshot is stored in `data/official-points/11e-2026-12-27.json` and is versioned independently from the converter's community catalogue. It currently captures the live v1.7 Adeptus Custodes, Adepta Sororitas and Death Guard pages, plus the two Titan pages. The Chaos Titan Legions page publishes four unit costs; the current Titan Legions page has no unit-cost rows, so older v1.5 Imperial Titan values are not carried forward.
 
 ## Official source and provenance
 
@@ -42,7 +42,7 @@ Regression coverage includes same-length reports reordered across different unit
 
 ## Coverage of the live official index
 
-The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures four of those pages: Adeptus Custodes (29 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **26 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
+The live [Games Workshop Munitorum Field Manual index](https://40k-rules.warhammer-community.com/en) currently identifies version **v1.7** and lists **30 faction-specific points pages**. The pinned JSON snapshot in this repository now captures five of those pages: Adeptus Custodes (29 unit entries), Adepta Sororitas (33 unit entries), Death Guard (36 unit entries), Titan Legions (the current page has no unit-cost rows) and Chaos Titan Legions (four unit-cost entries). The remaining **25 faction pages are not yet represented by captured unit-cost entries** in this audit, even where their pages are present in the official index. A faction being listed on the index is not evidence that its unit costs have been captured.
 
 The v1.7 page layout can contain several distinct pricing dimensions: fixed unit costs, model-count bands, first/second versus third-and-later unit ordinals, per-item wargear surcharges, and detachment/enhancement costs. These must not be flattened into one generic unit cost. In particular, detachment points, enhancement points, and wargear surcharges must not be treated as the base cost of a unit. The official December 2026 update notes that the Munitorum Field Manual was updated on 9 December 2026 ([Games Workshop update notice](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)).
 
@@ -156,3 +156,54 @@ These are captured as separate wargearCosts records, not folded into the Defiler
 The official MFM page does not display a numeric catalogue/root ID. The JSON cross-references the page to the exact Death Guard root ID 5108-f98-63c2-53cb from the pinned community BattleScribe catalogue Chaos - Death Guard.cat, release bsdata-v1.6.2, source commit 3020ada1eab676da822502293880cc0828835bc8. This is a separate catalogue-identity source, not a numeric ID published by Games Workshop.
 
 French ALN aliases are recorded only where the repository's existing Death Guard source mapping supports them, including Intendant → Tallyman, Profanateur → Defiler, Marines de la Peste → Plague Marines, and the evidenced character and squad names. The page's surcharge labels remain in English until a direct French-to-official priced-wargear mapping is verified.
+
+
+## Added Adepta Sororitas reference, captured 2026-12-28
+
+The official [Adepta Sororitas MFM page](https://40k-rules.warhammer-community.com/en/adepta-sororitas) displays **v1.7** and contains **33 unit entries**. The full Faction Points section was inspected in a live browser. Detachment points and enhancement costs are excluded. Historical ▲/▼ markers are retained separately as page metadata and are never added to or subtracted from the displayed unit costs.
+
+| Official unit | Current v1.7 points | Separately priced wargear |
+|---|---|---|
+| Aestred Thurga and Agathae Dolan | 2 models: 80 | None published |
+| Arco-Flagellants | 3 / 10 models: 50 / 140 | None published |
+| Battle Sisters Squad | 10 models: 100 | None published |
+| Canoness | 1 model: 60 | None published |
+| Canoness with Jump Pack | 1 model: 75 | None published |
+| Castigator | 1 model: 175 (1st–2nd); 195 (3rd+) | None published |
+| Celestian Insidiants | 10 models: 115 (1st–2nd); 125 (3rd+) | None published |
+| Celestian Sacresants | 5 / 10 models: 75 / 150 (1st–2nd); 85 / 160 (3rd+) | None published |
+| Daemonifuge | 2 models: 85 | None published |
+| Dialogus | 1 model: 30 | None published |
+| Dogmata | 1 model: 35 | None published |
+| Dominion Squad | 10 models: 100 (1st–2nd); 110 (3rd+) | Meltagun: +5 per item |
+| Exorcist | 1 model: 180 (1st–2nd); 220 (3rd+) | None published |
+| Hospitaller | 1 model: 65 (1st); 75 (2nd+) | None published |
+| Imagifier | 1 model: 45 | None published |
+| Immolator | 1 model: 110 (1st–3rd); 125 (4th+) | Twin Multi-melta: +15 per item |
+| Intranzia Fraye | 1 model: 155 | None published |
+| Junith Eruita | 1 model: 105 | None published |
+| Ministorum Priest | 1 model: 50 | None published |
+| Mortifiers | 1 / 2 models: 70 / 140 | None published |
+| Morvenn Vahl | 1 model: 245 | None published |
+| Palatine | 1 model: 50 | None published |
+| Paragon Warsuits | 3 models: 185 (1st–2nd); 195 (3rd+) | Multi-melta: +5 per item |
+| Penitent Engines | 1 / 2 models: 70 / 140 | None published |
+| Repentia Squad | 5 / 10 models: 70 / 150 (1st–2nd); 80 / 160 (3rd+) | None published |
+| Retributor Squad | 5 models: 105 (1st–2nd); 115 (3rd+) | Multi-melta: +5 per item |
+| Saint Celestine | 3 models: 125 | None published |
+| Sanctifiers | 9 models: 110 | None published |
+| Seraphim Squad | 5 / 10 models: 75 / 150 (1st–2nd); 85 / 160 (3rd+) | None published |
+| Sisters Novitiate Squad | 10 models: 90 | None published |
+| Sororitas Rhino | 1 model: 75 (1st–3rd); 85 (4th+) | None published |
+| Triumph of Saint Katherine | 1 model: 260 | None published |
+| Zephyrim Squad | 5 / 10 models: 75 / 150 (1st–2nd); 85 / 160 (3rd+) | None published |
+
+### Source identity and audit limits
+
+The official page shows unit costs but does not publish a BattleScribe catalogue ID. For preview routing, the JSON snapshot cross-references the page to the exact pinned community root `b39e-4401-8f3e-fdf7`, from `Imperium - Adepta Sororitas.cat`, release `bsdata-v1.6.2`, source commit `3020ada1eab676da822502293880cc0828835bc8`. This is a separate catalogue-identity source, explicitly recorded as such in the JSON; the ID is not attributed to Games Workshop.
+
+The four published surcharges are represented independently from the base cost. The audit engine adds a surcharge only when each equipment item in the submitted unit matches an exact official priced-wargear name or a source-backed alias with a positive integer quantity. An unclassified extra equipment item leaves the result **unverifiable_wargear**. For this snapshot, the French `Multi-fuseur` alias is retained only for the two Multi-melta entries where the faction-scoped ALN alias table establishes the exact equivalence. No French alias is invented for Meltagun or Twin Multi-melta.
+
+The official page's ▲ entries are Castigator, Celestian Insidiants, Dominion Squad, Exorcist, Immolator, Intranzia Fraye, Mortifiers, Morvenn Vahl, Paragon Warsuits, Repentia Squad, Sororitas Rhino and Triumph of Saint Katherine. ▼ entries are Dialogus, Dogmata, Imagifier and Saint Celestine; Paragon Warsuits carries both markers. These markers are not point modifiers. The snapshot contains only unit costs and the four separately priced equipment options, not detachment or enhancement points.
+
+French ALN unit aliases in this points reference are limited to the exact names already evidenced by the existing Sororitas source roster and its faction-scoped alias mapping. This is not a declaration that all French unit names or equipment are covered. The separate ALN resolver report still has 10 of 16 source selections fully ready; the six composition/equipment blockers remain unchanged.
