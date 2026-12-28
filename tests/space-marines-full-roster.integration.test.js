@@ -225,11 +225,7 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
       "Reiver Squad"
     ]
   );
-  const exportedPoints = topLevel
-    .map((_, node) => Number($(node).find('cost[name="pts"]').attr("value")))
-    .get();
-  assert.equal(exportedPoints.reduce((sum, points) => sum + points, 0), 535);
-  assert.deepEqual(exportedPoints.sort((a, b) => a - b), [45, 75, 75, 85, 85, 85, 85]);
+  assert.equal($("costs").length, 0, "ROSZ output must omit unit and roster points.");
 
   t.diagnostic(JSON.stringify({
     sourceRows: source.rows.map(row => row.id),
@@ -247,7 +243,7 @@ test("complete 2,000-point Plopbaku roster preserves all 17 cards, routes both f
     })),
     partialRosz: {
       selections: topLevel.length,
-      points: exportedPoints.reduce((sum, points) => sum + points, 0)
+      includesPointCosts: $("costs").length > 0
     }
   }, null, 2));
 });
