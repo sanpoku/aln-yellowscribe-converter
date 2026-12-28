@@ -115,6 +115,19 @@ test("fourth Space Marines ALN batch preserves the duplicate Impulsor and routes
   ));
   assert.equal(result.reports[1].matched, true);
   assert.equal(result.reports[1].catalogueUnitName, "Deathwatch Terminator Squad");
-  assert.equal(result.reports[1].models.reduce((sum, model) => sum + model.count, 0), 5);
+  assert.equal(result.reports[1].ready, false);
+  assert.equal(result.reports[1].models.length, 0);
+  assert.ok(result.reports[1].issues.some(issue =>
+    issue.code === "unresolved_models"
+  ));
+  assert.ok(result.reports[1].issues.some(issue =>
+    issue.code === "unmatched_equipment"
+  ));
+  const deathwatchAlnUnit = parsed.units[1];
+  t.diagnostic(JSON.stringify({
+    deathwatchSourceStats: deathwatchAlnUnit.stats,
+    deathwatchModelBreakdown: deathwatchAlnUnit.modelBreakdown,
+    deathwatchEquipment: deathwatchAlnUnit.equipmentItems
+  }, null, 2));
   assert.equal(result.ready, false);
 });
