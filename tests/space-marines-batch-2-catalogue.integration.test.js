@@ -9,7 +9,10 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { getFactionCatalogueConfig } = require("../catalogue-multi-faction");
-const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const SPACE_MARINES = path.join(FIXTURES, "space-marines-batch-2-11e");
@@ -34,12 +37,6 @@ function loadPack() {
   return pack;
 }
 
-function reportFor(reports, unitName) {
-  const report = reports.find(item => item.unit === unitName);
-  assert.ok(report, `Missing Space Marines report for ${unitName}`);
-  return report;
-}
-
 function modelSummary(report) {
   return (report.models || []).map(model => ({
     name: model.name,
@@ -48,7 +45,16 @@ function modelSummary(report) {
   }));
 }
 
-test("second five-card Space Marines batch resolves against the pinned catalogue and exports a ROSZ", async t => {
+function hasIssue(report, code, name) {
+  return (report.issues || []).some(issue =>
+    issue.code === code &&
+    (issue.details || []).some(detail =>
+      typeof detail === "string" ? detail === name : detail.name === name
+    )
+  );
+}
+
+test("second five-card Space Marines batch resolves safe Eliminators and blocks legacy Eradicator weapon profiles", async t => {
   const parsed = loadList();
   const pack = loadPack();
   const config = getFactionCatalogueConfig({}, { id: "space-marines" });
@@ -75,23 +81,22 @@ test("second five-card Space Marines batch resolves against the pinned catalogue
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 15);
   assert.equal(resolution.reports.length, 5);
   assert.ok(resolution.reports.every(report => report.matched));
-  assert.ok(
-    resolution.reports.every(report => report.ready),
-    "all five batch-2 units should resolve their models and selected equipment"
-  );
-  assert.equal(resolution.ready, true);
 
   const eliminators = resolution.reports.filter(report =>
     report.unit === "Escouade Eliminator"
   );
   assert.equal(eliminators.length, 3);
+  assert.ok(eliminators.every(report => report.ready));
   assert.ok(eliminators.every(report =>
     report.catalogueUnitName === "Eliminator Squad"
   ));
   assert.ok(eliminators.every(report => {
     const models = modelSummary(report);
+    const ordinary = models.filter(model => model.name === "Eliminator");
     return models.some(model => model.name === "Eliminator Sergeant" && model.count === 1) &&
-      models.some(model => model.name === "Eliminator" && model.count === 2);
+      ordinary.reduce((sum, model) => sum + model.count, 0) === 2 &&
+      ordinary.some(model => model.equipment.includes("Bolt Sniper Rifle")) &&
+      ordinary.some(model => model.equipment.includes("Las Fusil"));
   }));
 
   const eradicators = resolution.reports.filter(report =>
@@ -101,19 +106,30 @@ test("second five-card Space Marines batch resolves against the pinned catalogue
   assert.ok(eradicators.every(report =>
     report.catalogueUnitName === "Eradicator Squad with melta rifles"
   ));
+  assert.ok(eradicators.every(report => !report.ready));
   assert.ok(eradicators.every(report => {
     const models = modelSummary(report);
     return models.some(model => model.name === "Eradicator Sergeant" && model.count === 1) &&
-      models.some(model => model.name === "Eradicator" && model.count === 2);
+      models.some(model => model.name === "Eradicator" && model.count === 2) &&
+      hasIssue(report, "unmatched_equipment", "Multi-fuseur");
   }));
-  assert.ok(eradicators.every(report =>
-    modelSummary(report).some(model => model.equipment.includes("Multi-melta"))
-  ));
 
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 3);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
     pack,
-    title: parsed.title
+    title: parsed.title,
+    units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
   assert.match(archive.filename, /\.rosz$/);
@@ -122,14 +138,13 @@ test("second five-card Space Marines batch resolves against the pinned catalogue
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
-  const $ = cheerio.load(xml, { xml: { xmlMode: true } });
-  const topLevel = $("force > selections > selection");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const topLevel = $("roster > forces > force > selections > selection");
   const names = topLevel.map((_, node) => $(node).attr("name")).get().sort();
   assert.deepEqual(names, [
     "Eliminator Squad",
     "Eliminator Squad",
-    "Eliminator Squad",
-    "Eradicator Squad with melta rifles",
-    "Eradicator Squad with melta rifles"
-  ].sort());
+    "Eliminator Squad"
+  ]);
+  assert.equal(topLevel.length, 3);
 });
