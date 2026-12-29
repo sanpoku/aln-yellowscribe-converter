@@ -1196,25 +1196,17 @@ function validateResolvedModelEquipmentGroups(modelRecord) {
       .reduce((sum,count)=>sum+count,0);
     const childResults = (group.selectionGroups || []).map(check);
     const selectedCount = directSelected + childResults.reduce((sum,item)=>sum+item.selectedCount,0);
-    // A model entry can represent several identical physical models. A
-    // parent-scoped wargear group is repeated for each of those models, so a
-    // max-1 slot permits one choice per copy, not one choice for the whole
-    // aggregate model selection. Count the group constraint against the
-    // represented model copies while keeping linked child quantities exact.
-    const modelCopies = Math.max(1,Number(modelRecord.number) || 1);
     for (const constraint of group.constraints || []) {
       if (constraint.field !== "selections" || constraint.scope !== "parent" ||
           !["min","max"].includes(constraint.type) || !Number.isFinite(constraint.value) || Number(constraint.value) < 0) continue;
-      const effectiveLimit = Number(constraint.value) * modelCopies;
       const failed = constraint.type === "min"
-        ? selectedCount < effectiveLimit
-        : selectedCount > effectiveLimit;
+        ? selectedCount < constraint.value
+        : selectedCount > constraint.value;
       if (failed) {
         messages.push(
           "Catalogue equipment constraint " + constraint.type + " " + constraint.value +
-          " per model failed for " + (group.name || group.entryGroupId || "equipment group") +
-          " across " + modelCopies + " model copies: " + selectedCount +
-          " selections (limit " + effectiveLimit + ")."
+          " failed for " + (group.name || group.entryGroupId || "equipment group") +
+          ": " + selectedCount + " selections."
         );
       }
     }
