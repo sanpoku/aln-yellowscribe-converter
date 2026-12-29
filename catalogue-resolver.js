@@ -772,7 +772,8 @@ function matchModelEquipmentOptions(
     selectedOptionConstraintCounts: {},
     matches: [],
     unmatched: [],
-    ambiguous: []
+    ambiguous: [],
+    profileMismatches: []
   };
 
   // Several ALN labels can describe the same catalogue item (for example a
@@ -832,17 +833,35 @@ function matchModelEquipmentOptions(
       // must account for every supplied row, even when its name already
       // resolves uniquely. A name match that contradicts the ALN profiles
       // is not safe to export.
+      const profileResultsByOption = new Map();
       const profileCandidates = available.filter(option => {
         const optionProfiles = option.profiles || [];
-        return alnWeapons.every(weapon =>
-          optionProfiles.some(profile => {
-            const match = weaponProfileMatches(weapon,profile);
-            return namedCandidates.includes(option) ? match !== false : match === true;
-          })
+        const comparisons = alnWeapons.map(weapon =>
+          optionProfiles.map(profile => weaponProfileMatches(weapon,profile))
+        );
+        profileResultsByOption.set(option,comparisons);
+        return comparisons.every(matches =>
+          matches.some(match => namedCandidates.includes(option) ? match !== false : match === true)
         );
       });
       if (namedCandidates.length) {
         const profileCandidateSet = new Set(profileCandidates);
+        for (const option of namedCandidates) {
+          if (profileCandidateSet.has(option)) continue;
+          const comparisons = profileResultsByOption.get(option) || [];
+          const explicitConflict = comparisons.length === alnWeapons.length &&
+            comparisons.every(matches =>
+              matches.length > 0 && matches.every(match => match === false)
+            );
+          if (!explicitConflict) continue;
+          for (const {sourceName} of request.items) {
+            result.profileMismatches.push({
+              sourceName,
+              candidateOptionNames:[option.name],
+              reason:"ALN weapon profile conflicts with the named catalogue option"
+            });
+          }
+        }
         candidates = namedCandidates.filter(option => profileCandidateSet.has(option));
       } else {
         candidates = profileCandidates;
@@ -1711,6 +1730,20 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
 
+  function buildUnmatchedEquipmentDetails(modelName, matchResult, fallbackReason) {
+    return (matchResult.unmatched || []).map(name => {
+      const mismatch = (matchResult.profileMismatches || []).find(item =>
+        normalizeCatalogueName(item.sourceName) === normalizeCatalogueName(name)
+      );
+      return {
+        modelName,
+        name,
+        reason:mismatch?.reason || fallbackReason,
+        ...(mismatch ? {candidateOptionNames:mismatch.candidateOptionNames} : {})
+      };
+    });
+  }
+
   function resolveModelName(sourceName, stats = null, requestedItems = []) {
     const targetName = getConfiguredAlias(modelAliases, sourceName) ?? sourceName;
     const target = normalizeCatalogueName(targetName);
@@ -2183,11 +2216,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // per-model constraint quantity across repeated instances.
     addMatches(perModel.get(model.entryId), matched, { constraintCountMode:"max" });
     if (matched.unmatched.length) {
-      result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
-        modelName:model.name,
-        name,
-        reason:"no matching catalogue equipment option"
-      })));
+      result.unmatchedEquipment.push(...buildUnmatchedEquipmentDetails(
+        model.name,
+        matched,
+        "no matching catalogue equipment option"
+      ));
     }
     if (matched.ambiguous.length) {
       result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
@@ -2342,11 +2375,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const matched = matchOptions(record.model,remainingItems);
       addMatches(record,matched);
       if (matched.unmatched.length) {
-        result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
-          modelName:record.model.name,
-          name,
-          reason:"no matching catalogue equipment option"
-        })));
+        result.unmatchedEquipment.push(...buildUnmatchedEquipmentDetails(
+          record.model.name,
+          matched,
+          "no matching catalogue equipment option"
+        ));
       }
       if (matched.ambiguous.length) {
         result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
@@ -2484,11 +2517,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       const matched = matchOptions(target.model,remainingItems);
       addMatches(target,matched);
       if (matched.unmatched.length) {
-        result.unmatchedEquipment.push(...matched.unmatched.map(name => ({
-          modelName:target.model.name,
-          name,
-          reason:"no matching catalogue equipment option"
-        })));
+        result.unmatchedEquipment.push(...buildUnmatchedEquipmentDetails(
+          target.model.name,
+          matched,
+          "no matching catalogue equipment option"
+        ));
       }
       if (matched.ambiguous.length) {
         result.ambiguousEquipment.push(...matched.ambiguous.map(item => ({
