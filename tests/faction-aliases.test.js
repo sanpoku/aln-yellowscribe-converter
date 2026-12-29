@@ -28,6 +28,8 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     orks.units.Mek.equipmentAliases["Outils de Gros Mek"],
     "Mek's Toolz"
   );
+  assert.equal(orks.units.Kamion.equipmentAliases["Gros fling'"], "Dual Big Shoota");
+  assert.equal(orks.units.Kamion.equipmentAliases["Roues kloutées"], "Spiked Ram");
 
 
   const chaosTitanicus = getDefaultFactionAliases("Chaos - Titanicus Traitoris");
