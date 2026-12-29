@@ -1562,6 +1562,7 @@ const DEFAULT_FACTION_ALIASES = {
     units: {
       "Gros Mek avec Kanon Shokk": {
         equipmentAliases: {
+          "Kanon Shokk": "Shokk Attack Gun",
           "Outils de Gros Mek": "Big Mek's Toolz"
         },
         reportEquipmentProfileMismatches: true
