@@ -30,7 +30,9 @@ test("Arnagol five-model Black Templars Sword Brethren source is measured and in
   );
 
   assert.equal(parsed.points, 1985);
-  assert.equal(parsed.units.length, 11);
+  // ALN's footer counts 11 army units; the parser keeps the five attached
+  // character cards and repeated selections as separate card records.
+  assert.equal(parsed.units.length, 16);
   assert.equal(swords.length, 2);
   assert.ok(swords.every(unit => unit.models === 5));
   assert.ok(swords.every(unit =>
