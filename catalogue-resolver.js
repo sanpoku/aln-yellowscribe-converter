@@ -1732,9 +1732,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   function buildUnmatchedEquipmentDetails(modelName, matchResult, fallbackReason) {
     return (matchResult.unmatched || []).map(name => {
-      const mismatch = (matchResult.profileMismatches || []).find(item =>
-        normalizeCatalogueName(item.sourceName) === normalizeCatalogueName(name)
-      );
+      const mismatch = options.reportEquipmentProfileMismatches === true
+        ? (matchResult.profileMismatches || []).find(item =>
+            normalizeCatalogueName(item.sourceName) === normalizeCatalogueName(name)
+          )
+        : null;
       return {
         modelName,
         name,
