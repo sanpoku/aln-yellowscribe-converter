@@ -448,6 +448,23 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  const bigMekReport = resolution.reports.find(report =>
+    report.unit === "Gros Mek avec Kanon Shokk"
+  );
+  assert.ok(bigMekReport);
+  assert.equal(bigMekReport.ready,false);
+  const shokkIssue = bigMekReport.issues.find(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Kanon Shokk")
+  );
+  assert.ok(shokkIssue, "The old ALN Shokk Attack Gun profile must remain explicitly blocked.");
+  const shokkDetail = shokkIssue.details.find(detail => detail.name === "Kanon Shokk");
+  assert.equal(
+    shokkDetail.reason,
+    "ALN weapon profile conflicts with the named catalogue option"
+  );
+  assert.deepEqual(shokkDetail.candidateOptionNames,["Shokk Attack Gun"]);
+
   for (const name of [
     "Mozrog Skragbad",
     "Boss de Guerre",
