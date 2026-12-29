@@ -255,6 +255,76 @@ test("Black Templars Dark Crusade ROSZ export rejects the full roster but serial
 });
 
 
+test("Freepolo Crusader Squad resolves its pinned shared entry and preserves the 5+4+1 model composition", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES, "aln-black-templars-freepolo-liste-cac.html")
+  );
+  const sourceUnit = parsed.units.find(unit =>
+    unit.name === "[BT] Escouade Crusader"
+  );
+  assert.ok(sourceUnit, "the named ten-model Crusader card should be extracted");
+  assert.equal(sourceUnit.models, 10);
+  assert.equal(sourceUnit.modelCompositionKnown, true);
+  assert.deepEqual(
+    sourceUnit.modelBreakdown.map(model => [model.name, model.count]),
+    [
+      ["Escouade Crusader", 5],
+      ["Novice", 4],
+      ["Frère d'Epée", 1]
+    ]
+  );
+
+  const pack = loadPack();
+  const catalogueContext = [pack.rootCatalogue, ...(pack.catalogues || [])];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const resolvedEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Crusader Squad",
+    sourceUnit,
+    pack.topLevelCatalogues,
+    entryIndex
+  );
+  assert.ok(resolvedEntry, "the Black Templars chapter link must resolve into the shared catalogue");
+  assert.equal(resolvedEntry.target.id, "8bbe-e7fc-44b7-ed94");
+  assert.equal(resolvedEntry.target.name, "Crusader Squad");
+
+  const modelEntries = resolveModelEntries(
+    resolvedEntry.entryId,
+    resolvedEntry.target,
+    catalogueContext,
+    entryIndex
+  );
+  assert.deepEqual(
+    modelEntries.map(model => model.name).sort(),
+    ["Initiate", "Neophyte", "Sword Brother"].sort()
+  );
+
+  const isolated = {
+    ...parsed,
+    title: "Freepolo Crusader Squad catalogue mapping",
+    units: [sourceUnit]
+  };
+  const resolution = resolveAlnCatalogueUnits(isolated, pack);
+  assert.equal(resolution.reports.length, 1);
+  const report = resolution.reports[0];
+  assert.ok(report.matched, JSON.stringify(report.issues, null, 2));
+  assert.equal(report.catalogueUnitName, "Crusader Squad");
+  assert.equal(report.ready, false, "profile or composite-option conflicts must not be bypassed");
+  assert.ok(report.issues.length > 0);
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.resolvedUnits.length, 0);
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: isolated.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+});
+
+
 test("Coldush source-backed Black Templars Sword Brethren resolve unique nine-model composite loadouts", async () => {
   const parsed = extractAlnListJson(
     readFixture(FIXTURES, "aln-black-templars-sword-brethren-coldush.html")
