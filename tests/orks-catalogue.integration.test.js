@@ -176,10 +176,19 @@ test("Orks Big Mek and Mek Toolz retain distinct source-versus-catalogue profile
     const report = resolution.reports.find(candidate => candidate.unit === item.unit);
     assert.ok(report);
     assert.equal(report.ready, false);
-    assert.ok(report.issues.some(issue =>
+    const toolzIssue = report.issues.find(issue =>
       issue.code === "unmatched_equipment" &&
       issue.details.some(detail => detail.name === "Outils de Gros Mek")
-    ));
+    );
+    assert.ok(toolzIssue, `Expected a Toolz equipment issue for ${item.unit}`);
+    const toolzDetail = toolzIssue.details.find(detail =>
+      detail.name === "Outils de Gros Mek"
+    );
+    assert.equal(
+      toolzDetail.reason,
+      "ALN weapon profile conflicts with the named catalogue option"
+    );
+    assert.deepEqual(toolzDetail.candidateOptionNames,[item.option]);
   }
 });
 
