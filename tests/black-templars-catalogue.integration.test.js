@@ -464,7 +464,7 @@ test("Oursdele source-backed five-model Sword Brethren resolve from aggregate co
   );
   const card = swords[0];
   assert.equal(card.name,"[BT] Escouade de Frères d'Epée");
-  assert.match(card.sourceName,/\\\"ELITE\\\"/);
+  assert.ok(card.sourceName.includes('"ELITE"'));
   assert.equal(card.models,5);
   assert.deepEqual(
     card.equipmentItems
