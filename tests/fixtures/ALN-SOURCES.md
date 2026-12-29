@@ -35,6 +35,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-imperial-knights-xiomenak-v11.html` | https://40k.armylistnetwork.com/liste-2023500-v11.html | Xiomenak |
 | `aln-imperial-fists-lordstseb-v11.html` | https://40k.armylistnetwork.com/liste-2117351-imperial_fist_decenbre_2026.html | Lordstseb |
 | `aln-iron-hands-kevmeg-v11.html` | https://40k.armylistnetwork.com/liste-2048682-ironhandsv11.html | Kevmeg |
+| `aln-iron-hands-azrael2999-3500.html` | https://40k.armylistnetwork.com/liste-2101727-iron_hands.html | Azrael2999 |
 | `aln-raven-guard-dbunny-v11.html` | https://40k.armylistnetwork.com/liste-2087319-raven_guard.html | D.Bunny |
 | `aln-salamanders-thurim-greenlight-v11.html` | https://40k.armylistnetwork.com/liste-2031788-salamanders_v11.html | Thurim-Greenlight |
 | `aln-ultramarines-maxime6juninho-v11.html` | https://40k.armylistnetwork.com/liste-2059498-v11_ultramarines.html | Maxime6juninho |
@@ -170,3 +171,6 @@ The Clink "Armée Principale Space Wolves" snapshot was captured on 29 December 
 
 
 The NearX "EC Jan 2026" Emperor's Children roster was inspected on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-1947574-ec_jan_2026.html). The source contains a five-model `Tourmenteurs` card: four standard Tormentors with four Boltguns and four close-combat weapons, plus one Obsessionist with a Bolt pistol and power sword. The test stores a **structured ALN unit record derived from that card**, not a raw HTML snapshot, and passes it through the production resolver and ROSZ gate. The source lists T4 for both model types, while the pinned 11th-edition catalogue specifies T5 for `Tormentor` and `Obsessionist`; the resolver therefore rejects the card before any equipment can be exported. This is a separate, older 2026 sample and does not alter the Hardal 980-point roster's 2/9 readiness result. The public ALN page carries the CC BY-NC-SA 3.0 licence.
+
+
+The Azrael2999 "Iron hands" snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2101727-iron_hands.html), marked as modified on 30 October 2026. Although its heading advertises **3,500 points**, the visible footer measures **2,625 points / 69 models / 23 units**, with 875 points remaining. The source-backed regression focuses on two one-model cards: its Brutalis carries the Icarus profile at 36", A3, BS3+, S4, AP0, D1, Anti-Fly 4+, while the pinned catalogue remains AP-1 / Anti-Fly 3+; its Gladiator Lancer lists the Lancer laser destroyer, defensive array and armoured hull but no Multi-melta, which still does not distinguish the two same-name catalogue candidates. The test runs both focused cards through the production parser and resolver and confirms that neither is exported. This is not a full 23-card roster conversion. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
