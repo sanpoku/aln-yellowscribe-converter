@@ -510,3 +510,82 @@ test("Oursdele source-backed five-model Sword Brethren preserve nickname counts 
     /toutes les cartes ALN/
   );
 });
+
+
+test("Lordstseb ten-model Sword Brethren aggregate counts uniquely resolve three composite loadouts", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES,"aln-black-templars-sword-brethren-lordstseb.html")
+  );
+  const swords = parsed.units.filter(unit =>
+    unit.name === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.equal(swords.length,1);
+  const card = swords[0];
+  assert.equal(card.models,10);
+  assert.deepEqual(card.modelBreakdown.map(row => [row.name,row.count]),[
+    ["[BT] Escouade de Frères d'Epée",10]
+  ]);
+  assert.deepEqual(
+    card.equipmentItems
+      .map(item => [item.name,item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme énergétique de maître",6],
+      ["Marteau Tonnerre",2],
+      ["Paire de Griffes Eclair",2],
+      ["Pistolet bolter Lourd",10]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const focused = {
+    ...parsed,
+    title:"Lordstseb ten-model Sword Brethren composite regression",
+    units:swords
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused,pack);
+  assert.equal(resolution.reports.length,1);
+  assert.equal(resolution.ready,true,JSON.stringify({
+    report:resolution.reports[0],
+    issues:resolution.issues,
+    loadout:resolution.resolvedUnits[0]?.loadout
+  },null,2));
+  assert.equal(resolution.reports[0].catalogueUnitName,"Sword Brethren Squad");
+  assert.equal(resolution.reports[0].ready,true);
+  assert.equal(resolution.resolvedUnits.length,1);
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title:focused.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const squad = $("roster > forces > force > selections > selection")
+    .filter((_,selection) => $(selection).attr("name") === "Sword Brethren Squad");
+  assert.equal(squad.length,1);
+  const modelNodes = squad.children("selections").children("selection");
+  const modelCounts = modelNodes.toArray()
+    .map(node => Number($(node).attr("number") || 1))
+    .sort((a,b) => a-b);
+  assert.deepEqual(modelCounts,[2,2,6]);
+  const equipmentTotals = {};
+  for (const modelNode of modelNodes.toArray()) {
+    $(modelNode).children("selections").children("selection").each((_,item) => {
+      const name = $(item).attr("name");
+      equipmentTotals[name] = (equipmentTotals[name] || 0) +
+        Number($(item).attr("number") || 1);
+    });
+  }
+  assert.deepEqual(equipmentTotals,{
+    "Heavy bolt pistol":10,
+    "Master-crafted power weapon":6,
+    "Thunder hammer":2,
+    "Twin lightning claws":2
+  });
+  assert.equal($("costs").length,0,"The generated Sword Brethren ROSZ must be point-free.");
+});
