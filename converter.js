@@ -144,7 +144,11 @@ function extractAlnListJson(html) {
         strippedPrefix = true;
       }
     }
-    const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)\s*$/);
+    // Some ALN cards append a display nickname after the model count,
+    // for example "Sword Brethren (5) : \"ELITE\"". The count still
+    // describes the unit composition; the nickname must not turn a five-model
+    // squad into a single model or leak into faction/catalogue name matching.
+    const countsMatch = name.match(/\(\s*(\d+(?:\s*\+\s*\d+)*)\s*\)(?:\s*:\s*(.+?))?\s*$/);
     const modelCounts = countsMatch ? countsMatch[1].split("+").map(v => Number(v.trim())) : [1];
     if (countsMatch) name = name.slice(0, countsMatch.index).trim();
     return {
