@@ -47,6 +47,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-black-templars-sword-brethren-oursdele.html` | https://40k.armylistnetwork.com/liste-2095067-la_derniere_croisade.html | Oursdele |
 | `aln-black-templars-sword-brethren-lordstseb.html` | https://40k.armylistnetwork.com/liste-2113176-black_kastor_chanpiona_2026.html | Lordstseb |
 | `aln-black-templars-arnagol-frere-epee.html` | https://40k.armylistnetwork.com/liste-2120662-frere_epee.html | Arnagol |
+| `aln-black-templars-freepolo-liste-cac.html` | https://40k.armylistnetwork.com/liste-2122132-liste_cac.html | Freepolo |
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
 | `aln-blood-angels-v11-peio.html` | https://40k.armylistnetwork.com/liste-2093124-v11.html | Peio |
@@ -194,3 +195,6 @@ The Raidenpig "Death guard v11" snapshot was captured on 29 December 2026 from [
 
 
 The Arnagol "Frère épée" Black Templars snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2120662-frere_epee.html). Its footer records **1,985 points / 56 models / 11 units**. The list includes two distinct five-model Sword Brethren card rows with matching aggregate equipment totals: two Heavy bolt pistols, two Hand flamers, one Plasma pistol, three Master-crafted power weapons, one Thunder hammer and one pair of Twin lightning claws. The source fixture and regression inspect whether the totals identify legal composite catalogue choices uniquely; two identical card rows remain separate entries. Other units and the remaining list are not implied to be fully exportable. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
+
+
+The Freepolo "Liste Cac" Black Templars snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2122132-liste_cac.html), last modified 21 December 2026. Its footer reports **2,000 points / 66 models / 12 army units**. The ten-model Crusader card explicitly names a single Frère d'Epée with a Heavy bolt pistol and Master-crafted power weapon, plus a four-model Novice group with four bolt pistols and four novice chainswords. The fixture tests the extraction of the Novice group count from its trailing ".libelle" label and the remaining five Crusader models from the single Unit-profile remainder. This parser case is independent of Sword Brethren equipment resolution. In the pinned Black Templars and shared Space Marines catalogues, Crusader Squad is present as a category but no corresponding unit selection entry is present; therefore this source cannot yet be used as evidence for a resolved Crusader ROSZ export. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
