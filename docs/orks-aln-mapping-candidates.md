@@ -41,8 +41,8 @@ The two selections that remain blocked are:
 
 | ALN selection | Catalogue match | Observed issue |
 |---|---|---|
-| Gros Mek avec Kanon Shokk | Big Mek with Shokk Attack Gun | The explicit ALN line `Outils de Gros Mek` has no safely resolved equipment mapping. The catalogue's default composite already contains Big Mek's Toolz and Shokk Attack Gun, but the explicit source line is still reported as unmatched and is not silently discarded. |
-| Mek | Mek | The explicit ALN line `Outils de Gros Mek` has no safely resolved match to the Mek-specific `Mek's Toolz` entry. Although the catalogue default is present, the additional source line remains unmatched. |
+| Gros Mek avec Kanon Shokk | Big Mek with Shokk Attack Gun | The unit-scoped alias now identifies `Outils de Gros Mek` as `Big Mek's Toolz`. The source profile is A3 / WS4+ / S5 / AP0 / D1, while the pinned catalogue profile is A4 / WS3+ / S5 / AP0 / D1. The report names the catalogue candidate and records an explicit weapon-profile conflict; the selection remains blocked. |
+| Mek | Mek | The unit-scoped alias identifies `Outils de Gros Mek` as `Mek's Toolz`. The source profile is A3 / WS3+ / S4 / AP0 / D1, while the pinned catalogue profile is A3 / WS3+ / S5 / AP0 / D1. Strength differs, so the selection remains blocked despite the resolved catalogue option name. |
 
 Two other entries carry non-blocking unmatched-enhancement notes: the Warboss in Mega Armour and Battlewagon. They are still marked ready because the unresolved enhancements are preserved as notes rather than fabricated catalogue selections; this behavior is covered by the shared resolver's enhancement handling.
 
@@ -59,11 +59,11 @@ The faction-scoped defaults in `faction-aliases.js` map the observed French ALN 
 - `Lance-rokettes Kikass` to `Busta Rokkit Launcha`, with Standard and Hunter profile rows.
 - `Plant’zig` to `Gitstikka`, and `Marteau kikraz` to `Smash Hammer`.
 
-These aliases are limited to the Orks catalogue scope and do not weaken catalogue min/max constraints. The two unresolved `Outils de Gros Mek` rows remain explicitly blocked: they have not been treated as interchangeable merely because the source uses one French label for two different catalogue equipment entries.
+The `Outils de Gros Mek` label is now mapped only within each relevant unit: `Gros Mek avec Kanon Shokk` targets `Big Mek's Toolz`, while `Mek` targets `Mek's Toolz`. The resolver's opt-in diagnostic records the exact candidate option and the source/catalogue profile conflict for these two units only; other factions retain their existing report shape. These aliases do not weaken catalogue min/max constraints or override weapon characteristics, so both Vulkan48 selections remain blocked.
 
 ## Verification and status
 
-The test file includes explicit expected results for 13 ready and two blocked selections, and contains no temporary diagnostic console output. Full branch GitHub Actions [run #51691879261](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51691879261) passed **263/263 tests across 32 test files**, on code/test commit `b790cc079c65026ccf92b1a3850b76bc14e01e72`.
+The test file asserts the two distinct unit-scoped Toolz aliases, the exact source and catalogue weapon profiles, the explicit mismatch reason and candidate catalogue option names, and the fact that both units remain blocked. The full branch workflow [run #52631484827](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52631484827) passed **493/493 tests, 0 failed and 0 skipped**, on code/test commit `c455ea9b8f3893b15a9875e514db4edee4189b19`.
 
 Orks remains **In progress**. This evidence covers one 1,980-point roster and its tested unit/equipment combinations, not every Orks unit, enhancement, option or list shape. Further public lists should exercise additional unit families and validate the unresolved Mek equipment mapping before broader support is claimed. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` was part of this verification.
 
