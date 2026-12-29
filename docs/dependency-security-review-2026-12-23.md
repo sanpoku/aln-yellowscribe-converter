@@ -1,4 +1,4 @@
-# Dependency security review — 2026-12-28
+# Dependency security review — 2026-12-29
 
 ## Scope and reproducible dependency inspection
 
