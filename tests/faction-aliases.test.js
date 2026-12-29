@@ -8,6 +8,7 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   const necrons = getDefaultFactionAliases("Xenos - Necrons");
   const deathGuard = getDefaultFactionAliases("Chaos - Death Guard");
   const drukhari = getDefaultFactionAliases("Xenos - Drukhari");
+  const orks = getDefaultFactionAliases("Xenos - Orks");
 
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
   assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
@@ -15,6 +16,14 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(necrons.unitAliases["Tétrarque avec linceul de translocalisation"], "Overlord with Translocation Shroud");
   assert.equal(deathGuard.unitAliases["Marines de la Peste"], "Plague Marines");
   assert.equal(drukhari.unitAliases["Dame Malys"], "Lady Malys");
+  assert.equal(
+    orks.units["Gros Mek avec Kanon Shokk"].equipmentAliases["Outils de Gros Mek"],
+    "Big Mek's Toolz"
+  );
+  assert.equal(
+    orks.units.Mek.equipmentAliases["Outils de Gros Mek"],
+    "Mek's Toolz"
+  );
 
 
   const chaosTitanicus = getDefaultFactionAliases("Chaos - Titanicus Traitoris");
