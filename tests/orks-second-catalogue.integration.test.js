@@ -194,6 +194,24 @@ test("Orks Trukk weapon candidates remain blocked when ALN and catalogue profile
   assert.equal(kamionReports.length, 3);
   assert.ok(kamionReports.every(report => !report.ready));
   assert.ok(kamionReports.every(report => report.issues.some(issue => issue.code === "unmatched_equipment")));
+  for (const [sourceName,catalogueName] of [
+    ["Gros fling'","Dual Big Shoota"],
+    ["Roues kloutées","Spiked Ram"]
+  ]) {
+    for (const report of kamionReports) {
+      const issue = report.issues.find(candidate =>
+        candidate.code === "unmatched_equipment" &&
+        candidate.details.some(detail => detail.name === sourceName)
+      );
+      assert.ok(issue, `Expected ${sourceName} to remain blocked on ${report.unit}`);
+      const detail = issue.details.find(candidate => candidate.name === sourceName);
+      assert.equal(
+        detail.reason,
+        "ALN weapon profile conflicts with the named catalogue option"
+      );
+      assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
+    }
+  }
 });
 
 test("second public Orks V11 roster is inspected against the pinned catalogue without forced mappings", () => {
