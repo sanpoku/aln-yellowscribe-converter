@@ -445,27 +445,22 @@ function collectSelectionOptions(groups) {
 }
 
 
-test("Oursdele source-backed five-model Sword Brethren resolve from aggregate composite weapon counts", async () => {
+test("Oursdele source-backed five-model Sword Brethren preserve nickname counts but reject ambiguous composite loadouts", async () => {
   const parsed = extractAlnListJson(
     readFixture(FIXTURES,"aln-black-templars-sword-brethren-oursdele.html")
   );
   const swords = parsed.units.filter(unit =>
-    unit.name.startsWith("[BT] Escouade de Frères d'Epée")
+    unit.name === "[BT] Escouade de Frères d'Epée"
   );
-  assert.equal(
-    swords.length,
-    1,
-    JSON.stringify({
-      title:parsed.title,
-      points:parsed.points,
-      matchedUnitNames:swords.map(unit => unit.name),
-      parsedUnitNames:parsed.units.map(unit => unit.name)
-    },null,2)
-  );
+  assert.equal(swords.length,1);
   const card = swords[0];
-  assert.equal(card.name,"[BT] Escouade de Frères d'Epée");
   assert.ok(card.sourceName.includes('"ELITE"'));
   assert.equal(card.models,5);
+  assert.deepEqual(card.modelCounts,[5]);
+  assert.deepEqual(
+    card.modelBreakdown.map(row => [row.name,row.count]),
+    [["[BT] Escouade de Frères d'Epée",5]]
+  );
   assert.deepEqual(
     card.equipmentItems
       .map(item => [item.name,item.count])
@@ -481,41 +476,37 @@ test("Oursdele source-backed five-model Sword Brethren resolve from aggregate co
 
   const focused = {
     ...parsed,
-    title:"Oursdele five-model Sword Brethren composite regression",
+    title:"Oursdele five-model Sword Brethren ambiguity regression",
     units:swords
   };
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(focused,pack);
   assert.equal(resolution.reports.length,1);
-  assert.equal(
-    resolution.ready,
-    true,
-    JSON.stringify({
-      parsed:{
-        models:card.models,
-        modelBreakdown:card.modelBreakdown,
-        equipmentItems:card.equipmentItems,
-        weapons:card.weapons
-      },
-      report:resolution.reports[0],
-      resolutionIssues:resolution.issues,
-      resolvedUnits:resolution.resolvedUnits
-    },null,2)
+  const report = resolution.reports[0];
+  assert.equal(report.catalogueUnitName,"Sword Brethren Squad");
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,false);
+  const ambiguity = report.issues.find(issue => issue.code === "ambiguous_equipment");
+  assert.ok(ambiguity,JSON.stringify(report.issues,null,2));
+  assert.deepEqual(
+    ambiguity.details.map(item => item.sourceName).sort(),
+    [
+      "Arme énergétique de maître",
+      "Marteau Tonnerre",
+      "Pistolet bolter Lourd",
+      "Pistolet à plasma"
+    ].sort()
   );
-
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    pack,
-    title:focused.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length,1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml,{xmlMode:true});
-  const selections = $("roster > forces > force > selections > selection")
-    .filter((_,selection) => $(selection).attr("name") === "Sword Brethren Squad");
-  assert.equal(selections.length,1);
-  assert.equal($("costs").length,0,"Sword Brethren ROSZ must remain point-free.");
+  assert.ok(ambiguity.details.every(item =>
+    Array.isArray(item.candidateEntryIds) && item.candidateEntryIds.length > 1
+  ));
+  assert.equal(resolution.ready,false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:focused.title
+    }),
+    /toutes les cartes ALN/
+  );
 });
