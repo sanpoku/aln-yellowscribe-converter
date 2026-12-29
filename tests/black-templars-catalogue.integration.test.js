@@ -443,3 +443,68 @@ function collectSelectionOptions(groups) {
     ...collectSelectionOptions(group.selectionGroups)
   ]);
 }
+
+
+test("Oursdele source-backed five-model Sword Brethren resolve from aggregate composite weapon counts", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES,"aln-black-templars-sword-brethren-oursdele.html")
+  );
+  const swords = parsed.units.filter(unit =>
+    unit.name === "[BT] Escouade de Frères d'Epée"
+  );
+  assert.equal(swords.length,1);
+  const card = swords[0];
+  assert.equal(card.models,5);
+  assert.deepEqual(
+    card.equipmentItems
+      .map(item => [item.name,item.count])
+      .sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme énergétique de maître",4],
+      ["Marteau Tonnerre",1],
+      ["Paire de Griffes Eclair",1],
+      ["Pistolet bolter Lourd",2],
+      ["Pistolet à plasma",2]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const focused = {
+    ...parsed,
+    title:"Oursdele five-model Sword Brethren composite regression",
+    units:swords
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused,pack);
+  assert.equal(resolution.reports.length,1);
+  assert.equal(
+    resolution.ready,
+    true,
+    JSON.stringify({
+      parsed:{
+        models:card.models,
+        modelBreakdown:card.modelBreakdown,
+        equipmentItems:card.equipmentItems,
+        weapons:card.weapons
+      },
+      report:resolution.reports[0],
+      resolutionIssues:resolution.issues,
+      resolvedUnits:resolution.resolvedUnits
+    },null,2)
+  );
+
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title:focused.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const selections = $("roster > forces > force > selections > selection")
+    .filter((_,selection) => $(selection).attr("name") === "Sword Brethren Squad");
+  assert.equal(selections.length,1);
+  assert.equal($("costs").length,0,"Sword Brethren ROSZ must remain point-free.");
+});
