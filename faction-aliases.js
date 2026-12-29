@@ -1988,6 +1988,7 @@ const DEFAULT_FACTION_ALIASES = {
   "imperium adeptus astartes black templars": {
     unitAliases: {
       "[BT] Impulsor": "Impulsor",
+      "[BT] Escouade Crusader": "Crusader Squad",
       "[BT] Escouade de Frères d'Epée": "Sword Brethren Squad",
       "[BT] Champion de l'Empereur": "Emperor's Champion",
       "Judicateur": "Judiciar",
@@ -2001,6 +2002,9 @@ const DEFAULT_FACTION_ALIASES = {
     },
     modelAliases: {
       "[BT] Impulsor": "Impulsor",
+      "Escouade Crusader": "Initiate",
+      "Novice": "Neophyte",
+      "Frère d'Epée": "Sword Brother",
       "[BT] Escouade de Frères d'Epée": "Sword Brother",
       "[BT] Champion de l'Empereur": "Emperor's Champion",
       "Judicateur": "Judiciar",
@@ -2025,6 +2029,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Missile Traqueur": "Hunter-killer Missile",
       "Chenilles blindées": "Armoured tracks",
       "Pistolet bolter Lourd": "Heavy bolt pistol",
+      "Epée tronçonneuse d'initié": "Initiate Chainsword",
+      "Epée tronçonneuse de novice": "Neophyte Chainsword",
       "Lance-flammes léger": "Hand flamer",
       "Pistolet à plasma": "Plasma pistol",
       "Pistolet bolter": "Bolt Pistol",
@@ -2050,6 +2056,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Destructeur laser lourd": "Heavy laser destroyer"
     },
     units: {
+      "[BT] Escouade Crusader": {
+        equipmentAliases: {
+          "Epée tronçonneuse d'initié": "Initiate Chainsword",
+          "Epée tronçonneuse de novice": "Neophyte Chainsword"
+        }
+      },
       "[BT] Escouade de Frères d'Epée": {
         equipmentAliases: {
           "Arme énergétique de maître": "Master-crafted power weapon",
