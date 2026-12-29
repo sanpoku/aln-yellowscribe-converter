@@ -450,9 +450,18 @@ test("Oursdele source-backed five-model Sword Brethren resolve from aggregate co
     readFixture(FIXTURES,"aln-black-templars-sword-brethren-oursdele.html")
   );
   const swords = parsed.units.filter(unit =>
-    unit.name === "[BT] Escouade de Frères d'Epée"
+    unit.name.startsWith("[BT] Escouade de Frères d'Epée")
   );
-  assert.equal(swords.length,1);
+  assert.equal(
+    swords.length,
+    1,
+    JSON.stringify({
+      title:parsed.title,
+      points:parsed.points,
+      matchedUnitNames:swords.map(unit => unit.name),
+      parsedUnitNames:parsed.units.map(unit => unit.name)
+    },null,2)
+  );
   const card = swords[0];
   assert.equal(card.models,5);
   assert.deepEqual(
