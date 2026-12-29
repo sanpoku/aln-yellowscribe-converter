@@ -413,7 +413,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
-      unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true
+      unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true,
+      reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true
     });
 
     let unitSelectionLoadout = null;
