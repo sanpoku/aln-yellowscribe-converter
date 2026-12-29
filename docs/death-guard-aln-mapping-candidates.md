@@ -236,3 +236,15 @@ Le cas de Typhus est particulièrement bien départagé : les lignes ALN Frappe 
 5. **Les cas insuffisamment déterminés doivent rester bloqués.** Aucun `unitEquipmentAssignments` générique n'a été ajouté pour forcer l'affectation d'une arme à un modèle quand les données ALN ne la précisent pas.
 
 Les tests de configuration et d'intégration présents dans le dépôt sont exécutés par la suite complète. Le dernier contrôle complet de la branche, [GitHub Actions #51874044803](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51874044803), sur le commit de test `6aca7db6f3171bf023380e7a816cc784c87897d0`, rapporte **326 tests réussis, 0 échec**. Cette couverture inclut les régressions Death Guard décrites dans cette fiche, mais elle ne signifie pas que chaque unité et chaque option de la faction sont terminées : les cinq profils de mêlée historiques de la première liste restent volontairement bloqués. La Death Guard reste **En cours** dans la matrice de couverture ; la validation YellowScribe / Tabletop Simulator reste différée.
+
+
+## Source ALN supplémentaire : Plague Champions (29 décembre 2026)
+
+La liste publique [Death Guard : Plague Champions](https://40k.armylistnetwork.com/liste-2125385-plague_champions.html), publiée par Tirli pinpon, fournit un nouvel échantillon de composition avec équipement individuel. Le titre mentionne 2 000 points, mais le pied de page de la liste incomplète indique **940 points / 16 figurines / 5 unités**, avec 1 060 points encore disponibles.
+
+Deux cartes multi-modèles sont particulièrement utiles :
+
+- **Terminators du Linceul (3)** : un Champion du Linceul et deux Terminators standards. Le bloc `.figs` donne au Champion un Gantelet Gicle-peste et une Faucheuse d'Hommes ; les totaux de l'escouade restent deux de chaque équipement.
+- **Terminators Rouillarques (10)** : un Champion Rouillarque et neuf Terminators standards. Le bloc `.figs` attribue au Champion un Combi-Bolter de la Peste et une Lame bubonique. Les totaux d'escouade préservent séparément trois combi-bolters, deux Autocanons Reaper, deux Gerbes-peste, deux Lances-peste, sept Lames buboniques et deux Fléaux de Corruption.
+
+Une régression parser dédiée vérifie que les deux Champions restent séparés des modèles standards et que les quantités d'équipement d'escouade ne sont pas confondues avec leurs équipements individuels. Elle ne force aucune répartition des six choix d'armes spéciaux sur les neuf Terminators standards et ne déclare pas les deux cartes prêtes à l'export. Le cas élargit la couverture de structure ALN ; il ne modifie pas les alias, les résultats de résolution ni le statut **En cours** de la Death Guard.
