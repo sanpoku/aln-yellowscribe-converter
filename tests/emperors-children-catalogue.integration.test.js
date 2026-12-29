@@ -351,3 +351,123 @@ test("Emperor's Children ROSZ export rejects the full roster but serializes its 
   assert.deepEqual(exportedNames, ["Infractors", "Maulerfiend"].sort());
 });
 
+
+
+test("NearX source-derived five-model Tormentors resolve the Obsessionist separately from four standard models", async () => {
+  const stats = {
+    M:"7",
+    T:"4",
+    SV:"3+",
+    W:"2",
+    LD:"6+",
+    OC:"2",
+    InvSv:""
+  };
+  const card = {
+    name:"Tourmenteurs",
+    sourceName:"Tourmenteurs",
+    models:5,
+    modelCounts:[5],
+    modelBreakdown:[
+      {name:"Obsessif",count:1,stats:{...stats}},
+      {name:"Tourmenteurs",count:4,stats:{...stats}}
+    ],
+    modelCompositionKnown:true,
+    copies:1,
+    stats:{...stats},
+    weapons:[
+      {name:"Bolter",Range:"24",A:"2",BSWS:"3+",S:"4",AP:"0",D:"1",Keywords:"Précision",weaponType:"ranged"},
+      {name:"Arme de corps à corps",Range:"Mêlée",A:"3",BSWS:"3+",S:"4",AP:"0",D:"1",Keywords:"-",weaponType:"melee"},
+      {name:"Pistolet bolter",Range:"12",A:"1",BSWS:"3+",S:"4",AP:"0",D:"1",Keywords:"Pistolet, Précision",weaponType:"ranged"},
+      {name:"Epée énergétique",Range:"Mêlée",A:"4",BSWS:"3+",S:"5",AP:"-2",D:"1",Keywords:"-",weaponType:"melee"}
+    ],
+    abilities:[],
+    equipment:["Bolter (4), Arme de corps à corps (4)"],
+    equipmentItems:[
+      {name:"Bolter",count:4},
+      {name:"Arme de corps à corps",count:4}
+    ],
+    modelEquipment:[
+      {
+        modelName:"Obsessif",
+        modelCount:1,
+        equipment:"Pistolet bolter, Epée énergétique",
+        items:[
+          {name:"Pistolet bolter",count:1},
+          {name:"Epée énergétique",count:1}
+        ]
+      }
+    ],
+    keywords:["Chaos","Grenades","Infanterie","Ligne","Slaanesh","Tourmenteurs"],
+    factionKeywords:["Emperor's Children"],
+    enhancements:[],
+    warnings:[]
+  };
+  const source = {
+    title:"NearX Emperor's Children Jan 2026 focused Tormentor source",
+    points:null,
+    units:[card],
+    warnings:[]
+  };
+  const pack = makePack();
+  const resolution = resolveAlnCatalogueUnits(source,pack);
+  assert.equal(resolution.reports.length,1);
+  const report = resolution.reports[0];
+  assert.equal(report.catalogueUnitName,"Tormentors");
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,true,JSON.stringify(summarize(report),null,2));
+  assert.deepEqual(report.models.map(model => ({
+    name:model.name,
+    count:model.count,
+    equipment:model.equipment.map(item => item.name).sort()
+  })).sort((a,b)=>a.name.localeCompare(b.name)),[
+    {
+      name:"Obsessionist",
+      count:1,
+      equipment:["Bolt pistol","Power sword"]
+    },
+    {
+      name:"Tormentor",
+      count:4,
+      equipment:["Boltgun","Close combat weapon"]
+    }
+  ].sort((a,b)=>a.name.localeCompare(b.name)));
+
+  assert.equal(resolution.resolvedUnits.length,1);
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
+    pack,
+    title:source.title
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length,1);
+  const xml = await files[0].async("string");
+  const $ = cheerio.load(xml,{xmlMode:true});
+  const selections = $("roster > forces > force > selections > selection");
+  assert.equal(selections.length,1);
+  assert.equal(selections.attr("name"),"Tormentors");
+  const modelSelections = selections.children("selections").children("selection");
+  const exportedModels = modelSelections.toArray().map(model => ({
+    name:$(model).attr("name"),
+    count:Number($(model).attr("number") || 1),
+    equipment:Object.fromEntries($(model).children("selections").children("selection").toArray().map(item => [
+      $(item).attr("name"),
+      Number($(item).attr("number") || 1)
+    ]))
+  })).sort((a,b)=>a.name.localeCompare(b.name));
+  assert.deepEqual(exportedModels,[
+    {
+      name:"Obsessionist",
+      count:1,
+      equipment:{"Bolt pistol":1,"Power sword":1}
+    },
+    {
+      name:"Tormentor",
+      count:4,
+      equipment:{"Boltgun":4,"Close combat weapon":4}
+    }
+  ].sort((a,b)=>a.name.localeCompare(b.name)));
+  assert.equal($("costs").length,0,"The generated ROSZ must remain point-free.");
+});
