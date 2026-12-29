@@ -248,3 +248,14 @@ Deux cartes multi-modèles sont particulièrement utiles :
 - **Terminators Rouillarques (10)** : un Champion Rouillarque et neuf Terminators standards. Le bloc `.figs` attribue au Champion un Combi-Bolter de la Peste et une Lame bubonique. Les totaux d'escouade préservent séparément trois combi-bolters, deux Autocanons Reaper, deux Gerbes-peste, deux Lances-peste, sept Lames buboniques et deux Fléaux de Corruption.
 
 Une régression parser dédiée vérifie que les deux Champions restent séparés des modèles standards et que les quantités d'équipement d'escouade ne sont pas confondues avec leurs équipements individuels. Elle ne force aucune répartition des six choix d'armes spéciaux sur les neuf Terminators standards et ne déclare pas les deux cartes prêtes à l'export. Le cas élargit la couverture de structure ALN ; il ne modifie pas les alias, les résultats de résolution ni le statut **En cours** de la Death Guard.
+
+
+## Source ALN supplémentaire : Death guard v11 (29 décembre 2026)
+
+La liste publique [Death Guard : Death guard v11](https://40k.armylistnetwork.com/liste-2037590-death_guard_v11.html), publiée par Raidenpig, fournit un échantillon plus large de compositions mixtes et de doublons. Bien que son titre indique 2 000 points, son pied de page réel affiche **2 110 points / 67 figurines / 17 unités**, soit 110 points au-dessus de la limite annoncée.
+
+Les deux cartes identiques **Marines de la Peste (10)** sont conservées comme deux entrées ALN distinctes. Chacune nomme un Champion de la Peste dans un bloc d'équipement individuel, avec Bolter de la Peste, Pistolet à plasma, Couteaux de la Peste et Gantelet énergétique ; les autres équipements restent dans les totaux de l'escouade. Le test vérifie la séparation du Champion et des neuf Marines standards, sans transformer les compteurs d'escouade en attribution par figurine.
+
+La même liste contient aussi un **Terminators du Linceul (3)** avec Champion nommé et un **Terminators Rouillarques (3)** avec Champion nommé. Les équipements supplémentaires du Champion du Linceul, dont le second Gantelet Gicle-peste et l'icône, sont préservés dans son bloc propre ; le Champion Rouillarque garde le Combi-Bolter et la Lame bubonique. Le test parser couvre ces deux compositions et les 17 cartes de la liste.
+
+Ce snapshot complète la couverture d'extraction des Champions et des cartes répétées, mais ne débloque pas de nouvel équipement standard. Les profils et allocations qui ne peuvent pas être prouvés restent à résoudre séparément ; aucune carte de cette source n'est déclarée prête à l'export sur la base de cette régression parser.
