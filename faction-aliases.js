@@ -1560,6 +1560,16 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     },
     units: {
+      "Gros Mek avec Kanon Shokk": {
+        equipmentAliases: {
+          "Outils de Gros Mek": "Big Mek's Toolz"
+        }
+      },
+      "Mek": {
+        equipmentAliases: {
+          "Outils de Gros Mek": "Mek's Toolz"
+        }
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
