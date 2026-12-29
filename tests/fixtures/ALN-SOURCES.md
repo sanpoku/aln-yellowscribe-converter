@@ -30,6 +30,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-tyranids-areath-v11.html` | https://40k.armylistnetwork.com/liste-2067572-tyranides_v11_2000pts.html | Areath |
 | `aln-death-guard-second-v11.html` | https://40k.armylistnetwork.com/liste-2110904-testdg.html | Not reliably exposed in captured metadata |
 | `aln-death-guard-tirli-pinpon-plague-champions.html` | https://40k.armylistnetwork.com/liste-2125385-plague_champions.html | Tirli pinpon |
+| `aln-death-guard-raidenpig-v11.html` | https://40k.armylistnetwork.com/liste-2037590-death_guard_v11.html | Raidenpig |
 | `aln-world-eaters-hull-v11.html` | https://40k.armylistnetwork.com/liste-2027815-2000_we_v11_1ere.html | Hull |
 | `aln-thousand-sons-starbonnier-v11.html` | https://40k.armylistnetwork.com/liste-2114964-v11.html | Starbonnier |
 | `aln-astra-militarum-bobione-v11.html` | https://40k.armylistnetwork.com/liste-2099089-v11_briscards_v3.html | Bobione |
@@ -186,3 +187,6 @@ The Lordstseb "Black kastor chanpiona 2026" Black Templars snapshot was captured
 
 
 The Tirli pinpon "Plague Champions" Death Guard snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2125385-plague_champions.html). The title advertises 2,000 points, but the live footer records **940 points / 16 models / 5 units**, with 1,060 points remaining. The two multi-model cards explicitly name one Deathshroud Champion and one Blightlord Champion in separate `.figs` blocks. The fixture and parser regression preserve their individual Champion equipment separately from the squad-level totals, as well as the two-plus-nine Blightlord and one-plus-two Deathshroud model splits. This is a parser/source-structure regression only; it does not assert that the two aggregate standard-model loadouts are uniquely allocatable or export-ready. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
+
+
+The Raidenpig "Death guard v11" snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2037590-death_guard_v11.html). Its heading advertises 2,000 points, but the live footer records **2,110 points / 67 models / 17 units**, with 110 points over the stated limit. The parser regression preserves the actual footer and all 17 card records, including two distinct ten-model Plague Marine cards. Both cards name one Plague Champion in a separate `.figs` block while retaining the squad-level equipment totals for the other model records. The same snapshot includes one three-model Deathshroud card with a named Champion and one three-model Blightlord card with a named Champion. The test verifies extraction and model/equipment boundaries only; it does not assert that the remaining standard-model weapon allocations resolve uniquely or that any of these cards are export-ready. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
