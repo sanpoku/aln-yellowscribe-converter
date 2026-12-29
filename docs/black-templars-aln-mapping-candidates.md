@@ -94,3 +94,12 @@ This independent source does **not** resolve the original Dark Crusade five-mode
 - Latest full branch workflow: **487 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52590311593](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52590311593), code/test commit `7043811f2aab72d845e1e11177207b1fd0eec5ca`). It covers the Lordstseb ten-model aggregate equipment mismatch and confirms the card remains blocked; Coldush and Eamonn continue to validate their three source-backed composite-card exports.
 - A full 16-card ROSZ export is not yet possible because the all-or-nothing conversion gate correctly rejects the remaining ambiguous Sword Brethren card.
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. The faction remains **In progress** until the source ambiguity is resolved and the five-unit manual acceptance batches are completed.
+
+
+## Sixth source: Arnagol five-model Sword Brethren cards
+
+La liste publique [Arnagol « Frère épée »](https://40k.armylistnetwork.com/liste-2120662-frere_epee.html) affiche **1 985 points / 56 figurines / 11 unités** au pied de page. Le parseur conserve 16 cartes : les entrées de personnages attachés et les sélections répétées restent séparées du compte agrégé des unités ALN. La liste contient deux cartes distinctes de cinq Sword Brethren avec les mêmes quantités : deux Pistolets bolter lourds, deux Lance-flammes légers, un Pistolet à plasma, trois Armes énergétiques de maître, un Marteau Tonnerre et une Paire de Griffes Eclair.
+
+Les deux cartes sont bien associées à l'entrée catalogue `Sword Brethren Squad`, mais le résolveur trouve plusieurs choix composites parents pour cinq équipements : Pistolet bolter lourd, Lance-flammes léger, Pistolet à plasma, Arme énergétique de maître et Marteau Tonnerre. Les Griffes Lightning sont reconnues, mais cela ne suffit pas à démontrer l'affectation des quatre autres figurines. La régression vérifie les totaux d'origine, la présence des deux cartes, les cinq ambiguïtés et le refus explicite de l'archive ROSZ complète. Les cartes restent bloquées, sans nouvel alias ni attribution arbitraire.
+
+Cette source ne modifie pas le résultat Dark Crusade de 15 cartes prêtes sur 16 et ne débloque aucune nouvelle carte Sword Brethren. Elle ajoute un cas indépendant où les totaux d'une carte de cinq figurines ne suffisent pas à déterminer sans ambiguïté les choix composites par modèle.
