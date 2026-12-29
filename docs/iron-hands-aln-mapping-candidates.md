@@ -48,9 +48,17 @@ The current mapping resolves **13 of 14 cards to a catalogue unit**, and **10 of
 
 Aliases in `faction-aliases.js` are faction-scoped. Equipment aliases are paired with source weapon-profile evidence where ALN separates an item's profiles; any disagreement between the source and pinned catalogue remains a blocker.
 
+## Independent Azrael2999 source sample
+
+The public [Azrael2999 "Iron hands" list](https://40k.armylistnetwork.com/liste-2101727-iron_hands.html), modified on 30 October 2026, provides a second source for two of the existing blockers. Its page heading says 3,500 points, but the measured footer is **2,625 points / 69 models / 23 cards**, with 875 points remaining. The focused integration sample checks only its one-model Brutalis and Gladiator Lancer cards; it does not claim that all 23 cards have been routed or resolved.
+
+The Brutalis card repeats the Kevmeg source's Icarus mismatch: ALN records 36", A3, BS3+, S4, AP0, D1 and Anti-Fly 4+, while the pinned catalogue records AP-1 and Anti-Fly 3+. The second card lists a Lancer laser destroyer, defensive array and armoured hull, but no Multi-melta; the absence of that option still does not distinguish the two same-name catalogue entries. Both cards remain blocked. The new production test confirms these two independent source observations without changing the original Kevmeg roster result of **10/14 ready and 4 blocked**.
+
 ## Automated validation
 
-The branch's complete test workflow passed at commit `010b357e408044e904bd09afcc5a8d0152c40fab`: **294 tests passed, 0 failed**. The Iron Hands integration tests verify the 14-card source totals, the 13 catalogue matches, the ten ready records, the four retained blockers, the all-or-nothing rejection for the full roster, and successful ROSZ serialization of the ten-card diagnostic subset.
+The original Kevmeg integration continues to verify the 14-card source totals, 13 catalogue matches, ten ready records, four retained blockers, all-or-nothing full-roster rejection and ten-selection diagnostic ROSZ. A second Azrael2999 source-backed integration now confirms the Brutalis Icarus profile conflict and the unresolved duplicate Gladiator Lancer entry.
+
+The latest complete branch workflow passed **485/485 tests, 0 failures and 0 skipped** ([GitHub Actions run #52586850722](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52586850722), tested code commit `b76556a56f042d56012021c79670c88d1a7ab8af`).
 
 ## ROSZ export boundary
 
