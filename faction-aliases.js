@@ -2058,8 +2058,13 @@ const DEFAULT_FACTION_ALIASES = {
     units: {
       "[BT] Escouade Crusader": {
         equipmentAliases: {
+          "Arme énergétique de maître": "Master-crafted power weapon",
+          "Epée tronçonneuse": "Initiate Chainsword",
           "Epée tronçonneuse d'initié": "Initiate Chainsword",
           "Epée tronçonneuse de novice": "Neophyte Chainsword"
+        },
+        equipmentProfileAliases: {
+          "Epée tronçonneuse": "Epée tronçonneuse d'initié"
         }
       },
       "[BT] Escouade de Frères d'Epée": {
