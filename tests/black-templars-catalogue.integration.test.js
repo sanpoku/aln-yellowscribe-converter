@@ -512,7 +512,7 @@ test("Oursdele source-backed five-model Sword Brethren preserve nickname counts 
 });
 
 
-test("Lordstseb ten-model Sword Brethren aggregate counts uniquely resolve three composite loadouts", async () => {
+test("Lordstseb ten-model Sword Brethren refuse aggregate counts that overstate heavy bolt pistols", async () => {
   const parsed = extractAlnListJson(
     readFixture(FIXTURES,"aln-black-templars-sword-brethren-lordstseb.html")
   );
@@ -537,55 +537,39 @@ test("Lordstseb ten-model Sword Brethren aggregate counts uniquely resolve three
     ].sort((a,b) => a[0].localeCompare(b[0]))
   );
 
+  // The catalogue's three relevant parent bundles would account for:
+  // 6 HBP + master-crafted power weapon, 2 HBP + thunder hammer,
+  // and 2 twin-lightning-claw models. That partition uses only 8 HBP,
+  // while ALN declares 10; do not silently discard the two extra pistols.
   const focused = {
     ...parsed,
-    title:"Lordstseb ten-model Sword Brethren composite regression",
+    title:"Lordstseb ten-model Sword Brethren aggregate-count conflict regression",
     units:swords
   };
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(focused,pack);
   assert.equal(resolution.reports.length,1);
-  assert.equal(resolution.ready,true,JSON.stringify({
-    report:resolution.reports[0],
-    issues:resolution.issues,
-    loadout:resolution.resolvedUnits[0]?.loadout
-  },null,2));
-  assert.equal(resolution.reports[0].catalogueUnitName,"Sword Brethren Squad");
-  assert.equal(resolution.reports[0].ready,true);
-  assert.equal(resolution.resolvedUnits.length,1);
-
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    pack,
-    title:focused.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length,1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml,{xmlMode:true});
-  const squad = $("roster > forces > force > selections > selection")
-    .filter((_,selection) => $(selection).attr("name") === "Sword Brethren Squad");
-  assert.equal(squad.length,1);
-  const modelNodes = squad.children("selections").children("selection");
-  const modelCounts = modelNodes.toArray()
-    .map(node => Number($(node).attr("number") || 1))
-    .sort((a,b) => a-b);
-  assert.deepEqual(modelCounts,[2,2,6]);
-  const equipmentTotals = {};
-  for (const modelNode of modelNodes.toArray()) {
-    $(modelNode).children("selections").children("selection").each((_,item) => {
-      const name = $(item).attr("name");
-      equipmentTotals[name] = (equipmentTotals[name] || 0) +
-        Number($(item).attr("number") || 1);
-    });
-  }
-  assert.deepEqual(equipmentTotals,{
-    "Heavy bolt pistol":10,
-    "Master-crafted power weapon":6,
-    "Thunder hammer":2,
-    "Twin lightning claws":2
-  });
-  assert.equal($("costs").length,0,"The generated Sword Brethren ROSZ must be point-free.");
+  const report = resolution.reports[0];
+  assert.equal(report.catalogueUnitName,"Sword Brethren Squad");
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,false,JSON.stringify(report.issues,null,2));
+  const ambiguity = report.issues.find(issue => issue.code === "ambiguous_equipment");
+  assert.ok(ambiguity);
+  const ambiguousNames = ambiguity.details.map(item => item.sourceName).sort();
+  assert.ok(ambiguousNames.includes("Pistolet bolter Lourd"));
+  assert.ok(ambiguousNames.includes("Arme énergétique de maître"));
+  assert.ok(ambiguousNames.includes("Marteau Tonnerre"));
+  assert.ok(ambiguity.details.some(item =>
+    item.sourceName === "Pistolet bolter Lourd" &&
+    item.candidateEntryIds.length > 1
+  ));
+  assert.equal(resolution.ready,false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:focused.title
+    }),
+    /toutes les cartes ALN/
+  );
 });
