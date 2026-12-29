@@ -55,13 +55,20 @@ test("public Deathwatch V11 roster expands repeated Phobos, Spectrus, Incursor a
   assert.ok(repeatedSpectrus.every(unit => unit.models === 10));
 
   const spectrus = repeatedSpectrus[0];
+  assert.equal(spectrus.modelCompositionKnown, true);
   assert.deepEqual(
     spectrus.modelBreakdown.map(model => [model.name, model.count]).sort((a,b) => a[0].localeCompare(b[0])),
     [
-      ["[DW] Kill Team Spectrus", 8],
-      ["Infiltrators de Kill Team (7)", 1],
-      ["Infiltrators de Kill Team avec fusils bolters de sniper (3)", 1]
+      ["Infiltrators de Kill Team", 7],
+      ["Infiltrators de Kill Team avec fusils bolters de sniper", 3]
     ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+  assert.deepEqual(
+    spectrus.modelEquipment.map(model => [model.modelName, model.modelCount]),
+    [
+      ["Infiltrators de Kill Team", 7],
+      ["Infiltrators de Kill Team avec fusils bolters de sniper", 3]
+    ]
   );
 });
 
