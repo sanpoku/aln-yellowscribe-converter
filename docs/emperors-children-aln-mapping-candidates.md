@@ -39,6 +39,12 @@ Seven card records remain blocked for evidence-backed reasons:
 
 The tests compare these source and catalogue characteristics directly. No alias is used to suppress a profile contradiction, and no arbitrary Tormentor wargear bearer is selected.
 
+## Independent NearX source sample
+
+The public [NearX "EC Jan 2026" roster](https://40k.armylistnetwork.com/liste-1947574-ec_jan_2026.html) contains another five-model `Tourmenteurs` card with a much simpler loadout: four standard models have Bolters and close-combat weapons, while one named Obsessionist has a Bolt pistol and power sword. The faction-scoped aliases map those four source labels to their catalogue equipment names, but the model profiles still conflict: ALN records **T4** for both the Obsessionist and standard Tormentors, whereas the pinned catalogue records **T5** for `Obsessionist` and `Tormentor`. The new structured source-derived regression confirms the exact 1+4 model composition, finds the two catalogue model entries, and then preserves the T4/T5 blocker. It does not emit a ROSZ for the card.
+
+This is a second source sample, not a change to the Hardal roster result above: the latter remains **2/9 ready**, with seven intentionally blocked records.
+
 ## ROSZ export boundary
 
 The complete nine-card, 980-point roster is **not exportable** while seven cards remain blocked by model-profile mismatches, the Rhino weapon-profile mismatch and unresolved Tormentor equipment allocation. The production all-or-nothing gate rejects the full roster rather than dropping those selections.
@@ -47,8 +53,8 @@ A diagnostic archive containing the **two fully resolved selections**, Infractor
 
 ## Regression coverage and status
 
-The dedicated tests are in `tests/emperors-children-catalogue.integration.test.js`. They protect the 9-card / 30-model / 980-point parsing totals, normalized faction alias lookup, all nine catalogue routes, all seven blockers, and the two-selection diagnostic ROSZ export with full-roster rejection.
+The dedicated tests are in `tests/emperors-children-catalogue.integration.test.js`. They protect the Hardal 9-card / 30-model / 980-point parser totals, normalized faction alias lookup, all nine catalogue routes, all seven blockers and the two-selection diagnostic ROSZ export. A separate NearX structured ALN record regression protects the five-model Tormentor split and the T4/T5 refusal before export.
 
-The complete branch workflow passed **335/335 tests, 0 failures** after the Emperor's Children partial-ROSZ regression was added: [GitHub Actions run #51880701601](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880701601), on test commit `2ba1ee1ae756472290e4855c81c1ad4d9e7299ab`.
+The latest complete branch workflow passed **484/484 tests, 0 failures and 0 skipped**: [GitHub Actions run #52584918132](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52584918132), tested code commit `25b4b4e75aa1b008c74d53cc8a091ab515e0f9cd`. The NearX Tormentor regression confirms that correct equipment labels do not override the catalogue's T5 profile when the source reports T4.
 
 Emperor's Children remains **In progress**. This 980-point roster is one source-backed sample, not exhaustive coverage of every unit, weapon and enhancement in the faction. Final YellowScribe and Tabletop Simulator acceptance remains deferred until the wider faction-mapping campaign is complete.
