@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+
+<catalogue xmlns="http://www.battlescribe.net/schema/catalogueSchema" name="Imperium - Adeptus Astartes - Space Marines" id="e0af-67df-9d63-8fb7" battleScribeVersion="2.03" gameSystemId="sys-352e-adc2-7639-d610" gameSystemRevision="10602" library="false" revision="10602">
   <categoryEntries>
 <categoryEntry name="Crusader Squad" id="9e2c-48af-8c2b-ea68" hidden="false"/>
 <categoryEntry name="Crusader Squad wargear limit 1 [adeptus-astartes]" id="c2dd-43c8-b4a7-4d4b" hidden="true"/>
   </categoryEntries>
 
-<catalogue xmlns="http://www.battlescribe.net/schema/catalogueSchema" name="Imperium - Adeptus Astartes - Space Marines" id="e0af-67df-9d63-8fb7" battleScribeVersion="2.03" gameSystemId="sys-352e-adc2-7639-d610" gameSystemRevision="10602" library="false" revision="10602">
   <selectionEntries>
     <selectionEntry name="Tor Garadon" id="5936-83d6-4e30-915c" hidden="false" import="true" type="model">
           <modifiers>
