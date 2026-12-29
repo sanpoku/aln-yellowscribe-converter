@@ -46,6 +46,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-black-templars-dark-crusade-v11.html` | https://40k.armylistnetwork.com/liste-2111292-dark_crusade.html | Thitho |
 | `aln-black-templars-sword-brethren-oursdele.html` | https://40k.armylistnetwork.com/liste-2095067-la_derniere_croisade.html | Oursdele |
 | `aln-black-templars-sword-brethren-lordstseb.html` | https://40k.armylistnetwork.com/liste-2113176-black_kastor_chanpiona_2026.html | Lordstseb |
+| `aln-black-templars-arnagol-frere-epee.html` | https://40k.armylistnetwork.com/liste-2120662-frere_epee.html | Arnagol |
 | `aln-dark-angels-amalia-v11.html` | https://40k.armylistnetwork.com/liste-2102801-dark_ange.html | Amalia |
 | `aln-blood-angels-v11-danae17.html` | https://40k.armylistnetwork.com/liste-2037465-v11_ba.html | Danaé17 |
 | `aln-blood-angels-v11-peio.html` | https://40k.armylistnetwork.com/liste-2093124-v11.html | Peio |
@@ -190,3 +191,6 @@ The Tirli pinpon "Plague Champions" Death Guard snapshot was captured on 29 Dece
 
 
 The Raidenpig "Death guard v11" snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2037590-death_guard_v11.html). Its heading advertises 2,000 points, but the live footer records **2,110 points / 67 models / 17 units**, with 110 points over the stated limit. The parser regression preserves the actual footer and all 17 card records, including two distinct ten-model Plague Marine cards. Both cards name one Plague Champion in a separate `.figs` block while retaining the squad-level equipment totals for the other model records. The same snapshot includes one three-model Deathshroud card with a named Champion and one three-model Blightlord card with a named Champion. The test verifies extraction and model/equipment boundaries only; it does not assert that the remaining standard-model weapon allocations resolve uniquely or that any of these cards are export-ready. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
+
+
+The Arnagol "Frère épée" Black Templars snapshot was captured on 29 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2120662-frere_epee.html). Its footer records **1,985 points / 56 models / 11 units**. The list includes two distinct five-model Sword Brethren card rows with matching aggregate equipment totals: two Heavy bolt pistols, two Hand flamers, one Plasma pistol, three Master-crafted power weapons, one Thunder hammer and one pair of Twin lightning claws. The source fixture and regression inspect whether the totals identify legal composite catalogue choices uniquely; two identical card rows remain separate entries. Other units and the remaining list are not implied to be fully exportable. The public ALN page carries the site's CC BY-NC-SA 3.0 notice.
