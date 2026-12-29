@@ -21,6 +21,10 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     "Big Mek's Toolz"
   );
   assert.equal(
+    orks.units["Gros Mek avec Kanon Shokk"].equipmentAliases["Kanon Shokk"],
+    "Shokk Attack Gun"
+  );
+  assert.equal(
     orks.units.Mek.equipmentAliases["Outils de Gros Mek"],
     "Mek's Toolz"
   );
