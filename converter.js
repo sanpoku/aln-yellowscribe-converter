@@ -468,7 +468,15 @@ function extractAlnListJson(html) {
             .join(" ");
           const equipmentMatch = segment.match(/^\s*(?:Equipement|Équipement)\s*:\s*([\s\S]*)$/i);
           if (!equipmentMatch) continue;
-          const modelName = clean($(label.node).text()).replace(/^\+\s*/, "");
+          const rawModelName = clean($(label.node).text()).replace(/^\+\s*/, "");
+          const modelCountMatch = rawModelName.match(/\s*\((\d+)\)\s*$/);
+          const parsedModelCount = modelCountMatch ? Number(modelCountMatch[1]) : null;
+          const hasValidModelCount = parsedModelCount === null ||
+            (Number.isInteger(parsedModelCount) && parsedModelCount > 0);
+          const modelName = modelCountMatch && hasValidModelCount
+            ? clean(rawModelName.slice(0, modelCountMatch.index))
+            : rawModelName;
+          if (!hasValidModelCount) modelCompositionKnown = false;
           const rawEquipmentText = clean(equipmentMatch[1]);
           const metadataIndex = rawEquipmentText.search(
             /\b(?:Mots[- ]clés(?: de faction)?|Keywords|Aptitudes|Abilities|Optimisations|Enhancements)\s*:/i
@@ -479,6 +487,9 @@ function extractAlnListJson(html) {
           if (!modelName || !equipmentText) continue;
           modelEquipment.push({
             modelName,
+            ...(parsedModelCount !== null && hasValidModelCount
+              ? {modelCount:parsedModelCount}
+              : {}),
             equipment:equipmentText,
             items:parseEquipmentItems(equipmentText)
           });
