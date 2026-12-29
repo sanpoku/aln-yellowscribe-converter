@@ -179,9 +179,9 @@ function renderResolvedUnit({ alnUnit, resolvedEntry, loadout, unitSelectionLoad
       abilityProfiles + enhancementProfiles + componentProfiles + "</profiles>"
     );
     // The model selection can contain nested equipment selections. A plain
-    // replace("</selection>", ...) would insert unit categories and costs into
-    // the first nested weapon selection. YellowScribe expects them on the
-    // top-level model/unit selection, so insert before its final closing tag.
+    // replace("</selection>", ...) would insert unit-level metadata into the
+    // first nested weapon selection. YellowScribe expects model categories on
+    // the top-level model selection, so insert before its final closing tag.
     const closingTagIndex = withAbilities.lastIndexOf("</selection>");
     if (closingTagIndex < 0) {
       throw new Error("Serialized top-level model selection is missing its closing tag.");
