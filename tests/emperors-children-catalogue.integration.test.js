@@ -353,7 +353,7 @@ test("Emperor's Children ROSZ export rejects the full roster but serializes its 
 
 
 
-test("NearX source-derived five-model Tormentors resolve the Obsessionist separately from four standard models", async () => {
+test("NearX source-derived Tormentors retain the source-versus-catalogue T4/T5 profile blocker", async () => {
   const stats = {
     M:"7",
     T:"4",
@@ -415,59 +415,41 @@ test("NearX source-derived five-model Tormentors resolve the Obsessionist separa
   const report = resolution.reports[0];
   assert.equal(report.catalogueUnitName,"Tormentors");
   assert.equal(report.matched,true);
-  assert.equal(report.ready,true,JSON.stringify(summarize(report),null,2));
-  assert.deepEqual(report.models.map(model => ({
-    name:model.name,
-    count:model.count,
-    equipment:model.equipment.map(item => item.name).sort()
-  })).sort((a,b)=>a.name.localeCompare(b.name)),[
-    {
-      name:"Obsessionist",
-      count:1,
-      equipment:["Bolt pistol","Power sword"]
-    },
-    {
-      name:"Tormentor",
-      count:4,
-      equipment:["Boltgun","Close combat weapon"]
-    }
-  ].sort((a,b)=>a.name.localeCompare(b.name)));
-
-  assert.equal(resolution.resolvedUnits.length,1);
-  const archive = await buildResolvedRosterArchiveFromResolution({
-    resolution,
-    pack,
-    title:source.title
-  });
-  assert.ok(Buffer.isBuffer(archive.buffer));
-  const opened = await JSZip.loadAsync(archive.buffer);
-  const files = Object.values(opened.files).filter(file => !file.dir);
-  assert.equal(files.length,1);
-  const xml = await files[0].async("string");
-  const $ = cheerio.load(xml,{xmlMode:true});
-  const selections = $("roster > forces > force > selections > selection");
-  assert.equal(selections.length,1);
-  assert.equal(selections.attr("name"),"Tormentors");
-  const modelSelections = selections.children("selections").children("selection");
-  const exportedModels = modelSelections.toArray().map(model => ({
-    name:$(model).attr("name"),
-    count:Number($(model).attr("number") || 1),
-    equipment:Object.fromEntries($(model).children("selections").children("selection").toArray().map(item => [
-      $(item).attr("name"),
-      Number($(item).attr("number") || 1)
-    ]))
-  })).sort((a,b)=>a.name.localeCompare(b.name));
-  assert.deepEqual(exportedModels,[
-    {
-      name:"Obsessionist",
-      count:1,
-      equipment:{"Bolt pistol":1,"Power sword":1}
-    },
-    {
-      name:"Tormentor",
-      count:4,
-      equipment:{"Boltgun":4,"Close combat weapon":4}
-    }
-  ].sort((a,b)=>a.name.localeCompare(b.name)));
-  assert.equal($("costs").length,0,"The generated ROSZ must remain point-free.");
+  assert.equal(report.ready,false);
+  const profileIssue = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(profileIssue);
+  assert.deepEqual(
+    profileIssue.details.map(item => [
+      item.sourceName,
+      item.count,
+      item.sourceStats.T,
+      item.catalogueStats.T,
+      item.reason
+    ]),
+    [
+      [
+        "Obsessif",
+        1,
+        "4",
+        "5",
+        "ALN model profile conflicts with the exact catalogue model profile"
+      ],
+      [
+        "Tourmenteurs",
+        4,
+        "4",
+        "5",
+        "ALN model profile conflicts with the exact catalogue model profile"
+      ]
+    ]
+  );
+  assert.equal(resolution.resolvedUnits.length,0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:source.title
+    }),
+    /toutes les cartes ALN/
+  );
 });
