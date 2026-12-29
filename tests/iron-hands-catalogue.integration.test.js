@@ -356,3 +356,113 @@ test("Iron Hands ROSZ export remains all-or-nothing while the ten verified cards
     $(selection).find('selection[name="Ballistus missile launcher"]').length > 0
   ));
 });
+
+
+test("Azrael2999 independent Iron Hands source confirms the Brutalis Icarus profile mismatch and leaves the Gladiator Lancer ambiguous", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES,"aln-iron-hands-azrael2999-3500.html")
+  );
+  assert.equal(parsed.points,2625);
+  assert.equal(parsed.units.length,23);
+  assert.equal(parsed.units.reduce((sum,unit) => sum + unit.models,0),69);
+
+  const brutalisSource = parsed.units.find(unit =>
+    unit.name === "Dreadnought Brutalis"
+  );
+  const lancerSource = parsed.units.find(unit =>
+    unit.name === "Gladiator Lancer"
+  );
+  assert.ok(brutalisSource);
+  assert.ok(lancerSource);
+  assert.equal(brutalisSource.models,1);
+  assert.equal(lancerSource.models,1);
+
+  const sourceIcarus = brutalisSource.weapons.find(weapon =>
+    weapon.name === "Mitrailleuse Ironhail Icarus jumelée"
+  );
+  assert.deepEqual(
+    [
+      sourceIcarus.Range,
+      sourceIcarus.A,
+      sourceIcarus.BSWS,
+      sourceIcarus.S,
+      sourceIcarus.AP,
+      sourceIcarus.D,
+      sourceIcarus.Keywords
+    ],
+    ["36","3","3+","4","0","1","Anti-Vol 4+, Tir Rapide 3, Jumelé"]
+  );
+  assert.ok(
+    lancerSource.equipmentItems.some(item => item.name === "Destructeur Laser Lancer")
+  );
+  assert.ok(
+    !lancerSource.equipmentItems.some(item => /Multi-fuseur|Multi-melta/i.test(item.name))
+  );
+
+  const focused = {
+    ...parsed,
+    title:"Azrael2999 focused Iron Hands Brutalis and Gladiator Lancer regression",
+    units:[brutalisSource,lancerSource]
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused,pack);
+  assert.equal(resolution.reports.length,2);
+
+  const brutalis = reportFor(resolution.reports,"Dreadnought Brutalis");
+  assert.equal(brutalis.catalogueUnitName,"Brutalis Dreadnought");
+  assert.equal(brutalis.matched,true);
+  assert.equal(brutalis.ready,false);
+  const brutalisIssue = issueFor(brutalis,"unmatched_equipment");
+  assert.ok(brutalisIssue);
+  assert.ok(brutalisIssue.details.some(item =>
+    item.name === "Mitrailleuse Grêle d'Acier Icarus jumelée"
+  ));
+
+  const catalogueIcarus = findCatalogueEntry(
+    [pack.rootCatalogue,...pack.catalogues],
+    "4290-63bb-ab92-09e6"
+  ).profiles.find(profile => profile.typeName === "Ranged Weapons")
+    .characteristics;
+  assert.deepEqual(
+    [
+      catalogueIcarus.Range,
+      catalogueIcarus.A,
+      catalogueIcarus.BS,
+      catalogueIcarus.S,
+      catalogueIcarus.AP,
+      catalogueIcarus.D,
+      catalogueIcarus.Keywords
+    ],
+    ['36"',"3","3+","4","-1","1","Anti-Fly 3+, Rapid Fire 3, Twin-linked"]
+  );
+  assert.notEqual(sourceIcarus.AP,catalogueIcarus.AP);
+  assert.notEqual(
+    sourceIcarus.Keywords.includes("Anti-Vol 4+"),
+    catalogueIcarus.Keywords.includes("Anti-Fly 3+")
+  );
+
+  const lancer = reportFor(resolution.reports,"Gladiator Lancer");
+  assert.equal(lancer.matched,false);
+  assert.equal(lancer.ready,false);
+  assert.ok(issueFor(lancer,"unit_not_found"));
+  const lancerCandidates = pack.catalogues.flatMap(catalogue =>
+    catalogue.sharedSelectionEntries || []
+  ).filter(entry => entry.name === "Gladiator Lancer");
+  assert.equal(lancerCandidates.length,2);
+  assert.ok(lancerCandidates.some(entry =>
+    (entry.selectionEntryGroups || []).some(group =>
+      (group.selectionEntries || []).some(option => option.name === "Multi-melta")
+    )
+  ));
+
+  assert.equal(resolution.ready,false);
+  assert.equal(resolution.resolvedUnits.length,0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:focused.title
+    }),
+    /toutes les cartes ALN/
+  );
+});
