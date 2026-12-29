@@ -1163,19 +1163,31 @@ function validateResolvedModelEquipmentGroups(modelRecord) {
     for (const option of group.options || []) {
       if (!selectedIds.has(option.entryId)) continue;
       const parentId = option.parentOptionId || option.entryId;
-      const rawCount = modelRecord.selectedOptionConstraintCounts?.[option.entryId] ?? option.number ?? 1;
-      const itemCountPerModel = Number(rawCount);
+      const totalOptionCount = Number(
+        modelRecord.selectedOptionCounts?.[option.entryId] ?? option.number ?? 1
+      );
+      const constraintCountPerModel = Number(
+        modelRecord.selectedOptionConstraintCounts?.[option.entryId] ?? totalOptionCount
+      );
       const itemAmountPerParent = exactParentSelectionAmount(option);
-      const validCount = Number.isInteger(itemCountPerModel) && itemCountPerModel > 0;
+      const validTotalCount = Number.isInteger(totalOptionCount) && totalOptionCount > 0;
+      const validConstraintCount = Number.isInteger(constraintCountPerModel) &&
+        constraintCountPerModel > 0;
       const validAmount = Number.isInteger(itemAmountPerParent) && itemAmountPerParent > 0;
-      if (!validCount || !validAmount || itemCountPerModel % itemAmountPerParent !== 0) {
+      if (!validTotalCount || !validConstraintCount || !validAmount ||
+          totalOptionCount % itemAmountPerParent !== 0 ||
+          constraintCountPerModel % itemAmountPerParent !== 0) {
         messages.push(
           "Catalogue equipment constraint quantity for " + option.name +
           " cannot be distributed across its linked parent selection."
         );
         continue;
       }
-      const parentSelectionCount = itemCountPerModel / itemAmountPerParent;
+      // The serialized item count contains one linked selection for every
+      // physical model copy, while constraintCountPerModel holds the
+      // per-model quantity used to validate that child's own min/max links.
+      // Group-level parent selection counts must therefore use the total.
+      const parentSelectionCount = totalOptionCount / itemAmountPerParent;
       const previousParentCount = directCountsByParent.get(parentId);
       if (previousParentCount !== undefined &&
           previousParentCount !== parentSelectionCount &&
