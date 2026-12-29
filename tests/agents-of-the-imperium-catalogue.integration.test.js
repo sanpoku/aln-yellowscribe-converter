@@ -638,6 +638,93 @@ test("Zitrus Amaguedon resolves all four Assassin datasheets into a complete Age
   }
 });
 
+test("Gnoblare full Deathwatch source preserves all eight cards and blocks incomplete roster export", async () => {
+  const sourceRoster = loadDeathwatchList();
+
+  assert.equal(sourceRoster.units.length, 8);
+  assert.equal(
+    sourceRoster.units.reduce((sum, unit) => sum + unit.models, 0),
+    25
+  );
+  assert.deepEqual(
+    sourceRoster.units.map(unit => unit.name).sort(),
+    [
+      "Assassin Culexus",
+      "Capitaine du Guet Artemis",
+      "Corvus Blackstar",
+      "Inquisiteur Kroyle",
+      "Kill Team de la Deathwatch",
+      "Kill Team de la Deathwatch",
+      "Kill Team de la Deathwatch",
+      "Maître du Guet"
+    ].sort()
+  );
+  assert.ok(sourceRoster.units.every(unit =>
+    unit.factionKeywords.some(value =>
+      value.toLowerCase() === "agents de l'imperium"
+    )
+  ));
+
+  const killTeams = sourceRoster.units.filter(unit =>
+    unit.name === "Kill Team de la Deathwatch"
+  );
+  assert.deepEqual(
+    killTeams.map(unit => unit.models).sort((a,b) => a-b),
+    [5, 5, 10]
+  );
+
+  const parsed = {
+    ...sourceRoster,
+    title: "Gnoblare full Deathwatch source routing coverage"
+  };
+  const supported = getSupportedFactions().filter(faction =>
+    faction.id === "agents-of-the-imperium"
+  );
+  const packs = makePacks();
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+
+  assert.equal(resolution.reports.length, 8);
+  assert.equal(resolution.groups.length, 1);
+  assert.equal(resolution.selectedFactions.length, 1);
+  assert.ok(resolution.reports.every(report =>
+    report.factionId === "agents-of-the-imperium" &&
+    report.routingMethod === "unit_keyword" &&
+    report.matched === true
+  ));
+
+  const reportFor = name => resolution.reports.find(report => report.unit === name);
+  assert.equal(reportFor("Inquisiteur Kroyle").ready, true);
+  assert.equal(reportFor("Capitaine du Guet Artemis").ready, false);
+  assert.equal(reportFor("Maître du Guet").ready, false);
+
+  const killTeamReports = resolution.reports.filter(report =>
+    report.unit === "Kill Team de la Deathwatch"
+  );
+  assert.equal(killTeamReports.length, 3);
+  assert.ok(killTeamReports.every(report =>
+    !report.ready &&
+    report.issues.some(issue => issue.code === "unresolved_models")
+  ));
+
+  assert.equal(resolution.ready, false);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      title: parsed.title
+    }),
+    /Impossible de créer un ROSZ complet/
+  );
+});
+
+
 test("Gnoblare Deathwatch list resolves Inquisitor Kroyle against the Agents catalogue", async () => {
   const sourceRoster = loadDeathwatchList();
   const kroyleSource = sourceRoster.units.find(unit => unit.name === "Inquisiteur Kroyle");
