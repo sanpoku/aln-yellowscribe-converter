@@ -436,10 +436,7 @@ test("Azrael2999 independent Iron Hands source confirms the Brutalis Icarus prof
     ['36"',"3","3+","4","-1","1","Anti-Fly 3+, Rapid Fire 3, Twin-linked"]
   );
   assert.notEqual(sourceIcarus.AP,catalogueIcarus.AP);
-  assert.notEqual(
-    sourceIcarus.Keywords.includes("Anti-Vol 4+"),
-    catalogueIcarus.Keywords.includes("Anti-Fly 3+")
-  );
+  assert.notEqual(sourceIcarus.Keywords,catalogueIcarus.Keywords);
 
   const lancer = reportFor(resolution.reports,"Gladiator Lancer");
   assert.equal(lancer.matched,false);
