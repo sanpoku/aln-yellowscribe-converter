@@ -25,14 +25,16 @@ test("Aeldari export keeps the NewRecruit catalogue and Guardian platform split"
   assert.doesNotMatch(xml, /<costs>|<cost\b/);
 });
 
-test("Dark Angels export keeps its existing catalogue identity", () => {
+test("Dark Angels export preserves its catalogue identity and omits source point costs", () => {
   const xml = buildRosterXml({
     title: "Dark Angels regression test",
     faction: "Dark Angels",
+    points: 2000,
     units: [unit("Lion El'Jonson", 1, 315)]
   });
   assert.match(xml, /catalogueId="470a-6daa-9014-12df"/);
   assert.match(xml, /entryId="b74b-59ba-5719-319d::15d3-ebc7-d28b-daf4"/);
+  assert.doesNotMatch(xml, /<costs>|<cost\\b|<points\\b/);
 });
 
 test("unsupported factions fail closed instead of borrowing another faction catalogue", () => {
