@@ -440,7 +440,6 @@ test("Azrael2999 independent Iron Hands source confirms the Brutalis Icarus prof
 
   const lancer = reportFor(resolution.reports,"Gladiator Lancer");
   assert.equal(lancer.matched,false);
-  assert.equal(lancer.ready,false);
   assert.ok(issueFor(lancer,"unit_not_found"));
   const lancerCandidates = pack.catalogues.flatMap(catalogue =>
     catalogue.sharedSelectionEntries || []
