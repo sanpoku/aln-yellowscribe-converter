@@ -313,9 +313,38 @@ test("Freepolo Crusader Squad resolves its pinned shared entry and preserves the
   const report = resolution.reports[0];
   assert.ok(report.matched, JSON.stringify(report.issues, null, 2));
   assert.equal(report.catalogueUnitName, "Crusader Squad");
-  console.log("CRUSADER_RESOLUTION_DIAGNOSTICS " + JSON.stringify(report.issues));
-  assert.equal(report.ready, false, "profile or composite-option conflicts must not be bypassed");
-  assert.ok(report.issues.length > 0);
+  assert.equal(report.ready, false, "the Sword Brother's ALN melee profile must not bypass the pinned catalogue");
+  const unmatchedEquipment = report.issues
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || []);
+  assert.ok(
+    unmatchedEquipment.some(item =>
+      item.modelName === "Sword Brother" &&
+      item.name === "Arme énergétique de maître"
+    ),
+    JSON.stringify(report.issues, null, 2)
+  );
+  assert.ok(
+    !unmatchedEquipment.some(item => item.name === "Epée tronçonneuse"),
+    "the five Initiate Chainswords must resolve through the scoped alias"
+  );
+  assert.ok(
+    !unmatchedEquipment.some(item =>
+      item.modelName === "Initiate" && item.name === "Pistolet bolter"
+    ),
+    "the Bolt pistol and Initiate Chainsword rows must identify one composite parent"
+  );
+  assert.ok(
+    !report.issues.some(issue => issue.code === "ambiguous_equipment"),
+    JSON.stringify(report.issues, null, 2)
+  );
+  assert.ok(
+    !report.issues.some(issue =>
+      issue.code === "catalogue_constraints_or_warnings" &&
+      (issue.details || []).some(detail => /Wargear [12]/.test(String(detail)))
+    ),
+    "one max-1 wargear slot is allowed on each of the repeated Initiate and Neophyte model copies"
+  );
   assert.equal(resolution.ready, false);
   assert.equal(resolution.resolvedUnits.length, 0);
 
