@@ -250,3 +250,69 @@ test("Space Wolves ROSZ export rejects the full roster but serializes its eleven
   assert.equal(ballistus.length, 1);
 });
 
+
+
+test("Clink Space Wolves source preserves the named Pack Leader but does not guess the four generic Terminator loadouts", async () => {
+  const parsed = extractAlnListJson(
+    readFixture(FIXTURES,"aln-space-wolves-clink-terminators.html")
+  );
+  const cards = parsed.units.filter(unit =>
+    unit.name === "[SW] Terminators Gardes Loups"
+  );
+  assert.equal(cards.length,1);
+  const card = cards[0];
+  assert.equal(card.models,5);
+  assert.deepEqual(
+    card.modelBreakdown.map(row => [row.name,row.count]),
+    [
+      ["Chef de Meute Terminator Garde Loup",1],
+      ["[SW] Terminators Gardes Loups",4]
+    ]
+  );
+  assert.deepEqual(
+    card.equipmentItems.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme énergétique de maître",1],
+      ["Bolter Storm",1]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+  assert.equal(card.modelEquipment.length,1);
+  assert.equal(card.modelEquipment[0].modelName,"Chef de Meute Terminator Garde Loup");
+  assert.deepEqual(
+    card.modelEquipment[0].items.map(item => [item.name,item.count]).sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Arme énergétique de maître",1],
+      ["Bolter Storm",1]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
+  );
+
+  const focused = {
+    ...parsed,
+    title:"Clink five-model Wolf Guard Terminator allocation regression",
+    units:[card]
+  };
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused,pack);
+  assert.equal(resolution.reports.length,1);
+  assert.equal(resolution.reports[0].catalogueUnitName,"Wolf Guard Terminators");
+  assert.equal(resolution.reports[0].matched,true);
+  assert.equal(
+    resolution.reports[0].ready,
+    false,
+    JSON.stringify({
+      modelBreakdown:card.modelBreakdown,
+      equipmentItems:card.equipmentItems,
+      modelEquipment:card.modelEquipment,
+      report:resolution.reports[0]
+    },null,2)
+  );
+  assert.equal(resolution.resolvedUnits.length,0);
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:focused.title
+    }),
+    /toutes les cartes ALN/
+  );
+});
