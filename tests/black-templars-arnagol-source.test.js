@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const CATALOGUE = path.join(FIXTURES, "black-templars-11e");
@@ -19,7 +20,7 @@ function loadPack() {
   });
 }
 
-test("Arnagol five-model Black Templars Sword Brethren source is measured and inspected", () => {
+test("Arnagol repeated five-model Sword Brethren cards retain ambiguous composite equipment and refuse ROSZ export", async () => {
   const html = fs.readFileSync(
     path.join(FIXTURES, "aln-black-templars-arnagol-frere-epee.html"),
     "utf8"
@@ -35,26 +36,62 @@ test("Arnagol five-model Black Templars Sword Brethren source is measured and in
   assert.equal(parsed.units.length, 16);
   assert.equal(swords.length, 2);
   assert.ok(swords.every(unit => unit.models === 5));
-  assert.ok(swords.every(unit =>
-    unit.equipmentItems.some(item => item.name === "Pistolet bolter Lourd" && item.count === 2)
-  ));
+  const expectedEquipment = [
+    ["Arme énergétique de maître", 3],
+    ["Lance-flammes léger", 2],
+    ["Marteau Tonnerre", 1],
+    ["Paire de Griffes Eclair", 1],
+    ["Pistolet à plasma", 1],
+    ["Pistolet bolter Lourd", 2]
+  ];
+  for (const card of swords) {
+    assert.deepEqual(
+      card.equipmentItems
+        .map(item => [item.name, item.count])
+        .sort((a, b) => a[0].localeCompare(b[0])),
+      expectedEquipment
+    );
+  }
 
   const focused = {
     ...parsed,
-    title: "Arnagol five-model Sword Brethren diagnostic",
+    title: "Arnagol five-model Sword Brethren composite-loadout regression",
     units: swords
   };
-  const resolution = resolveAlnCatalogueUnits(focused, loadPack());
+  const pack = loadPack();
+  const resolution = resolveAlnCatalogueUnits(focused, pack);
+
   assert.equal(resolution.reports.length, 2);
-  console.log("ARNAGOL_SWORD_BRETHREN_DIAGNOSTIC", JSON.stringify({
-    ready: resolution.ready,
-    reports: resolution.reports.map(report => ({
-      unit: report.unit,
-      matched: report.matched,
-      catalogueUnitName: report.catalogueUnitName,
-      ready: report.ready,
-      models: report.models,
-      issues: report.issues
-    }))
-  }));
+  assert.equal(resolution.ready, false);
+  assert.ok(resolution.reports.every(report =>
+    report.matched &&
+    report.catalogueUnitName === "Sword Brethren Squad" &&
+    report.ready === false
+  ));
+
+  for (const report of resolution.reports) {
+    const ambiguous = (report.issues || [])
+      .filter(issue => issue.code === "ambiguous_equipment")
+      .flatMap(issue => issue.details || []);
+    assert.deepEqual(
+      ambiguous.map(item => item.sourceName).sort(),
+      [
+        "Arme énergétique de maître",
+        "Lance-flammes léger",
+        "Marteau Tonnerre",
+        "Pistolet à plasma",
+        "Pistolet bolter Lourd"
+      ].sort()
+    );
+    assert.ok(ambiguous.every(item => item.candidateEntryIds.length > 1));
+  }
+
+  await assert.rejects(
+    () => buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title: focused.title
+    }),
+    /toutes les cartes ALN/
+  );
 });
