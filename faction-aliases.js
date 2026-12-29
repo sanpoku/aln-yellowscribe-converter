@@ -1573,6 +1573,13 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Kamion": {
+        equipmentAliases: {
+          "Gros fling'": "Dual Big Shoota",
+          "Roues kloutées": "Spiked Ram"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
