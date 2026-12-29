@@ -1563,12 +1563,14 @@ const DEFAULT_FACTION_ALIASES = {
       "Gros Mek avec Kanon Shokk": {
         equipmentAliases: {
           "Outils de Gros Mek": "Big Mek's Toolz"
-        }
+        },
+        reportEquipmentProfileMismatches: true
       },
       "Mek": {
         equipmentAliases: {
           "Outils de Gros Mek": "Mek's Toolz"
-        }
+        },
+        reportEquipmentProfileMismatches: true
       },
       "Boit'kitu": {
         equipmentAliases: {
