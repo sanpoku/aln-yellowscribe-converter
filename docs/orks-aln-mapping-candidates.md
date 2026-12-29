@@ -50,7 +50,7 @@ Two other entries carry non-blocking unmatched-enhancement notes: the Warboss in
 
 The faction-scoped defaults in `faction-aliases.js` map the observed French ALN labels to the pinned catalogue vocabulary, including:
 
-- `Gros Mek avec Kanon Shokk` to `Big Mek with Shokk Attack Gun`.
+- `Gros Mek avec Kanon Shokk` to `Big Mek with Shokk Attack Gun`, with the unit-scoped `Kanon Shokk` → `Shokk Attack Gun` equipment alias.
 - `Rugissement de Mork` to `Mork's Roar`, with both Aimed and Point Blank profile rows.
 - `Pétoire Grot` to `Grot Blasta`.
 - `Arme kombinée` to `Kombi-weapon`, with its three catalogue firing profiles.
@@ -59,11 +59,11 @@ The faction-scoped defaults in `faction-aliases.js` map the observed French ALN 
 - `Lance-rokettes Kikass` to `Busta Rokkit Launcha`, with Standard and Hunter profile rows.
 - `Plant’zig` to `Gitstikka`, and `Marteau kikraz` to `Smash Hammer`.
 
-The `Outils de Gros Mek` label is now mapped only within each relevant unit: `Gros Mek avec Kanon Shokk` targets `Big Mek's Toolz`, while `Mek` targets `Mek's Toolz`. The resolver's opt-in diagnostic records the exact candidate option and the source/catalogue profile conflict for these two units only; other factions retain their existing report shape. These aliases do not weaken catalogue min/max constraints or override weapon characteristics, so both Vulkan48 selections remain blocked.
+The `Outils de Gros Mek` label is mapped only within each relevant unit: `Gros Mek avec Kanon Shokk` targets `Big Mek's Toolz`, while `Mek` targets `Mek's Toolz`. The same Big Mek scope maps `Kanon Shokk` to `Shokk Attack Gun`. Vulkan48's Shokk Attack Gun profile matches the catalogue, but the card stays blocked on its Big Mek's Toolz conflict. Cocotier62's older Shokk profile is identified as the same catalogue option and explicitly blocked on its attacks, Strength and Damage mismatch. The resolver's opt-in diagnostic records these specific candidate options for the affected units only; other factions retain their existing report shape. These aliases do not weaken catalogue min/max constraints or override weapon characteristics.
 
 ## Verification and status
 
-The test file asserts the two distinct unit-scoped Toolz aliases, the exact source and catalogue weapon profiles, the explicit mismatch reason and candidate catalogue option names, and the fact that both units remain blocked. The full branch workflow [run #52631484827](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52631484827) passed **493/493 tests, 0 failed and 0 skipped**, on code/test commit `c455ea9b8f3893b15a9875e514db4edee4189b19`.
+The test file asserts the two distinct unit-scoped Toolz aliases, the exact source and catalogue weapon profiles, the explicit mismatch reason and candidate catalogue option names, and the fact that both units remain blocked. The full branch workflow [run #52632018790](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52632018790) passed **493/493 tests, 0 failed and 0 skipped**, on code/test commit `69757808dad4914bf06af7ca32608da56c83727a`.
 
 Orks remains **In progress**. This evidence covers one 1,980-point roster and its tested unit/equipment combinations, not every Orks unit, enhancement, option or list shape. Further public lists should exercise additional unit families and validate the unresolved Mek equipment mapping before broader support is claimed. Manual YellowScribe and Tabletop Simulator acceptance remains deferred until the faction coverage campaign is complete; no production deployment or merge to `main` was part of this verification.
 
@@ -82,7 +82,7 @@ The test in `tests/orks-second-catalogue.integration.test.js` covers the source 
 |---|---:|---|
 | Mozrog Skragbad | 1 | The ALN model profile is T8 / W8, while the pinned catalogue profile is T9 / W10. The mismatch is a hard statline conflict, so a name match cannot make the model ready. |
 | Boss de Guerre | 3 | All three ALN copies use T5, while the pinned Warboss profile uses T6. The model mismatch blocks safe assignment of the Kustom Shoota / Kustom Choppa loadout. |
-| Gros Mek avec Kanon Shokk | 1 | ALN `Kanon Shokk`: A D6+1 / S9 / AP-4 / D D6. Catalogue `Shokk Attack Gun`: A D3+3 / S12 / AP-4 / D D6+1. Attacks, Strength and Damage differ, so the name alone cannot authorize this equipment mapping. |
+| Gros Mek avec Kanon Shokk | 1 | The unit-scoped alias identifies `Kanon Shokk` as `Shokk Attack Gun`, but the source profile is A D6+1 / S9 / AP-4 / D D6 versus catalogue A D3+3 / S12 / AP-4 / D D6+1. The resolver reports this exact candidate and profile conflict; the selection remains blocked. |
 | Boyz | 3 | The ALN Boss Nob has W2, while the pinned catalogue Nob has W3 (the ordinary Boy profile has W1). The special model row cannot be forced onto the Nob entry, and the catalogue squad minimum remains unsatisfied; older Rokkit Launcha / Choppa profiles also differ from current options. |
 | Kamion | 3 | The source `Gros fling'` profile is A3 / BS5+ / S5 / AP0 / D1, while the catalogue `Dual Big Shoota` profile is A6 / BS5+ / S5 / AP0 / D1 (two guns aggregated by the catalogue choice). The source `Roues kloutées` is A3 / WS4+ / S6 / AP0 / D1, while `Spiked Ram` is A3 / WS3+ / S6 / AP0 / D1. The source rows therefore do not prove either catalogue selection; all three Kamion entries remain blocked. |
 | Gretchins avec Fouettard | 2 | The ALN Gretchin profile is SV 7+ / OC 2, versus the catalogue Gretchin model at SV 6+ / OC 1. The ALN Fouettard profile matches the Gretchin unit's separate Runtherd Unit profile (including W2), but the selectable Models group contains only Gretchin. The catalogue's standalone Runtherd model is a separate W3 / 32mm entry and is not linked into this unit's composition. |
@@ -140,6 +140,6 @@ The Vulkan48 list is rejected as a complete 15-selection roster while the Big Me
 
 The Cocotier62 list is rejected as a complete 21-selection roster while 20 selections remain blocked. Its diagnostic subset serializes the single verified **Zodgrod Wortsnagga** selection. Both tests reopen the generated archive, verify the embedded ROS document and shared game-system metadata, check the Orks root catalogue ID/revision, and compare the exported selections with the ready resolver reports. Neither partial archive is represented as the user's complete army.
 
-The current regression files contain no temporary diagnostic output. The latest full branch workflow [#52631484827](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52631484827) passed **493 tests, 0 failed and 0 skipped** on code/test commit `c455ea9b8f3893b15a9875e514db4edee4189b19`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the new unit-scoped Toolz aliases, and the explicit profile-mismatch diagnostic.
+The current regression files contain no temporary diagnostic output. The latest full branch workflow [#52632018790](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52632018790) passed **493 tests, 0 failed and 0 skipped** on code/test commit `69757808dad4914bf06af7ca32608da56c83727a`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the new unit-scoped Toolz aliases, and the explicit profile-mismatch diagnostic.
 
 Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
