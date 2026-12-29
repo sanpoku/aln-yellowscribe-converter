@@ -944,6 +944,10 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Tourmenteurs": {
         equipmentAliases: {
+          "Bolter": "Boltgun",
+          "Arme de corps à corps": "Close combat weapon",
+          "Pistolet bolter": "Bolt pistol",
+          "Epée énergétique": "Power sword",
           "Pistolet à plasma": "Plasma pistol",
           "Fouet d'Extase": "Rapture lash",
           "Icône de l'Excès": "Icon of Excess"
