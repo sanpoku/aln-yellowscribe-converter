@@ -112,6 +112,6 @@ A diagnostic archive containing the **11 fully resolved selections** now passes 
 
 ## Automated validation
 
-The regression is in `tests/space-wolves-catalogue.integration.test.js`. The latest complete branch workflow passed **483/483 tests, 0 failures and 0 skipped**: [GitHub Actions run #52582764497](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52582764497), on test commit [`6d68eb3`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6d68eb36b415c6e0c3c023d43ca3993ccd3922cf). It includes the Clink source-backed Wolf Guard Terminator allocation refusal regression.
+The regression is in `tests/space-wolves-catalogue.integration.test.js`. The latest complete branch workflow passed **484/484 tests, 0 failures and 0 skipped**: [GitHub Actions run #52584918132](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52584918132), on test commit [`25b4b4e`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/25b4b4e75aa1b008c74d53cc8a091ab515e0f9cd). It includes the Clink source-backed Wolf Guard Terminator allocation refusal regression.
 
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. Space Wolves remains **In progress** until the source/catalogue conflicts are resolved and the five-unit manual acceptance batches are completed.
