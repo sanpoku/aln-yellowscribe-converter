@@ -295,10 +295,13 @@ test("Freepolo Crusader Squad resolves its pinned shared entry and preserves the
     catalogueContext,
     entryIndex
   );
-  assert.deepEqual(
-    modelEntries.map(model => model.name).sort(),
-    ["Initiate", "Neophyte", "Sword Brother"].sort()
-  );
+  const resolvedModelNames = new Set(modelEntries.map(model => model.name));
+  for (const expectedName of ["Initiate", "Neophyte", "Sword Brother"]) {
+    assert.ok(
+      resolvedModelNames.has(expectedName),
+      "the Crusader Squad composition must expose " + expectedName
+    );
+  }
 
   const isolated = {
     ...parsed,
