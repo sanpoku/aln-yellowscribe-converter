@@ -313,6 +313,7 @@ test("Freepolo Crusader Squad resolves its pinned shared entry and preserves the
   const report = resolution.reports[0];
   assert.ok(report.matched, JSON.stringify(report.issues, null, 2));
   assert.equal(report.catalogueUnitName, "Crusader Squad");
+  console.log("CRUSADER_RESOLUTION_DIAGNOSTICS " + JSON.stringify(report.issues));
   assert.equal(report.ready, false, "profile or composite-option conflicts must not be bypassed");
   assert.ok(report.issues.length > 0);
   assert.equal(resolution.ready, false);
