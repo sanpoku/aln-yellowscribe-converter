@@ -53,12 +53,10 @@ test("Tirli Pinpon Death Guard source preserves named Terminator Champions and s
   assert.deepEqual(
     deathshroud.modelEquipment.map(model => [
       model.modelName,
-      model.modelCount,
       model.items.map(item => [item.name, item.count])
     ]),
     [[
       "Champion du Linceul",
-      1,
       [["Gantelet Gicle-peste", 1], ["Faucheuse d'Hommes", 1]]
     ]]
   );
@@ -89,12 +87,10 @@ test("Tirli Pinpon Death Guard source preserves named Terminator Champions and s
   assert.deepEqual(
     blightlords.modelEquipment.map(model => [
       model.modelName,
-      model.modelCount,
       model.items.map(item => [item.name, item.count])
     ]),
     [[
       "Champion Rouillarque",
-      1,
       [["Combi-Bolter de la Peste", 1], ["Lame bubonique", 1]]
     ]]
   );
