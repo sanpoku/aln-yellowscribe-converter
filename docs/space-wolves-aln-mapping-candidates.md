@@ -63,6 +63,12 @@ Both five-model cards remain blocked. The named Pack Leader `.figs` section list
 
 The four standard Wolf Guard Terminators also have two constrained wargear slots. The aggregate ALN quantities (three Storm Bolters, one Assault Cannon, four Storm Shields and four Master-crafted Power Weapons) do not provide a unique legal partition of those two slots across all four models. The resolver preserves the ambiguity and does not fabricate per-model combinations.
 
+### Independent Clink source: five-model Wolf Guard Terminators
+
+The public [Clink "Armée Principale Space Wolves" list](https://40k.armylistnetwork.com/liste-1697442-armee_principale_space_wolves.html), marked by ALN as modified on 16 December 2026, supplies a second source for this datasheet. Its five-model card explicitly names one Pack Leader and gives that model a Storm Bolter and Master-crafted power weapon in its `.figs` block. The squad-level equipment text contains the same two labels without quantities; the parser correctly treats each unnumbered item as one, not as four copies for the generic models. The source therefore confirms the named Pack Leader's loadout but does not identify legal Wargear 2 choices for the other four models. The new production regression checks the 1+4 model split and verifies that the card remains blocked instead of guessing those four selections.
+
+This Clink card is a separate diagnostic sample and does not alter the Alexandre63 roster's measured **11 ready / 5 blocked** result.
+
 ### 3. [SW] Logan Grimnar
 
 The Axe Morkai and Tyrnak/Fenrir selections resolve. The source typo in the ALN profile label `Tymak et Fenrir` is explicitly mapped to the catalogue's `Tyrnak and Fenrir` profile.
@@ -96,7 +102,7 @@ The resolver therefore leaves the weapon unmatched rather than silently acceptin
 
 ## Validation boundary
 
-- `tests/space-wolves-catalogue.integration.test.js` validates the source totals, 16-card expansion, chapter-root routing, and the Scout model composition recovered from named ALN loadouts.
+- `tests/space-wolves-catalogue.integration.test.js` validates the Alexandre63 source totals, 16-card expansion, chapter-root routing and Scout model composition, and also checks Clink's independently sourced five-model Terminator card with its named Pack Leader and four deliberately unallocated standard models.
 - The same integration test locks the exact **11 ready / 5 blocked** result, including both ready Headtaker cards and the expected blockers for Scouts, both Wolf Guard Terminator cards, Logan and Arjac.
 ## ROSZ export boundary
 
@@ -106,6 +112,6 @@ A diagnostic archive containing the **11 fully resolved selections** now passes 
 
 ## Automated validation
 
-The regression is in `tests/space-wolves-catalogue.integration.test.js`. The complete branch workflow passed **332/332 tests, 0 failures**: [GitHub Actions run #51880144716](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51880144716), on test commit [`b62e9f8`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/b62e9f82f053d739b9087aed86d2db4900ddacf7).
+The regression is in `tests/space-wolves-catalogue.integration.test.js`. The latest complete branch workflow passed **483/483 tests, 0 failures and 0 skipped**: [GitHub Actions run #52582764497](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52582764497), on test commit [`6d68eb3`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6d68eb36b415c6e0c3c023d43ca3993ccd3922cf). It includes the Clink source-backed Wolf Guard Terminator allocation refusal regression.
 
 - YellowScribe import and model generation in Tabletop Simulator have not been manually tested. Space Wolves remains **In progress** until the source/catalogue conflicts are resolved and the five-unit manual acceptance batches are completed.
