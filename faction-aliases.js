@@ -903,6 +903,14 @@ const DEFAULT_FACTION_ALIASES = {
     enhancementAliases: {
       "[Phalange d'obéissance] Conquérant éternel": "Eternal Conqueror",
       "[Phalange d'obéissance] Volonté inflexible": "Unflinching Will"
+    },
+    units: {
+      "Immortels": {
+        allowUniformSingleModelTypeLoadout: true
+      },
+      "Factionnaires": {
+        allowUniformSingleModelTypeLoadout: true
+      }
     }
   },
       "chaos emperor s children": {
