@@ -262,6 +262,24 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   );
   assertWeaponProfileMatches(sourceBannerChoppa, catalogueBannerChoppa);
 
+  const painbossUnit = parsed.units.find(unit => unit.name === "Médiboss");
+  assert.ok(painbossUnit);
+  const sourcePainbossKlaw = sourceWeapon(painbossUnit, "Pince d'Alpagueur");
+  const cataloguePainbossKlaw = catalogueProfile(
+    selectionEntryById(catalogueXml, "e9e3-3cff-1ff2-f9cc"),
+    "Beast Snagga Klaw",
+    "Melee Weapons"
+  );
+  assert.equal(sourcePainbossKlaw.A, cataloguePainbossKlaw.A);
+  assert.equal(sourcePainbossKlaw.BSWS, "4+");
+  assert.equal(cataloguePainbossKlaw.WS, "3+");
+  assert.equal(sourcePainbossKlaw.S, "9");
+  assert.equal(cataloguePainbossKlaw.S, "10");
+  assert.equal(sourcePainbossKlaw.AP, cataloguePainbossKlaw.AP);
+  assert.equal(sourcePainbossKlaw.D, cataloguePainbossKlaw.D);
+  assert.match(sourcePainbossKlaw.Keywords, /Anti-Monstre 4\\+, Anti-Véhicule 4\\+/i);
+  assert.match(cataloguePainbossKlaw.Keywords, /Anti-Monster 4\\+, Anti-Vehicle 4\\+/i);
+
   const beastbossUnit = parsed.units.find(unit => unit.name === "Boss Dresseur");
   assert.ok(beastbossUnit);
   const sourceBeastbossShoota = sourceWeapon(beastbossUnit, "Fling'");
@@ -453,6 +471,17 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
       );
     }
   }
+
+  const painbossReport = resolution.reports.find(report => report.unit === "Médiboss");
+  assert.ok(painbossReport);
+  assert.equal(painbossReport.catalogueUnitName, "Painboss");
+  assert.equal(painbossReport.matched, true);
+  assert.equal(painbossReport.ready, false);
+  const painbossMismatch = issueDetails(painbossReport, "unmatched_equipment")
+    .find(detail => detail.name === "Pince d'Alpagueur");
+  assert.ok(painbossMismatch);
+  assert.match(painbossMismatch.reason, /weapon profile conflicts/i);
+  assert.ok(painbossMismatch.candidateOptionNames.includes("Beast Snagga Klaw"));
 
   const motoReports = resolution.reports.filter(report => report.unit === "Motoch'nill'");
   assert.equal(motoReports.length, 2);
