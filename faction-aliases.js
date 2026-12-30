@@ -1859,6 +1859,9 @@ const DEFAULT_FACTION_ALIASES = {
           "Icône du Culte": "Cult Icon",
           "Bio-armes de Leader": "Leader's cult weapons"
         },
+        unitEquipmentAssignments: {
+          "Griffes et poignard de Cultiste": "Acolyte Hybrid"
+        },
         unitEquipmentCountsIncludeNamedModels:true
       },
       "Hybrides Acolytes avec pistolets mitrailleurs": {
@@ -1866,6 +1869,9 @@ const DEFAULT_FACTION_ALIASES = {
           "Pistolet Mitrailleur": "Autopistol",
           "Griffes et poignard de Cultiste": "Cult claws and knife",
           "Icône du Culte": "Cult Icon"
+        },
+        unitEquipmentAssignments: {
+          "Griffes et poignard de Cultiste": "Acolyte Hybrid"
         },
         unitEquipmentCountsIncludeNamedModels:true
       },
