@@ -414,7 +414,11 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
-      unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true,
+      unitEquipmentCountsIncludeNamedModels:
+        scoped.unitEquipmentCountsIncludeNamedModels === true ||
+        Array.isArray(scoped.unitEquipmentCountsIncludeNamedModels)
+          ? scoped.unitEquipmentCountsIncludeNamedModels
+          : false,
       allowUniformSingleModelTypeLoadout: scoped.allowUniformSingleModelTypeLoadout === true,
       allowExactDefaultParentBundle: scoped.allowExactDefaultParentBundle === true,
       reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true
