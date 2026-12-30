@@ -24,9 +24,11 @@ Both are exercised by `tests/necrons-parser.test.js`, which tests parsing, facti
 
 The parser extracts **18 selections, 54 models and 1,995 points**, including four attached `Meneur` entries and one `Appui` entry. The pinned-catalogue resolver marks **17/18 selections ready**.
 
-The one blocked selection is the Tetrarch / Overlord. The archived ALN list combines Tachyon arrow, Voidscythe and Resurrection Orb, while the pinned catalogue exposes the relevant Wargear 1 choices through mutually exclusive parent bundles. The resolver preserves the report as blocked rather than choosing an illegal combination. The unsupported `[Légion Maudite] Ankh de Destroyer` enhancement is retained as a visible note and does not fabricate a catalogue selection.
+The one blocked selection is the Tetrarch / Overlord. The archived ALN card explicitly lists three Wargear 1 items together: Tachyon arrow, Voidscythe and Resurrection Orb. The pinned Overlord model has one Wargear 1 group with a minimum and maximum of one parent choice, and its five available parent options are `Overlord's blade, Tachyon arrow`, `Resurrection Orb, Staff of light`, `Resurrection Orb, Voidscythe`, `Staff of light` and `Voidscythe`. No single parent option represents the three source items together, so this is a real source/catalogue loadout conflict rather than a French-name alias gap. The resolver preserves the report as blocked rather than selecting a convenient but illegal bundle. The unsupported `[Légion Maudite] Ankh de Destroyer` enhancement is retained as a visible note and does not fabricate a catalogue selection.
 
-The test explicitly checks several high-risk model-composition cases:
+The Tetrarch regression now asserts the exact three-item ALN equipment inventory and inspects the pinned Overlord Wargear 1 group, its max-one constraint and all five available parent options; it therefore guards the exact reason the card is blocked rather than checking only that some warning mentions Wargear 1.
+
+The test also explicitly checks several high-risk model-composition cases:
 
 - **Ophydian Destroyers:** three models are split into one Plasmacyte bearer and two ordinary Destroyers.
 - **Skorpekh Destroyers:** the two source squads preserve separate model groups and Plasmacyte quantities, including the conditional allowance in the six-model squad.
@@ -50,7 +52,7 @@ The built-in Necron configuration covers the verified French unit/model labels a
 
 The remaining blockers are source- or catalogue-constrained, not unresolved spelling aliases:
 
-1. The modern Tetrarch roster requests a combination that conflicts with mutually exclusive catalogue Wargear 1 parent choices.
+1. The modern Tetrarch source requests Tachyon arrow + Voidscythe + Resurrection Orb simultaneously, while the Overlord catalogue offers five mutually exclusive Wargear 1 parent options and none contains that three-item combination.
 2. The legacy Immortals and Lychguard cards omit per-model loadout composition.
 
 These are deliberately retained as fail-closed cases. The tests validate the exact source records and the pinned catalogue; they do not prove every Necrons datasheet, weapon option, enhancement or list layout is covered.
