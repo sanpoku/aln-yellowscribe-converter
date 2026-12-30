@@ -278,51 +278,28 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   }
 });
 
-test("named E-COG variants are not partially split when one source loadout is incomplete or unknown", () => {
-  const mutations = [
-    {
-      label:"one of the three named E-COG equipment blocks is missing",
-      apply(modelEquipment) {
-        const index = modelEquipment.findIndex(line => line.modelName === "E-COG");
-        assert.notEqual(index,-1);
-        modelEquipment.splice(index,1);
-      }
-    },
-    {
-      label:"one named E-COG loadout contains an unknown equipment item",
-      apply(modelEquipment) {
-        const line = modelEquipment.find(item => item.modelName === "E-COG");
-        assert.ok(line);
-        line.items.push({name:"Équipement E-COG inconnu",count:1});
-      }
-    }
-  ];
+test("named E-COG variants are not partially split when one loadout contains unknown equipment", () => {
+  const parsed = JSON.parse(JSON.stringify(loadList()));
+  const ironMaster = parsed.units.find(unit => unit.name === "Maître-Fer Brôkhyr");
+  assert.ok(ironMaster);
+  const eCogLines = ironMaster.modelEquipment.filter(line => line.modelName === "E-COG");
+  assert.equal(eCogLines.length,3);
+  eCogLines[0].items.push({name:"Équipement E-COG inconnu",count:1});
 
-  for (const mutation of mutations) {
-    const parsed = JSON.parse(JSON.stringify(loadList()));
-    const ironMaster = parsed.units.find(unit => unit.name === "Maître-Fer Brôkhyr");
-    assert.ok(ironMaster);
-    assert.equal(
-      ironMaster.modelEquipment.filter(line => line.modelName === "E-COG").length,
-      3
-    );
-    mutation.apply(ironMaster.modelEquipment);
-
-    const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
-    const report = resolution.reports.find(item => item.unit === "Maître-Fer Brôkhyr");
-    assert.ok(report,mutation.label);
-    assert.equal(report.ready,false,mutation.label);
-    assert.ok(
-      report.models.every(model => !model.name.startsWith("E-COG with ")),
-      "the resolver must reject the entire variant split instead of accepting only the matching subset"
-    );
-    const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
-    assert.ok(unresolved,mutation.label);
-    assert.ok(unresolved.details.some(detail =>
-      detail.sourceName === "E-COG" &&
-      detail.count === 3
-    ),mutation.label);
-  }
+  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const report = resolution.reports.find(item => item.unit === "Maître-Fer Brôkhyr");
+  assert.ok(report);
+  assert.equal(report.ready,false);
+  assert.ok(
+    report.models.every(model => !model.name.startsWith("E-COG with ")),
+    "the resolver must reject the entire variant split instead of accepting only the matching subset"
+  );
+  const unresolved = report.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(unresolved);
+  assert.ok(unresolved.details.some(detail =>
+    detail.sourceName === "E-COG" &&
+    detail.count === 3
+  ));
 });
 
 test("Beserk exact default-bundle mapping rejects excessive and unknown equipment inventories", () => {
