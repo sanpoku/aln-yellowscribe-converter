@@ -1829,13 +1829,18 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Chacals Atalans": "Atalan Jackals",
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrids with Hand Flamers",
-      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols"
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols",
+      "Hybrides Métamorphes": "Hybrid Metamorphs",
+      "Genestealers Pure-souche": "Purestrain Genestealers"
     },
     modelAliases: {
       "Chacals Atalans": "Atalan Jackal",
       "Wolfquad Atalan": "Atalan Wolfquad",
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrid",
-      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid"
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid",
+      "Hybrides Métamorphes": "Hybrid Metamorph",
+      "Leader Métamorphe": "Metamorph Leader",
+      "Genestealers Pure-souche": "Purestrain Genestealer"
     },
     units: {
       "Chacals Atalans": {
@@ -1872,6 +1877,23 @@ const DEFAULT_FACTION_ALIASES = {
         },
         unitEquipmentCountsIncludeNamedModels:true
       },
+      "Hybrides Métamorphes": {
+        equipmentAliases: {
+          "Lance-flammes léger": "Hand flamer",
+          "Mutations métamorphes": "Metamorph mutations",
+          "Icône du Culte": "Cult Icon",
+          "Bio-armes de Leader": "Leader's cult weapons"
+        },
+        equipmentProfileAliases: {
+          "Mutations métamorphes": [
+            "Mutations métamorphes - Frappe",
+            "Mutations métamorphes - Balayage"
+          ],
+          "Bio-armes de Leader": "Armes de cultiste de Leader"
+        },
+        unitEquipmentCountsIncludeNamedModels:true,
+        reportEquipmentProfileMismatches:true
+      },
       "Benefictus": {
         equipmentAliases: {
           "Cascade psionique": "Psionic Cascade",
@@ -1893,7 +1915,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Genestealers Pure-souche": {
         equipmentAliases: {
           "Griffes et Serres de Cultiste": "Cult claws and talons"
-        }
+        },
+        reportEquipmentProfileMismatches:true
       },
       "Patriarche": {
         equipmentAliases: {
