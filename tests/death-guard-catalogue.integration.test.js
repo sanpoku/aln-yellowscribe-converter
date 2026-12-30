@@ -534,7 +534,7 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
     detail.name==="Couteaux de la Peste"
   );
   assert.equal(championKnifeDetail.reason,
-    "ALN weapon profile conflicts with the named catalogue option."
+    "ALN weapon profile conflicts with the named catalogue option"
   );
   assert.ok(championKnifeDetail.candidateOptionNames?.includes("Plague knives"));
   assert.deepEqual(
