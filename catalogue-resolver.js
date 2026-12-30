@@ -2151,8 +2151,55 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
 
   if (effectiveBreakdown.length) {
     for (const row of effectiveBreakdown) {
-      const modelEquipmentItems = (alnUnit?.modelEquipment || [])
-        .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name))
+      const namedEquipmentLines = (alnUnit?.modelEquipment || [])
+        .filter(line => normalizeCatalogueName(line.modelName) === normalizeCatalogueName(row.name));
+      // One ALN Unit-profile row can represent several catalogue model
+      // variants when the .figs section names each physical model separately
+      // but repeats the same generic label. Split only if there is exactly
+      // one single-model equipment block per source model, every block has
+      // equipment, each block resolves to one unique catalogue model through
+      // that exact loadout, and all resulting Unit profiles agree with ALN.
+      // This is useful for source labels such as "E-COG", whose three
+      // explicitly listed loadouts correspond to three distinct catalogue
+      // entries. Partial blocks, grouped counts, duplicate targets or a
+      // profile mismatch fall back to the original conservative resolver.
+      const canTryNamedModelVariants =
+        Number.isInteger(row.count) &&
+        row.count > 1 &&
+        namedEquipmentLines.length === row.count &&
+        namedEquipmentLines.every(line =>
+          (line.modelCount === undefined || Number(line.modelCount) === 1) &&
+          Array.isArray(line.items) &&
+          line.items.length > 0
+        );
+      if (canTryNamedModelVariants) {
+        const variants = namedEquipmentLines.map(line => ({
+          line,
+          model:resolveModelName(row.name,row.stats,line.items)
+        }));
+        const targetIds = variants.map(variant => variant.model?.entryId).filter(Boolean);
+        const exactVariantRoster =
+          variants.every(variant => Boolean(variant.model)) &&
+          new Set(targetIds).size === variants.length &&
+          variants.every(({model}) => {
+            const existing = modelCounts.get(model.entryId);
+            return !(existing?.stats && row.stats &&
+              unitStatProfilesConflict(existing.stats,row.stats));
+          });
+        if (exactVariantRoster) {
+          for (const {model} of variants) {
+            const existing = modelCounts.get(model.entryId);
+            modelCounts.set(model.entryId,{
+              model,
+              count:(existing?.count || 0) + 1,
+              stats:existing?.stats || row.stats || null
+            });
+          }
+          continue;
+        }
+      }
+
+      const modelEquipmentItems = namedEquipmentLines
         .flatMap(line => Array.isArray(line.items) ? line.items : []);
       const model = resolveModelName(row.name, row.stats, modelEquipmentItems);
       if (!model || !Number.isInteger(row.count) || row.count < 1) {
