@@ -1,6 +1,6 @@
 # ArmyBridge project continuity record
 
-Last verified: 2026-12-30 (UTC), updated after PR #14 merge
+Last verified: 2026-12-30 (UTC), updated after PR #14 merge and fourth Orks source capture
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `feat/all-factions-resolution-v2`
 
@@ -27,14 +27,14 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - PR #11 merged with explicit source/catalogue mismatch reporting for Biophagus and Patriarch; it did not increase readiness.
 - PR #10 merged with three Metamorph cards resolved and exported in the diagnostic subset; Purestrain Genestealers remain blocked by ALN S4 versus catalogue S6.
 - Latest README faction matrix records Genestealer Cults at 7/23 ready. Seven-card diagnostic ROSZ is point-free; full 23-row roster remains blocked.
-- Orks source fixtures in the README: Vulkan48 13/15 ready, Cocotier62 1/21 ready, Killmut 13/18 ready. Their unresolved composition/profile/allocation/exclusive-wargear conflicts must remain blocked.
+- Orks source fixtures: Vulkan48 13/15 ready, Cocotier62 1/21 ready, Killmut 13/18 ready. A fourth public ALN source from Bilhobbit (`liste-2098824-orcs_v11_2000.html`) is now archived as `tests/fixtures/aln-orks-bilhobbit-v11.html`; its parser-only test checks the actual 1,990-point / 94-model / 15-unit footer and expands the repeated Boyz, Kamion, Frimeurs and Motards selections. Source attribution and the CC BY-NC-SA 3.0 notice are recorded in `tests/fixtures/ALN-SOURCES.md`. It is not yet catalogue-resolved. PR #16 adds the named Boss Nob / `.figs` composition assertion; converter tests run #52848123231 and faction catalogue audit run #52848123200 were queued at last check. Existing Orks composition/profile/allocation/exclusive-wargear conflicts remain blocked.
 - The dependency review still records five high-severity production findings in the published Cheerio/domutils dependency tree. Do not replace only domutils or force an incompatible dependency tree. Recheck upstream coordinated releases and validate the entire installed tree before changing dependencies.
 
 ## Next actions
 
-1. Inspect PR #14 workflow output for the exact test total, then decide whether its test-only boundary coverage is ready to merge into the feature branch.
-2. Inspect PR #13 diagnostic output and determine whether named-model count subtraction is correct for the Autopistol case. Keep it unmerged until a deterministic, source-backed regression proves the resulting four standard-model allocations and all constraints.
-3. Continue the current faction work from the latest mapping report and source-backed blockers, rather than relying on stale conversation summaries.
+1. Check PR #16 converter tests and independent faction catalogue audit. If both pass, merge the parser-composition regression into the feature branch, then record the exact resulting counts and commit SHA.
+2. Resolve the fourth Orks fixture against the pinned `Orks.cat` catalogue. Start with parser output and the new card families (Boyz, Kamion, Frimeurs, Meganobz, Deffkopta, Warbikers and Gunwagon); do not add aliases without exact model/weapon profile and legal parent-choice proof.
+3. Inspect PR #13 diagnostic output and determine whether named-model count subtraction is correct for the GSC Autopistol case. Keep it unmerged until a deterministic, source-backed regression proves the resulting four standard-model allocations and all constraints.
 4. Keep README, faction coverage matrix, faction mapping report, tests, and this record synchronized after every meaningful change.
 5. Re-run the complete converter suite and independent faction catalogue audit after integration. Record exact commit SHAs and workflow run IDs.
 6. Keep final manual YellowScribe/TTS acceptance explicitly deferred until the end of faction coverage.
