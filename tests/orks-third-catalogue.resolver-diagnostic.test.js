@@ -325,7 +325,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(resolution.ready, false);
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 6);
+  assert.equal(readyReports.length, 8);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
     ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
@@ -356,7 +356,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.ok(beastSnaggaBoyRecord.equipment.some(item => item.name === "Slugga" && item.count === 9));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Power Snappa" && item.count === 1));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Slugga" && item.count === 1));
-  assert.equal(resolution.resolvedUnits.length, 6);
+  assert.equal(resolution.resolvedUnits.length, 8);
 
   for (const unitName of ["Ghazghkull Thraka", "Gretchins", "Chariot d'guerre"]) {
     const report = resolution.reports.find(item => item.unit === unitName);
