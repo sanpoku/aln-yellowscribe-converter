@@ -5,7 +5,9 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const { buildResolvedRosterArchive, buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -211,6 +213,14 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.ready, false);
 
+  const readyReports = resolution.reports.filter(report => report.ready);
+  assert.equal(readyReports.length, 5);
+  assert.deepEqual(
+    readyReports.map(report => report.unit).sort(),
+    ["Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Wazdakka Gutsmek"].sort()
+  );
+  assert.equal(resolution.resolvedUnits.length, 5);
+
   for (const unitName of ["Ghazghkull Thraka", "Gretchins", "Chariot d'guerre"]) {
     const report = resolution.reports.find(item => item.unit === unitName);
     assert.ok(report, "Missing " + unitName + " resolver report");
@@ -231,6 +241,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
 
   const bikeReports = resolution.reports.filter(report => report.unit === "Motards de guerre");
   assert.equal(bikeReports.length, 2);
+  assert.equal(bikeReports.filter(report => report.ready).length, 1);
   for (const report of bikeReports) {
     assert.ok(
       !issueDetails(report, "unmatched_equipment").some(detail =>
@@ -282,5 +293,30 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
       title: parsed.title
     }),
     /toutes les cartes ALN/
+  );
+
+  const archive = await buildResolvedRosterArchive({
+    pack,
+    title: parsed.title,
+    units: resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename, /\\.rosz$/);
+  const opened = await JSZip.loadAsync(archive.buffer);
+  const files = Object.values(opened.files).filter(file => !file.dir);
+  assert.equal(files.length, 1);
+  const xml = await files[0].async("string");
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '));
+  assert.doesNotMatch(xml, /<cost\\b[^>]*name="pts"/i, "ALN point metadata must not become ROSZ unit costs.");
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const forces = $("roster > forces > force");
+  assert.equal(forces.length, 1);
+  const exportedNames = forces.children("selections").children("selection")
+    .map((_, selection) => $(selection).attr("name"))
+    .get()
+    .sort();
+  assert.deepEqual(
+    exportedNames,
+    readyReports.map(report => report.catalogueUnitName).sort()
   );
 });
