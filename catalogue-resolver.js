@@ -908,7 +908,42 @@ function matchModelEquipmentOptions(
     const commonParents = [...parentSets[0]].filter(parentId =>
       parentSets.every(set=>set.has(parentId))
     );
-    if (commonParents.length === 1) bundleParentLocks.set(groupId,commonParents[0]);
+    if (commonParents.length === 1) {
+      bundleParentLocks.set(groupId,commonParents[0]);
+    } else if (searchOptions.allowExactDefaultParentBundle === true && commonParents.length > 1) {
+      // A few catalogues offer two composite choices where one is an exact
+      // inventory match for the complete ALN equipment list and another adds
+      // an optional extra item. Only use the declared default parent when:
+      //   - every source equipment item belongs exclusively to this group;
+      //   - the default bundle contains exactly one option per source item;
+      //   - every name and quantity matches that option; and
+      //   - the default parent is among the common legal parent choices.
+      // This remains opt-in because it relies on ALN's equipment line being a
+      // complete inventory, not merely a partial list of selected options.
+      const group = groupsById.get(groupId);
+      const defaultParentId = group?.defaultSelectionEntryId;
+      if (defaultParentId && commonParents.includes(defaultParentId)) {
+        const requestsForGroup = [...requestedByTarget.values()].filter(request =>
+          request.candidates.length > 0 &&
+          request.candidates.every(option => option.entryGroupId === groupId)
+        );
+        const defaultParentOptions = available.filter(option =>
+          option.entryGroupId === groupId &&
+          option.parentOptionId === defaultParentId
+        );
+        const exactDefaultInventory =
+          requestsForGroup.length === requestedByTarget.size &&
+          defaultParentOptions.length === requestsForGroup.length &&
+          requestsForGroup.every(request => {
+            const matches = defaultParentOptions.filter(option =>
+              normalizeCatalogueName(option.name) === request.target
+            );
+            return matches.length === 1 &&
+              optionAcceptsQuantity(matches[0],request.constraintCount);
+          });
+        if (exactDefaultInventory) bundleParentLocks.set(groupId,defaultParentId);
+      }
+    }
   }
 
   for (const request of requestedByTarget.values()) {
@@ -1773,7 +1808,13 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
   function matchOptions(model,itemList) {
-    return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
+    return matchModelEquipmentOptions(
+      model,
+      itemList,
+      equipmentAliases,
+      equipmentProfilesByName,
+      { allowExactDefaultParentBundle:options.allowExactDefaultParentBundle === true }
+    );
   }
 
   function buildUnmatchedEquipmentDetails(modelName, matchResult, fallbackReason) {
