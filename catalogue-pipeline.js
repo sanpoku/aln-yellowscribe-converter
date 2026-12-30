@@ -410,6 +410,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       modelEntryAliases,
       equipmentAliases,
       equipmentProfileAliases,
+      equipmentProfileBlocks: plainRecord(scoped.equipmentProfileBlocks),
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
