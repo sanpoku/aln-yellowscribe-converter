@@ -1582,6 +1582,7 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Dred eud' la Mort": {
         equipmentAliases: {
+          "Gros fling'": "Big shoota",
           "Lance-rokettes": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta"
         },
