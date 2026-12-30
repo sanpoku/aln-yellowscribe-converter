@@ -1791,6 +1791,12 @@ const DEFAULT_FACTION_ALIASES = {
           "Scanner panspectral": "Panspectral Scanner"
         }
       },
+      "Beserks Cthoniens": {
+        equipmentAliases: {
+          "Hache à plasma lourde": "Heavy plasma axe"
+        },
+        allowExactDefaultParentBundle: true
+      },
       "Porteur Kapricus": {
         equipmentAliases: {
           "Autocanon à magna-bobine": "Magna-coil autocannon",
