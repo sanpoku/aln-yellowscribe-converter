@@ -12,6 +12,7 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
 
   assert.equal(orks.modelAliases["Boyz sur Squigliers"], "Squighog Boy");
   assert.equal(orks.modelAliases["Nob sur Squig Krazeur"], "Nob on Smasha Squig");
+  assert.equal(orks.modelAliases["Boit'kitu"], "Killa Kan");
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
   assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
   assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
