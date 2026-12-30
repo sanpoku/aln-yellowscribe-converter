@@ -209,6 +209,47 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     [/Assaut/i, /Assault/i]
   ]);
 
+  const beastSnaggaUnit = parsed.units.find(unit => unit.name === "Boyz Alpagueurs");
+  assert.ok(beastSnaggaUnit);
+  const beastSnaggaBoyModel = selectionEntryById(catalogueXml, "b743-6387-ff81-6929");
+  const sourceBeastSnaggaKalibr = sourceWeapon(beastSnaggaUnit, "Kalibr'");
+  const catalogueBeastSnaggaSlugga = catalogueProfile(
+    selectionEntryById(catalogueXml, "752e-cd9b-4721-f0b0"),
+    "Slugga",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceBeastSnaggaKalibr, catalogueBeastSnaggaSlugga);
+  assertKeywordPairs(sourceBeastSnaggaKalibr, catalogueBeastSnaggaSlugga, [
+    [/Combat Rapproché/i, /Close-quarters/i],
+    [/Touches Fatales non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceBeastSnaggaKikoupStandard = sourceWeapon(beastSnaggaUnit, "Kikoup' - Standard");
+  const sourceBeastSnaggaKikoupHunter = sourceWeapon(beastSnaggaUnit, "Kikoup' - Chasseur");
+  const catalogueBeastSnaggaChoppa = selectionEntryById(catalogueXml, "f952-d8c1-eb91-9989");
+  assertWeaponProfileMatches(
+    sourceBeastSnaggaKikoupStandard,
+    catalogueProfile(catalogueBeastSnaggaChoppa, "➤ Choppa - Standard", "Melee Weapons")
+  );
+  assertWeaponProfileMatches(
+    sourceBeastSnaggaKikoupHunter,
+    catalogueProfile(catalogueBeastSnaggaChoppa, "➤ Choppa - Hunter", "Melee Weapons")
+  );
+  assertKeywordPairs(sourceBeastSnaggaKikoupHunter, catalogueProfile(
+    catalogueBeastSnaggaChoppa, "➤ Choppa - Hunter", "Melee Weapons"
+  ), [
+    [/Utilisable uniquement contre Monstre\/Véhicule/i, /Hunter: Monster, Hunter: Vehicle/i]
+  ]);
+  const sourcePowerSnappa = sourceWeapon(beastSnaggaUnit, "Sékateur énergétik'");
+  const cataloguePowerSnappa = catalogueProfile(
+    selectionEntryById(catalogueXml, "d76a-13f1-cdb0-c3bc"),
+    "Power Snappa",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourcePowerSnappa, cataloguePowerSnappa);
+  assertKeywordPairs(sourcePowerSnappa, cataloguePowerSnappa, [
+    [/Anti-Monstre\/Véhicule 4\+/i, /Anti-Monster 4\+, Anti-Vehicle 4\+/i]
+  ]);
+
   const gunwagonUnit = parsed.units.find(unit => unit.name === "Kanonnière");
   assert.ok(gunwagonUnit);
   const kannon = selectionEntryById(catalogueXml, "c9f8-57d0-a45e-87cc");
@@ -242,11 +283,24 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(resolution.ready, false);
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 5);
+  assert.equal(readyReports.length, 6);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Wazdakka Gutsmek"].sort()
+    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Wazdakka Gutsmek"].sort()
   );
+  const beastSnaggaReport = resolution.reports.find(report => report.unit === "Boyz Alpagueurs");
+  assert.ok(beastSnaggaReport);
+  assert.equal(beastSnaggaReport.ready, true);
+  assert.deepEqual(beastSnaggaReport.issues, []);
+  const beastSnaggaBoyRecord = beastSnaggaReport.models.find(model => model.name === "Beast Snagga Boy");
+  const beastSnaggaNobRecord = beastSnaggaReport.models.find(model => model.name === "Nob");
+  assert.ok(beastSnaggaBoyRecord && beastSnaggaNobRecord);
+  assert.equal(beastSnaggaBoyRecord.count, 9);
+  assert.equal(beastSnaggaNobRecord.count, 1);
+  assert.ok(beastSnaggaBoyRecord.equipment.some(item => item.name === "Choppa" && item.count === 9));
+  assert.ok(beastSnaggaBoyRecord.equipment.some(item => item.name === "Slugga" && item.count === 9));
+  assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Power Snappa" && item.count === 1));
+  assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Slugga" && item.count === 1));
   assert.equal(resolution.resolvedUnits.length, 5);
 
   for (const unitName of ["Ghazghkull Thraka", "Gretchins", "Chariot d'guerre"]) {
