@@ -132,6 +132,17 @@ The integration test compares the ALN Pince de Boit' profile with the correspond
 Mozrog already matches the catalogue model name exactly, so no translation alias is needed. The resolver compares the ALN profile (T8 / W8) with the pinned catalogue profile (T9 / W10) and records the contradiction explicitly. The unit remains blocked; an exact name is not allowed to override conflicting model characteristics.
 
 The integration test now asserts the resolver's diagnostic fields as well as both source and catalogue values.
+### Warboss, Boyz and Mozrog: additional weapon-profile audit
+
+The third equipment pass compares the remaining Warboss, Boyz and Mozrog weapon rows against their exact selectable catalogue profiles. It adds regression coverage, but **does not add new equipment aliases**, because each apparent match either omits a catalogue rule keyword or contradicts a weapon characteristic.
+
+**Warboss (three repeated selections).** The ALN `Fling' kustom` numeric profile (A4 / BS5+ / S4 / AP0 / D1) matches the Warboss `Kustom Shoota` numeric characteristics, but ALN lists only Rapid Fire 2 while the catalogue also grants Lethal Hits. The ALN `Kikoup' kustom` is A6 / WS2+ / S8 / AP-2 / D2; the Warboss `Kustom Choppa` is A6 / WS2+ / S7 / AP-2 / D2 and carries Cleave 2. Neither line receives an alias. The three Warboss cards remain blocked independently by their T5-versus-T6 model mismatch.
+
+**Boyz (three repeated selections).** The ordinary Boy's `Fling'` numeric profile matches `Shoota`, but the catalogue adds Lethal Hits absent from the ALN row. `Kikoup'` is S4 while the selectable Boy `Choppa` is S5. `Kalibr'` is marked Pistolet by ALN, while the catalogue Slugga has Close-quarters and Lethal Hits. The Boss Nob's `Gros kikoup'` and `Pince énergetik'` are also left unmapped; the existing Boss Nob W2-versus-Nob W3 composition mismatch remains the primary model blocker. No generic Boyz equipment alias is added.
+
+**Mozrog Skragbad.** The ALN `Fuzi kikogn'` profile has D3 attacks where the catalogue `Thump Gun` has 3. `Etripeur` has A6 / WS2+ / S7 / AP-1 / D3, which matches neither the catalogue Gutrippa Standard (S9 / AP-2 / D2) nor Hunter profile (S12 / AP-2 / D6+1). `Mâchoires de Gros Krok'` has the same numeric characteristics as catalogue `Big Chompa's Jaws`, but the ALN row grants Devastating Wounds and the catalogue weapon instead carries Anti-Monster 3+ and Anti-Vehicle 3+. The keyword difference prevents an alias despite the numerical match. Mozrog also remains blocked on T8 / W8 versus catalogue T9 / W10.
+
+The integration regression checks these exact source/catalogue differences and asserts that no faction-wide equipment aliases are silently introduced for these labels. Candidate name similarity and partial numerical agreement are not treated as proof of a complete rules match.
 ### Boyz and Gretchin: model-level composition conflicts
 
 The three `Boyz` selections each contain ordinary `Boyz` and a named `Boss Nob` profile. The scoped model aliases now map `Boyz` → `Boy` and `Boss Nob` → `Nob`. This resolves the ordinary Boy profile but exposes the Boss Nob mismatch: ALN gives the Nob W2, while the pinned catalogue Nob has W3. The three selections remain blocked on that explicit model-profile conflict.
