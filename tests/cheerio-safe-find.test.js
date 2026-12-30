@@ -141,3 +141,16 @@ test("safeCheerioFind rejects an actual root with more than 1,024 direct childre
     /direct child nodes/
   );
 });
+
+test("safeCheerioFind rejects the 2,200-root nested selector stress shape before domutils", () => {
+  const cheerio = require("cheerio");
+  const roots = "<i><span></span></i>".repeat(2_200);
+  const $ = cheerio.load("<main>" + roots + "</main>");
+  const selection = $("i");
+
+  assert.equal(selection.length, 2_200);
+  assert.throws(
+    () => safeCheerioFind(selection, "span"),
+    /single root/
+  );
+});
