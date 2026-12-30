@@ -179,22 +179,40 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     5
   );
 
-  const autopistolWithoutNamedCountSubtraction = resolveAlnCatalogueUnits(parsed,pack,{
-    units:{
-      "Hybrides Acolytes avec pistolets mitrailleurs":{
-        unitEquipmentCountsIncludeNamedModels:false
-      }
-    }
-  });
-  const alternateAutopistolReport = autopistolWithoutNamedCountSubtraction.reports.find(report =>
-    report.unit === "Hybrides Acolytes avec pistolets mitrailleurs"
+  assert.equal(autopistolReport.ready,true,JSON.stringify(autopistolReport.issues,null,2));
+  const autopistolLeader = autopistolReport.models.find(model=>model.name==="Acolyte Leader");
+  const autopistolHybrids = autopistolReport.models.filter(model=>model.name==="Acolyte Hybrid");
+  assert.equal(autopistolLeader?.count,1);
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Autopistol"));
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Cult claws and knife"));
+  assert.equal(autopistolHybrids.reduce((sum,model)=>sum+model.count,0),4);
+  const autopistolBearers = autopistolHybrids.filter(model=>
+    model.equipment.some(item=>item.name==="Autopistol")
   );
-  console.log("AUTOPISTOL_ALLOCATION_DIAGNOSTIC",JSON.stringify({
-    ready:alternateAutopistolReport?.ready,
-    matched:alternateAutopistolReport?.matched,
-    models:alternateAutopistolReport?.models,
-    issues:alternateAutopistolReport?.issues
-  }));
+  const iconBearers = autopistolHybrids.filter(model=>
+    model.equipment.some(item=>item.name==="Cult Icon")
+  );
+  assert.equal(autopistolBearers.reduce((sum,model)=>sum+model.count,0),3);
+  assert.equal(iconBearers.reduce((sum,model)=>sum+model.count,0),1);
+  assert.ok(autopistolHybrids.every(model=>
+    model.equipment.some(item=>item.name==="Cult claws and knife")
+  ));
+
+  for (const setting of [false,true]) {
+    const alternative = resolveAlnCatalogueUnits(parsed,pack,{
+      units:{
+        "Hybrides Acolytes avec pistolets mitrailleurs":{
+          unitEquipmentCountsIncludeNamedModels:setting
+        }
+      }
+    });
+    const report = alternative.reports.find(item=>
+      item.unit==="Hybrides Acolytes avec pistolets mitrailleurs"
+    );
+    assert.ok(report);
+    assert.equal(report.ready,false,
+      "subtracting none or all named equipment cannot account for the source's 3 Autopistol / 4 claws / 1 Icon bundle counts");
+  }
 
   const purestrainReports = resolution.reports.filter(report =>
     report.unit === "Genestealers Pure-souche"
@@ -334,8 +352,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 7,
-    "The verified subset contains three Goliath Trucks, one Hand Flamer Acolytes card and three fully resolved Metamorph cards.");
+  assert.equal(resolution.resolvedUnits.length, 8,
+    "The verified subset contains three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -560,6 +578,7 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
+  assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Autopistols").length,1);
   assert.equal(exportedNames.filter(name => name === "Hybrid Metamorphs").length,3);
   assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
     "both Purestrain squads remain excluded while their melee profile differs");
