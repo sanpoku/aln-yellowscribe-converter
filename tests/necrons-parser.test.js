@@ -10,6 +10,11 @@ const { resolveFactionCatalogue } = require("../catalogue-source");
 const JSZip = require("jszip");
 const cheerio = require("cheerio");
 const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
+const {
   buildResolvedRosterArchive,
   buildResolvedRosterArchiveFromResolution
 } = require("../catalogue-roster-xml");
@@ -101,6 +106,65 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
     issue.code === "catalogue_constraints_or_warnings" &&
     issue.details.some(detail => detail.includes("Wargear 1"))
   ));
+
+  const tetrarchSource = parsed.units.find(unit => unit.name === "Tétrarque");
+  assert.ok(tetrarchSource);
+  assert.deepEqual(
+    tetrarchSource.equipmentItems
+      .map(item => ({ name:item.name, count:item.count }))
+      .sort((left,right) => left.name.localeCompare(right.name)),
+    [
+      { name:"Arbalète à tachyons", count:1 },
+      { name:"Faux du Néant", count:1 },
+      { name:"Orbe de résurrection", count:1 }
+    ],
+    "The source Tetrarch asks for all three Wargear 1 items at the same time."
+  );
+
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const overlordEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Overlord",
+    tetrarchSource,
+    pack.topLevelCatalogues,
+    entryIndex
+  );
+  assert.ok(overlordEntry);
+  const overlordModels = resolveModelEntries(
+    overlordEntry.entryId,
+    overlordEntry.target,
+    catalogueContext,
+    entryIndex
+  );
+  const overlordModel = overlordModels.find(model => model.name === "Overlord");
+  assert.ok(overlordModel);
+  const wargearOne = overlordModel.selectionGroups.find(group => group.name === "Wargear 1");
+  assert.ok(wargearOne);
+  assert.equal(
+    wargearOne.constraints.some(constraint =>
+      constraint.field === "selections" &&
+      constraint.scope === "parent" &&
+      constraint.type === "max" &&
+      Number(constraint.value) === 1
+    ),
+    true
+  );
+  assert.deepEqual(
+    wargearOne.options.map(option => option.name).sort(),
+    [
+      "Overlord's blade, Tachyon arrow",
+      "Resurrection Orb, Staff of light",
+      "Resurrection Orb, Voidscythe",
+      "Staff of light",
+      "Voidscythe"
+    ].sort(),
+    "The pinned Overlord catalogue offers five mutually exclusive parent choices, none containing all three ALN items."
+  );
   // The unsupported detachment enhancement remains visible as a note.
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
   assert.ok(tetrarch.issues.some(issue =>
