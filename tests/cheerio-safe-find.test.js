@@ -131,6 +131,20 @@ test("safeCheerioFind rejects an actual multi-root Cheerio selection", () => {
   );
 });
 
+test("safeCheerioFind accepts an actual Cheerio root with exactly 1,024 direct children", () => {
+  const cheerio = require("cheerio");
+  const children = Array.from(
+    {length:MAX_CHEERIO_FIND_CONTEXTS},
+    (_,index)=>`<li class="unit">${index}</li>`
+  ).join("");
+  const $ = cheerio.load("<ul>" + children + "</ul>");
+
+  const result = safeCheerioFind($("ul"),".unit");
+  assert.equal(result.length,MAX_CHEERIO_FIND_CONTEXTS);
+  assert.equal(result.first().text(),"0");
+  assert.equal(result.last().text(),String(MAX_CHEERIO_FIND_CONTEXTS-1));
+});
+
 test("safeCheerioFind rejects an actual root with more than 1,024 direct children", () => {
   const cheerio = require("cheerio");
   const children = "<li class='unit'></li>".repeat(1025);
