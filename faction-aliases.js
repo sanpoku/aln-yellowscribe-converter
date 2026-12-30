@@ -1910,7 +1910,8 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Pistolet Mitrailleur": "Autopistol",
           "Familier Alchemicus": "Alchemicus Familiar"
-        }
+        },
+        reportEquipmentProfileMismatches:true
       },
       "Genestealers Pure-souche": {
         equipmentAliases: {
@@ -1921,7 +1922,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Patriarche": {
         equipmentAliases: {
           "Serres de Patriarche": "Patriarch's claws"
-        }
+        },
+        reportEquipmentProfileMismatches:true
       }
     }
   },
