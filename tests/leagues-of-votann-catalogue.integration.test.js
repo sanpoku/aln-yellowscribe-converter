@@ -88,7 +88,7 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.resolvedUnits.length, 9);
 
   const resolvedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
   assert.ok(resolvedKapricus);
