@@ -1525,7 +1525,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Motoch'nill'": "Wartrakks",
       "Mekadakka de gros mek": "Big Mek Dakkarig",
       "Nob Portétendar": "Bannernob",
-      "Boss Dresseur": "Beastboss"
+      "Boss Dresseur": "Beastboss",
+      "Médiboss": "Painboss"
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
@@ -1704,6 +1705,15 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Fling'": "Shoota",
           "Pince d’Alpagueur et Kikoup’ à Bestiass": "Beast Snagga Klaw and Beastchoppa"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Médiboss": {
+        modelAliases: {
+          "Médiboss": "Painboss"
+        },
+        equipmentAliases: {
+          "Pince d'Alpagueur": "Beast Snagga Klaw"
         },
         reportEquipmentProfileMismatches: true
       },
