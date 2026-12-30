@@ -71,7 +71,7 @@ A diagnostic archive containing the **eleven fully resolved selections** now pas
 
 The source-backed regression is in `tests/leagues-of-votann-catalogue.integration.test.js`. It covers the measured ALN footer totals, repeated card preservation, faction routing, the pinned root and linked library, the eleven ready resolutions, the three exact E-COG variant assignments, the retained Ironkin Assistant 2 PV / 1 Wound profile conflict, explicit blocker codes, successful partial ROSZ serialization, and rejection of the full roster.
 
-The complete converter regression passed **503/503 tests, 0 failures and 0 skipped** on code/test commit [`df6e612`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/df6e6126cec906aa7fa9a275a78a88c3a78b52e1): [Converter tests run #52826823711](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52826823711). The independent faction catalogue audit also passed: [run #52826823756](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52826823756).
+The complete converter regression passed **504/504 tests, 0 failures and 0 skipped** on code/test commit [`1a2d9f5`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/1a2d9f5a71ac69d961b4e4e995a43925f7c77fad): [Converter tests run #52827882996](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52827882996). The independent faction catalogue audit also passed: [run #52827882918](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52827882918).
 
 ## Remaining scope
 
