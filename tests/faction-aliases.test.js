@@ -55,6 +55,17 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Fling' kustom"], "Kustom shoota");
   assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Lanceur Multi-klateur"], "Multi-busta Launcha");
   assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Kikoup' kustom"], "Kustom Choppa");
+  assert.equal(orks.unitAliases["Mekadakka de gros mek"], "Big Mek Dakkarig");
+  assert.equal(orks.units["Mekadakka de gros mek"].modelAliases["Mekadakka de gros mek"], "Big Mek Dakkarig");
+  assert.equal(orks.units["Mekadakka de gros mek"].equipmentAliases["Canon Blitz"], "Blitzkannon");
+  assert.equal(orks.units["Mekadakka de gros mek"].equipmentAliases["Lanceur Multi-klateur"], "Multi-busta Launcha");
+  assert.equal(orks.units["Mekadakka de gros mek"].equipmentAliases["Pieds kikraz’"], "Stompy Feet");
+  assert.equal(orks.unitAliases["Nob Portétendar"], "Bannernob");
+  assert.equal(orks.units["Nob Portétendar"].modelAliases["Nob Portétendar"], "Bannernob");
+  assert.equal(orks.units["Nob Portétendar"].equipmentAliases["Fling'"], "Shoota");
+  assert.equal(orks.unitAliases["Boss Dresseur"], "Beastboss");
+  assert.equal(orks.units["Boss Dresseur"].modelAliases["Boss Dresseur"], "Beastboss");
+  assert.equal(orks.units["Boss Dresseur"].equipmentAliases["Pince d’Alpagueur et Kikoup’ à Bestiass"], "Beast Snagga Klaw and Beastchoppa");
   assert.deepEqual(orks.units["Trike Morkitu"].equipmentProfileAliases["Pince Kichop'"], [
     "Pince Kichop' - Mêlée",
     "Pince Kichop' - Tir"
