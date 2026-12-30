@@ -32,6 +32,14 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     "Kanon - Frag",
     "Kanon - Obus"
   ]);
+  assert.equal(orks.units["Boyz Alpagueurs"].equipmentAliases["Kalibr'"], "Slugga");
+  assert.equal(orks.units["Boyz Alpagueurs"].equipmentAliases["Kikoup'"], "Choppa");
+  assert.equal(orks.units["Boyz Alpagueurs"].equipmentAliases["Sékateur énergétik'"], "Power Snappa");
+  assert.deepEqual(orks.units["Boyz Alpagueurs"].equipmentProfileAliases["Kikoup'"], [
+    "Kikoup' - Standard",
+    "Kikoup' - Chasseur"
+  ]);
+  assert.equal(orks.units["Boyz Alpagueurs"].unitEquipmentAssignments["Kalibr'"], "Beast Snagga Boy");
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
   assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
   assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
