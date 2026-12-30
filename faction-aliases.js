@@ -1526,6 +1526,7 @@ const DEFAULT_FACTION_ALIASES = {
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
       "Boss de Guerre": "Warboss",
+      "Trike Morkitu": "Deffkilla Wartrike",
       "Boyz": "Boy",
       "Boss Nob": "Nob",
       "Gretchins": "Gretchin",
@@ -1675,6 +1676,9 @@ const DEFAULT_FACTION_ALIASES = {
             "Pince Kichop' - Mêlée",
             "Pince Kichop' - Tir"
           ]
+        },
+        enhancementAliases: {
+          "[Kulte d'la Vitess'] La Kompèt'": "Competitive Streak"
         },
         reportEquipmentProfileMismatches: true
       }
