@@ -544,6 +544,20 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  const mozrogReport = resolution.reports.find(report => report.unit === "Mozrog Skragbad");
+  assert.ok(mozrogReport);
+  assert.equal(mozrogReport.ready, false);
+  const mozrogModelIssue = mozrogReport.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(mozrogModelIssue);
+  const mozrogConflict = mozrogModelIssue.details.find(detail => detail.sourceName === "Mozrog Skragbad");
+  assert.ok(mozrogConflict);
+  assert.equal(mozrogConflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+  assert.equal(mozrogConflict.catalogueModel, "Mozrog Skragbad");
+  assert.equal(mozrogConflict.sourceStats.T, "8");
+  assert.equal(mozrogConflict.sourceStats.W, "8");
+  assert.equal(mozrogConflict.catalogueStats.T, "9");
+  assert.equal(mozrogConflict.catalogueStats.W, "10");
+
   const squighogReports = resolution.reports.filter(report =>
     report.unit === "Boyz sur Squigliers"
   );
@@ -607,6 +621,10 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     assert.equal(conflict.catalogueModel, "Nob");
     assert.equal(conflict.sourceStats.W, "2");
     assert.equal(conflict.catalogueStats.W, "3");
+    assert.ok(
+      report.models.some(model => model.name === "Boy" && model.count === 9),
+      "The ordinary Boy models should resolve while the Boss Nob remains blocked."
+    );
   }
 
   const gretchinReports = resolution.reports.filter(report => report.unit === "Gretchins avec Fouettard");
