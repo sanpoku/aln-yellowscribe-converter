@@ -163,7 +163,8 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Brôkhyr Thunderkyn").length, 2);
   assert.equal(exportedNames.filter(name => name === "Hekaton Land Fortress").length, 2);
-  assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);\n  assert.equal(exportedNames.filter(name => name === "Cthonian Beserks").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);
+  assert.equal(exportedNames.filter(name => name === "Cthonian Beserks").length, 2);
   assert.ok(!exportedNames.includes("Porteur Kapricus"));
   assert.ok(!exportedNames.includes("Brôkhyr Iron-master"));
 
