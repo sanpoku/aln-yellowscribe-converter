@@ -328,8 +328,21 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(readyReports.length, 6);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Wazdakka Gutsmek"].sort()
+    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
   );
+  const trikeReports = resolution.reports.filter(report => report.unit === "Trike Morkitu");
+  assert.equal(trikeReports.length, 2);
+  assert.ok(trikeReports.every(report => report.ready));
+  for (const report of trikeReports) {
+    assert.equal(report.models[0].name, "Deffkilla Wartrike");
+    assert.ok(report.models[0].equipment.some(item => item.name === "Boomstikks"));
+    assert.ok(report.models[0].equipment.some(item => item.name === "Killa Jet"));
+    assert.ok(report.models[0].equipment.some(item => item.name === "Snagga Klaw"));
+  }
+  const enhancedTrike = trikeReports.find(report =>
+    report.enhancements?.importedAsCatalogueSelections === 1
+  );
+  assert.ok(enhancedTrike, "The Speed Freeks Competitive Streak should resolve on one Wartrike card.");
   const beastSnaggaReport = resolution.reports.find(report => report.unit === "Boyz Alpagueurs");
   assert.ok(beastSnaggaReport);
   assert.equal(beastSnaggaReport.ready, true);
