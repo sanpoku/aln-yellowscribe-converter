@@ -58,8 +58,8 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 9);
-  assert.equal(resolution.resolvedUnits.length, 9);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 11);
+  assert.equal(resolution.resolvedUnits.length, 11);
   assert.equal(resolution.ready, false);
 
   const readyNames = resolution.reports
@@ -69,6 +69,8 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
   assert.deepEqual(readyNames, [
     "Brôkhyr Thunderkyn",
     "Brôkhyr Thunderkyn",
+    "Cthonian Beserks",
+    "Cthonian Beserks",
     "Cthonian Earthshakers",
     "Einhyr Champion",
     "Hekaton Land Fortress",
@@ -79,7 +81,7 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
   ].sort());
 });
 
-test("Leagues of Votann ROSZ export rejects the full roster but serializes its eight verified selections", async () => {
+test("Leagues of Votann ROSZ export rejects the full roster but serializes its eleven verified selections", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
@@ -88,7 +90,7 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 9);
+  assert.equal(resolution.resolvedUnits.length, 11);
 
   const resolvedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
   assert.ok(resolvedKapricus);
@@ -106,9 +108,10 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.ok(blockedHearthkyn);
   assert.ok(blockedHearthkyn.issues.some(issue => issue.code === "ambiguous_equipment"));
 
-  const blockedBeserks = resolution.reports.find(report => report.unit === "Beserks Cthoniens");
-  assert.ok(blockedBeserks);
-  assert.ok(blockedBeserks.issues.some(issue => issue.code === "ambiguous_equipment"));
+  const resolvedBeserks = resolution.reports.filter(report => report.unit === "Beserks Cthoniens");
+  assert.equal(resolvedBeserks.length, 2);
+  assert.ok(resolvedBeserks.every(report => report.ready));
+  assert.ok(resolvedBeserks.every(report => report.catalogueUnitName === "Cthonian Beserks"));
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -156,11 +159,11 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
     .map(report => report.catalogueUnitName)
     .sort();
 
-  assert.equal(exportedNames.length, 9);
+  assert.equal(exportedNames.length, 11);
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Brôkhyr Thunderkyn").length, 2);
   assert.equal(exportedNames.filter(name => name === "Hekaton Land Fortress").length, 2);
-  assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);
+  assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);\n  assert.equal(exportedNames.filter(name => name === "Cthonian Beserks").length, 2);
   assert.ok(!exportedNames.includes("Porteur Kapricus"));
   assert.ok(!exportedNames.includes("Brôkhyr Iron-master"));
 
@@ -188,6 +191,49 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
     0,
     "the exact default inventory must not gain the optional Smoke Launcher"
   );
+
+  const beserks = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Cthonian Beserks"
+  );
+  assert.equal(beserks.length, 2);
+  for (const selection of beserks.toArray()) {
+    const $unit = $(selection);
+    assert.ok($unit.find('selection[name="Cthonian Beserk"]').length > 0);
+    assert.ok($unit.find('selection[name="Heavy plasma axe"]').length > 0);
+    assert.equal($unit.find('selection[name="Mole grenade launcher"]').length, 0);
+    assert.equal($unit.find('selection[name="Concussion maul"]').length, 0);
+  }
+});
+
+test("Beserk exact default-bundle mapping rejects excessive and unknown equipment inventories", () => {
+  const mutations = [
+    {
+      label:"more axes than models",
+      apply(items) {
+        const axe = items.find(item => item.name === "Hache à plasma lourde");
+        assert.ok(axe);
+        axe.count = 6;
+      }
+    },
+    {
+      label:"an extra unrecognized item",
+      apply(items) {
+        items.push({name:"Équipement inconnu ajouté au test",count:1});
+      }
+    }
+  ];
+
+  for (const mutation of mutations) {
+    const parsed = JSON.parse(JSON.stringify(loadList()));
+    const beserks = parsed.units.find(unit => unit.name === "Beserks Cthoniens");
+    assert.ok(beserks);
+    mutation.apply(beserks.equipmentItems);
+
+    const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+    const report = resolution.reports.find(item => item.unit === "Beserks Cthoniens");
+    assert.ok(report,mutation.label);
+    assert.equal(report.ready,false,mutation.label);
+  }
 });
 
 test("Kapricus exact default-bundle mapping rejects incomplete and unknown equipment inventories", () => {
