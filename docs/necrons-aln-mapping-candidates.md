@@ -38,24 +38,25 @@ The test also confirms that the resolved model total remains 54; it does not fla
 
 ### Champêtre 500-point legacy roster
 
-The legacy list contains **5 selections, 18 models and 500 points**. The resolver accepts **3/5 selections**:
+The legacy list contains **5 selections, 18 models and 500 points**. The resolver now accepts **5/5 selections**:
 
 - The regular Tetrarch resolves to Overlord, including the catalogue-backed enhancement.
 - The Translocation Shroud Tetrarch resolves to Overlord with Translocation Shroud, retaining the Warlord marker and its enhancement.
 - The Plasmancer resolves with its catalogue equipment.
+- All ten Immortals resolve with one Tesla carbine each: the source inventory contains exactly ten copies for ten models, and the pinned unit has one Immortal model type with a unique Tesla carbine option.
+- All five Lychguard resolve with one Warscythe each: the source inventory contains exactly five copies for five models, and the pinned unit has one Lychguard model type with a unique Warscythe option.
 
-The ten-model Immortals squad and five-model Lychguard squad remain blocked. The old ALN page gives only aggregate equipment totals and no reliable per-model breakdown, so ArmyBridge does not invent the physical model loadouts.
+The old ALN page still has no individual `.figs` rows for those two squads. ArmyBridge therefore does not attempt to invent named bearers. Instead, a narrow, explicitly enabled uniform-loadout rule accepts only the case where the catalogue exposes exactly one model type, the source has exactly one equipment row, its count equals the complete unit size, and that row matches exactly one catalogue option with no ambiguity. The generated model breakdown records ten Immortals or five Lychguard, respectively. Partial equipment counts, multiple equipment rows, mixed model types, model-specific records, or ambiguous option matches continue to fail closed.
 
 ## Alias and fail-closed boundaries
 
 The built-in Necron configuration covers the verified French unit/model labels and weapon names used by these lists, including Imotekh, Nekrosor Ammentar, Skorpekh Lord, Ophydian Destroyers, Skorpekh Destroyers, Lychguard, Immortals, both Tetrarch variants, Lokhust units, Plasmancer and Canoptek Reanimator.
 
-The remaining blockers are source- or catalogue-constrained, not unresolved spelling aliases:
+The remaining blocker is source- and catalogue-constrained, not an unresolved spelling alias:
 
 1. The modern Tetrarch source requests Tachyon arrow + Voidscythe + Resurrection Orb simultaneously, while the Overlord catalogue offers five mutually exclusive Wargear 1 parent options and none contains that three-item combination.
-2. The legacy Immortals and Lychguard cards omit per-model loadout composition.
 
-These are deliberately retained as fail-closed cases. The tests validate the exact source records and the pinned catalogue; they do not prove every Necrons datasheet, weapon option, enhancement or list layout is covered.
+The legacy uniform-loadout exception is deliberately narrow and does not infer a mixed or partial squad composition. The tests validate the exact source quantities and pinned catalogue options; they do not prove every Necrons datasheet, weapon option, enhancement or list layout is covered.
 
 ## ROSZ export boundary
 
@@ -63,12 +64,10 @@ The complete Bigbess roster is **not exportable** while the Tetrarch's Wargear 1
 
 A deliberately selected diagnostic subset containing the **17 verified cards** serializes successfully into a ROSZ archive. The integration test opens the archive, checks the embedded `.ros` document and game-system metadata, confirms the Necrons root catalogue ID/revision, and compares all exported top-level selections with the 17 ready resolver reports. This subset is a regression artefact, not a replacement for the complete submitted army list.
 
-The 500-point legacy list also receives a partial-ROSZ regression. Its three validated selections serialize, the two aggregate-only squads remain omitted, and the Translocation Shroud Tetrarch retains the catalogue `Warlord` category in the actual `.ros` XML. The full five-card list is rejected by the same all-or-nothing gate.
-
-The older Champêtre 500-point source remains a separate compatibility case: its Tetrarch variants and Plasmancer resolve, while its Immortals and Lychguard compositions remain blocked because the source omits per-model equipment allocation. The Warlord flag remains preserved in the resolved shroud-Tetrarch record.
+The complete **five-card** legacy list now passes the production all-or-nothing ROSZ gate. Its generated archive retains the Immortals' ten Tesla carbine selections and the Lychguard's five Warscythe selections, and the Translocation Shroud Tetrarch retains the catalogue `Warlord` category in the actual `.ros` XML. The regression checks that no roster- or selection-level point-cost nodes are written. No partial subset is substituted for the full five-card source list.
 
 ## Verification
 
-The latest full branch workflow passed on code/test commit `e6879e74a3f5f3425ef1c23e17745a2380c582cf`: **499 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52800646031](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52800646031)). The Necrons regression asserts the exact three-item ALN Wargear 1 inventory, the pinned Overlord group's max-one rule, and all five catalogue parent bundles and their child equipment. The suite also preserves the 1,995-point / 18-selection / 54-model roster, the 17/18 ready result, Plasmacyte model composition, and the partial-ROSZ versus full-list export boundary.
+The latest full branch workflow passed on code/test commit `7cd0d581f0f5c023ff0cf47149f1f2bf7c78d7cd`: **499 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52801518898](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52801518898)). The Necrons regressions assert the exact three-item modern ALN Tetrarch Wargear 1 inventory, the pinned Overlord group's max-one rule and all five catalogue parent bundles, plus the 500-point list's full-unit Tesla carbine / Warscythe counts, the narrow uniform-loadout acceptance conditions and complete five-card point-free ROSZ export. The suite also preserves the 1,995-point / 18-selection / 54-model modern roster, the 17/18 ready result and Plasmacyte model composition.
 
 Necrons remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide catalogue coverage and manual YellowScribe / Tabletop Simulator acceptance remain open.
