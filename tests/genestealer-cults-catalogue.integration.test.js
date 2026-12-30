@@ -206,6 +206,42 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
       detail?.candidateOptionNames?.includes("Cult claws and talons");
   }),JSON.stringify(purestrainReports,null,2));
 
+  const metamorphSources = parsed.units.filter(unit =>
+    unit.name === "Hybrides Métamorphes"
+  );
+  assert.equal(metamorphSources.length,3);
+  assert.ok(metamorphSources.every(source => {
+    const leader = source.modelBreakdown.find(row=>row.name==="Leader Métamorphe");
+    const hybrids = source.modelBreakdown.find(row=>row.name==="Hybrides Métamorphes");
+    return source.models === 10 &&
+      leader?.count === 1 &&
+      hybrids?.count === 9 &&
+      source.modelEquipment.length === 1 &&
+      source.modelEquipment[0].modelName === "Leader Métamorphe" &&
+      source.modelEquipment[0].items.map(item=>item.name).includes("Lance-flammes léger") &&
+      source.modelEquipment[0].items.map(item=>item.name).includes("Bio-armes de Leader");
+  }));
+
+  const metamorphReports = resolution.reports.filter(report =>
+    report.unit === "Hybrides Métamorphes"
+  );
+  assert.equal(metamorphReports.length,3);
+  assert.ok(metamorphReports.every(report => {
+    const leader = report.models.find(model=>model.name==="Metamorph Leader");
+    const hybrids = report.models.find(model=>model.name==="Hybrid Metamorph");
+    return report.matched === true &&
+      report.ready === true &&
+      report.catalogueUnitName === "Hybrid Metamorphs" &&
+      report.models.reduce((sum,model)=>sum+model.count,0) === 10 &&
+      leader?.count === 1 &&
+      hybrids?.count === 9 &&
+      leader.equipment.some(item=>item.name==="Hand flamer") &&
+      leader.equipment.some(item=>item.name==="Leader's cult weapons") &&
+      hybrids.equipment.some(item=>item.name==="Hand flamer") &&
+      hybrids.equipment.some(item=>item.name==="Metamorph mutations") &&
+      hybrids.equipment.some(item=>item.name==="Cult Icon");
+  }),JSON.stringify(metamorphReports,null,2));
+
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
   assert.equal(benefictusReports.length, 3);
   assert.ok(benefictusReports.every(report => {
@@ -227,9 +263,37 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 4,
-    "Only the three Goliath Trucks and the fully resolved Hand Flamer Acolytes card belong in the verified subset.");
+  assert.equal(resolution.resolvedUnits.length, 7,
+    "The verified subset contains three Goliath Trucks, one Hand Flamer Acolytes card and three fully resolved Metamorph cards.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
+});
+
+test("Metamorph squad weapon modes and named Leader equipment remain profile-checked", () => {
+  const parsed = JSON.parse(JSON.stringify(loadList()));
+  const metamorph = parsed.units.find(unit=>unit.name==="Hybrides Métamorphes");
+  assert.ok(metamorph);
+  const strike = metamorph.weapons.find(weapon =>
+    weapon.name === "Mutations métamorphes - Frappe"
+  );
+  assert.ok(strike);
+  assert.equal(strike.S,"5");
+  strike.S = "6";
+
+  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const report = resolution.reports.find(item =>
+    item.unit === "Hybrides Métamorphes" &&
+    item.models.reduce((sum,model)=>sum+model.count,0) === 10
+  );
+  assert.ok(report);
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,false);
+  assert.ok(report.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail=>
+      detail.name === "Mutations métamorphes" &&
+      detail.reason === "ALN weapon profile conflicts with the named catalogue option"
+    )
+  ),JSON.stringify(report.issues,null,2));
 });
 
 test("Purestrain Genestealers remain blocked by ALN Strength 4 versus catalogue Strength 6", () => {
@@ -364,8 +428,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,4,
-    "the three Goliath Trucks and the Hand Flamer Acolytes remain the only verified selections");
+  assert.equal(resolution.resolvedUnits.length,7,
+    "the three Goliath Trucks, Hand Flamer Acolytes and three fully resolved Metamorph cards are verified");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -428,6 +492,7 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
+  assert.equal(exportedNames.filter(name => name === "Hybrid Metamorphs").length,3);
   assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
     "both Purestrain squads remain excluded while their melee profile differs");
   assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
