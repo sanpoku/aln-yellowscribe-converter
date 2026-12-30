@@ -52,9 +52,9 @@ All six Thousand Sons equipment aliases are scoped to the normalized root key `c
 ## Remaining Scarab Occult Terminator blockers
 
 1. **Fléau Maléfique profile contradiction.** The ALN source lists the Sorcerer's Fléau Maléfique at 18-inch range, 3 attacks, BS 3+, Strength 4, AP -3 and Damage 1. The pinned `Malefic Curse` catalogue profile has a 24-inch range while the other listed characteristics match. This is a genuine profile mismatch; the alias remains blocked.
-2. **Two independent mutually-exclusive equipment groups.** For the nine standard Terminators, ALN lists two Hellfyre missile racks, seven Inferno combi-bolters, two Soulreaper cannons and nine Prosperine khopeshes. The pinned catalogue expresses the missile-rack/None choice in Wargear 3 and the combi-bolter/Soulreaper choice in Wargear 4, each with a maximum of one selection per model. The list supplies aggregate quantities but does not identify whether the two missile-rack bearers are also the two Soulreaper bearers. The resolver therefore refuses to invent the cross-group bearer allocation.
+2. **Two independent mutually-exclusive equipment groups with no bearer-level source mapping.** The ALN card has one named Sorcerer record, whose separate `.figs` loadout is retained, plus nine ordinary Scarab Occult Terminators. Its unit-level equipment inventory for those nine ordinary models is exactly: two Hellfyre missile racks, seven Inferno combi-bolters, two Soulreaper cannons and nine Prosperine khopeshes. The pinned catalogue puts the `None` / Hellfyre missile-rack choice in Wargear 3 and the Inferno combi-bolter / Soulreaper choice (with an additional Heavy warpflamer option) in Wargear 4; both groups require exactly one parent choice per model. The source gives the counts for each group separately, but has no `.figs` entry naming the individual bearers among the nine standard models. It therefore does not identify whether either Hellfyre bearer is also a Soulreaper bearer. That overlap changes which weapons are lost when a particular model is removed, so a deterministic pairing would manufacture gameplay-relevant information. ArmyBridge deliberately keeps the whole card blocked rather than selecting an arbitrary overlap.
 
-These blockers are intentionally preserved in the integration test. The test checks the source range, the catalogue range, the exact 14-card structure, all 13 ready records and the catalogue constraints on the blocked Terminator entry.
+These blockers are intentionally preserved in the integration test. The test checks the source range against the catalogue range, the exact 14-card / 49-model structure, the named Sorcerer's separate equipment, the exact four aggregate equipment counts for the nine standard Terminators, the two catalogue max-one groups and their options, all 13 ready records, and the catalogue constraints on the blocked Terminator entry.
 
 ## ROSZ export boundary
 
@@ -64,7 +64,7 @@ A diagnostic archive containing the **13 fully resolved selections** now seriali
 
 ## Automated validation
 
-The new ROSZ regression is in `tests/thousand-sons-catalogue.integration.test.js`. The complete branch workflow passed **329/329 tests, 0 failures** after the regression was added: [GitHub Actions run #51879345752](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51879345752), on test commit [`a1e1928`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/a1e192836b7f79ae7fbe09b9559df71e676ee6b2).
+The ROSZ regression and Scarab equipment-allocation assertions are in `tests/thousand-sons-catalogue.integration.test.js`. The test deliberately preserves the one blocked card and rejects the complete 14-card roster. The latest full branch workflow before this assertion update passed **499/499 tests, 0 failures and 0 skipped** on code commit `893fc49ddbf6529e5749738584aa9aa4638d6384`: [GitHub Actions run #52780773578](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52780773578). A new full run is triggered by the latest test commit and will be recorded after it completes.
 
 ## Remaining scope
 
