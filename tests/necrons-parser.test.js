@@ -316,16 +316,6 @@ test("uniform legacy squad fallback rejects partial counts, multiple equipment r
   const parsed = loadLegacyNecronList();
   const pack = loadNecronPack();
 
-  const resolveLegacyWithUnit = unitName => {
-    const changed = {
-      ...parsed,
-      units:parsed.units
-        .filter(unit => unit.name === unitName)
-        .map(unit => ({...unit}))
-    };
-    return resolveAlnCatalogueUnits(changed,pack);
-  };
-
   const partialCount = {
     ...parsed.units.find(unit => unit.name === "Immortels"),
     equipmentItems:[{name:"Carabine Tesla",count:9}]
