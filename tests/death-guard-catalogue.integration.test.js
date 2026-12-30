@@ -525,6 +525,18 @@ test("public Death Guard 1000-point roster routes every card through the pinned 
   const plagueMarines=resolution.reports.find(report=>report.catalogueUnitName==="Plague Marines");
   assert.equal(plagueMarines.ready,false);
   assert.deepEqual(unmatchedEquipmentNames(plagueMarines),["Couteaux de la Peste"]);
+  const championKnifeIssue=plagueMarines.issues.find(issue=>
+    issue.code==="unmatched_equipment" &&
+    issue.details?.some(detail=>detail.name==="Couteaux de la Peste")
+  );
+  assert.ok(championKnifeIssue,JSON.stringify(plagueMarines.issues,null,2));
+  const championKnifeDetail=championKnifeIssue.details.find(detail=>
+    detail.name==="Couteaux de la Peste"
+  );
+  assert.equal(championKnifeDetail.reason,
+    "ALN weapon profile conflicts with the named catalogue option"
+  );
+  assert.ok(championKnifeDetail.candidateOptionNames?.includes("Plague knives"));
   assert.deepEqual(
     plagueMarines.models.map(model=>[model.name,model.count]),
     [
