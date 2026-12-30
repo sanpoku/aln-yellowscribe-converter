@@ -220,7 +220,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assertWeaponProfileMatches(sourceMotoShoota, catalogueMotoShoota);
   assertKeywordPairs(sourceMotoShoota, catalogueMotoShoota, [
     [/Tir Rapide 2/i, /Rapid Fire 2/i],
-    [/Touches Fatales Non-Monstre\\/Véhicule/i, /Lethal Hits: non-Monster\\/Vehicle/i]
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
   ]);
   const sourceMotoLauncha = sourceWeapon(motoUnit, "Lanceur Multi-klateur");
   const catalogueMotoLauncha = catalogueProfile(
