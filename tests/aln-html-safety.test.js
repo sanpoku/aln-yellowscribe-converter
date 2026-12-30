@@ -18,12 +18,26 @@ test("ALN HTML safety ignores comments and raw-text tag-like strings", () => {
   assert.equal(result.maximumDepth,3);
 });
 
+test("ALN HTML safety accepts exactly 128 nested elements", () => {
+  const html = "<div>".repeat(128) + "x" + "</div>".repeat(128);
+  const result = assertSafeAlnHtml(html);
+  assert.equal(result.elements,128);
+  assert.equal(result.maximumDepth,128);
+});
+
 test("ALN HTML safety rejects excessive nesting before Cheerio traversal", () => {
   const html = "<div>".repeat(129) + "x" + "</div>".repeat(129);
   assert.throws(
     () => assertSafeAlnHtml(html),
     /trop profondément imbriquée/
   );
+});
+
+test("ALN HTML safety accepts exactly 10,000 elements", () => {
+  const html = "<span></span>".repeat(10_000);
+  const result = assertSafeAlnHtml(html);
+  assert.equal(result.elements,10_000);
+  assert.equal(result.maximumDepth,1);
 });
 
 test("ALN HTML safety rejects excessively wide documents before Cheerio traversal", () => {
