@@ -414,6 +414,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
       unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true,
+      allowUniformSingleModelTypeLoadout: scoped.allowUniformSingleModelTypeLoadout === true,
       reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true
     });
 
