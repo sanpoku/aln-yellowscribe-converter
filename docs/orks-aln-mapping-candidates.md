@@ -127,6 +127,19 @@ Three exact-profile correspondences are now explicitly represented in the Orks f
 
 The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
 
+### Squighog Boyz: model identity and equipment audit
+
+The Cocotier62 list contains three repeated four-model Squighog Boyz selections. Each expands to three `Squighog Boy` models (ALN T7 / W3) and one `Nob on Smasha Squig` model (ALN T7 / W4). The pinned catalogue has the matching named model entries and matching W characteristics, but both catalogue models have T6. The Orks model aliases now expose those precise candidate identities (`Boyz sur Squigliers` → `Squighog Boy`; `Nob sur Squig Krazeur` → `Nob on Smasha Squig`) so the resolver reports the actual T7-versus-T6 profile conflicts. All three units remain blocked; the aliases do not override the statline check.
+
+The weapon audit does not add further equipment aliases:
+
+- `Armes de grot de selle` matches the `Saddlegit's Shiv` profile, and `Mâchoires de Squiglier` matches `Squig's Jaws`; both already have faction-scoped vocabulary aliases.
+- `Kipik'` has ranged and melee source rows. Its ranged row agrees with the catalogue `Stikka`, and the numeric melee characteristics also agree, but the ALN melee row includes the `Lance` keyword while the catalogue Stikka does not. A name-only or numeric-only mapping would discard a real rules difference, so `Kipik'` remains unmapped.
+- `Kalibr'` shares the Slugga's numeric ranged characteristics, but the ALN row is marked `Pistolet` while the catalogue Slugga carries different keywords. No alias is added.
+- `Gros kikoup'` has Strength 6, whereas the catalogue `Big Choppa` has Strength 7. It remains unmapped.
+- `Squig-bombe` is not a selectable equipment entry in the pinned Squighog Boyz unit; `Bomb Squig` appears as an ability profile. It is not converted into a fabricated equipment selection.
+
+The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
 Across the two public lists, the fixture-specific outcomes are:
