@@ -1641,6 +1641,23 @@ const DEFAULT_FACTION_ALIASES = {
             "Kanon - Obus"
           ]
         }
+      },
+      "Boyz Alpagueurs": {
+        equipmentAliases: {
+          "Kalibr'": "Slugga",
+          "Kikoup'": "Choppa",
+          "Sékateur énergétik'": "Power Snappa"
+        },
+        equipmentProfileAliases: {
+          "Kikoup'": [
+            "Kikoup' - Standard",
+            "Kikoup' - Chasseur"
+          ]
+        },
+        unitEquipmentAssignments: {
+          "Kalibr'": "Beast Snagga Boy"
+        },
+        reportEquipmentProfileMismatches: true
       }
     }
   },
