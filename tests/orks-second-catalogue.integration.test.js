@@ -520,6 +520,34 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     assert.equal(detail.candidateOptionNames,undefined);
   }
 
+  const deffkoptaReports = resolution.reports.filter(report =>
+    report.unit === "Kopters d'la Mort"
+  );
+  assert.equal(deffkoptaReports.length,2);
+  assert.ok(deffkoptaReports.every(report => !report.ready));
+  for (const report of deffkoptaReports) {
+    const unmatched = report.issues.find(issue => issue.code === "unmatched_equipment");
+    assert.ok(unmatched);
+    for (const [sourceName,catalogueName] of [
+      ["Rokettes de kopter","Rokkit launcha"],
+      ["Méga-klateur kustom","Kustom mega-blasta"],
+      ["Lames kitourn'","Spinnin' blades"]
+    ]) {
+      const detail = unmatched.details.find(candidate => candidate.name === sourceName);
+      assert.ok(detail, `Expected ${sourceName} to remain blocked on ${report.unit}`);
+      assert.equal(
+        detail.reason,
+        "ALN weapon profile conflicts with the named catalogue option"
+      );
+      assert.ok(detail.candidateOptionNames.includes(catalogueName));
+    }
+    const ambiguous = report.issues.find(issue => issue.code === "ambiguous_equipment");
+    assert.ok(
+      ambiguous?.details.some(detail => detail.sourceName === "Kalibr'"),
+      "Kalibr' matches the shared Slugga child but cannot identify which composite parent was chosen."
+    );
+  }
+
   for (const name of [
     "Mozrog Skragbad",
     "Boss de Guerre",
