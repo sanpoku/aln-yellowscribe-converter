@@ -41,6 +41,8 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   ]);
   assert.equal(orks.units["Boyz Alpagueurs"].unitEquipmentAssignments["Kalibr'"], "Beast Snagga Boy");
   assert.equal(orks.unitAliases["Trike Morkitu"], "Deffkilla Wartrike");
+  assert.equal(orks.modelAliases["Trike Morkitu"], "Deffkilla Wartrike");
+  assert.equal(orks.units["Trike Morkitu"].enhancementAliases["[Kulte d'la Vitess'] La Kompèt'"], "Competitive Streak");
   assert.equal(orks.units["Trike Morkitu"].equipmentAliases["Fuzis kiboum"], "Boomstikks");
   assert.equal(orks.units["Trike Morkitu"].equipmentAliases["Jet kitu"], "Killa Jet");
   assert.deepEqual(orks.units["Trike Morkitu"].equipmentProfileAliases["Jet kitu"], [
