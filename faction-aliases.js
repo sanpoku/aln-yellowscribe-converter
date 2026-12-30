@@ -1588,6 +1588,15 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Kopters d'la Mort": {
+        equipmentAliases: {
+          "Kalibr'": "Slugga",
+          "Rokettes de kopter": "Rokkit launcha",
+          "Méga-klateur kustom": "Kustom mega-blasta",
+          "Lames kitourn'": "Spinnin' blades"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
