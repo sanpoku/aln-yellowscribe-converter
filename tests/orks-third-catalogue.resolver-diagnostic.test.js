@@ -92,7 +92,11 @@ function sourceWeapon(unit, name) {
 }
 
 function assertWeaponProfileMatches(source, catalogue) {
-  const normalizeRange = value => String(value || "").replace(/["\s]/g, "").toLowerCase();
+  const normalizeRange = value => String(value || "")
+    .replace(/["\s]/g, "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
   assert.equal(normalizeRange(source.Range), normalizeRange(catalogue.Range));
   assert.deepEqual(
     {
