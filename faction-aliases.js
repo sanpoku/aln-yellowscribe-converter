@@ -1523,7 +1523,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Kopters d'la Mort": "Deffkoptas"
     },
     modelAliases: {
-      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun"
+      "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
+      "Boyz sur Squigliers": "Squighog Boy",
+      "Nob sur Squig Krazeur": "Nob on Smasha Squig"
     },
     equipmentAliases: {
       "Rugissement de Mork": "Mork's Roar",
