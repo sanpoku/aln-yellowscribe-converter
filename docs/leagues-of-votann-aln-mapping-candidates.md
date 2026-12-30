@@ -69,9 +69,9 @@ A diagnostic archive containing the **eleven fully resolved selections** now pas
 
 ## Automated validation
 
-The source-backed regression is in `tests/leagues-of-votann-catalogue.integration.test.js`. It covers the measured ALN footer totals, repeated card preservation, faction routing, the pinned root and linked library, the eleven ready resolutions, the three exact E-COG variant assignments, the retained Ironkin Assistant 2 PV / 1 Wound profile conflict, explicit blocker codes, successful partial ROSZ serialization, and rejection of the full roster.
+The source-backed regression is in `tests/leagues-of-votann-catalogue.integration.test.js`. It covers the measured ALN footer totals, repeated card preservation, faction routing, the pinned root and linked library, the eleven ready resolutions, the three exact E-COG variant assignments, the retained Ironkin Assistant 2 PV / 1 Wound profile conflict, the all-or-nothing guard against accepting only a subset of named E-COG variants when an equipment line is unknown, explicit blocker codes, successful partial ROSZ serialization, and rejection of the full roster.
 
-The complete converter regression passed **504/504 tests, 0 failures and 0 skipped** on code/test commit [`1a2d9f5`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/1a2d9f5a71ac69d961b4e4e995a43925f7c77fad): [Converter tests run #52827882996](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52827882996). The independent faction catalogue audit also passed: [run #52827882918](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52827882918).
+The latest complete converter regression passed **504/504 tests, 0 failures and 0 skipped** on merge commit [`f8bfaec`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/f8bfaecfae55c686db1bf80e51c569248e3b21c1): [Full branch suite #52828410810](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52828410810). Focused suites also passed: catalogue pipeline **50/50** ([#52828410855](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52828410855)), ALN converter **62/62** ([#52828410755](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52828410755)), and Custodes integration ([#52828410778](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52828410778)).
 
 ## Remaining scope
 
