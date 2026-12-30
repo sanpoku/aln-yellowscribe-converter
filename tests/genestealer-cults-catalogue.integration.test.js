@@ -87,15 +87,27 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   const jackalReport = resolution.reports.find(report => report.unit === "Chacals Atalans");
   assert.ok(jackalReport);
   assert.equal(jackalReport.matched,true);
-  assert.equal(jackalReport.ready,true);
+  assert.equal(jackalReport.ready,false);
   assert.equal(jackalReport.catalogueUnitName,"Atalan Jackals");
   const jackalModels = new Map(jackalReport.models.map(model => [model.name,model.count]));
   assert.equal(jackalModels.get("Atalan Jackal"),4);
   assert.equal(jackalModels.get("Atalan Wolfquad"),1);
   const wolfquad = jackalReport.models.find(model => model.name === "Atalan Wolfquad");
-  assert.ok(wolfquad.equipment.some(item => item.name === "Heavy stubber"));
+  assert.ok(!wolfquad.equipment.some(item => item.name === "Heavy stubber"));
   assert.ok(wolfquad.equipment.some(item => item.name === "Atalan small arms"));
   assert.ok(wolfquad.equipment.some(item => item.name === "Close combat weapon"));
+  const heavyStubberConflict = jackalReport.issues.find(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Mitrailleuse")
+  );
+  assert.ok(heavyStubberConflict);
+  const heavyStubberDetail = heavyStubberConflict.details.find(detail =>
+    detail.name === "Mitrailleuse"
+  );
+  assert.equal(heavyStubberDetail.reason,
+    "ALN lists Rapid Fire 3 but omits the catalogue Heavy stubber's Assault keyword."
+  );
+  assert.deepEqual(heavyStubberDetail.candidateOptionNames,["Heavy stubber"]);
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
   assert.equal(benefictusReports.length, 3);
@@ -118,7 +130,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 4);
+  assert.equal(resolution.resolvedUnits.length, 3,
+    "Atalan Jackals stays out of the verified subset because the Wolfquad Heavy stubber profile is contradictory.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -136,14 +149,17 @@ test("Atalan Jackals map the four standard models and the separately equipped Wo
 
   const changed = JSON.parse(JSON.stringify(parsed));
   const changedJackal = changed.units.find(unit => unit.name === "Chacals Atalans");
-  changedJackal.weapons.find(weapon => weapon.name === "Mitrailleuse").A = "4";
+  changedJackal.weapons.find(weapon => weapon.name === "Arme de poing d'Atalan").BSWS = "3+";
   const changedResolution = resolveAlnCatalogueUnits(changed,pack);
   const changedReport = changedResolution.reports.find(report =>
     report.unit === "Chacals Atalans"
   );
   assert.ok(changedReport);
-  assert.equal(changedReport.ready,false,
-    "a numerical mismatch on the Wolfquad's Heavy stubber must keep the whole card blocked");
+  assert.equal(changedReport.ready,false);
+  assert.ok(changedReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail => detail.name === "Arme de poing d'Atalan")
+  ),"a numerical pistol-profile mismatch must also block the complete card");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -205,6 +221,6 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.equal(exportedNames.length, resolution.resolvedUnits.length);
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
-  assert.equal(exportedNames.filter(name => name === "Atalan Jackals").length, 1);
+  assert.equal(exportedNames.includes("Atalan Jackals"),false);
 });
 
