@@ -64,7 +64,7 @@ A diagnostic archive containing the **13 fully resolved selections** now seriali
 
 ## Automated validation
 
-The ROSZ regression and Scarab equipment-allocation assertions are in `tests/thousand-sons-catalogue.integration.test.js`. The test deliberately preserves the one blocked card and rejects the complete 14-card roster. The latest full branch workflow before this assertion update passed **499/499 tests, 0 failures and 0 skipped** on code commit `532dd5f9fe61bed7aebc8d12455d4946eea4e548`: [GitHub Actions run #52799216607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52799216607). A new full run is triggered by the latest test commit and will be recorded after it completes.
+The ROSZ regression and Scarab equipment-allocation assertions are in `tests/thousand-sons-catalogue.integration.test.js`. The test deliberately preserves the one blocked card and rejects the complete 14-card roster. The latest full branch workflow, including the detailed cross-group blocker assertions, passed **499/499 tests, 0 failures and 0 skipped** on code/test commit `f2c84007042aedc0cf74c6d67f82ce5bb86bb9ca`: [GitHub Actions run #52799730471](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52799730471).
 
 ## Remaining scope
 
