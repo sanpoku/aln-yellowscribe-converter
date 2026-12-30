@@ -112,6 +112,16 @@ test("public Thousand Sons V11 roster preserves its measured footer, repeated ca
     ["Arme de Force","Combi-bolter Inferno","Fléau Maléfique"].sort()
   );
 
+  const aggregateEquipment = Object.fromEntries(
+    scarab.equipmentItems.map(item => [item.name,item.count])
+  );
+  assert.deepEqual(aggregateEquipment,{
+    "Combi-bolter Inferno":7,
+    "Canon Faucheur d'Âmes":2,
+    "Lance-missiles Pyrenfer":2,
+    "Khopesh prosperien":9
+  },"The nine standard Terminators' aggregate equipment counts must remain separate from the named Sorcerer's loadout.");
+
   const attachedSorcerer = parsed.units.find(unit=>unit.name==="Sorcier en Armure Terminator");
   assert.ok(attachedSorcerer);
   assert.equal(attachedSorcerer.isLeader,true);
@@ -153,6 +163,29 @@ test("Thousand Sons list resolves 13 of 14 cards while retaining the Scarab Term
   const models = resolveModelEntries(entry.entryId,entry.target,context,entryIndex);
   const sorcerer = models.find(model=>model.name==="Scarab Occult Sorcerer");
   assert.ok(sorcerer);
+  const standardTerminator = models.find(model=>model.name==="Scarab Occult Terminator");
+  assert.ok(standardTerminator);
+  const missileRackGroup = standardTerminator.selectionGroups.find(group=>group.name==="Wargear 3");
+  const primaryWeaponGroup = standardTerminator.selectionGroups.find(group=>group.name==="Wargear 4");
+  assert.ok(missileRackGroup);
+  assert.ok(primaryWeaponGroup);
+  const isParentMaxOne = group => group.constraints.some(constraint =>
+    constraint.field==="selections" &&
+    constraint.scope==="parent" &&
+    constraint.type==="max" &&
+    Number(constraint.value)===1
+  );
+  assert.equal(isParentMaxOne(missileRackGroup),true);
+  assert.equal(isParentMaxOne(primaryWeaponGroup),true);
+  assert.deepEqual(
+    missileRackGroup.options.map(option=>option.name).sort(),
+    ["Hellfyre missile rack","None"].sort()
+  );
+  assert.deepEqual(
+    primaryWeaponGroup.options.map(option=>option.name).sort(),
+    ["Heavy warpflamer","Inferno combi-bolter","Soulreaper cannon"].sort()
+  );
+  assert.equal(missileRackGroup.defaultSelectionEntryId,"2506-973c-5520-2f4f");
   const maleficCurse = sorcerer.selectionGroups
     .flatMap(group=>group.options || [])
     .find(option=>option.name==="Malefic Curse");
