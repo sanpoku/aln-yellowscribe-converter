@@ -301,13 +301,13 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
-  assert.match(archive.filename, /\\.rosz$/);
+  assert.match(archive.filename, /\.rosz$/);
   const opened = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
-  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '));
-  assert.doesNotMatch(xml, /<cost\\b[^>]*name="pts"/i, "ALN point metadata must not become ROSZ unit costs.");
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '));
+  assert.doesNotMatch(xml, /<cost\b[^>]*name="pts"/i, "ALN point metadata must not become ROSZ unit costs.");
   const $ = cheerio.load(xml, { xmlMode: true });
   const forces = $("roster > forces > force");
   assert.equal(forces.length, 1);
