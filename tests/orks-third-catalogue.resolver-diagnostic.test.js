@@ -73,10 +73,134 @@ function selectionEntryGroupByName(xml, name) {
   return xml.slice(start, end);
 }
 
+function catalogueProfile(entryXml, name, typeName) {
+  const profile = [...entryXml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
+    .find(match =>
+      match[1].match(/\bname="([^"]+)"/)?.[1] === name &&
+      match[1].match(/\btypeName="([^"]+)"/)?.[1] === typeName
+    );
+  assert.ok(profile, "Missing " + typeName + " profile " + name);
+  return Object.fromEntries([
+    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
+  ].map(match => [match[1], match[2].replace(/<[^>]*>/g, "").trim()]));
+}
+
+function sourceWeapon(unit, name) {
+  const weapon = (unit?.weapons || []).find(item => item.name === name);
+  assert.ok(weapon, "Missing ALN weapon profile " + name);
+  return weapon;
+}
+
+function assertWeaponProfileMatches(source, catalogue) {
+  const normalizeRange = value => String(value || "").replace(/["\s]/g, "").toLowerCase();
+  assert.equal(normalizeRange(source.Range), normalizeRange(catalogue.Range));
+  assert.deepEqual(
+    {
+      A: source.A,
+      Hit: source.BSWS,
+      S: source.S,
+      AP: source.AP,
+      D: source.D
+    },
+    {
+      A: catalogue.A,
+      Hit: catalogue.BS ?? catalogue.WS,
+      S: catalogue.S,
+      AP: catalogue.AP,
+      D: catalogue.D
+    }
+  );
+}
+function selectionEntryById(xml, id) {
+  const index = xml.indexOf('id="' + id + '"');
+  assert.notEqual(index, -1, "Missing pinned catalogue entry " + id);
+  const start = xml.lastIndexOf("<selectionEntry ", index);
+  assert.ok(start >= 0);
+  const token = /<\/?selectionEntry\b[^>]*>/g;
+  token.lastIndex = start;
+  let depth = 0;
+  let match;
+  let end = -1;
+  while ((match = token.exec(xml))) {
+    if (match[0].startsWith("</")) depth--;
+    else if (!match[0].endsWith("/>")) depth++;
+    if (depth === 0) {
+      end = token.lastIndex;
+      break;
+    }
+  }
+  assert.ok(end > start);
+  return xml.slice(start, end);
+}
+
+function selectionEntryGroupByName(xml, name) {
+  const opening = new RegExp('<selectionEntryGroup name="' + name + '"[^>]*>');
+  const match = opening.exec(xml);
+  assert.ok(match, "Missing selection group " + name);
+  const start = match.index;
+  const token = /<\/?selectionEntryGroup\b[^>]*>/g;
+  token.lastIndex = start;
+  let depth = 0;
+  let item;
+  let end = -1;
+  while ((item = token.exec(xml))) {
+    if (item[0].startsWith("</")) depth--;
+    else if (!item[0].endsWith("/>")) depth++;
+    if (depth === 0) {
+      end = token.lastIndex;
+      break;
+    }
+  }
+  assert.ok(end > start);
+  return xml.slice(start, end);
+}
+
 test("Killmut third Orks roster resolves exact translated weapon profiles without bypassing exclusive choices", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const catalogueXml = fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8");
+
+  const wazdakkaUnit = parsed.units.find(unit => unit.name === "Wazdakka Gutsmek");
+  assert.ok(wazdakkaUnit);
+  const grabbaDragga = selectionEntryById(catalogueXml, "c26c-fe9c-e557-e706");
+  assertWeaponProfileMatches(
+    sourceWeapon(wazdakkaUnit, "Chop’-traîne - Tir"),
+    catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Ranged Weapons")
+  );
+  assertWeaponProfileMatches(
+    sourceWeapon(wazdakkaUnit, "Chop’-traîne - Mêlée"),
+    catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Melee Weapons")
+  );
+
+  const bikeUnit = parsed.units.find(unit => unit.name === "Motards de guerre");
+  assert.ok(bikeUnit);
+  const dualKombiRokkit = selectionEntryById(catalogueXml, "aef5-4dbd-45b7-811a");
+  assertWeaponProfileMatches(
+    sourceWeapon(bikeUnit, "Double Kombi-rokette – Dakkafling’"),
+    catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Dakkagun", "Ranged Weapons")
+  );
+  assertWeaponProfileMatches(
+    sourceWeapon(bikeUnit, "Double Kombi-rokette – Rokette Kikass"),
+    catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Busta Rokkit", "Ranged Weapons")
+  );
+
+  const gunwagonUnit = parsed.units.find(unit => unit.name === "Kanonnière");
+  assert.ok(gunwagonUnit);
+  const kannon = selectionEntryById(catalogueXml, "c9f8-57d0-a45e-87cc");
+  assertWeaponProfileMatches(
+    sourceWeapon(gunwagonUnit, "Kanon - Frag"),
+    catalogueProfile(kannon, "➤ Kannon - Frag", "Ranged Weapons")
+  );
+  assertWeaponProfileMatches(
+    sourceWeapon(gunwagonUnit, "Kanon - Obus"),
+    catalogueProfile(kannon, "➤ Kannon - Shell", "Ranged Weapons")
+  );
+  const zzapGun = selectionEntryById(catalogueXml, "d123-19a5-0863-875e");
+  assertWeaponProfileMatches(
+    sourceWeapon(gunwagonUnit, "Kanon Zzap"),
+    catalogueProfile(zzapGun, "Zzap Gun", "Ranged Weapons")
+  );
 
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 59);
