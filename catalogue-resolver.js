@@ -1740,6 +1740,22 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
   const equipmentProfileAliases = options.equipmentProfileAliases || {};
   const unitEquipmentAssignments = { ...(options.unitEquipmentAssignments || {}) };
   const modelCompositionAliases = options.modelCompositionAliases || {};
+  const namedModelCountSetting = options.unitEquipmentCountsIncludeNamedModels;
+  const namedModelCountNames = new Set(
+    Array.isArray(namedModelCountSetting)
+      ? namedModelCountSetting.map(normalizeCatalogueName).filter(Boolean)
+      : []
+  );
+  const subtractNamedModelEquipmentCounts =
+    namedModelCountSetting === true || namedModelCountNames.size > 0;
+  function shouldSubtractNamedModelEquipmentCount(item) {
+    if (namedModelCountSetting === true) return true;
+    if (!namedModelCountNames.size) return false;
+    const sourceName = normalizeCatalogueName(item?.name);
+    const aliasName = getConfiguredAlias(equipmentAliases,item?.name) ?? item?.name;
+    return namedModelCountNames.has(sourceName) ||
+      namedModelCountNames.has(normalizeCatalogueName(aliasName));
+  }
   const modelProfileConflicts = new Map();
   const result = {
     models: [],
@@ -2351,7 +2367,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // named .figs model loadouts. When a faction/unit explicitly opts in,
     // subtract only those named pieces that were matched successfully before
     // assigning the remaining aggregate quantity to other models.
-    if (options.unitEquipmentCountsIncludeNamedModels === true) {
+    if (subtractNamedModelEquipmentCounts) {
       const unmatchedNames = new Set((matched.unmatched || []).map(normalizeCatalogueName));
       const ambiguousNames = new Set((matched.ambiguous || []).map(item =>
         normalizeCatalogueName(item.sourceName || item.name)
@@ -2390,7 +2406,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
 
-  if (options.unitEquipmentCountsIncludeNamedModels === true) {
+  if (subtractNamedModelEquipmentCounts) {
     for (const record of perModel.values()) {
       const defaultIds = new Set(record.defaultSelectedOptionIds || []);
       if (!defaultIds.size) continue;
@@ -2425,7 +2441,7 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     ))
     .map(item => {
       const count = Number(item.count || 1);
-      if (options.unitEquipmentCountsIncludeNamedModels !== true) {
+      if (!shouldSubtractNamedModelEquipmentCount(item)) {
         return { ...item, count };
       }
       const aliasName = getConfiguredAlias(equipmentAliases,item.name) ?? item.name;
