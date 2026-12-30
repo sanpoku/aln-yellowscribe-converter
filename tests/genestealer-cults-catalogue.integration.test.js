@@ -347,8 +347,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 8,
-    "The verified subset contains three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards.");
+  assert.equal(resolution.resolvedUnits.length, 9,
+    "The verified subset contains three Goliath Trucks, both Acolyte loadouts, three Metamorph cards and the exact-profile Achilles Ridgerunner.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -444,6 +444,52 @@ test("Atalan Jackals map the four standard models and the separately equipped Wo
   ),"a numerical pistol-profile mismatch must also block the complete card");
 });
 
+test("Achilles Ridgerunner resolves both Flare launcher and Spotter because Wargear 3 has no max-one constraint", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const source = parsed.units.find(unit=>unit.name==="Tout-terrain Achilles");
+  assert.ok(source);
+  const sourceEquipment = new Set(source.equipmentItems.map(item=>item.name));
+  for (const name of [
+    "Mitrailleuse jumelée",
+    "Mortier Lourd",
+    "Roues de tout-terrain",
+    "Lance-leurres",
+    "Scrutateur"
+  ]) assert.ok(sourceEquipment.has(name),`source equipment contains ${name}`);
+
+  const catalogueXml = fs.readFileSync(path.join(GSC,"Genestealer Cults.cat"),"utf8");
+  const unitStart = catalogueXml.indexOf('<selectionEntry name="Achilles Ridgerunners"');
+  assert.notEqual(unitStart,-1);
+  const unitEnd = catalogueXml.indexOf("</selectionEntry>",unitStart);
+  assert.notEqual(unitEnd,-1);
+  const modelStart = catalogueXml.indexOf('<selectionEntry name="Achilles Ridgerunner"',unitStart);
+  assert.notEqual(modelStart,-1);
+  const groupStart = catalogueXml.indexOf('<selectionEntryGroup name="Wargear 3"',modelStart);
+  assert.notEqual(groupStart,-1);
+  const groupEnd = catalogueXml.indexOf("</selectionEntryGroup>",groupStart);
+  assert.notEqual(groupEnd,-1);
+  const groupXml = catalogueXml.slice(groupStart,groupEnd+"</selectionEntryGroup>".length);
+  assert.doesNotMatch(groupXml,/<constraint[^>]*type="max"[^>]*value="1"/,
+    "the pinned Wargear 3 group does not define a max-one selection constraint");
+  const options = [...groupXml.matchAll(/<selectionEntry name="([^"]+)"[^>]*type="upgrade"/g)]
+    .map(match=>match[1]);
+  assert.deepEqual(options,["Flare launcher","Spotter","Survey Augur"]);
+
+  const resolution = resolveAlnCatalogueUnits(parsed,pack);
+  const report = resolution.reports.find(item=>item.unit==="Tout-terrain Achilles");
+  assert.ok(report,JSON.stringify(resolution.reports.filter(item=>/Achilles/.test(item.unit)),null,2));
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,true,JSON.stringify(report.issues,null,2));
+  assert.equal(report.catalogueUnitName,"Achilles Ridgerunners");
+  assert.ok(report.models.some(model=>
+    model.name==="Achilles Ridgerunner" &&
+    model.count===1 &&
+    ["Heavy mortar","Twin heavy stubber","Armoured hull","Flare launcher","Spotter"]
+      .every(name=>model.equipment.some(item=>item.name===name))
+  ),JSON.stringify(report.models,null,2));
+});
+
 test("Neophyte Leader's ALN weapon combination conflicts with its exclusive catalogue Wargear 3 bundles", () => {
   const parsed = loadList();
   const pack = loadPack();
@@ -509,8 +555,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,8,
-    "the three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards are verified");
+  assert.equal(resolution.resolvedUnits.length,9,
+    "the three Goliath Trucks, both Acolyte loadouts, three fully resolved Metamorph cards and the Achilles Ridgerunner are verified");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -575,9 +621,11 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Autopistols").length,1);
   assert.equal(exportedNames.filter(name => name === "Hybrid Metamorphs").length,3);
+  assert.equal(exportedNames.filter(name => name === "Achilles Ridgerunners").length,1);
   assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
     "both Purestrain squads remain excluded while their melee profile differs");
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
   assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
+  assert.equal(exportedNames.includes("Achilles Ridgerunners"),true);
 });
 
