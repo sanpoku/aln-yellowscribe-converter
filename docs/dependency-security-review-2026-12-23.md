@@ -17,7 +17,18 @@ The lockfile is currently generated in CI rather than committed to the branch. T
 
 ## Known upstream parser advisories
 
-The npm audit step `npm audit --omit=dev --audit-level=moderate` reports **five high-severity vulnerabilities** in the production dependency tree, associated with the `domutils` dependency family. GitHub's reviewed [GHSA-42h4-gpjh-8xhf / CVE-2026-145165](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) affects `domutils >=1.3.0 <=4.0.2`, with a fix in `4.1.0`. The advisory describes quadratic work in `removeSubsets()` when many DOM roots are passed to selector operations, and also records a Cheerio 1.2.0 example. It explicitly states that Cheerio 1.2.0 depends on domutils 3.x and does not work with domutils 4.x. The other domutils advisories in the same npm report cover expensive traversal and stack-depth cases.
+The npm audit step `npm audit --omit=dev --audit-level=moderate` reports **five high-severity vulnerabilities** in the production dependency tree, associated with `domutils`. Its audit block names six GitHub Security Advisories; all apply through the affected `domutils <=4.0.2` dependency range, with remediation in `4.1.0`:
+
+| Advisory | Affected behavior described by the audit |
+|---|---|
+| [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) / CVE-2026-145165 | Excessive CPU in `removeSubsets()` for many DOM roots from wide or deeply nested documents. |
+| [GHSA-qx47-vpjg-465w](https://github.com/advisories/GHSA-qx47-vpjg-465w) | Quadratic `find()` / `findAll()` work on deeply nested documents. |
+| [GHSA-f3vc-4w2g-4762](https://github.com/advisories/GHSA-f3vc-4w2g-4762) | Stack overflow during text extraction from deeply nested documents. |
+| [GHSA-5pwf-qwq7-cwxj](https://github.com/advisories/GHSA-5pwf-qwq7-cwxj) | Stack overflow in `findOne()`, `existsOne()` and `getElementById()` on deeply nested documents. |
+| [GHSA-pvqx-4ghw-x6gp](https://github.com/advisories/GHSA-pvqx-4ghw-x6gp) | Quadratic node-position comparisons for deeply nested trees. |
+| [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr) / CVE-2026-145164 | Nested feed items can multiply media objects during `getFeed()` processing. |
+
+The audit aggregates those advisory records into five high-severity dependency findings. The first advisory specifically affects `domutils >=1.3.0 <=4.0.2`, with a fix in `4.1.0`; its reviewed description includes a Cheerio 1.2.0 example. It explicitly states that Cheerio 1.2.0 depends on domutils 3.x and does not work with domutils 4.x. The remaining five advisories in the same audit block cover selector traversal, stack-depth and feed expansion.
 
 As of 30 December 2026, the latest published npm `cheerio` release is still `1.2.0` (tagged `v1.2.0`, published 2026-01-23), and the latest published `cheerio-select` release remains `2.1.0`. The published Cheerio 1.2.0 manifest depends on `cheerio-select ^2.1.0`, `domutils ^3.2.2` and `htmlparser2 ^10.1.0`. The published `cheerio-select@2.1.0` manifest in turn depends on `css-select ^5.1.0` and `domutils ^3.0.1`; `css-select@5.2.2` also depends on `domutils ^3.0.1`. In the application's generated production lockfile, npm deduplicates these ranges to a single `node_modules/domutils@3.2.2` installation, shared by Cheerio, `cheerio-select`, `css-select` and `htmlparser2`.
 
