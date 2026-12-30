@@ -127,6 +127,11 @@ Three exact-profile correspondences are now explicitly represented in the Orks f
 
 The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
 
+### Mozrog Skragbad: exact-name profile conflict
+
+Mozrog already matches the catalogue model name exactly, so no translation alias is needed. The resolver compares the ALN profile (T8 / W8) with the pinned catalogue profile (T9 / W10) and records the contradiction explicitly. The unit remains blocked; an exact name is not allowed to override conflicting model characteristics.
+
+The integration test now asserts the resolver's diagnostic fields as well as both source and catalogue values.
 ### Boyz and Gretchin: model-level composition conflicts
 
 The three `Boyz` selections each contain ordinary `Boyz` and a named `Boss Nob` profile. The scoped model aliases now map `Boyz` → `Boy` and `Boss Nob` → `Nob`. This resolves the ordinary Boy profile but exposes the Boss Nob mismatch: ALN gives the Nob W2, while the pinned catalogue Nob has W3. The three selections remain blocked on that explicit model-profile conflict.
