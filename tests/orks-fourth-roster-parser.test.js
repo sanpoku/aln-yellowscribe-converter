@@ -25,6 +25,19 @@ test("fourth public Orks roster preserves source totals and expands repeated car
   assert.equal(boyz.length, 4);
   assert.deepEqual(boyz.map(unit => unit.models).sort((a,b) => a-b), [11,11,20,20]);
 
+  const namedLeaderCard = boyz.find(unit => unit.models === 11);
+  assert.ok(namedLeaderCard);
+  assert.ok(
+    namedLeaderCard.modelBreakdown.some(model =>
+      /Boss Nob/.test(model.name) && model.count === 1
+    ),
+    "The named Boss Nob must remain separate from the ten ordinary Boyz."
+  );
+  assert.ok(
+    namedLeaderCard.modelEquipment.some(item => /Boss Nob/.test(item.modelName)),
+    "The Boss Nob's separate .figs equipment block must remain attached to that model."
+  );
+
   const trukks = parsed.units.filter(unit => unit.name === "Kamion");
   assert.equal(trukks.length, 2);
   assert.ok(trukks.every(unit => unit.models === 1));
