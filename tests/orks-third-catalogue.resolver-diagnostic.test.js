@@ -209,6 +209,48 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     [/Assaut/i, /Assault/i]
   ]);
 
+  const trikeUnit = parsed.units.find(unit => unit.name === "Trike Morkitu");
+  assert.ok(trikeUnit);
+  const sourceBoomstikks = sourceWeapon(trikeUnit, "Fuzis kiboum");
+  const catalogueBoomstikks = catalogueProfile(
+    selectionEntryById(catalogueXml, "58d0-327e-c85e-b27d"),
+    "Boomstikks",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceBoomstikks, catalogueBoomstikks);
+  assertKeywordPairs(sourceBoomstikks, catalogueBoomstikks, [
+    [/Assaut/i, /Assault/i],
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceKillaJetBurn = sourceWeapon(trikeUnit, "Jet kitu - kram'");
+  const sourceKillaJetCut = sourceWeapon(trikeUnit, "Jet kitu - koup'");
+  const catalogueKillaJet = selectionEntryById(catalogueXml, "a413-c17b-1083-8a01");
+  const catalogueKillaJetBurn = catalogueProfile(catalogueKillaJet, "➤ Killa Jet - Burna", "Melee Weapons");
+  const catalogueKillaJetCut = catalogueProfile(catalogueKillaJet, "➤ Killa Jet - Cutta", "Melee Weapons");
+  assertWeaponProfileMatches(sourceKillaJetBurn, catalogueKillaJetBurn);
+  assertKeywordPairs(sourceKillaJetBurn, catalogueKillaJetBurn, [
+    [/Abattage 1/i, /Cleave 1/i],
+    [/Attaque Bonus/i, /Extra Attacks/i]
+  ]);
+  assertWeaponProfileMatches(sourceKillaJetCut, catalogueKillaJetCut);
+  assertKeywordPairs(sourceKillaJetCut, catalogueKillaJetCut, [
+    [/Attaques bonus/i, /Extra Attacks/i]
+  ]);
+  const sourceSnaggaKlawMelee = sourceWeapon(trikeUnit, "Pince Kichop' - Mêlée");
+  const sourceSnaggaKlawRanged = sourceWeapon(trikeUnit, "Pince Kichop' - Tir");
+  const catalogueSnaggaKlaw = selectionEntryById(catalogueXml, "16de-5cec-d130-a916");
+  const catalogueSnaggaKlawMelee = catalogueProfile(catalogueSnaggaKlaw, "➤ Snagga Klaw", "Melee Weapons");
+  const catalogueSnaggaKlawRanged = catalogueProfile(catalogueSnaggaKlaw, "➤ Snagga Klaw", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceSnaggaKlawMelee, catalogueSnaggaKlawMelee);
+  assertKeywordPairs(sourceSnaggaKlawMelee, catalogueSnaggaKlawMelee, [
+    [/Abattage 2/i, /Cleave 2/i]
+  ]);
+  assertWeaponProfileMatches(sourceSnaggaKlawRanged, catalogueSnaggaKlawRanged);
+  assertKeywordPairs(sourceSnaggaKlawRanged, catalogueSnaggaKlawRanged, [
+    [/Assaut/i, /Assault/i],
+    [/Précision/i, /Precision/i]
+  ]);
+
   const beastSnaggaUnit = parsed.units.find(unit => unit.name === "Boyz Alpagueurs");
   assert.ok(beastSnaggaUnit);
   const beastSnaggaBoyModel = selectionEntryById(catalogueXml, "b743-6387-ff81-6929");
