@@ -58,8 +58,8 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 11);
-  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  assert.equal(resolution.resolvedUnits.length, 12);
   assert.equal(resolution.ready, false);
 
   const readyNames = resolution.reports
@@ -75,13 +75,14 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
     "Einhyr Champion",
     "Hekaton Land Fortress",
     "Hekaton Land Fortress",
+    "Buri Aegnirssen",
     "Kapricus Carrier",
     "Memnyr Strategist",
     "Sagitaur"
   ].sort());
 });
 
-test("Leagues of Votann ROSZ export rejects the full roster but serializes its eleven verified selections", async () => {
+test("Leagues of Votann ROSZ export rejects the full roster but serializes its twelve verified selections", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
@@ -90,7 +91,13 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.resolvedUnits.length, 12);
+
+  const resolvedBuri = resolution.reports.find(report => report.unit === "Buri Aegnirssen");
+  assert.ok(resolvedBuri);
+  assert.equal(resolvedBuri.matched, true);
+  assert.equal(resolvedBuri.ready, true);
+  assert.equal(resolvedBuri.catalogueUnitName, "Buri Aegnirssen");
 
   const resolvedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
   assert.ok(resolvedKapricus);
@@ -159,14 +166,22 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
     .map(report => report.catalogueUnitName)
     .sort();
 
-  assert.equal(exportedNames.length, 11);
+  assert.equal(exportedNames.length, 12);
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Brôkhyr Thunderkyn").length, 2);
   assert.equal(exportedNames.filter(name => name === "Hekaton Land Fortress").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Buri Aegnirssen").length, 1);
   assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);
   assert.equal(exportedNames.filter(name => name === "Cthonian Beserks").length, 2);
   assert.ok(!exportedNames.includes("Porteur Kapricus"));
   assert.ok(!exportedNames.includes("Brôkhyr Iron-master"));
+
+  const buriSelection = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Buri Aegnirssen"
+  );
+  assert.equal(buriSelection.length, 1);
+  assert.ok(buriSelection.find('selection[name="Autoch-pattern bolt pistol"]').length > 0);
+  assert.ok(buriSelection.find('selection[name="Bane"]').length > 0);
 
   const hekatons = topLevelSelections.filter((_, selection) =>
     $(selection).attr("name") === "Hekaton Land Fortress"
