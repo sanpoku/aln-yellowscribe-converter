@@ -147,30 +147,34 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
   assert.ok(flamerReport);
   assert.ok(autopistolReport);
-  for (const [report,source] of [
-    [flamerReport,acolyteFlamersSource],
-    [autopistolReport,acolyteAutopistolsSource]
-  ]) {
-    assert.equal(report.matched,true);
-    assert.equal(report.ready,true,JSON.stringify(report.issues,null,2));
-    assert.equal(report.models.reduce((sum,model)=>sum+model.count,0),5);
-    assert.equal(
-      report.models.find(model=>model.name==="Acolyte Leader")?.count,
-      1
-    );
-    assert.equal(
-      report.models.filter(model=>model.name==="Acolyte Hybrid")
-        .reduce((sum,model)=>sum+model.count,0),
-      4
-    );
-    assert.ok(report.models.every(model=>model.count>0));
-  }
+  assert.equal(flamerReport.matched,true);
+  assert.equal(flamerReport.ready,true,JSON.stringify(flamerReport.issues,null,2));
+  assert.equal(flamerReport.models.reduce((sum,model)=>sum+model.count,0),5);
+  assert.equal(
+    flamerReport.models.find(model=>model.name==="Acolyte Leader")?.count,
+    1
+  );
+  assert.equal(
+    flamerReport.models.filter(model=>model.name==="Acolyte Hybrid")
+      .reduce((sum,model)=>sum+model.count,0),
+    4
+  );
   const flamerLeader = flamerReport.models.find(model=>model.name==="Acolyte Leader");
   assert.ok(flamerLeader.equipment.some(item=>item.name==="Hand flamer"));
   assert.ok(flamerLeader.equipment.some(item=>item.name==="Leader's cult weapons"));
-  const autopistolLeader = autopistolReport.models.find(model=>model.name==="Acolyte Leader");
-  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Autopistol"));
-  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Cult claws and knife"));
+
+  assert.equal(autopistolReport.matched,true);
+  assert.equal(autopistolReport.ready,false);
+  const autopistolClawAmbiguity = autopistolReport.issues.find(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details?.some(detail=>detail.name==="Griffes et poignard de Cultiste")
+  );
+  assert.ok(autopistolClawAmbiguity,
+    "the Autopistol/Icon bundle ambiguity must remain explicit rather than guessed");
+  assert.equal(
+    autopistolReport.models.reduce((sum,model)=>sum+model.count,0),
+    5
+  );
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
   assert.equal(benefictusReports.length, 3);
@@ -193,8 +197,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 5,
-    "Only the three Goliath Trucks and the two fully resolved Acolyte cards belong in the verified subset.");
+  assert.equal(resolution.resolvedUnits.length, 4,
+    "Only the three Goliath Trucks and the fully resolved Hand Flamer Acolytes card belong in the verified subset.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -285,7 +289,7 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
-  assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Autopistols").length,1);
+  assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
 });
 
