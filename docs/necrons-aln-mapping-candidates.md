@@ -69,6 +69,6 @@ The older Champêtre 500-point source remains a separate compatibility case: its
 
 ## Verification
 
-The full branch workflow passed on commit `8f8ee46c512bd0c5d643d74f4483572423a78f9e`: **311 tests passed, 0 failed** ([GitHub Actions #51870531597](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51870531597)). The Necrons tests now cover the 1,995-point / 18-selection / 54-model roster, 17/18 ready results, the Tetrarch's deliberate block, preservation of Plasmacyte model composition, and the partial-ROSZ versus full-list export boundary.
+The latest full branch workflow passed on code/test commit `e6879e74a3f5f3425ef1c23e17745a2380c582cf`: **499 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52800646031](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52800646031)). The Necrons regression asserts the exact three-item ALN Wargear 1 inventory, the pinned Overlord group's max-one rule, and all five catalogue parent bundles and their child equipment. The suite also preserves the 1,995-point / 18-selection / 54-model roster, the 17/18 ready result, Plasmacyte model composition, and the partial-ROSZ versus full-list export boundary.
 
 Necrons remains **In progress** in `docs/faction-coverage-matrix.md`. Full faction-wide catalogue coverage and manual YellowScribe / Tabletop Simulator acceptance remain open.
