@@ -1521,7 +1521,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Gretchins avec Fouettard": "Gretchin",
       "Boyz sur Squigliers": "Squighog Boyz",
       "Boit'kitu": "Killa Kans",
-      "Kopters d'la Mort": "Deffkoptas"
+      "Kopters d'la Mort": "Deffkoptas",
+      "Motoch'nill'": "Wartrakks"
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
@@ -1661,7 +1662,21 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Motoch'nill'": {
+        modelAliases: {
+          "Motoch'nill'": "Wartrakk"
+        },
+        equipmentAliases: {
+          "Fling' kustom": "Kustom shoota",
+          "Lanceur Multi-klateur": "Multi-busta Launcha",
+          "Kikoup' kustom": "Kustom Choppa"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Trike Morkitu": {
+        modelAliases: {
+          "Trike Morkitu": "Deffkilla Wartrike"
+        },
         equipmentAliases: {
           "Fuzis kiboum": "Boomstikks",
           "Jet kitu": "Killa Jet",
