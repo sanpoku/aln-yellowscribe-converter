@@ -483,6 +483,34 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   );
   assert.deepEqual(shokkDetail.candidateOptionNames,["Shokk Attack Gun"]);
 
+  const dreadReport = resolution.reports.find(report =>
+    report.unit === "Dred eud' la Mort"
+  );
+  assert.ok(dreadReport);
+  assert.equal(dreadReport.ready,false);
+  const dreadIssue = dreadReport.issues.find(issue =>
+    issue.code === "unmatched_equipment"
+  );
+  assert.ok(dreadIssue);
+  for (const [sourceName,catalogueName] of [
+    ["Lance-rokettes","Rokkit launcha"],
+    ["Méga-klateur kustom","Kustom mega-blasta"]
+  ]) {
+    const detail = dreadIssue.details.find(candidate => candidate.name === sourceName);
+    assert.ok(detail, `Expected ${sourceName} to remain blocked`);
+    assert.equal(
+      detail.reason,
+      "ALN weapon profile conflicts with the named catalogue option"
+    );
+    assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
+  }
+  for (const sourceName of ["Pince de dread","Pieds kikraz’"]) {
+    const detail = dreadIssue.details.find(candidate => candidate.name === sourceName);
+    assert.ok(detail, `Expected unresolved source equipment ${sourceName}`);
+    assert.equal(detail.reason,"no matching catalogue equipment option");
+    assert.equal(detail.candidateOptionNames,undefined);
+  }
+
   for (const name of [
     "Mozrog Skragbad",
     "Boss de Guerre",
