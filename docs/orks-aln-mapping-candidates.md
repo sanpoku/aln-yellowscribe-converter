@@ -140,7 +140,9 @@ The ALN heading advertises 2,000 points, but the public footer reports **2,015 p
 
 #### Profile-verified equipment and remaining blockers
 
-The resolver now reports **5/18 Killmut selections ready**: Ghazghkull Thraka, Gretchins, Chariot d'guerre (mapped to Battlewagon), Wazdakka Gutsmek and one of the two Motards de guerre cards.
+**Boyz Alpagueurs:** the scoped aliases now map `Kalibr'` → `Slugga`, `Kikoup'` → `Choppa` using its Standard and Hunter source modes, and `Sékateur énergétik'` → `Power Snappa`. The source's ranged Kalibr' profile exactly matches Slugga, including Close-quarters and Lethal Hits; the two Kikoup' modes match the catalogue Choppa Standard/Hunter profiles and the Hunter-only Monster/Vehicle restriction; the Sékateur matches Power Snappa's A3 / WS3+ / S8 / AP-2 / D2 and Anti-Monster/Vehicle 4+ profile. ALN provides `Kalibr' (9)` at unit level and separately lists `Kalibr'` plus `Sékateur énergétik'` on the named Nob Alpagueur. `unitEquipmentAssignments` explicitly routes the nine unit-level Sluggas to the nine Beast Snagga Boy models, while the named Nob retains its own Slugga and Power Snappa. The resolved model split is nine Beast Snagga Boy (W1) plus one Nob (W3), and the complete card is now ready.
+
+The resolver now reports **6/18 Killmut selections ready**: Ghazghkull Thraka, Gretchins, Chariot d'guerre (mapped to Battlewagon), Wazdakka Gutsmek, one Motards de guerre card and Boyz Alpagueurs.
 
 - **Wazdakka:** `Chop’-traîne` maps to `Grabba dragga` using both exact profiles. The ranged mode matches A1 / BS2+ / S10 / AP-2 / D3 with Precision and Assault; the melee mode matches A6 / WS2+ / S10 / AP-2 / D3 with Lance and Cleave 2. The required composite bundle already contains Grabba dragga, so this exact alias clears Wazdakka's last unmatched item.
 - **Motards de guerre:** `Double Kombi-rokette` maps to `Dual Kombi-rokkit`; both its Dakkagun and Busta Rokkit modes match the pinned catalogue profiles. One card becomes ready. The second remains blocked by an aggregate `Kikoup'` ambiguity and the catalogue's one-choice wargear constraint.
@@ -199,9 +201,9 @@ Across the three resolver-tested public lists, the fixture-specific outcomes are
 |---|---:|---:|---:|
 | Vulkan48 | footer 1,980 | 15 / 69 | 13/15 |
 | Cocotier62 | footer 1,960 | 21 / 94 | 1/21 |
-| Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 5/18 |
+| Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 6/18 |
 
-Killmut's 5/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export.
+Killmut's 6/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export.
 
 The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
@@ -211,8 +213,8 @@ The Vulkan48 list is rejected as a complete 15-selection roster while the Big Me
 
 The Cocotier62 list is rejected as a complete 21-selection roster while 20 selections remain blocked. Its diagnostic subset serializes the single verified **Zodgrod Wortsnagga** selection. Both tests reopen the generated archive, verify the embedded ROS document and shared game-system metadata, check the Orks root catalogue ID/revision, and compare the exported selections with the ready resolver reports. Neither partial archive is represented as the user's complete army.
 
-The Killmut list is also rejected as a complete 18-selection roster. Its five verified selections are serialized as a diagnostic partial ROSZ, and the integration test reopens the archive, checks the exported selection names against the five ready resolver reports, and confirms that no ALN point-cost node is written. The full Killmut army is not represented as complete.
+The Killmut list is also rejected as a complete 18-selection roster. Its six verified selections are serialized as a diagnostic partial ROSZ, and the integration test reopens the archive, checks the exported selection names against the five ready resolver reports, and confirms that no ALN point-cost node is written. The full Killmut army is not represented as complete.
 
-The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration is covered, including the point-free five-selection partial ROSZ export. The latest full branch workflow [#52770268487](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52770268487) passed **498 tests, 0 failed and 0 skipped** on code/test commit `0541e8e4b01fc45cfc89ec91e92eb336f0f77485`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases and point-free partial ROSZ regression.
+The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration is covered, including the exact Beast Snagga multi-profile mapping, the nine-model Slugga assignment, and the point-free six-selection partial ROSZ export. The latest full branch workflow [#52771794512](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52771794512) passed **498 tests, 0 failed and 0 skipped** on code/test commit `2a5f1da2e946fa030db86f2f5147bea69c0cc791`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases, explicit Beast Snagga Slugga model assignment and point-free partial ROSZ regression.
 
 Orks remains **In progress**. These three resolver-tested source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
