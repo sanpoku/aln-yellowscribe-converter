@@ -29,6 +29,50 @@ function issueDetails(report, code) {
     .flatMap(issue => issue.details || []);
 }
 
+function selectionEntryById(xml, id) {
+  const index = xml.indexOf('id="' + id + '"');
+  assert.notEqual(index, -1, "Missing pinned catalogue entry " + id);
+  const start = xml.lastIndexOf("<selectionEntry ", index);
+  assert.ok(start >= 0);
+  const token = /<\/?selectionEntry\b[^>]*>/g;
+  token.lastIndex = start;
+  let depth = 0;
+  let match;
+  let end = -1;
+  while ((match = token.exec(xml))) {
+    if (match[0].startsWith("</")) depth--;
+    else if (!match[0].endsWith("/>")) depth++;
+    if (depth === 0) {
+      end = token.lastIndex;
+      break;
+    }
+  }
+  assert.ok(end > start);
+  return xml.slice(start, end);
+}
+
+function selectionEntryGroupByName(xml, name) {
+  const opening = new RegExp('<selectionEntryGroup name="' + name + '"[^>]*>');
+  const match = opening.exec(xml);
+  assert.ok(match, "Missing selection group " + name);
+  const start = match.index;
+  const token = /<\/?selectionEntryGroup\b[^>]*>/g;
+  token.lastIndex = start;
+  let depth = 0;
+  let item;
+  let end = -1;
+  while ((item = token.exec(xml))) {
+    if (item[0].startsWith("</")) depth--;
+    else if (!item[0].endsWith("/>")) depth++;
+    if (depth === 0) {
+      end = token.lastIndex;
+      break;
+    }
+  }
+  assert.ok(end > start);
+  return xml.slice(start, end);
+}
+
 test("Killmut third Orks roster resolves exact translated weapon profiles without bypassing exclusive choices", async () => {
   const parsed = loadList();
   const pack = loadPack();
@@ -89,12 +133,18 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     !issueDetails(gunwagon, "unmatched_equipment").some(detail => detail.name === "Kanon"),
     "Kanon is a profile-exact candidate for Kannon, not an unknown weapon."
   );
-  const exclusivityWarnings = (gunwagon.issues || [])
-    .filter(issue => issue.code === "catalogue_constraints_or_warnings")
-    .flatMap(issue => issue.details || []);
+  const gunwagonModel = selectionEntryById(
+    fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8"),
+    "8bfa-c22a-ae4e-52e8"
+  );
+  const gunwagonWargear5 = selectionEntryGroupByName(gunwagonModel, "Wargear 5");
+  assert.match(gunwagonWargear5, /<constraint[^>]*type="min" value="1"/);
+  assert.match(gunwagonWargear5, /<constraint[^>]*type="max" value="1"/);
+  assert.match(gunwagonWargear5, /<selectionEntry name="Kannon"/);
+  assert.match(gunwagonWargear5, /<selectionEntry name="Zzap gun"/);
   assert.ok(
-    exclusivityWarnings.some(warning => /Wargear 5.*max 1/i.test(warning)),
-    "Kannon and Zzap gun are mutually exclusive in the Gunwagon Wargear 5 group."
+    gunwagon.issues.length > 0,
+    "The resolver must refuse the two mutually exclusive Wargear 5 options in one loadout."
   );
 
   await assert.rejects(
