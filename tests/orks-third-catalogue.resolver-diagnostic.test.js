@@ -209,6 +209,34 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     [/Assaut/i, /Assault/i]
   ]);
 
+  const motoUnit = parsed.units.find(unit => unit.name === "Motoch'nill'");
+  assert.ok(motoUnit);
+  const sourceMotoShoota = sourceWeapon(motoUnit, "Fling' kustom");
+  const catalogueMotoShoota = catalogueProfile(
+    selectionEntryById(catalogueXml, "be26-789a-c0f6-bd21"),
+    "Kustom Shoota",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceMotoShoota, catalogueMotoShoota);
+  assertKeywordPairs(sourceMotoShoota, catalogueMotoShoota, [
+    [/Tir Rapide 2/i, /Rapid Fire 2/i],
+    [/Touches Fatales Non-Monstre\\/Véhicule/i, /Lethal Hits: non-Monster\\/Vehicle/i]
+  ]);
+  const sourceMotoLauncha = sourceWeapon(motoUnit, "Lanceur Multi-klateur");
+  const catalogueMotoLauncha = catalogueProfile(
+    selectionEntryById(catalogueXml, "6753-00b2-9ea5-85d0"),
+    "Multi-busta Launcha",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceMotoLauncha, catalogueMotoLauncha);
+  const sourceMotoChoppa = sourceWeapon(motoUnit, "Kikoup' kustom");
+  const catalogueMotoChoppa = catalogueProfile(
+    selectionEntryById(catalogueXml, "03da-78a6-353b-97a4"),
+    "Kustom Choppa",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourceMotoChoppa, catalogueMotoChoppa);
+
   const trikeUnit = parsed.units.find(unit => unit.name === "Trike Morkitu");
   assert.ok(trikeUnit);
   const sourceBoomstikks = sourceWeapon(trikeUnit, "Fuzis kiboum");
@@ -325,11 +353,30 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(resolution.ready, false);
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 8);
+  assert.equal(readyReports.length, 10);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
+    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Motoch'nill'", "Motoch'nill'", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
   );
+  const motoReports = resolution.reports.filter(report => report.unit === "Motoch'nill'");
+  assert.equal(motoReports.length, 2);
+  assert.equal(motoReports.filter(report => report.ready).length, 2);
+  for (const report of motoReports) {
+    assert.equal(report.catalogueUnitName, "Wartrakks");
+    assert.equal(report.models.length, 1);
+    assert.deepEqual(
+      report.models.map(model => ({ name: model.name, count: model.count })),
+      [{ name: "Wartrakk", count: 1 }]
+    );
+    assert.equal(issueDetails(report, "unresolved_models").length, 0);
+    assert.equal(issueDetails(report, "unmatched_equipment").length, 0);
+    const assigned = report.models[0].equipment.map(item => item.name);
+    assert.ok(assigned.includes("Kustom shoota"));
+    assert.ok(assigned.includes("Multi-busta Launcha"));
+    assert.ok(assigned.includes("Kustom Choppa"));
+  }
+  assert.equal(resolution.resolvedUnits.length, 10);
+
   const trikeReports = resolution.reports.filter(report => report.unit === "Trike Morkitu");
   assert.equal(trikeReports.length, 2);
   assert.ok(trikeReports.every(report => report.ready));
