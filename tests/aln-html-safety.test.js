@@ -99,3 +99,21 @@ test("ALN HTML safety rejects documents containing too many raw-text elements", 
     /trop d'éléments HTML/
   );
 });
+
+test("ALN HTML safety rejects the 5,000-level nested DOM stress shape before Cheerio parsing", () => {
+  const html = "<div>".repeat(5_000) + "x" + "</div>".repeat(5_000);
+  assert.ok(html.length < 3_000_000, "the stress input remains below the streaming byte limit");
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop profondément imbriquée/
+  );
+});
+
+test("ALN HTML safety rejects the 40,000-sibling DOM stress shape before Cheerio parsing", () => {
+  const html = "<span></span>".repeat(40_000);
+  assert.ok(html.length < 3_000_000, "the stress input remains below the streaming byte limit");
+  assert.throws(
+    () => assertSafeAlnHtml(html),
+    /trop d'éléments HTML/
+  );
+});
