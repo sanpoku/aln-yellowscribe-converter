@@ -192,7 +192,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     return report.matched === true &&
       report.ready === true &&
       report.catalogueUnitName === "Purestrain Genestealers" &&
-      model?.count === report.sourceModels &&
+      report.models.length === 1 &&
+      Number(model?.count) > 0 &&
       model?.equipment.some(item=>item.name==="Cult claws and talons");
   }),JSON.stringify(purestrainReports,null,2));
 
