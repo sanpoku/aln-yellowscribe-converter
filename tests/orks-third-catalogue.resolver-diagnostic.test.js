@@ -209,6 +209,83 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     [/Assaut/i, /Assault/i]
   ]);
 
+  const dakkarigUnit = parsed.units.find(unit => unit.name === "Mekadakka de gros mek");
+  assert.ok(dakkarigUnit);
+  const sourceBlitzkannon = sourceWeapon(dakkarigUnit, "Canon Blitz");
+  const catalogueBlitzkannon = catalogueProfile(
+    selectionEntryById(catalogueXml, "f51b-ebb2-a713-b492"),
+    "Blitzkannon",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceBlitzkannon, catalogueBlitzkannon);
+  assertKeywordPairs(sourceBlitzkannon, catalogueBlitzkannon, [
+    [/Ignore Couvert/i, /Ignores Cover/i],
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceDakkarigLauncha = sourceWeapon(dakkarigUnit, "Lanceur Multi-klateur");
+  const catalogueDakkarigLauncha = catalogueProfile(
+    selectionEntryById(catalogueXml, "e282-19e7-b8d5-e340"),
+    "Multi-busta Launcha",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceDakkarigLauncha, catalogueDakkarigLauncha);
+  assertKeywordPairs(sourceDakkarigLauncha, catalogueDakkarigLauncha, [
+    [/Ignore Couvert/i, /Ignores Cover/i],
+    [/Touches Fatales/i, /Lethal Hits/i]
+  ]);
+  const sourceDakkarigFeet = sourceWeapon(dakkarigUnit, "Pieds kikraz’");
+  const catalogueDakkarigFeet = catalogueProfile(
+    selectionEntryById(catalogueXml, "6feb-277f-7f31-504a"),
+    "Stompy Feet",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourceDakkarigFeet, catalogueDakkarigFeet);
+
+  const bannerNobUnit = parsed.units.find(unit => unit.name === "Nob Portétendar");
+  assert.ok(bannerNobUnit);
+  const sourceBannerShoota = sourceWeapon(bannerNobUnit, "Fling'");
+  const catalogueBannerShoota = catalogueProfile(
+    selectionEntryById(catalogueXml, "2215-56f7-a1d3-3e7a"),
+    "Shoota",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceBannerShoota, catalogueBannerShoota);
+  assertKeywordPairs(sourceBannerShoota, catalogueBannerShoota, [
+    [/Tir Rapide 1/i, /Rapid Fire 1/i],
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceBannerChoppa = sourceWeapon(bannerNobUnit, "Kikoup' kustom");
+  const catalogueBannerChoppa = catalogueProfile(
+    selectionEntryById(catalogueXml, "e418-f9fb-29c7-5f59"),
+    "Kustom Choppa",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourceBannerChoppa, catalogueBannerChoppa);
+
+  const beastbossUnit = parsed.units.find(unit => unit.name === "Boss Dresseur");
+  assert.ok(beastbossUnit);
+  const sourceBeastbossShoota = sourceWeapon(beastbossUnit, "Fling'");
+  const catalogueBeastbossShoota = catalogueProfile(
+    selectionEntryById(catalogueXml, "64a0-056d-400e-ca35"),
+    "Shoota",
+    "Ranged Weapons"
+  );
+  assertWeaponProfileMatches(sourceBeastbossShoota, catalogueBeastbossShoota);
+  assertKeywordPairs(sourceBeastbossShoota, catalogueBeastbossShoota, [
+    [/Tir Rapide 1/i, /Rapid Fire 1/i],
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceBeastbossKlaw = sourceWeapon(beastbossUnit, "Pince d’Alpagueur et Kikoup’ à Bestiass");
+  const catalogueBeastbossKlaw = catalogueProfile(
+    selectionEntryById(catalogueXml, "8e20-4ae8-9125-42a6"),
+    "Beast Snagga Klaw and Beastchoppa",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourceBeastbossKlaw, catalogueBeastbossKlaw);
+  assertKeywordPairs(sourceBeastbossKlaw, catalogueBeastbossKlaw, [
+    [/Touches Soutenues 2: Monstre\/Véhicule/i, /Sustained Hits 2: Monster\/Vehicle/i]
+  ]);
+
   const motoUnit = parsed.units.find(unit => unit.name === "Motoch'nill'");
   assert.ok(motoUnit);
   const sourceMotoShoota = sourceWeapon(motoUnit, "Fling' kustom");
@@ -353,11 +430,30 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(resolution.ready, false);
 
   const readyReports = resolution.reports.filter(report => report.ready);
-  assert.equal(readyReports.length, 10);
+  assert.equal(readyReports.length, 13);
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
-    ["Boyz Alpagueurs", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Motards de guerre", "Motoch'nill'", "Motoch'nill'", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
+    ["Boyz Alpagueurs", "Boss Dresseur", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Mekadakka de gros mek", "Motards de guerre", "Motoch'nill'", "Motoch'nill'", "Nob Portétendar", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
   );
+  for (const [sourceName, catalogueName, equipmentNames] of [
+    ["Mekadakka de gros mek", "Big Mek Dakkarig", ["Blitzkannon", "Multi-busta Launcha", "Stompy Feet"]],
+    ["Nob Portétendar", "Bannernob", ["Shoota", "Kustom Choppa"]],
+    ["Boss Dresseur", "Beastboss", ["Shoota", "Beast Snagga Klaw and Beastchoppa"]]
+  ]) {
+    const report = resolution.reports.find(item => item.unit === sourceName);
+    assert.ok(report, "Missing " + sourceName + " report");
+    assert.equal(report.ready, true, sourceName + " should match its complete pinned composite loadout.");
+    assert.equal(report.catalogueUnitName, catalogueName);
+    assert.deepEqual(report.issues, []);
+    assert.deepEqual(report.models.map(model => model.name), [catalogueName]);
+    for (const equipmentName of equipmentNames) {
+      assert.ok(
+        report.models[0].equipment.some(item => item.name === equipmentName),
+        sourceName + " should export " + equipmentName
+      );
+    }
+  }
+
   const motoReports = resolution.reports.filter(report => report.unit === "Motoch'nill'");
   assert.equal(motoReports.length, 2);
   assert.equal(motoReports.filter(report => report.ready).length, 2);
@@ -375,7 +471,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
     assert.ok(assigned.includes("Multi-busta Launcha"));
     assert.ok(assigned.includes("Kustom Choppa"));
   }
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.resolvedUnits.length, 13);
 
   const trikeReports = resolution.reports.filter(report => report.unit === "Trike Morkitu");
   assert.equal(trikeReports.length, 2);
@@ -403,7 +499,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.ok(beastSnaggaBoyRecord.equipment.some(item => item.name === "Slugga" && item.count === 9));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Power Snappa" && item.count === 1));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Slugga" && item.count === 1));
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.resolvedUnits.length, 13);
 
   for (const unitName of ["Ghazghkull Thraka", "Gretchins", "Chariot d'guerre"]) {
     const report = resolution.reports.find(item => item.unit === unitName);
