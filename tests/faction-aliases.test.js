@@ -17,6 +17,21 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(orks.modelAliases["Nob sur Squig Krazeur"], "Nob on Smasha Squig");
   assert.equal(orks.modelAliases["Boss de Guerre"], "Warboss");
   assert.equal(orks.modelAliases["Boit'kitu"], "Killa Kan");
+  assert.equal(orks.units["Wazdakka Gutsmek"].equipmentAliases["Chop’-traîne"], "Grabba dragga");
+  assert.deepEqual(orks.units["Wazdakka Gutsmek"].equipmentProfileAliases["Chop’-traîne"], [
+    "Chop’-traîne - Tir",
+    "Chop’-traîne - Mêlée"
+  ]);
+  assert.equal(orks.units["Motards de guerre"].equipmentAliases["Double Kombi-rokette"], "Dual Kombi-rokkit");
+  assert.deepEqual(orks.units["Motards de guerre"].equipmentProfileAliases["Double Kombi-rokette"], [
+    "Double Kombi-rokette – Dakkafling’",
+    "Double Kombi-rokette – Rokette Kikass"
+  ]);
+  assert.equal(orks.units["Kanonnière"].equipmentAliases.Kanon, "Kannon");
+  assert.deepEqual(orks.units["Kanonnière"].equipmentProfileAliases.Kanon, [
+    "Kanon - Frag",
+    "Kanon - Obus"
+  ]);
   assert.equal(custodes.unitAliases["Custodiens Allarus"], "Allarus Custodians");
   assert.equal(custodes.equipmentAliases["Coque blindée"], "Armoured hull");
   assert.equal(aeldari.unitAliases["Avatar de Khaine"], "Avatar of Khaine");
