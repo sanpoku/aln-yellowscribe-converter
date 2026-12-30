@@ -1580,6 +1580,13 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Dred eud' la Mort": {
+        equipmentAliases: {
+          "Lance-rokettes": "Rokkit launcha",
+          "Méga-klateur kustom": "Kustom mega-blasta"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
