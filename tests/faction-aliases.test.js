@@ -10,6 +10,9 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   const drukhari = getDefaultFactionAliases("Xenos - Drukhari");
   const orks = getDefaultFactionAliases("Xenos - Orks");
 
+  assert.equal(orks.modelAliases["Boyz"], "Boy");
+  assert.equal(orks.modelAliases["Boss Nob"], "Nob");
+  assert.equal(orks.modelAliases["Gretchins"], "Gretchin");
   assert.equal(orks.modelAliases["Boyz sur Squigliers"], "Squighog Boy");
   assert.equal(orks.modelAliases["Nob sur Squig Krazeur"], "Nob on Smasha Squig");
   assert.equal(orks.modelAliases["Boss de Guerre"], "Warboss");
