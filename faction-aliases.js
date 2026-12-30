@@ -1524,6 +1524,7 @@ const DEFAULT_FACTION_ALIASES = {
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
+      "Boss de Guerre": "Warboss",
       "Boyz sur Squigliers": "Squighog Boy",
       "Nob sur Squig Krazeur": "Nob on Smasha Squig",
       "Boit'kitu": "Killa Kan"
