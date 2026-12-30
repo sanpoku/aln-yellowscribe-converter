@@ -238,7 +238,7 @@ test("Purestrain Genestealers reject a changed melee profile even when the names
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
   const report = resolution.reports.find(item =>
     item.unit === "Genestealers Pure-souche" &&
-    item.models === purestrain.models
+    item.models.reduce((sum,model)=>sum+model.count,0) === purestrain.models
   );
   assert.ok(report);
   assert.equal(report.matched,true);
@@ -341,8 +341,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,4,
-    "the three Goliath Trucks and the Hand Flamer Acolytes remain the only verified selections");
+  assert.equal(resolution.resolvedUnits.length,6,
+    "the three Goliath Trucks, Hand Flamer Acolytes and two exact-profile Purestrain cards are verified");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
