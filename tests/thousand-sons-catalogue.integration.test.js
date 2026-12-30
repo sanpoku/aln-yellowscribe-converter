@@ -145,11 +145,16 @@ test("Thousand Sons list resolves 13 of 14 cards while retaining the Scarab Term
   assert.ok(unmatched.details.some(detail=>detail.name==="Fléau Maléfique"));
   const warnings = terminators.issues.find(issue=>issue.code==="catalogue_constraints_or_warnings");
   assert.ok(warnings);
-  assert.ok(warnings.details.some(detail=>String(detail).includes(
+  const multiGroupWarning = warnings.details.find(detail=>String(detail).includes(
     "multiple mutually exclusive equipment groups contain mixed choices"
-  )));
-  assert.ok(warnings.details.some(detail=>String(detail).includes("Wargear 3")));
-  assert.ok(warnings.details.some(detail=>String(detail).includes("Wargear 4")));
+  ));
+  assert.ok(multiGroupWarning);
+  assert.match(String(multiGroupWarning),/Wargear 3/);
+  assert.match(String(multiGroupWarning),/Hellfyre missile rack x2/);
+  assert.match(String(multiGroupWarning),/Wargear 4/);
+  assert.match(String(multiGroupWarning),/Inferno combi-bolter x7/);
+  assert.match(String(multiGroupWarning),/Soulreaper cannon x2/);
+  assert.match(String(multiGroupWarning),/cross-group bearer allocation is not stated by the source/);
 
   const fixture = readFixture(FIXTURES,"aln-thousand-sons-starbonnier-v11.html");
   assert.match(fixture,/Fléau Maléfique<\/td><td>18<\/td><td>3<\/td><td>3\+<\/td><td>4<\/td><td>-3<\/td><td>1<\/td>/);
