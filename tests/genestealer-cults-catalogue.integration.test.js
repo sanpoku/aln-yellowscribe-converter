@@ -93,7 +93,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   assert.equal(jackalModels.get("Atalan Jackal"),4);
   assert.equal(jackalModels.get("Atalan Wolfquad"),1);
   const wolfquad = jackalReport.models.find(model => model.name === "Atalan Wolfquad");
-  assert.ok(!wolfquad.equipment.some(item => item.name === "Heavy stubber"));
+  assert.ok(wolfquad.equipment.some(item => item.name === "Heavy stubber"),
+    "the catalogue default remains visible in diagnostics, but the explicit profile block keeps the card non-exportable");
   assert.ok(wolfquad.equipment.some(item => item.name === "Atalan small arms"));
   assert.ok(wolfquad.equipment.some(item => item.name === "Close combat weapon"));
   const heavyStubberConflict = jackalReport.issues.find(issue =>
