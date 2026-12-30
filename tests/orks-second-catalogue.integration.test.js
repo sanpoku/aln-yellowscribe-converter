@@ -566,6 +566,21 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     assert.equal(nobConflict.catalogueStats.T, "6");
   }
 
+  const killaKanReport = resolution.reports.find(report => report.unit === "Boit'kitu");
+  assert.ok(killaKanReport);
+  assert.equal(killaKanReport.ready, false);
+  const killaKanModelIssue = killaKanReport.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(killaKanModelIssue);
+  const killaKanConflict = killaKanModelIssue.details.find(detail => detail.sourceName === "Boit'kitu");
+  assert.ok(killaKanConflict);
+  assert.equal(
+    killaKanConflict.reason,
+    "ALN model profile conflicts with the exact catalogue model profile"
+  );
+  assert.equal(killaKanConflict.catalogueModel, "Killa Kan");
+  assert.equal(killaKanConflict.sourceStats.T, "6");
+  assert.equal(killaKanConflict.catalogueStats.T, "7");
+
   const bigMekReport = resolution.reports.find(report =>
     report.unit === "Gros Mek avec Kanon Shokk"
   );
