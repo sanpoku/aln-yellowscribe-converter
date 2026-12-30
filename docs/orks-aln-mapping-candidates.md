@@ -132,7 +132,23 @@ The integration test compares the ALN Pince de Boit' profile with the correspond
 Mozrog already matches the catalogue model name exactly, so no translation alias is needed. The resolver compares the ALN profile (T8 / W8) with the pinned catalogue profile (T9 / W10) and records the contradiction explicitly. The unit remains blocked; an exact name is not allowed to override conflicting model characteristics.
 
 The integration test now asserts the resolver's diagnostic fields as well as both source and catalogue values.
-### Third Orks source: Killmut parser-only coverage\n\nA third public ALN list adds a different legacy card layout and new model families to the parser corpus: Ghazghkull Thraka, Wazdakka Gutsmek, Mekadakka de gros mek, Boyz, Boyz Alpagueurs, Gretchins, Motards de guerre, Trike Morkitu, Motoch'nill', Chariot d'guerre and Kanonnière. The page renders separate `Meneur` and `Appui` cards, two repeated Motards cards, two Trike Morkitu cards and two Motoch'nill cards. Its semantic HTML snapshot is parser-only at this stage; no unit/equipment alias or ROSZ readiness is inferred from this source.\n\nThe ALN heading advertises 2,000 points, but the live footer reports **2,015 points / 59 models / 12 army units**, 15 points over the stated limit. The parser regression intentionally asserts only 18 displayed card records, 59 total models, the Boyz 19 + Boss Nob 1 model split, the Meneur/Appui role tags and preservation of repeated card rows. The footer point discrepancy is source metadata only and never enters resolver matching, equipment allocation or ROSZ export.\n\n### Warboss, Boyz and Mozrog: additional weapon-profile audit
+### Third Orks source: Killmut resolver audit
+
+A third public ALN list adds a different legacy card layout and new model families: Ghazghkull Thraka, Wazdakka Gutsmek, Mekadakka de gros mek, Boyz, Boyz Alpagueurs, Gretchins, Motards de guerre, Trike Morkitu, Motoch'nill', Chariot d'guerre and Kanonnière. The semantic HTML snapshot preserves 18 displayed card rows / 59 models, including separate `Meneur` and `Appui` cards, two repeated Motards cards, two Trike Morkitu cards and two Motoch'nill cards.
+
+The ALN heading advertises 2,000 points, but the public footer reports **2,015 points / 59 models / 12 army units**, 15 points over the stated limit. The heading/footer disagreement is retained as source metadata only; neither ALN points nor cost metadata is used by model resolution, equipment allocation or ROSZ export.
+
+#### Profile-verified equipment and remaining blockers
+
+The resolver now reports **5/18 Killmut selections ready**: Ghazghkull Thraka, Gretchins, Chariot d'guerre (mapped to Battlewagon), Wazdakka Gutsmek and one of the two Motards de guerre cards.
+
+- **Wazdakka:** `Chop’-traîne` maps to `Grabba dragga` using both exact profiles. The ranged mode matches A1 / BS2+ / S10 / AP-2 / D3 with Precision and Assault; the melee mode matches A6 / WS2+ / S10 / AP-2 / D3 with Lance and Cleave 2. The required composite bundle already contains Grabba dragga, so this exact alias clears Wazdakka's last unmatched item.
+- **Motards de guerre:** `Double Kombi-rokette` maps to `Dual Kombi-rokkit`; both its Dakkagun and Busta Rokkit modes match the pinned catalogue profiles. One card becomes ready. The second remains blocked by an aggregate `Kikoup'` ambiguity and the catalogue's one-choice wargear constraint.
+- **Kanonnière:** `Kanon` maps to `Kannon` through its exact Frag and Shell profiles. `Kanon Zzap` already matches `Zzap gun`. Both appear in Gunwagon's Wargear 5 group, whose minimum and maximum are exactly one; the unit therefore remains blocked rather than exporting two mutually exclusive weapons.
+- **Ghazghkull Thraka**, **Gretchins** and **Chariot d'guerre** also resolve completely. The Chariot d'guerre source name routes to the Battlewagon catalogue entry.
+- **Mekadakka de gros mek**, **Nob Portétendar**, **Médiboss**, **Boss Dresseur**, the Trike Morkitu cards and the Motoch'nill' cards remain blocked by missing catalogue identities, unmapped equipment or profile/composition ambiguity. No candidate aliases are added without matching source evidence.
+
+### Warboss, Boyz and Mozrog: additional weapon-profile audit
 
 The third equipment pass compares the remaining Warboss, Boyz and Mozrog weapon rows against their exact selectable catalogue profiles. It adds regression coverage, but **does not add new equipment aliases**, because each apparent match either omits a catalogue rule keyword or contradicts a weapon characteristic.
 
@@ -177,14 +193,17 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the two resolver-tested public lists, the fixture-specific outcomes are:
+Across the three resolver-tested public lists, the fixture-specific outcomes are:
 
-| Public list | Points | Selections / models | Ready |
+| Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
-| Vulkan48 | 1,980 | 15 / 69 | 13/15 |
-| Cocotier62 | 1,960 | 21 / 94 | 1/21 |
+| Vulkan48 | footer 1,980 | 15 / 69 | 13/15 |
+| Cocotier62 | footer 1,960 | 21 / 94 | 1/21 |
+| Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 5/18 |
 
-The third Killmut source is not included in the resolver outcome table because this pass intentionally covers parsing only. Its semantic ALN card snapshot retains **18 displayed rows / 59 models**, including the 20-model Boyz split (19 Boyz + 1 Boss Nob), a separate Meneur Boss de Guerre, an Appui Nob Portétendar, and repeated Motards de guerre, Trike Morkitu and Motoch'nill cards. The ALN heading advertises 2,000 points while the source footer reports 2,015 points / 59 models / 12 army units; that discrepancy is recorded as source metadata only.\n\nThe second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
+Killmut's 5/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export.
+
+The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
 ## ROSZ export boundary
 
@@ -192,6 +211,8 @@ The Vulkan48 list is rejected as a complete 15-selection roster while the Big Me
 
 The Cocotier62 list is rejected as a complete 21-selection roster while 20 selections remain blocked. Its diagnostic subset serializes the single verified **Zodgrod Wortsnagga** selection. Both tests reopen the generated archive, verify the embedded ROS document and shared game-system metadata, check the Orks root catalogue ID/revision, and compare the exported selections with the ready resolver reports. Neither partial archive is represented as the user's complete army.
 
-The current regression files contain no temporary diagnostic output. The third Killmut parser snapshot is covered separately from catalogue resolution. The latest full branch workflow [#52766362809](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52766362809) passed **497 tests, 0 failed and 0 skipped** on code/test commit `f1efaec1df06816bc8315a4f8db2c9670e3beaf6`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser regression.
+The Killmut list is also rejected as a complete 18-selection roster. Its five verified selections are serialized as a diagnostic partial ROSZ, and the integration test reopens the archive, checks the exported selection names against the five ready resolver reports, and confirms that no ALN point-cost node is written. The full Killmut army is not represented as complete.
 
-Orks remains **In progress**. The two resolver-tested lists and the third parser-only snapshot do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
+The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration is covered, including the point-free five-selection partial ROSZ export. The latest full branch workflow [#52769224812](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52769224812) passed **498 tests, 0 failed and 0 skipped** on code/test commit `8d85a0cc705d126cc5e7ddff68eff261c4047472`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases and point-free partial ROSZ regression.
+
+Orks remains **In progress**. These three resolver-tested source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
