@@ -66,6 +66,10 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   assert.equal(orks.unitAliases["Boss Dresseur"], "Beastboss");
   assert.equal(orks.units["Boss Dresseur"].modelAliases["Boss Dresseur"], "Beastboss");
   assert.equal(orks.units["Boss Dresseur"].equipmentAliases["Pince d’Alpagueur et Kikoup’ à Bestiass"], "Beast Snagga Klaw and Beastchoppa");
+  assert.equal(orks.unitAliases["Médiboss"], "Painboss");
+  assert.equal(orks.units["Médiboss"].modelAliases["Médiboss"], "Painboss");
+  assert.equal(orks.units["Médiboss"].equipmentAliases["Pince d'Alpagueur"], "Beast Snagga Klaw");
+  assert.equal(orks.units["Médiboss"].reportEquipmentProfileMismatches, true);
   assert.deepEqual(orks.units["Trike Morkitu"].equipmentProfileAliases["Pince Kichop'"], [
     "Pince Kichop' - Mêlée",
     "Pince Kichop' - Tir"
