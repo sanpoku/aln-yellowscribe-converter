@@ -30,7 +30,8 @@ The integration tests use the unmodified Leagues of Votann catalogue from [40kdc
 | Sagitaur | Sagitaur | 1 | Ready |
 | Tonnekogs Brôkhyr | Brôkhyr Thunderkyn | 2 | Ready; both source cards remain distinct |
 | Trembleterres Cthoniens | Cthonian Earthshakers | 1 | Ready |
-| Forteresse Mobile Hekaton | Hekaton Land Fortress | 2 | Ready; both source cards remain distinct |\n| Porteur Kapricus | Kapricus Carrier | 1 | Ready; exact weapon profiles distinguish it from the similarly statlined Kapricus Defender |
+| Forteresse Mobile Hekaton | Hekaton Land Fortress | 2 | Ready; both source cards remain distinct |
+| Porteur Kapricus | Kapricus Carrier | 1 | Ready; exact weapon profiles distinguish it from the similarly statlined Kapricus Defender |
 
 The remaining nine card records are blocked:
 
@@ -40,7 +41,6 @@ The remaining nine card records are blocked:
 | Maître-Fer Brôkhyr | Matched, not ready | The Brôkhyr Iron-master unit alias resolves, but the Assistant Cognat de Fer and three E-COG models do not have a unique catalogue model allocation. The resulting model counts also fail the catalogue's five-model composition constraint. |
 | Guerriers Âtrekogs, first card | Matched, not ready | Bolter, Autoch pistol and close-combat weapon quantities cannot be assigned uniquely between the Theyn and the nine standard Hearthkyn Warriors from the aggregate ALN card. |
 | Guerriers Âtrekogs, second card | Matched, not ready | Same unresolved Theyn/standard Warrior equipment ownership as the first card. |
-[REMOVE_KAPRICUS_BLOCKER]
 | Âtregardes Einhyrs, first card | Matched, not ready | Plasma gun, exoarmour grenade launcher and concussion gauntlet quantities are ambiguous between the Hesyr and four standard Hearthguard. |
 | Âtregardes Einhyrs, second card | Matched, not ready | Same unresolved Hesyr/standard Hearthguard equipment ownership as the first card. |
 | Beserks Cthoniens, first card | Matched, not ready | The Heavy plasma axe label maps to two catalogue entry IDs; the source data does not identify a unique parent option. |
@@ -53,7 +53,8 @@ The Votann alias block is isolated under the normalized faction key `xenos leagu
 
 - Unit aliases: `Maître-Fer Brôkhyr` to `Brôkhyr Iron-master`, and `Porteur Kapricus` to `Kapricus Carrier`.
 - Model aliases: `Guerriers Âtrekogs` to `Hearthkyn Warrior`, and `Âtregardes Einhyrs` to `Einhyr Hearthguard`.
-- Equipment translations for the Weavefield crest, Panspectral Scanner, Autoch-pattern bolt pistol and Bolt revolver candidates.\n- Kapricus translations: `Autocanon à magna-bobine` to `Magna-coil autocannon`, `Autocanon à magna-bobine jumelé` to `Twin magna-coil autocannon`, and `Coque blindée` to `Armoured hull`. For this unit only, the resolver may select the declared default composite parent when the complete ALN inventory exactly matches every child option and quantity.
+- Equipment translations for the Weavefield crest, Panspectral Scanner, Autoch-pattern bolt pistol and Bolt revolver candidates.
+- Kapricus translations: `Autocanon à magna-bobine` to `Magna-coil autocannon`, `Autocanon à magna-bobine jumelé` to `Twin magna-coil autocannon`, and `Coque blindée` to `Armoured hull`. For this unit only, the resolver may select the declared default composite parent when the complete ALN inventory exactly matches every child option and quantity.
 
 The Einhyr Champion's Weavefield crest and both Hekaton Panspectral Scanner selections are preserved in the successful export. The Kapricus Carrier mapping is backed by all three ALN weapon profiles: the Carrier and Defender have identical unit characteristics, but only the Carrier supports the complete Armoured hull / Magna-coil autocannon / Twin magna-coil autocannon inventory. Its catalogue default bundle is selected only when that inventory is exact, and the optional Smoke Launcher is not added. The other aliases do not override contradictory source profiles or ambiguous model/equipment ownership. In particular, they do not make Buri Aegnirssen or the Hernkyn Pioneers ready.
 
