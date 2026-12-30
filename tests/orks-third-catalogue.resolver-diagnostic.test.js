@@ -301,7 +301,7 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.ok(beastSnaggaBoyRecord.equipment.some(item => item.name === "Slugga" && item.count === 9));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Power Snappa" && item.count === 1));
   assert.ok(beastSnaggaNobRecord.equipment.some(item => item.name === "Slugga" && item.count === 1));
-  assert.equal(resolution.resolvedUnits.length, 5);
+  assert.equal(resolution.resolvedUnits.length, 6);
 
   for (const unitName of ["Ghazghkull Thraka", "Gretchins", "Chariot d'guerre"]) {
     const report = resolution.reports.find(item => item.unit === unitName);
