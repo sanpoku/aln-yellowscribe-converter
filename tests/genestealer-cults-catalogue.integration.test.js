@@ -179,6 +179,23 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     5
   );
 
+  const purestrainReports = resolution.reports.filter(report =>
+    report.unit === "Genestealers Pure-souche"
+  );
+  assert.equal(purestrainReports.length,2);
+  assert.deepEqual(
+    purestrainReports.map(report => report.models.reduce((sum,model)=>sum+model.count,0)),
+    [10,5]
+  );
+  assert.ok(purestrainReports.every(report => {
+    const model = report.models.find(entry=>entry.name==="Purestrain Genestealer");
+    return report.matched === true &&
+      report.ready === true &&
+      report.catalogueUnitName === "Purestrain Genestealers" &&
+      model?.count === report.sourceModels &&
+      model?.equipment.some(item=>item.name==="Cult claws and talons");
+  }),JSON.stringify(purestrainReports,null,2));
+
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
   assert.equal(benefictusReports.length, 3);
   assert.ok(benefictusReports.every(report => {
@@ -200,9 +217,35 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 4,
-    "Only the three Goliath Trucks and the fully resolved Hand Flamer Acolytes card belong in the verified subset.");
+  assert.equal(resolution.resolvedUnits.length, 6,
+    "The verified subset contains three Goliath Trucks, one Hand Flamer Acolytes card and both exact-profile Purestrain Genestealer cards.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
+});
+
+test("Purestrain Genestealers reject a changed melee profile even when the names still match", () => {
+  const parsed = JSON.parse(JSON.stringify(loadList()));
+  const purestrain = parsed.units.find(unit =>
+    unit.name === "Genestealers Pure-souche"
+  );
+  assert.ok(purestrain);
+  const melee = purestrain.weapons.find(weapon =>
+    weapon.name === "Griffes et Serres de Cultiste"
+  );
+  assert.ok(melee);
+  melee.S = "5";
+
+  const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+  const report = resolution.reports.find(item =>
+    item.unit === "Genestealers Pure-souche" &&
+    item.models === purestrain.models
+  );
+  assert.ok(report);
+  assert.equal(report.matched,true);
+  assert.equal(report.ready,false);
+  assert.ok(report.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail=>detail.name==="Griffes et Serres de Cultiste")
+  ),JSON.stringify(report.issues,null,2));
 });
 
 test("Atalan Jackals map the four standard models and the separately equipped Wolfquad", () => {
@@ -361,6 +404,7 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
+  assert.equal(exportedNames.filter(name => name === "Purestrain Genestealers").length,2);
   assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
   assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
