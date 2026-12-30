@@ -12,7 +12,8 @@ const cheerio = require("cheerio");
 const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
-  resolveModelEntries
+  resolveModelEntries,
+  resolveAlnModelLoadout
 } = require("../catalogue-resolver");
 const {
   buildResolvedRosterArchive,
@@ -310,6 +311,92 @@ test("legacy Necron uniform Immortal and Lychguard squads resolve only from full
   assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
 });
 
+
+test("uniform legacy squad fallback rejects partial counts, multiple equipment rows and multiple catalogue model types", () => {
+  const parsed = loadLegacyNecronList();
+  const pack = loadNecronPack();
+
+  const resolveLegacyWithUnit = unitName => {
+    const changed = {
+      ...parsed,
+      units:parsed.units
+        .filter(unit => unit.name === unitName)
+        .map(unit => ({...unit}))
+    };
+    return resolveAlnCatalogueUnits(changed,pack);
+  };
+
+  const partialCount = {
+    ...parsed.units.find(unit => unit.name === "Immortels"),
+    equipmentItems:[{name:"Carabine Tesla",count:9}]
+  };
+  const partialResolution = resolveAlnCatalogueUnits({
+    ...parsed,
+    units:[partialCount]
+  },pack);
+  const partialReport = partialResolution.reports[0];
+  assert.equal(partialReport.ready,false);
+  assert.ok(partialReport.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("reliable per-model breakdown"))
+  ));
+
+  const multipleEquipmentRows = {
+    ...parsed.units.find(unit => unit.name === "Immortels"),
+    equipmentItems:[
+      {name:"Carabine Tesla",count:10},
+      {name:"Eclateur Gauss",count:1}
+    ]
+  };
+  const multipleRowsResolution = resolveAlnCatalogueUnits({
+    ...parsed,
+    units:[multipleEquipmentRows]
+  },pack);
+  const multipleRowsReport = multipleRowsResolution.reports[0];
+  assert.equal(multipleRowsReport.ready,false);
+  assert.ok(multipleRowsReport.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => detail.includes("reliable per-model breakdown"))
+  ));
+
+  const catalogues = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogues);
+  const immortalEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,catalogues,"Immortals",null,pack.topLevelCatalogues,entryIndex
+  );
+  const lychguardEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,catalogues,"Lychguard",null,pack.topLevelCatalogues,entryIndex
+  );
+  assert.ok(immortalEntry);
+  assert.ok(lychguardEntry);
+  const immortalModels = resolveModelEntries(
+    immortalEntry.entryId,immortalEntry.target,catalogues,entryIndex
+  );
+  const lychguardModels = resolveModelEntries(
+    lychguardEntry.entryId,lychguardEntry.target,catalogues,entryIndex
+  );
+  assert.equal(immortalModels.length,1);
+  assert.equal(lychguardModels.length,1);
+  const mixedCatalogueLoadout = resolveAlnModelLoadout(
+    [...immortalModels,...lychguardModels],
+    {
+      name:"Mixed legacy squad",
+      models:10,
+      modelCompositionKnown:false,
+      modelBreakdown:[],
+      equipmentItems:[{name:"Carabine Tesla",count:10}],
+      modelEquipment:[]
+    },
+    {allowUniformSingleModelTypeLoadout:true,equipmentAliases:{"Carabine Tesla":"Tesla carbine"}}
+  );
+  assert.equal(mixedCatalogueLoadout.ready,false);
+  assert.ok(mixedCatalogueLoadout.warnings.some(warning =>
+    warning.includes("reliable per-model breakdown")
+  ));
+});
 
 test("Necrons ROSZ export rejects the full Bigbess roster but serializes the 17 verified selections", async () => {
   const parsed = loadNecronList();
