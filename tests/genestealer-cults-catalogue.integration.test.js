@@ -167,7 +167,9 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   assert.equal(autopistolReport.ready,false);
   const autopistolClawAmbiguity = autopistolReport.issues.find(issue =>
     issue.code === "ambiguous_equipment" &&
-    issue.details?.some(detail=>detail.name==="Griffes et poignard de Cultiste")
+    issue.details?.some(detail=>
+      (detail.sourceName || detail.name)==="Griffes et poignard de Cultiste"
+    )
   );
   assert.ok(autopistolClawAmbiguity,
     JSON.stringify(autopistolReport.issues,null,2) ||
