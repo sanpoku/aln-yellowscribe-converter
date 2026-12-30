@@ -157,7 +157,24 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.ok(blockedIronMaster);
   assert.equal(blockedIronMaster.matched, true);
   assert.equal(blockedIronMaster.ready, false);
-  assert.ok(blockedIronMaster.issues.some(issue => issue.code === "unresolved_models"));
+  const ironMasterModelIssue = blockedIronMaster.issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(ironMasterModelIssue);
+  const assistantProfileConflict = ironMasterModelIssue.details.find(detail =>
+    detail.sourceName === "Assistant Cognat de Fer"
+  );
+  assert.ok(assistantProfileConflict);
+  assert.equal(assistantProfileConflict.reason,"ALN model profile conflicts with the exact catalogue model profile");
+  assert.equal(assistantProfileConflict.sourceStats.W,"2");
+  assert.equal(assistantProfileConflict.catalogueStats.W,"1");
+
+  const resolvedIronMasterModels = new Map(
+    blockedIronMaster.models.map(model => [model.name,model.count])
+  );
+  assert.equal(resolvedIronMasterModels.get("Brôkhyr Iron-master"),1);
+  assert.equal(resolvedIronMasterModels.get("E-COG with Manipulator Arms"),1);
+  assert.equal(resolvedIronMasterModels.get("E-COG with Plasma Torch"),1);
+  assert.equal(resolvedIronMasterModels.get("E-COG with Autoch-pattern Bolt Pistol"),1);
+  assert.equal(resolvedIronMasterModels.has("Ironkin Assistant"),false);
 
   const blockedHearthkyn = resolution.reports.find(report => report.unit === "Guerriers Âtrekogs");
   assert.ok(blockedHearthkyn);
