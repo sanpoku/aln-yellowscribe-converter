@@ -179,6 +179,23 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     5
   );
 
+  const autopistolWithoutNamedCountSubtraction = resolveAlnCatalogueUnits(parsed,pack,{
+    units:{
+      "Hybrides Acolytes avec pistolets mitrailleurs":{
+        unitEquipmentCountsIncludeNamedModels:false
+      }
+    }
+  });
+  const alternateAutopistolReport = autopistolWithoutNamedCountSubtraction.reports.find(report =>
+    report.unit === "Hybrides Acolytes avec pistolets mitrailleurs"
+  );
+  console.log("AUTOPISTOL_ALLOCATION_DIAGNOSTIC",JSON.stringify({
+    ready:alternateAutopistolReport?.ready,
+    matched:alternateAutopistolReport?.matched,
+    models:alternateAutopistolReport?.models,
+    issues:alternateAutopistolReport?.issues
+  }));
+
   const purestrainReports = resolution.reports.filter(report =>
     report.unit === "Genestealers Pure-souche"
   );
