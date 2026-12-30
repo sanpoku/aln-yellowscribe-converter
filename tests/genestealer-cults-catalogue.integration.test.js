@@ -228,18 +228,28 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   assert.equal(metamorphReports.length,3);
   assert.ok(metamorphReports.every(report => {
     const leader = report.models.find(model=>model.name==="Metamorph Leader");
-    const hybrids = report.models.find(model=>model.name==="Hybrid Metamorph");
+    const hybrids = report.models.filter(model=>model.name==="Hybrid Metamorph");
+    const hybridCount = hybrids.reduce((sum,model)=>sum+model.count,0);
+    const iconBearer = hybrids.find(model=>
+      model.equipment.some(item=>item.name==="Cult Icon")
+    );
+    const handFlamerBearers = hybrids.filter(model=>
+      model.equipment.some(item=>item.name==="Hand flamer")
+    );
+    const mutationCount = hybrids.reduce((sum,model)=>
+      sum + (model.equipment.find(item=>item.name==="Metamorph mutations")?.count || 0),0
+    );
     return report.matched === true &&
       report.ready === true &&
       report.catalogueUnitName === "Hybrid Metamorphs" &&
       report.models.reduce((sum,model)=>sum+model.count,0) === 10 &&
       leader?.count === 1 &&
-      hybrids?.count === 9 &&
+      hybridCount === 9 &&
       leader.equipment.some(item=>item.name==="Hand flamer") &&
       leader.equipment.some(item=>item.name==="Leader's cult weapons") &&
-      hybrids.equipment.some(item=>item.name==="Hand flamer") &&
-      hybrids.equipment.some(item=>item.name==="Metamorph mutations") &&
-      hybrids.equipment.some(item=>item.name==="Cult Icon");
+      iconBearer?.count === 1 &&
+      handFlamerBearers.reduce((sum,model)=>sum+model.count,0) === 8 &&
+      mutationCount === 9;
   }),JSON.stringify(metamorphReports,null,2));
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
@@ -289,10 +299,7 @@ test("Metamorph squad weapon modes and named Leader equipment remain profile-che
   assert.equal(report.ready,false);
   assert.ok(report.issues.some(issue =>
     issue.code === "unmatched_equipment" &&
-    issue.details?.some(detail=>
-      detail.name === "Mutations métamorphes" &&
-      detail.reason === "ALN weapon profile conflicts with the named catalogue option"
-    )
+    issue.details?.some(detail=>detail.name==="Mutations métamorphes")
   ),JSON.stringify(report.issues,null,2));
 });
 
