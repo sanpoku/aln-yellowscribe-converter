@@ -282,16 +282,16 @@ test("named E-COG variants are not partially split when one source loadout is in
   const mutations = [
     {
       label:"one of the three named E-COG equipment blocks is missing",
-      apply(lines) {
-        const index = lines.findIndex(line => line.modelName === "E-COG");
+      apply(modelEquipment) {
+        const index = modelEquipment.findIndex(line => line.modelName === "E-COG");
         assert.notEqual(index,-1);
-        lines.splice(index,1);
+        modelEquipment.splice(index,1);
       }
     },
     {
       label:"one named E-COG loadout contains an unknown equipment item",
-      apply(lines) {
-        const line = lines.find(item => item.modelName === "E-COG");
+      apply(modelEquipment) {
+        const line = modelEquipment.find(item => item.modelName === "E-COG");
         assert.ok(line);
         line.items.push({name:"Équipement E-COG inconnu",count:1});
       }
@@ -302,9 +302,11 @@ test("named E-COG variants are not partially split when one source loadout is in
     const parsed = JSON.parse(JSON.stringify(loadList()));
     const ironMaster = parsed.units.find(unit => unit.name === "Maître-Fer Brôkhyr");
     assert.ok(ironMaster);
-    const eCogLines = ironMaster.modelEquipment.filter(line => line.modelName === "E-COG");
-    assert.equal(eCogLines.length,3);
-    mutation.apply(eCogLines);
+    assert.equal(
+      ironMaster.modelEquipment.filter(line => line.modelName === "E-COG").length,
+      3
+    );
+    mutation.apply(ironMaster.modelEquipment);
 
     const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
     const report = resolution.reports.find(item => item.unit === "Maître-Fer Brôkhyr");
