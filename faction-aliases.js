@@ -1522,7 +1522,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Boyz sur Squigliers": "Squighog Boyz",
       "Boit'kitu": "Killa Kans",
       "Kopters d'la Mort": "Deffkoptas",
-      "Motoch'nill'": "Wartrakks"
+      "Motoch'nill'": "Wartrakks",
+      "Mekadakka de gros mek": "Big Mek Dakkarig",
+      "Nob Portétendar": "Bannernob",
+      "Boss Dresseur": "Beastboss"
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
@@ -1670,6 +1673,37 @@ const DEFAULT_FACTION_ALIASES = {
           "Fling' kustom": "Kustom shoota",
           "Lanceur Multi-klateur": "Multi-busta Launcha",
           "Kikoup' kustom": "Kustom Choppa"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Mekadakka de gros mek": {
+        modelAliases: {
+          "Mekadakka de gros mek": "Big Mek Dakkarig"
+        },
+        equipmentAliases: {
+          "Canon Blitz": "Blitzkannon",
+          "Lanceur Multi-klateur": "Multi-busta Launcha",
+          "Pieds kikraz’": "Stompy Feet"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Nob Portétendar": {
+        modelAliases: {
+          "Nob Portétendar": "Bannernob"
+        },
+        equipmentAliases: {
+          "Fling'": "Shoota",
+          "Kikoup' kustom": "Kustom Choppa"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Boss Dresseur": {
+        modelAliases: {
+          "Boss Dresseur": "Beastboss"
+        },
+        equipmentAliases: {
+          "Fling'": "Shoota",
+          "Pince d’Alpagueur et Kikoup’ à Bestiass": "Beast Snagga Klaw and Beastchoppa"
         },
         reportEquipmentProfileMismatches: true
       },
