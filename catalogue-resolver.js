@@ -1808,13 +1808,37 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     }
   }
   function matchOptions(model,itemList) {
-    return matchModelEquipmentOptions(
+    const blockedProfiles = [];
+    const eligibleItems = [];
+    for (const item of itemList || []) {
+      const block = getConfiguredAlias(options.equipmentProfileBlocks || {},item.name);
+      if (block) {
+        const reason = typeof block === "string"
+          ? block
+          : block.reason || "ALN weapon profile is explicitly blocked from catalogue matching";
+        blockedProfiles.push({
+          sourceName:item.name,
+          candidateOptionNames:Array.isArray(block.candidateOptionNames)
+            ? block.candidateOptionNames
+            : [],
+          reason
+        });
+      } else {
+        eligibleItems.push(item);
+      }
+    }
+    const matched = matchModelEquipmentOptions(
       model,
-      itemList,
+      eligibleItems,
       equipmentAliases,
       equipmentProfilesByName,
       { allowExactDefaultParentBundle:options.allowExactDefaultParentBundle === true }
     );
+    return {
+      ...matched,
+      unmatched:[...(matched.unmatched || []),...blockedProfiles.map(item=>item.sourceName)],
+      profileMismatches:[...(matched.profileMismatches || []),...blockedProfiles]
+    };
   }
 
   function buildUnmatchedEquipmentDetails(modelName, matchResult, fallbackReason) {
