@@ -1829,13 +1829,15 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Chacals Atalans": "Atalan Jackals",
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrids with Hand Flamers",
-      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols"
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols",
+      "Genestealers Pure-souche": "Purestrain Genestealers"
     },
     modelAliases: {
       "Chacals Atalans": "Atalan Jackal",
       "Wolfquad Atalan": "Atalan Wolfquad",
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrid",
-      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid"
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid",
+      "Genestealers Pure-souche": "Purestrain Genestealer"
     },
     units: {
       "Chacals Atalans": {
