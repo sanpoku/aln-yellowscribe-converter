@@ -127,6 +127,11 @@ Three exact-profile correspondences are now explicitly represented in the Orks f
 
 The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
 
+### Warboss: translated model identity and profile conflict
+
+The Cocotier62 roster expands `[3X] Boss de Guerre` into three separate Warboss selections. The unit name already routes to the catalogue's `Warboss` selection, but ALN also uses `Boss de Guerre` as the display label of its single model-profile row. The faction-scoped model alias now maps that row to `Warboss`, allowing the resolver to compare the actual profiles: ALN T5 versus catalogue T6. All three selections remain blocked with an explicit model-profile conflict; the alias only identifies the candidate and does not override the mismatch.
+
+The integration regression checks the three reports individually and asserts the source and catalogue Endurance values. No equipment mapping is inferred from this model-name alias.
 ### Killa Kans: explicit model statline and composite wargear blocker
 
 The Cocotier62 roster's `Boit'kitu (3)` selection contains three identical models. ALN provides a single model-profile row whose display label falls back to the unit name, so the scoped model alias `Boit'kitu` → `Killa Kan` now identifies the catalogue model directly. The ALN profile is T6 / W5; the pinned `Killa Kan` profile is T7 / W5. The resolver therefore reports a concrete model-profile conflict instead of leaving the identity unresolved. The selection remains blocked.
