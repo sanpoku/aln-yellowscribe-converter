@@ -1795,6 +1795,20 @@ const DEFAULT_FACTION_ALIASES = {
           "Scanner panspectral": "Panspectral Scanner"
         }
       },
+      "Maître-Fer Brôkhyr": {
+        modelAliases: {
+          "Assistant Cognat de Fer": "Ironkin Assistant"
+        },
+        equipmentAliases: {
+          "Découpeuse à faisceau laser": "Las-beam cutter",
+          "Arme de corps à corps": "Close combat weapon",
+          "Bras manipulateurs": "Manipulator arms",
+          "Chalumeau à plasma": "Plasma torch",
+          "Pistolet bolter modèle Autoch": "Autoch-pattern bolt pistol",
+          "Tromblon à gravitons": "Graviton rifle",
+          "Marteau à gravitons": "Graviton hammer"
+        }
+      },
       "Beserks Cthoniens": {
         equipmentAliases: {
           "Hache à plasma lourde": "Heavy plasma axe"
