@@ -117,6 +117,13 @@ function assertWeaponProfileMatches(source, catalogue) {
     }
   );
 }
+
+function assertKeywordPairs(source, catalogue, pairs) {
+  for (const [sourcePattern, cataloguePattern] of pairs) {
+    assert.match(source.Keywords, sourcePattern);
+    assert.match(catalogue.Keywords, cataloguePattern);
+  }
+}
 function selectionEntryById(xml, id) {
   const index = xml.indexOf('id="' + id + '"');
   assert.notEqual(index, -1, "Missing pinned catalogue entry " + id);
@@ -170,43 +177,64 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   const wazdakkaUnit = parsed.units.find(unit => unit.name === "Wazdakka Gutsmek");
   assert.ok(wazdakkaUnit);
   const grabbaDragga = selectionEntryById(catalogueXml, "c26c-fe9c-e557-e706");
-  assertWeaponProfileMatches(
-    sourceWeapon(wazdakkaUnit, "Chop’-traîne - Tir"),
-    catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Ranged Weapons")
-  );
-  assertWeaponProfileMatches(
-    sourceWeapon(wazdakkaUnit, "Chop’-traîne - Mêlée"),
-    catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Melee Weapons")
-  );
+  const sourceGrabbaRanged = sourceWeapon(wazdakkaUnit, "Chop’-traîne - Tir");
+  const catalogueGrabbaRanged = catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceGrabbaRanged, catalogueGrabbaRanged);
+  assertKeywordPairs(sourceGrabbaRanged, catalogueGrabbaRanged, [
+    [/Assaut/i, /Assault/i],
+    [/Précision/i, /Precision/i]
+  ]);
+  const sourceGrabbaMelee = sourceWeapon(wazdakkaUnit, "Chop’-traîne - Mêlée");
+  const catalogueGrabbaMelee = catalogueProfile(grabbaDragga, "➤ Grabba Dragga", "Melee Weapons");
+  assertWeaponProfileMatches(sourceGrabbaMelee, catalogueGrabbaMelee);
+  assertKeywordPairs(sourceGrabbaMelee, catalogueGrabbaMelee, [
+    [/Lance/i, /Lance/i],
+    [/Abattage 2/i, /Cleave 2/i]
+  ]);
 
   const bikeUnit = parsed.units.find(unit => unit.name === "Motards de guerre");
   assert.ok(bikeUnit);
   const dualKombiRokkit = selectionEntryById(catalogueXml, "aef5-4dbd-45b7-811a");
-  assertWeaponProfileMatches(
-    sourceWeapon(bikeUnit, "Double Kombi-rokette – Dakkafling’"),
-    catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Dakkagun", "Ranged Weapons")
-  );
-  assertWeaponProfileMatches(
-    sourceWeapon(bikeUnit, "Double Kombi-rokette – Rokette Kikass"),
-    catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Busta Rokkit", "Ranged Weapons")
-  );
+  const sourceKombiDakka = sourceWeapon(bikeUnit, "Double Kombi-rokette – Dakkafling’");
+  const catalogueKombiDakka = catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Dakkagun", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceKombiDakka, catalogueKombiDakka);
+  assertKeywordPairs(sourceKombiDakka, catalogueKombiDakka, [
+    [/Assaut/i, /Assault/i],
+    [/Touches Fatales Non-Monstre\/Véhicule/i, /Lethal Hits: non-Monster\/Vehicle/i]
+  ]);
+  const sourceKombiRokkit = sourceWeapon(bikeUnit, "Double Kombi-rokette – Rokette Kikass");
+  const catalogueKombiRokkit = catalogueProfile(dualKombiRokkit, "➤ Dual Kombi-rokkit - Busta Rokkit", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceKombiRokkit, catalogueKombiRokkit);
+  assertKeywordPairs(sourceKombiRokkit, catalogueKombiRokkit, [
+    [/Assaut/i, /Assault/i]
+  ]);
 
   const gunwagonUnit = parsed.units.find(unit => unit.name === "Kanonnière");
   assert.ok(gunwagonUnit);
   const kannon = selectionEntryById(catalogueXml, "c9f8-57d0-a45e-87cc");
-  assertWeaponProfileMatches(
-    sourceWeapon(gunwagonUnit, "Kanon - Frag"),
-    catalogueProfile(kannon, "➤ Kannon - Frag", "Ranged Weapons")
-  );
-  assertWeaponProfileMatches(
-    sourceWeapon(gunwagonUnit, "Kanon - Obus"),
-    catalogueProfile(kannon, "➤ Kannon - Shell", "Ranged Weapons")
-  );
+  const sourceKannonFrag = sourceWeapon(gunwagonUnit, "Kanon - Frag");
+  const catalogueKannonFrag = catalogueProfile(kannon, "➤ Kannon - Frag", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceKannonFrag, catalogueKannonFrag);
+  assertKeywordPairs(sourceKannonFrag, catalogueKannonFrag, [
+    [/Déflagration 3/i, /Blast 3/i],
+    [/Tir Rapide 4/i, /Rapid Fire 4/i]
+  ]);
+  const sourceKannonShell = sourceWeapon(gunwagonUnit, "Kanon - Obus");
+  const catalogueKannonShell = catalogueProfile(kannon, "➤ Kannon - Shell", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceKannonShell, catalogueKannonShell);
+  assertKeywordPairs(sourceKannonShell, catalogueKannonShell, [
+    [/Tir Rapide 2/i, /Rapid Fire 2/i]
+  ]);
   const zzapGun = selectionEntryById(catalogueXml, "d123-19a5-0863-875e");
-  assertWeaponProfileMatches(
-    sourceWeapon(gunwagonUnit, "Kanon Zzap"),
-    catalogueProfile(zzapGun, "Zzap Gun", "Ranged Weapons")
-  );
+  const sourceZzap = sourceWeapon(gunwagonUnit, "Kanon Zzap");
+  const catalogueZzap = catalogueProfile(zzapGun, "Zzap Gun", "Ranged Weapons");
+  assertWeaponProfileMatches(sourceZzap, catalogueZzap);
+  assertKeywordPairs(sourceZzap, catalogueZzap, [
+    [/Anti-Monstre\/Véhicule 4\+/i, /Anti-Monster 4\+/i],
+    [/Blessures Dévastatrices Monstre\/Véhicule/i, /Devastating Wounds: Monster\/Vehicle/i],
+    [/Tir Rapide 2/i, /Rapid Fire 2/i],
+    [/Touches Soutenues 2/i, /Sustained Hits 2/i]
+  ]);
 
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 59);
