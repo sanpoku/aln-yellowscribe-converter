@@ -30,6 +30,8 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
   );
   assert.equal(orks.units.Kamion.equipmentAliases["Gros fling'"], "Dual Big Shoota");
   assert.equal(orks.units.Kamion.equipmentAliases["Roues kloutées"], "Spiked Ram");
+  assert.equal(orks.units["Dred eud' la Mort"].equipmentAliases["Lance-rokettes"], "Rokkit launcha");
+  assert.equal(orks.units["Dred eud' la Mort"].equipmentAliases["Méga-klateur kustom"], "Kustom mega-blasta");
 
 
   const chaosTitanicus = getDefaultFactionAliases("Chaos - Titanicus Traitoris");
