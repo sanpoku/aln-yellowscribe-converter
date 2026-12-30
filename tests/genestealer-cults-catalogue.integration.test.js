@@ -170,6 +170,7 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     issue.details?.some(detail=>detail.name==="Griffes et poignard de Cultiste")
   );
   assert.ok(autopistolClawAmbiguity,
+    JSON.stringify(autopistolReport.issues,null,2) ||
     "the Autopistol/Icon bundle ambiguity must remain explicit rather than guessed");
   assert.equal(
     autopistolReport.models.reduce((sum,model)=>sum+model.count,0),
