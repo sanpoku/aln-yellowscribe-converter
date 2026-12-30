@@ -127,6 +127,13 @@ Three exact-profile correspondences are now explicitly represented in the Orks f
 
 The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
 
+### Boyz and Gretchin: model-level composition conflicts
+
+The three `Boyz` selections each contain ordinary `Boyz` and a named `Boss Nob` profile. The scoped model aliases now map `Boyz` → `Boy` and `Boss Nob` → `Nob`. This resolves the ordinary Boy profile but exposes the Boss Nob mismatch: ALN gives the Nob W2, while the pinned catalogue Nob has W3. The three selections remain blocked on that explicit model-profile conflict.
+
+The two `Gretchins avec Fouettard` selections similarly map the ALN `Gretchins` model row to the selectable catalogue `Gretchin` model. That comparison exposes two differences: ALN Sv7+ / OC2 versus catalogue Sv6+ / OC1. The accompanying `Fouettard` row still has no matching model in the Gretchin unit's selectable Models group; the standalone Runtherd entry is not a selectable member of that unit, so no Runtherd model is fabricated or imported into its composition.
+
+Regression tests now assert the Boss Nob W2-versus-W3 mismatch on all three Boyz cards, and the Gretchin Sv/OC mismatch plus the unresolved Fouettard composition on both Gretchin cards. These are identity aliases only; they do not supply missing models or waive catalogue profile requirements.
 ### Warboss: translated model identity and profile conflict
 
 The Cocotier62 roster expands `[3X] Boss de Guerre` into three separate Warboss selections. The unit name already routes to the catalogue's `Warboss` selection, but ALN also uses `Boss de Guerre` as the display label of its single model-profile row. The faction-scoped model alias now maps that row to `Warboss`, allowing the resolver to compare the actual profiles: ALN T5 versus catalogue T6. All three selections remain blocked with an explicit model-profile conflict; the alias only identifies the candidate and does not override the mismatch.
