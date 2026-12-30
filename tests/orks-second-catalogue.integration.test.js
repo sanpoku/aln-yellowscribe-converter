@@ -334,9 +334,87 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   const squighog = parsed.units.find(unit => unit.name === "Boyz sur Squigliers");
   assert.ok(squighog);
   assert.ok(squighog.modelBreakdown.every(model => model.stats.T === "7"));
+  const sourceSquighogBoy = squighog.modelBreakdown.find(model => model.name === "Boyz sur Squigliers");
+  const sourceSquighogNob = squighog.modelBreakdown.find(model => model.name === "Nob sur Squig Krazeur");
+  assert.ok(sourceSquighogBoy);
+  assert.ok(sourceSquighogNob);
+  assert.deepEqual(
+    { T: sourceSquighogBoy.stats.T, W: sourceSquighogBoy.stats.W },
+    { T: "7", W: "3" }
+  );
+  assert.deepEqual(
+    { T: sourceSquighogNob.stats.T, W: sourceSquighogNob.stats.W },
+    { T: "7", W: "4" }
+  );
   const catalogueSquighog = selectionEntryById("6a83-8e1f-63ef-50c3");
-  assert.equal(profileByName(catalogueSquighog, "Squighog Boy").T, "6");
-  assert.equal(profileByName(catalogueSquighog, "Nob on Smasha Squig").T, "6");
+  const catalogueSquighogBoy = profileByName(catalogueSquighog, "Squighog Boy");
+  const catalogueSquighogNob = profileByName(catalogueSquighog, "Nob on Smasha Squig");
+  assert.equal(catalogueSquighogBoy.T, "6");
+  assert.equal(catalogueSquighogBoy.W, "3");
+  assert.equal(catalogueSquighogNob.T, "6");
+  assert.equal(catalogueSquighogNob.W, "4");
+
+  const sourceSaddlegit = squighog.weapons.find(weapon => weapon.name === "Armes de grot de selle");
+  const sourceSquigJaws = squighog.weapons.find(weapon => weapon.name === "Mâchoires de Squiglier");
+  const sourceStikkaRanged = squighog.weapons.find(weapon => weapon.name === "Kipik' - Tir");
+  const sourceStikkaMelee = squighog.weapons.find(weapon => weapon.name === "Kipik' - Mêlée");
+  const sourceKalibr = squighog.weapons.find(weapon => weapon.name === "Kalibr'");
+  const sourceBigChoppa = squighog.weapons.find(weapon => weapon.name === "Gros kikoup'");
+  assert.ok(sourceSaddlegit && sourceSquigJaws && sourceStikkaRanged && sourceStikkaMelee && sourceKalibr && sourceBigChoppa);
+
+  const catalogueSaddlegit = profileByName(
+    selectionEntryById("8a8f-5ceb-8a0a-6c6c"),
+    "Saddlegit's Shiv",
+    "Ranged Weapons"
+  );
+  const catalogueSquigJaws = profileByName(
+    selectionEntryById("8602-cd6c-8d9d-99ec"),
+    "Squig's Jaws",
+    "Melee Weapons"
+  );
+  assert.deepEqual(
+    { A: sourceSaddlegit.A, BS: sourceSaddlegit.BSWS, S: sourceSaddlegit.S, AP: sourceSaddlegit.AP, D: sourceSaddlegit.D },
+    { A: catalogueSaddlegit.A, BS: catalogueSaddlegit.BS, S: catalogueSaddlegit.S, AP: catalogueSaddlegit.AP, D: catalogueSaddlegit.D }
+  );
+  assert.deepEqual(
+    { A: sourceSquigJaws.A, WS: sourceSquigJaws.BSWS, S: sourceSquigJaws.S, AP: sourceSquigJaws.AP, D: sourceSquigJaws.D },
+    { A: catalogueSquigJaws.A, WS: catalogueSquigJaws.WS, S: catalogueSquigJaws.S, AP: catalogueSquigJaws.AP, D: catalogueSquigJaws.D }
+  );
+
+  const catalogueStikka = selectionEntryById("5efb-f61f-fdb6-a7d7");
+  const catalogueStikkaRanged = profileByName(catalogueStikka, "➤ Stikka", "Ranged Weapons");
+  const catalogueStikkaMelee = profileByName(catalogueStikka, "➤ Stikka", "Melee Weapons");
+  assert.deepEqual(
+    { A: sourceStikkaRanged.A, BS: sourceStikkaRanged.BSWS, S: sourceStikkaRanged.S, AP: sourceStikkaRanged.AP, D: sourceStikkaRanged.D },
+    { A: catalogueStikkaRanged.A, BS: catalogueStikkaRanged.BS, S: catalogueStikkaRanged.S, AP: catalogueStikkaRanged.AP, D: catalogueStikkaRanged.D }
+  );
+  assert.deepEqual(
+    { A: sourceStikkaMelee.A, WS: sourceStikkaMelee.BSWS, S: sourceStikkaMelee.S, AP: sourceStikkaMelee.AP, D: sourceStikkaMelee.D },
+    { A: catalogueStikkaMelee.A, WS: catalogueStikkaMelee.WS, S: catalogueStikkaMelee.S, AP: catalogueStikkaMelee.AP, D: catalogueStikkaMelee.D }
+  );
+  assert.match(sourceStikkaMelee.Keywords, /Lance/);
+  assert.doesNotMatch(catalogueStikkaMelee.Keywords, /Lance/,
+    "The ALN melee Kipik' has Lance, which the catalogue Stikka does not.");
+
+  const catalogueSlugga = profileByName(
+    selectionEntryById("752e-cd9b-4721-f0b0"),
+    "Slugga",
+    "Ranged Weapons"
+  );
+  assert.deepEqual(
+    { A: sourceKalibr.A, BS: sourceKalibr.BSWS, S: sourceKalibr.S, AP: sourceKalibr.AP, D: sourceKalibr.D },
+    { A: catalogueSlugga.A, BS: catalogueSlugga.BS, S: catalogueSlugga.S, AP: catalogueSlugga.AP, D: catalogueSlugga.D }
+  );
+  assert.equal(sourceKalibr.Keywords, "Pistolet");
+  assert.match(catalogueSlugga.Keywords, /Lethal Hits/);
+
+  const catalogueBigChoppa = profileByName(
+    selectionEntryById("bbfe-7ee7-d129-784b"),
+    "Big Choppa",
+    "Melee Weapons"
+  );
+  assert.equal(sourceBigChoppa.S, "6");
+  assert.equal(catalogueBigChoppa.S, "7");
 
   const kanz = parsed.units.find(unit => unit.name === "Boit'kitu");
   assert.ok(kanz);
@@ -466,6 +544,28 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   );
 
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  const squighogReports = resolution.reports.filter(report =>
+    report.unit === "Boyz sur Squigliers"
+  );
+  assert.equal(squighogReports.length, 3);
+  for (const report of squighogReports) {
+    assert.equal(report.ready, false);
+    const modelIssue = report.issues.find(issue => issue.code === "unresolved_models");
+    assert.ok(modelIssue);
+    const boyConflict = modelIssue.details.find(detail => detail.sourceName === "Boyz sur Squigliers");
+    const nobConflict = modelIssue.details.find(detail => detail.sourceName === "Nob sur Squig Krazeur");
+    assert.ok(boyConflict);
+    assert.ok(nobConflict);
+    assert.equal(boyConflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+    assert.equal(boyConflict.catalogueModel, "Squighog Boy");
+    assert.equal(boyConflict.sourceStats.T, "7");
+    assert.equal(boyConflict.catalogueStats.T, "6");
+    assert.equal(nobConflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+    assert.equal(nobConflict.catalogueModel, "Nob on Smasha Squig");
+    assert.equal(nobConflict.sourceStats.T, "7");
+    assert.equal(nobConflict.catalogueStats.T, "6");
+  }
+
   const bigMekReport = resolution.reports.find(report =>
     report.unit === "Gros Mek avec Kanon Shokk"
   );
