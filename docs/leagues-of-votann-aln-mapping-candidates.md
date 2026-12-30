@@ -21,7 +21,7 @@ The integration tests use the unmodified Leagues of Votann catalogue from [40kdc
 
 ## Verified resolver outcome
 
-**8/18 card records ready.** The following eight selections resolve to the pinned catalogue without blocking issues:
+**9/18 card records ready.** The following nine selections resolve to the pinned catalogue without blocking issues:
 
 | ALN card | Catalogue target | Count | Result |
 |---|---|---:|---|
@@ -31,8 +31,9 @@ The integration tests use the unmodified Leagues of Votann catalogue from [40kdc
 | Tonnekogs Brôkhyr | Brôkhyr Thunderkyn | 2 | Ready; both source cards remain distinct |
 | Trembleterres Cthoniens | Cthonian Earthshakers | 1 | Ready |
 | Forteresse Mobile Hekaton | Hekaton Land Fortress | 2 | Ready; both source cards remain distinct |
+| Porteur Kapricus | Kapricus Carrier | 1 | Ready; exact weapon profiles distinguish it from the similarly statlined Kapricus Defender |
 
-The remaining ten card records are blocked:
+The remaining nine card records are blocked:
 
 | ALN card | Resolver outcome | Reason |
 |---|---|---|
@@ -40,7 +41,6 @@ The remaining ten card records are blocked:
 | Maître-Fer Brôkhyr | Matched, not ready | The Brôkhyr Iron-master unit alias resolves, but the Assistant Cognat de Fer and three E-COG models do not have a unique catalogue model allocation. The resulting model counts also fail the catalogue's five-model composition constraint. |
 | Guerriers Âtrekogs, first card | Matched, not ready | Bolter, Autoch pistol and close-combat weapon quantities cannot be assigned uniquely between the Theyn and the nine standard Hearthkyn Warriors from the aggregate ALN card. |
 | Guerriers Âtrekogs, second card | Matched, not ready | Same unresolved Theyn/standard Warrior equipment ownership as the first card. |
-| Porteur Kapricus | Not matched | No unique top-level unit entry named Kapricus Carrier exists in the pinned Votann root. It is not safe to substitute a similarly named unit or a vehicle model entry. |
 | Âtregardes Einhyrs, first card | Matched, not ready | Plasma gun, exoarmour grenade launcher and concussion gauntlet quantities are ambiguous between the Hesyr and four standard Hearthguard. |
 | Âtregardes Einhyrs, second card | Matched, not ready | Same unresolved Hesyr/standard Hearthguard equipment ownership as the first card. |
 | Beserks Cthoniens, first card | Matched, not ready | The Heavy plasma axe label maps to two catalogue entry IDs; the source data does not identify a unique parent option. |
@@ -51,24 +51,25 @@ The remaining ten card records are blocked:
 
 The Votann alias block is isolated under the normalized faction key `xenos leagues of votann`. It includes:
 
-- Unit alias: `Maître-Fer Brôkhyr` to `Brôkhyr Iron-master`.
+- Unit aliases: `Maître-Fer Brôkhyr` to `Brôkhyr Iron-master`, and `Porteur Kapricus` to `Kapricus Carrier`.
 - Model aliases: `Guerriers Âtrekogs` to `Hearthkyn Warrior`, and `Âtregardes Einhyrs` to `Einhyr Hearthguard`.
 - Equipment translations for the Weavefield crest, Panspectral Scanner, Autoch-pattern bolt pistol and Bolt revolver candidates.
+- Kapricus translations: `Autocanon à magna-bobine` to `Magna-coil autocannon`, `Autocanon à magna-bobine jumelé` to `Twin magna-coil autocannon`, and `Coque blindée` to `Armoured hull`. For this unit only, the resolver may select the declared default composite parent when the complete ALN inventory exactly matches every child option and quantity.
 
-The Einhyr Champion's Weavefield crest and both Hekaton Panspectral Scanner selections are preserved in the successful export. The other aliases do not override contradictory source profiles or ambiguous model/equipment ownership. In particular, they do not make Buri Aegnirssen or the Hernkyn Pioneers ready.
+The Einhyr Champion's Weavefield crest and both Hekaton Panspectral Scanner selections are preserved in the successful export. The Kapricus Carrier mapping is backed by all three ALN weapon profiles: the Carrier and Defender have identical unit characteristics, but only the Carrier supports the complete Armoured hull / Magna-coil autocannon / Twin magna-coil autocannon inventory. Its catalogue default bundle is selected only when that inventory is exact, and the optional Smoke Launcher is not added. The other aliases do not override contradictory source profiles or ambiguous model/equipment ownership. In particular, they do not make Buri Aegnirssen or the Hernkyn Pioneers ready.
 
 ## ROSZ export boundary
 
-The complete 18-card roster is **not exportable** while ten records remain blocked. The production all-or-nothing gate rejects the full resolution rather than silently dropping unresolved selections.
+The complete 18-card roster is **not exportable** while nine records remain blocked. The production all-or-nothing gate rejects the full resolution rather than silently dropping unresolved selections.
 
-A diagnostic archive containing the **eight fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, the Votann root catalogue ID and revision, all eight top-level selections, both Brôkhyr Thunderkyn records, both Hekaton Land Fortress records, and the nested Weavefield crest and Panspectral Scanner selections. The blocked Kapricus and Iron-master records are not included. This subset is a diagnostic artifact, not the complete submitted army.
+A diagnostic archive containing the **nine fully resolved selections** now passes ZIP serialization and reopening as a `.rosz` with one embedded `.ros` roster. The regression checks the Warhammer 40,000 game-system ID, the Votann root catalogue ID and revision, all nine top-level selections, both Brôkhyr Thunderkyn records, both Hekaton Land Fortress records, the Kapricus Carrier's three exact equipment selections, the absence of the optional Smoke Launcher, and the nested Weavefield crest and Panspectral Scanner selections. Negative cases confirm that a missing equipment item or an unknown extra item blocks the Kapricus mapping. This subset is a diagnostic artifact, not the complete submitted army.
 
 ## Automated validation
 
-The source-backed regression is in `tests/leagues-of-votann-catalogue.integration.test.js`. It covers the measured ALN footer totals, repeated card preservation, faction routing, the pinned root and linked library, the eight ready resolutions, explicit blocker codes, successful partial ROSZ serialization, and rejection of the full roster.
+The source-backed regression is in `tests/leagues-of-votann-catalogue.integration.test.js`. It covers the measured ALN footer totals, repeated card preservation, faction routing, the pinned root and linked library, the nine ready resolutions, explicit blocker codes, successful partial ROSZ serialization, and rejection of the full roster.
 
-The complete branch workflow passed **341/341 tests, 0 failures**: [GitHub Actions run #51882329763](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/51882329763), on test commit [`b24accb`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/b24accbb1611db75107cab25cd178d748d9e32a4).
+The latest full regression workflow passed **501/501 tests, 0 failures and 0 skipped** on code/test commit [`1a3ad1b`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/1a3ad1b8d174743f57a7b5b6fd75f2aee124c460): [Converter tests run #52814289844](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52814289844). The independent faction catalogue audit also passed: [run #52814289847](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52814289847).
 
 ## Remaining scope
 
-This report covers one public ALN list, not the full Votann unit, detachment, enhancement or equipment option space. Leagues of Votann remains **In progress** pending broader source coverage and resolution of the ten source-specific blockers. No manual YellowScribe or Tabletop Simulator acceptance is claimed.
+This report covers one public ALN list, not the full Votann unit, detachment, enhancement or equipment option space. Leagues of Votann remains **In progress** pending broader source coverage and resolution of the nine remaining source-specific blockers. No manual YellowScribe or Tabletop Simulator acceptance is claimed.

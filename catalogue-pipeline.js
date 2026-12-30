@@ -415,6 +415,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
       unitEquipmentCountsIncludeNamedModels: scoped.unitEquipmentCountsIncludeNamedModels === true,
       allowUniformSingleModelTypeLoadout: scoped.allowUniformSingleModelTypeLoadout === true,
+      allowExactDefaultParentBundle: scoped.allowExactDefaultParentBundle === true,
       reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true
     });
 

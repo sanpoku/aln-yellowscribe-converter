@@ -58,8 +58,8 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 8);
-  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 9);
+  assert.equal(resolution.resolvedUnits.length, 9);
   assert.equal(resolution.ready, false);
 
   const readyNames = resolution.reports
@@ -73,6 +73,7 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
     "Einhyr Champion",
     "Hekaton Land Fortress",
     "Hekaton Land Fortress",
+    "Kapricus Carrier",
     "Memnyr Strategist",
     "Sagitaur"
   ].sort());
@@ -87,12 +88,13 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(resolution.resolvedUnits.length, 9);
 
-  const blockedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
-  assert.ok(blockedKapricus);
-  assert.equal(blockedKapricus.matched, false);
-  assert.ok(blockedKapricus.issues.some(issue => issue.code === "unit_not_found"));
+  const resolvedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
+  assert.ok(resolvedKapricus);
+  assert.equal(resolvedKapricus.matched, true);
+  assert.equal(resolvedKapricus.ready, true);
+  assert.equal(resolvedKapricus.catalogueUnitName, "Kapricus Carrier");
 
   const blockedIronMaster = resolution.reports.find(report => report.unit === "Maître-Fer Brôkhyr");
   assert.ok(blockedIronMaster);
@@ -154,10 +156,11 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
     .map(report => report.catalogueUnitName)
     .sort();
 
-  assert.equal(exportedNames.length, 8);
+  assert.equal(exportedNames.length, 9);
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Brôkhyr Thunderkyn").length, 2);
   assert.equal(exportedNames.filter(name => name === "Hekaton Land Fortress").length, 2);
+  assert.equal(exportedNames.filter(name => name === "Kapricus Carrier").length, 1);
   assert.ok(!exportedNames.includes("Porteur Kapricus"));
   assert.ok(!exportedNames.includes("Brôkhyr Iron-master"));
 
@@ -172,5 +175,49 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   );
   assert.equal(champions.length, 1);
   assert.ok(champions.find('selection[name="Weavefield crest"]').length > 0);
+
+  const kapricus = topLevelSelections.filter((_, selection) =>
+    $(selection).attr("name") === "Kapricus Carrier"
+  );
+  assert.equal(kapricus.length, 1);
+  assert.ok(kapricus.find('selection[name="Armoured hull"]').length > 0);
+  assert.ok(kapricus.find('selection[name="Magna-coil autocannon"]').length > 0);
+  assert.ok(kapricus.find('selection[name="Twin magna-coil autocannon"]').length > 0);
+  assert.equal(
+    kapricus.find('selection[name="Smoke Launcher"]').length,
+    0,
+    "the exact default inventory must not gain the optional Smoke Launcher"
+  );
+});
+
+test("Kapricus exact default-bundle mapping rejects incomplete and unknown equipment inventories", () => {
+  const mutations = [
+    {
+      label:"missing one listed item",
+      apply(items) {
+        const index = items.findIndex(item => item.name === "Coque blindée");
+        assert.notEqual(index,-1);
+        items.splice(index,1);
+      }
+    },
+    {
+      label:"an extra unrecognized item",
+      apply(items) {
+        items.push({name:"Équipement inconnu ajouté au test",count:1});
+      }
+    }
+  ];
+
+  for (const mutation of mutations) {
+    const parsed = JSON.parse(JSON.stringify(loadList()));
+    const kapricus = parsed.units.find(unit => unit.name === "Porteur Kapricus");
+    assert.ok(kapricus);
+    mutation.apply(kapricus.equipmentItems);
+
+    const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
+    const report = resolution.reports.find(item => item.unit === "Porteur Kapricus");
+    assert.ok(report,mutation.label);
+    assert.equal(report.ready,false,mutation.label);
+  }
 });
 

@@ -1753,7 +1753,8 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "xenos leagues of votann": {
     unitAliases: {
-      "Maître-Fer Brôkhyr": "Brôkhyr Iron-master"
+      "Maître-Fer Brôkhyr": "Brôkhyr Iron-master",
+      "Porteur Kapricus": "Kapricus Carrier"
     },
     modelAliases: {
       "Guerriers Âtrekogs": "Hearthkyn Warrior",
@@ -1789,6 +1790,14 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Scanner panspectral": "Panspectral Scanner"
         }
+      },
+      "Porteur Kapricus": {
+        equipmentAliases: {
+          "Autocanon à magna-bobine": "Magna-coil autocannon",
+          "Autocanon à magna-bobine jumelé": "Twin magna-coil autocannon",
+          "Coque blindée": "Armoured hull"
+        },
+        allowExactDefaultParentBundle: true
       }
     }
   },
