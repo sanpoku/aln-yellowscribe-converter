@@ -1895,7 +1895,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Genestealers Pure-souche": {
         equipmentAliases: {
           "Griffes et Serres de Cultiste": "Cult claws and talons"
-        }
+        },
+        reportEquipmentProfileMismatches:true
       },
       "Patriarche": {
         equipmentAliases: {
