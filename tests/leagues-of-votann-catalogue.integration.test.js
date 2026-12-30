@@ -81,6 +81,50 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
   ].sort());
 });
 
+test("Buri Bane profiles resolve, but a conflicting Autoch BS value keeps the source unit blocked", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const buri = parsed.units.find(unit => unit.name === "Buri Aegnirssen");
+  assert.ok(buri);
+  const autoch = buri.weapons.find(weapon => weapon.name === "Pistolet bolter modèle Autoch");
+  const strike = buri.weapons.find(weapon => weapon.name === "Fléau - Frappe");
+  const sweep = buri.weapons.find(weapon => weapon.name === "Fléau - Balayage");
+  assert.ok(autoch);
+  assert.ok(strike);
+  assert.ok(sweep);
+  assert.equal(autoch.BSWS,"4+");
+  assert.deepEqual(
+    [strike.A,strike.BSWS,strike.S,strike.AP,strike.D,strike.Keywords],
+    ["5","2+","12","-3","3","Précision"]
+  );
+  assert.deepEqual(
+    [sweep.A,sweep.BSWS,sweep.S,sweep.AP,sweep.D],
+    ["10","2+","6","-2","1"]
+  );
+
+  const sourceResolution = resolveAlnCatalogueUnits(parsed,pack);
+  const sourceReport = sourceResolution.reports.find(report => report.unit === "Buri Aegnirssen");
+  assert.ok(sourceReport);
+  assert.equal(sourceReport.ready,false);
+  assert.ok(sourceReport.models[0].equipment.some(item => item.name === "Bane"));
+  assert.ok(sourceReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Pistolet bolter modèle Autoch")
+  ));
+
+  const corrected = JSON.parse(JSON.stringify(parsed));
+  const correctedBuri = corrected.units.find(unit => unit.name === "Buri Aegnirssen");
+  correctedBuri.weapons.find(weapon =>
+    weapon.name === "Pistolet bolter modèle Autoch"
+  ).BSWS = "2+";
+  const correctedResolution = resolveAlnCatalogueUnits(corrected,pack);
+  const correctedReport = correctedResolution.reports.find(report =>
+    report.unit === "Buri Aegnirssen"
+  );
+  assert.ok(correctedReport);
+  assert.equal(correctedReport.ready,true);
+});
+
 test("Leagues of Votann ROSZ export rejects the full roster but serializes its eleven verified selections", async () => {
   const parsed = loadList();
   const pack = loadPack();
@@ -91,6 +135,17 @@ test("Leagues of Votann ROSZ export rejects the full roster but serializes its e
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 63);
   assert.equal(resolution.ready, false);
   assert.equal(resolution.resolvedUnits.length, 11);
+
+  const blockedBuri = resolution.reports.find(report => report.unit === "Buri Aegnirssen");
+  assert.ok(blockedBuri);
+  assert.equal(blockedBuri.matched, true);
+  assert.equal(blockedBuri.ready, false);
+  assert.equal(blockedBuri.catalogueUnitName, "Buri Aegnirssen");
+  const autochMismatch = blockedBuri.issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(autochMismatch);
+  assert.ok(autochMismatch.details.some(detail =>
+    detail.name === "Pistolet bolter modèle Autoch"
+  ));
 
   const resolvedKapricus = resolution.reports.find(report => report.unit === "Porteur Kapricus");
   assert.ok(resolvedKapricus);
