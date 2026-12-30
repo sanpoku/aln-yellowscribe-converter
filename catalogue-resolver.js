@@ -2587,9 +2587,31 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     const conflicts = findExclusiveConflicts(modelRecord);
     if (!conflicts.length) return [modelRecord];
     if (conflicts.length !== 1) {
+      const conflictSummaries = conflicts.map(conflict => {
+        const choices = conflict.selectedGroups.map(group => {
+          const perModelCounts = group.options.map(option => {
+            const totalCount = Number(modelRecord.selectedOptionCounts[option.entryId] ?? 1);
+            const constraintCount = Number(modelRecord.selectedOptionConstraintCounts[option.entryId] ?? 1);
+            if (
+              !Number.isInteger(totalCount) || totalCount < 1 ||
+              !Number.isInteger(constraintCount) || constraintCount < 1 ||
+              totalCount % constraintCount !== 0
+            ) return null;
+            return totalCount / constraintCount;
+          });
+          const copies = perModelCounts.length && perModelCounts.every(count =>
+            Number.isInteger(count) && count === perModelCounts[0]
+          ) ? perModelCounts[0] : null;
+          const label = group.options[0]?.parentOptionName || group.options[0]?.name || "unknown option";
+          return label + " x" + (copies === null ? "?" : copies);
+        });
+        return (conflict.group.name || "Wargear group") + ": " + choices.join(", ");
+      });
       result.warnings.push(
         "Cannot safely split " + modelRecord.model.name +
-        ": multiple mutually exclusive equipment groups contain mixed choices."
+        ": multiple mutually exclusive equipment groups contain mixed choices. " +
+        "Group details: " + conflictSummaries.join("; ") +
+        ". A cross-group bearer allocation is not stated by the source and has not been inferred."
       );
       return [modelRecord];
     }
