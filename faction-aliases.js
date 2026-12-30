@@ -1608,6 +1608,39 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
         }
+      },
+      "Wazdakka Gutsmek": {
+        equipmentAliases: {
+          "Chop’-traîne": "Grabba dragga"
+        },
+        equipmentProfileAliases: {
+          "Chop’-traîne": [
+            "Chop’-traîne - Tir",
+            "Chop’-traîne - Mêlée"
+          ]
+        }
+      },
+      "Motards de guerre": {
+        equipmentAliases: {
+          "Double Kombi-rokette": "Dual Kombi-rokkit"
+        },
+        equipmentProfileAliases: {
+          "Double Kombi-rokette": [
+            "Double Kombi-rokette – Dakkafling’",
+            "Double Kombi-rokette – Rokette Kikass"
+          ]
+        }
+      },
+      "Kanonnière": {
+        equipmentAliases: {
+          "Kanon": "Kannon"
+        },
+        equipmentProfileAliases: {
+          "Kanon": [
+            "Kanon - Frag",
+            "Kanon - Obus"
+          ]
+        }
       }
     }
   },
