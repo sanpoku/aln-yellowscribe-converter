@@ -110,6 +110,68 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
   assert.deepEqual(heavyStubberDetail.candidateOptionNames,["Heavy stubber"]);
 
+  const acolyteFlamersSource = parsed.units.find(unit =>
+    unit.name === "Hybrides Acolytes avec lance-flammes légers"
+  );
+  const acolyteAutopistolsSource = parsed.units.find(unit =>
+    unit.name === "Hybrides Acolytes avec pistolets mitrailleurs"
+  );
+  assert.ok(acolyteFlamersSource);
+  assert.ok(acolyteAutopistolsSource);
+  for (const source of [acolyteFlamersSource,acolyteAutopistolsSource]) {
+    assert.equal(source.models,5);
+    assert.deepEqual(
+      source.modelBreakdown.map(row => ({name:row.name,count:row.count})),
+      [
+        {name:"Acolyte Leader",count:1},
+        {name:source.name,count:4}
+      ]
+    );
+    assert.equal(source.modelEquipment.length,1);
+    assert.equal(source.modelEquipment[0].modelName,"Acolyte Leader");
+  }
+  assert.deepEqual(
+    acolyteFlamersSource.modelEquipment[0].items.map(item=>item.name),
+    ["Lance-flammes léger","Bio-armes de Leader"]
+  );
+  assert.deepEqual(
+    acolyteAutopistolsSource.modelEquipment[0].items.map(item=>item.name),
+    ["Pistolet Mitrailleur","Griffes et poignard de Cultiste"]
+  );
+
+  const flamerReport = resolution.reports.find(report =>
+    report.unit === "Hybrides Acolytes avec lance-flammes légers"
+  );
+  const autopistolReport = resolution.reports.find(report =>
+    report.unit === "Hybrides Acolytes avec pistolets mitrailleurs"
+  );
+  assert.ok(flamerReport);
+  assert.ok(autopistolReport);
+  for (const [report,source] of [
+    [flamerReport,acolyteFlamersSource],
+    [autopistolReport,acolyteAutopistolsSource]
+  ]) {
+    assert.equal(report.matched,true);
+    assert.equal(report.ready,true,JSON.stringify(report.issues,null,2));
+    assert.equal(report.models.reduce((sum,model)=>sum+model.count,0),5);
+    assert.equal(
+      report.models.find(model=>model.name==="Acolyte Leader")?.count,
+      1
+    );
+    assert.equal(
+      report.models.filter(model=>model.name==="Acolyte Hybrid")
+        .reduce((sum,model)=>sum+model.count,0),
+      4
+    );
+    assert.ok(report.models.every(model=>model.count>0));
+  }
+  const flamerLeader = flamerReport.models.find(model=>model.name==="Acolyte Leader");
+  assert.ok(flamerLeader.equipment.some(item=>item.name==="Hand flamer"));
+  assert.ok(flamerLeader.equipment.some(item=>item.name==="Leader's cult weapons"));
+  const autopistolLeader = autopistolReport.models.find(model=>model.name==="Acolyte Leader");
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Autopistol"));
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Cult claws and knife"));
+
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
   assert.equal(benefictusReports.length, 3);
   assert.ok(benefictusReports.every(report => {
@@ -131,8 +193,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 3,
-    "Atalan Jackals stays out of the verified subset because the Wolfquad Heavy stubber profile is contradictory.");
+  assert.equal(resolution.resolvedUnits.length, 5,
+    "Only the three Goliath Trucks and the two fully resolved Acolyte cards belong in the verified subset.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -222,6 +284,8 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.equal(exportedNames.length, resolution.resolvedUnits.length);
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
+  assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
+  assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Autopistols").length,1);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
 });
 
