@@ -595,6 +595,39 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     assert.equal(conflict.catalogueStats.T, "6");
   }
 
+  const boyzReports = resolution.reports.filter(report => report.unit === "Boyz");
+  assert.equal(boyzReports.length, 3);
+  for (const report of boyzReports) {
+    assert.equal(report.ready, false);
+    const modelIssue = report.issues.find(issue => issue.code === "unresolved_models");
+    assert.ok(modelIssue);
+    const conflict = modelIssue.details.find(detail => detail.sourceName === "Boss Nob");
+    assert.ok(conflict);
+    assert.equal(conflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+    assert.equal(conflict.catalogueModel, "Nob");
+    assert.equal(conflict.sourceStats.W, "2");
+    assert.equal(conflict.catalogueStats.W, "3");
+  }
+
+  const gretchinReports = resolution.reports.filter(report => report.unit === "Gretchins avec Fouettard");
+  assert.equal(gretchinReports.length, 2);
+  for (const report of gretchinReports) {
+    assert.equal(report.ready, false);
+    const modelIssue = report.issues.find(issue => issue.code === "unresolved_models");
+    assert.ok(modelIssue);
+    const gretchinConflict = modelIssue.details.find(detail => detail.sourceName === "Gretchins");
+    const runtherdIssue = modelIssue.details.find(detail => detail.sourceName === "Fouettard");
+    assert.ok(gretchinConflict);
+    assert.ok(runtherdIssue);
+    assert.equal(gretchinConflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+    assert.equal(gretchinConflict.catalogueModel, "Gretchin");
+    assert.equal(gretchinConflict.sourceStats.SV, "7+");
+    assert.equal(gretchinConflict.catalogueStats.Sv, "6+");
+    assert.equal(gretchinConflict.sourceStats.OC, "2");
+    assert.equal(gretchinConflict.catalogueStats.OC, "1");
+    assert.equal(runtherdIssue.reason, "no unique catalogue model match");
+  }
+
   const bigMekReport = resolution.reports.find(report =>
     report.unit === "Gros Mek avec Kanon Shokk"
   );
