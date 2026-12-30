@@ -232,6 +232,75 @@ test("Atalan Jackals map the four standard models and the separately equipped Wo
   ),"a numerical pistol-profile mismatch must also block the complete card");
 });
 
+test("Neophyte Leader's ALN weapon combination conflicts with its exclusive catalogue Wargear 3 bundles", () => {
+  const parsed = loadList();
+  const pack = loadPack();
+  const cards = parsed.units.filter(unit => unit.name === "Hybrides Neophytes");
+  assert.equal(cards.length,3,"the three separate ten-model Neophyte cards must remain distinct");
+
+  const expectedLeaderItems = [
+    "Arme à feu d'hybride",
+    "Pistolet Mitrailleur",
+    "Arme énergétique"
+  ];
+  for (const card of cards) {
+    assert.equal(card.models,10);
+    assert.deepEqual(
+      card.modelBreakdown.map(row => ({name:row.name,count:row.count})),
+      [
+        {name:"Neophyte Leader",count:1},
+        {name:"Hybrides Neophytes",count:9}
+      ]
+    );
+    assert.equal(card.modelEquipment.length,1);
+    assert.equal(card.modelEquipment[0].modelName,"Neophyte Leader");
+    assert.deepEqual(card.modelEquipment[0].items.map(item => item.name),expectedLeaderItems);
+    const aggregateCounts = new Map(
+      card.equipmentItems.map(item => [item.name,Number(item.count)])
+    );
+    assert.equal(aggregateCounts.get("Arme à feu d'hybride"),5);
+    assert.equal(aggregateCounts.get("Pistolet Mitrailleur"),5);
+    assert.equal(aggregateCounts.get("Arme de corps à corps"),9);
+    assert.equal(aggregateCounts.get("Canon sismique"),1);
+    assert.equal(aggregateCounts.get("Lance-grenades"),1);
+    assert.equal(aggregateCounts.get("Laser minier"),1);
+    assert.equal(aggregateCounts.get("Mitrailleuse"),1);
+  }
+
+  const catalogueXml = fs.readFileSync(path.join(GSC,"Genestealer Cults.cat"),"utf8");
+  const unitStart = catalogueXml.indexOf('<selectionEntry name="Neophyte Hybrids"');
+  assert.notEqual(unitStart,-1);
+  const leaderStart = catalogueXml.indexOf('<selectionEntry name="Neophyte Leader"',unitStart);
+  assert.notEqual(leaderStart,-1);
+  const groupStart = catalogueXml.indexOf('<selectionEntryGroup name="Wargear 3"',leaderStart);
+  assert.notEqual(groupStart,-1);
+  const groupEnd = catalogueXml.indexOf("</selectionEntryGroup>",groupStart);
+  assert.notEqual(groupEnd,-1);
+  const groupXml = catalogueXml.slice(groupStart,groupEnd+"</selectionEntryGroup>".length);
+  assert.match(groupXml,/<constraint[^>]*type="max" value="1"/);
+  const parentBundles = [...groupXml.matchAll(
+    /<selectionEntry name="([^"]+)"[^>]*type="upgrade"/g
+  )].map(match=>match[1]);
+  assert.deepEqual(parentBundles,[
+    "Anointed pistol, Chainsword",
+    "Anointed pistol, Power weapon",
+    "Close combat weapon, Hybrid firearm"
+  ]);
+  assert.equal(
+    parentBundles.some(bundle=>bundle.includes("Power weapon")&&bundle.includes("Hybrid firearm")),
+    false,
+    "the source Leader requests Hybrid firearm and Power weapon together, but no single Wargear 3 parent bundle contains both"
+  );
+
+  const resolution = resolveAlnCatalogueUnits(parsed,pack);
+  const reports = resolution.reports.filter(report => report.unit === "Hybrides Neophytes");
+  assert.equal(reports.length,3);
+  assert.ok(reports.every(report=>report.ready===false),
+    "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
+  assert.equal(resolution.resolvedUnits.length,4,
+    "the three Goliath Trucks and the Hand Flamer Acolytes remain the only verified selections");
+});
+
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
   const parsed = loadList();
   const pack = loadPack();
@@ -294,5 +363,6 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
   assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
+  assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
 });
 
