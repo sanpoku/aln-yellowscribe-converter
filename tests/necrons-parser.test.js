@@ -154,16 +154,28 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
     ),
     true
   );
+  const parentBundles = new Map();
+  for (const option of wargearOne.options) {
+    const key = option.parentOptionId;
+    const bundle = parentBundles.get(key) || {
+      name:option.parentOptionName,
+      items:[]
+    };
+    bundle.items.push(option.name);
+    parentBundles.set(key,bundle);
+  }
   assert.deepEqual(
-    wargearOne.options.map(option => option.name).sort(),
+    [...parentBundles.values()]
+      .map(bundle => ({ name:bundle.name, items:bundle.items.sort() }))
+      .sort((left,right) => left.name.localeCompare(right.name)),
     [
-      "Overlord's blade, Tachyon arrow",
-      "Resurrection Orb, Staff of light",
-      "Resurrection Orb, Voidscythe",
-      "Staff of light",
-      "Voidscythe"
-    ].sort(),
-    "The pinned Overlord catalogue offers five mutually exclusive parent choices, none containing all three ALN items."
+      { name:"Overlord's blade, Tachyon arrow", items:["Overlord's blade","Tachyon arrow"] },
+      { name:"Resurrection Orb, Staff of light", items:["Resurrection Orb","Staff of light"] },
+      { name:"Resurrection Orb, Voidscythe", items:["Resurrection Orb","Voidscythe"] },
+      { name:"Staff of light", items:["Staff of light"] },
+      { name:"Voidscythe", items:["Voidscythe"] }
+    ].sort((left,right) => left.name.localeCompare(right.name)),
+    "The pinned Overlord catalogue offers five mutually exclusive parent bundles, none containing all three ALN items."
   );
   // The unsupported detachment enhancement remains visible as a note.
   assert.ok(tetrarch.enhancements.preservedAsNotes.some(note => note.includes("Ankh de Destroyer")));
