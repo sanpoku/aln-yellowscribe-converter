@@ -104,7 +104,7 @@ A diagnostic subset containing the **14 verified selections** serializes success
 
 - `tests/admech-catalogue.integration.test.js` validates the source totals, two separate Ranger cards, leader/support role labels, pinned catalogue root and dependencies, all 15 routes, 14 ready selections, the exact six Phosphor blaster and six Cognis flamer source counts on six Destroyers, and the catalogue's one-choice Wargear 2 blocker.
 - `tests/faction-aliases.test.js` checks representative faction-scoped unit/model/equipment aliases, both Skitarii Alpha mappings, the Ranger unit-level equipment assignments and enhancement aliases.
-- The latest full branch workflow passed on code/test commit `f2c84007042aedc0cf74c6d67f82ce5bb86bb9ca`: **499 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52799730471](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52799730471)).
+- The latest full branch workflow passed on code/test commit `e6879e74a3f5f3425ef1c23e17745a2380c582cf`: **499 tests passed, 0 failed, 0 skipped** ([GitHub Actions #52800646031](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52800646031)).
 - Temporary coverage console output has been removed; the 14/15 outcome and the preserved blocker are enforced by assertions.
 
 Adeptus Mechanicus remains **In progress** because this report covers one public roster, not the full faction unit, model, equipment and enhancement space. No production deployment, merge to `main`, YellowScribe import or Tabletop Simulator manual acceptance is claimed. Final manual acceptance remains deferred to batches of five units.
