@@ -177,14 +177,14 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the two public lists, the fixture-specific outcomes are:
+Across the two resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | Points | Selections / models | Ready |
 |---|---:|---:|---:|
 | Vulkan48 | 1,980 | 15 / 69 | 13/15 |
 | Cocotier62 | 1,960 | 21 / 94 | 1/21 |
 
-The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
+The third Killmut source is not included in the resolver outcome table because this pass intentionally covers parsing only. Its semantic ALN card snapshot retains **18 displayed rows / 59 models**, including the 20-model Boyz split (19 Boyz + 1 Boss Nob), a separate Meneur Boss de Guerre, an Appui Nob Portétendar, and repeated Motards de guerre, Trike Morkitu and Motoch'nill cards. The ALN heading advertises 2,000 points while the source footer reports 2,015 points / 59 models / 12 army units; that discrepancy is recorded as source metadata only.\n\nThe second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
 
 ## ROSZ export boundary
 
@@ -192,6 +192,6 @@ The Vulkan48 list is rejected as a complete 15-selection roster while the Big Me
 
 The Cocotier62 list is rejected as a complete 21-selection roster while 20 selections remain blocked. Its diagnostic subset serializes the single verified **Zodgrod Wortsnagga** selection. Both tests reopen the generated archive, verify the embedded ROS document and shared game-system metadata, check the Orks root catalogue ID/revision, and compare the exported selections with the ready resolver reports. Neither partial archive is represented as the user's complete army.
 
-The current regression files contain no temporary diagnostic output. The latest full branch workflow [#52764367842](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52764367842) passed **496 tests, 0 failed and 0 skipped** on code/test commit `8d724637e694305c375ec6b8bda13e6aa913250a`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, and explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins.
+The current regression files contain no temporary diagnostic output. The third Killmut parser snapshot is covered separately from catalogue resolution. The latest full branch workflow [#52766362809](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52766362809) passed **497 tests, 0 failed and 0 skipped** on code/test commit `f1efaec1df06816bc8315a4f8db2c9670e3beaf6`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser regression.
 
-Orks remains **In progress**. These two source lists do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
+Orks remains **In progress**. The two resolver-tested lists and the third parser-only snapshot do not cover the full faction's unit/equipment space. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
