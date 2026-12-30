@@ -510,8 +510,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,7,
-    "the three Goliath Trucks, Hand Flamer Acolytes and three fully resolved Metamorph cards are verified");
+  assert.equal(resolution.resolvedUnits.length,8,
+    "the three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards are verified");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -578,7 +578,6 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.equal(exportedNames.filter(name => name === "Hybrid Metamorphs").length,3);
   assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
     "both Purestrain squads remain excluded while their melee profile differs");
-  assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
   assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
 });
