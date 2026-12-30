@@ -1763,7 +1763,11 @@ const DEFAULT_FACTION_ALIASES = {
     units: {
       "Buri Aegnirssen": {
         equipmentAliases: {
-          "Pistolet bolter modèle Autoch": "Autoch-pattern bolt pistol"
+          "Pistolet bolter modèle Autoch": "Autoch-pattern bolt pistol",
+          "Fléau": "Bane"
+        },
+        equipmentProfileAliases: {
+          "Fléau": ["Fléau - Frappe", "Fléau - Balayage"]
         }
       },
       "Champion Einhyr": {
