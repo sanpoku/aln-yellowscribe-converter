@@ -277,8 +277,8 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
   assert.equal(cataloguePainbossKlaw.S, "10");
   assert.equal(sourcePainbossKlaw.AP, cataloguePainbossKlaw.AP);
   assert.equal(sourcePainbossKlaw.D, cataloguePainbossKlaw.D);
-  assert.match(sourcePainbossKlaw.Keywords, /Anti-Monstre 4\\+, Anti-Véhicule 4\\+/i);
-  assert.match(cataloguePainbossKlaw.Keywords, /Anti-Monster 4\\+, Anti-Vehicle 4\\+/i);
+  assert.match(sourcePainbossKlaw.Keywords, /Anti-Monstre 4\+, Anti-Véhicule 4\+/i);
+  assert.match(cataloguePainbossKlaw.Keywords, /Anti-Monster 4\+, Anti-Vehicle 4\+/i);
 
   const beastbossUnit = parsed.units.find(unit => unit.name === "Boss Dresseur");
   assert.ok(beastbossUnit);
