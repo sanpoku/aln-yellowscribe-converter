@@ -206,6 +206,12 @@ test("Dylschen Death Guard Test v11 resolves compatible units and refuses stale 
     unmatchedEquipmentNames(report).includes("Combi-Bolter de la Peste") &&
     unmatchedEquipmentNames(report).includes("Combi-Bolter de la Peste additionnel")
   ));
+  assert.ok(rhinos.every(report => {
+    const issue=report.issues.find(entry=>entry.code==="unmatched_equipment");
+    const detail=issue?.details.find(item=>item.name==="Combi-Bolter de la Peste");
+    return detail?.reason==="ALN weapon profile conflicts with the named catalogue option" &&
+      detail.candidateOptionNames?.includes("Combi-bolter");
+  }),JSON.stringify(rhinos.map(report=>report.issues),null,2));
   const rhinoSource = parsed.units.find(unit => unit.name === "Rhino du Chaos");
   const sourceCombi = sourceWeapon("Rhino du Chaos","Combi-Bolter de la Peste");
   assert.ok(sourceCombi);
