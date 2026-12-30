@@ -53,7 +53,8 @@ The Votann alias block is isolated under the normalized faction key `xenos leagu
 
 - Unit aliases: `Maître-Fer Brôkhyr` to `Brôkhyr Iron-master`, and `Porteur Kapricus` to `Kapricus Carrier`.
 - Model aliases: `Guerriers Âtrekogs` to `Hearthkyn Warrior`, and `Âtregardes Einhyrs` to `Einhyr Hearthguard`.
-- Equipment translations for the Weavefield crest, Panspectral Scanner, Autoch-pattern bolt pistol and Bolt revolver candidates.\n- Buri's `Fléau` label maps to `Bane`, with `Fléau - Frappe` and `Fléau - Balayage` checked against the catalogue's Strike and Sweep profiles. The ALN Autoch pistol's BS4+ versus the catalogue's BS2+ remains a deliberate blocker.
+- Equipment translations for the Weavefield crest, Panspectral Scanner, Autoch-pattern bolt pistol and Bolt revolver candidates.
+- Buri's `Fléau` label maps to `Bane`, with `Fléau - Frappe` and `Fléau - Balayage` checked against the catalogue's Strike and Sweep profiles. The ALN Autoch pistol's BS4+ versus the catalogue's BS2+ remains a deliberate blocker.
 - Kapricus translations: `Autocanon à magna-bobine` to `Magna-coil autocannon`, `Autocanon à magna-bobine jumelé` to `Twin magna-coil autocannon`, and `Coque blindée` to `Armoured hull`. For this unit only, the resolver may select the declared default composite parent when the complete ALN inventory exactly matches every child option and quantity.
 - Beserk translation: `Hache à plasma lourde` to `Heavy plasma axe`. For `Beserks Cthoniens` only, the exact-default-parent rule selects the catalogue's `Heavy plasma axe` parent when the ALN inventory exactly matches five axes for five models; it cannot select the alternate parent that adds a Mole grenade launcher.
 
