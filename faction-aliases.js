@@ -1826,7 +1826,21 @@ const DEFAULT_FACTION_ALIASES = {
     }
   },
   "xenos genestealer cults": {
+    unitAliases: {
+      "Chacals Atalans": "Atalan Jackals"
+    },
+    modelAliases: {
+      "Chacals Atalans": "Atalan Jackal",
+      "Wolfquad Atalan": "Atalan Wolfquad"
+    },
     units: {
+      "Chacals Atalans": {
+        equipmentAliases: {
+          "Arme de poing d'Atalan": "Atalan small arms",
+          "Arme de corps à corps": "Close combat weapon",
+          "Mitrailleuse": "Heavy stubber"
+        }
+      },
       "Benefictus": {
         equipmentAliases: {
           "Cascade psionique": "Psionic Cascade",
