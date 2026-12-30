@@ -1505,7 +1505,8 @@ const DEFAULT_FACTION_ALIASES = {
           "Armes buboniques": "Plague Marine",
           "Bolter de la Peste": "Plague Marine",
           "Couteau de la Peste": "Plague Marine"
-        }
+        },
+        reportEquipmentProfileMismatches:true
       },
       "Rhino du Chaos": {
         reportEquipmentProfileMismatches:true
