@@ -189,12 +189,21 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   );
   assert.ok(purestrainReports.every(report => {
     const model = report.models.find(entry=>entry.name==="Purestrain Genestealer");
+    const profileConflict = report.issues.find(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details?.some(detail=>detail.name==="Griffes et Serres de Cultiste")
+    );
+    const detail = profileConflict?.details.find(item =>
+      item.name === "Griffes et Serres de Cultiste"
+    );
     return report.matched === true &&
-      report.ready === true &&
+      report.ready === false &&
       report.catalogueUnitName === "Purestrain Genestealers" &&
       report.models.length === 1 &&
       Number(model?.count) > 0 &&
-      model?.equipment.some(item=>item.name==="Cult claws and talons");
+      model?.equipment.some(item=>item.name==="Cult claws and talons") &&
+      detail?.reason === "ALN weapon profile conflicts with the named catalogue option" &&
+      detail?.candidateOptionNames?.includes("Cult claws and talons");
   }),JSON.stringify(purestrainReports,null,2));
 
   const benefictusReports = resolution.reports.filter(report => report.unit === "Benefictus");
@@ -218,35 +227,49 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 6,
-    "The verified subset contains three Goliath Trucks, one Hand Flamer Acolytes card and both exact-profile Purestrain Genestealer cards.");
+  assert.equal(resolution.resolvedUnits.length, 4,
+    "Only the three Goliath Trucks and the fully resolved Hand Flamer Acolytes card belong in the verified subset.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
-test("Purestrain Genestealers reject a changed melee profile even when the names still match", () => {
+test("Purestrain Genestealers remain blocked by ALN Strength 4 versus catalogue Strength 6", () => {
   const parsed = JSON.parse(JSON.stringify(loadList()));
-  const purestrain = parsed.units.find(unit =>
+  const purestrains = parsed.units.filter(unit =>
     unit.name === "Genestealers Pure-souche"
   );
-  assert.ok(purestrain);
-  const melee = purestrain.weapons.find(weapon =>
-    weapon.name === "Griffes et Serres de Cultiste"
-  );
-  assert.ok(melee);
-  melee.S = "5";
+  assert.equal(purestrains.length,2);
+  assert.ok(purestrains.every(unit =>
+    unit.weapons.find(weapon=>weapon.name==="Griffes et Serres de Cultiste")?.S === "4"
+  ));
 
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
-  const report = resolution.reports.find(item =>
-    item.unit === "Genestealers Pure-souche" &&
-    item.models.reduce((sum,model)=>sum+model.count,0) === purestrain.models
+  const reports = resolution.reports.filter(item =>
+    item.unit === "Genestealers Pure-souche"
   );
-  assert.ok(report);
-  assert.equal(report.matched,true);
-  assert.equal(report.ready,false);
-  assert.ok(report.issues.some(issue =>
+  assert.equal(reports.length,2);
+  assert.ok(reports.every(report=>report.ready===false));
+  assert.ok(reports.every(report=>report.issues.some(issue =>
     issue.code === "unmatched_equipment" &&
-    issue.details?.some(detail=>detail.name==="Griffes et Serres de Cultiste")
-  ),JSON.stringify(report.issues,null,2));
+    issue.details?.some(detail =>
+      detail.name==="Griffes et Serres de Cultiste" &&
+      detail.reason==="ALN weapon profile conflicts with the named catalogue option" &&
+      detail.candidateOptionNames?.includes("Cult claws and talons")
+    )
+  )),JSON.stringify(reports.map(report=>report.issues),null,2));
+
+  // The exact same cards become ready only in a fixture whose source
+  // characteristic agrees with the pinned catalogue; the name alias alone
+  // must never suppress the profile check.
+  const corrected = JSON.parse(JSON.stringify(parsed));
+  for (const unit of corrected.units.filter(item=>item.name==="Genestealers Pure-souche")) {
+    unit.weapons.find(weapon=>weapon.name==="Griffes et Serres de Cultiste").S = "6";
+  }
+  const correctedResolution = resolveAlnCatalogueUnits(corrected,loadPack());
+  const correctedReports = correctedResolution.reports.filter(report =>
+    report.unit === "Genestealers Pure-souche"
+  );
+  assert.ok(correctedReports.every(report=>report.ready===true),
+    JSON.stringify(correctedReports.map(report=>report.issues),null,2));
 });
 
 test("Atalan Jackals map the four standard models and the separately equipped Wolfquad", () => {
@@ -341,8 +364,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,6,
-    "the three Goliath Trucks, Hand Flamer Acolytes and two exact-profile Purestrain cards are verified");
+  assert.equal(resolution.resolvedUnits.length,4,
+    "the three Goliath Trucks and the Hand Flamer Acolytes remain the only verified selections");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -405,7 +428,8 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
-  assert.equal(exportedNames.filter(name => name === "Purestrain Genestealers").length,2);
+  assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
+    "both Purestrain squads remain excluded while their melee profile differs");
   assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
   assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
