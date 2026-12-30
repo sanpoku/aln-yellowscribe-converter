@@ -1516,6 +1516,7 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
       "Boss de Guerre": "Warboss",
+      "Trike Morkitu": "Deffkilla Wartrike",
       "Kamion": "Trukk",
       "Gretchins avec Fouettard": "Gretchin",
       "Boyz sur Squigliers": "Squighog Boyz",
@@ -1656,6 +1657,24 @@ const DEFAULT_FACTION_ALIASES = {
         },
         unitEquipmentAssignments: {
           "Kalibr'": "Beast Snagga Boy"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Trike Morkitu": {
+        equipmentAliases: {
+          "Fuzis kiboum": "Boomstikks",
+          "Jet kitu": "Killa Jet",
+          "Pince Kichop'": "Snagga Klaw"
+        },
+        equipmentProfileAliases: {
+          "Jet kitu": [
+            "Jet kitu - kram'",
+            "Jet kitu - koup'"
+          ],
+          "Pince Kichop'": [
+            "Pince Kichop' - Mêlée",
+            "Pince Kichop' - Tir"
+          ]
         },
         reportEquipmentProfileMismatches: true
       }
