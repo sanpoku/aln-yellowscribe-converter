@@ -1834,10 +1834,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrids with Hand Flamers",
       "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols",
       "Hybrides Métamorphes": "Hybrid Metamorphs",
-      "Genestealers Pure-souche": "Purestrain Genestealers"
+      "Genestealers Pure-souche": "Purestrain Genestealers",
+      "Tout-terrain Achilles": "Achilles Ridgerunners"
     },
     modelAliases: {
       "Chacals Atalans": "Atalan Jackal",
+      "Tout-terrain Achilles": "Achilles Ridgerunner",
       "Wolfquad Atalan": "Atalan Wolfquad",
       "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrid",
       "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid",
@@ -1930,6 +1932,15 @@ const DEFAULT_FACTION_ALIASES = {
           "Serres de Patriarche": "Patriarch's claws"
         },
         reportEquipmentProfileMismatches:true
+      },
+      "Tout-terrain Achilles": {
+        equipmentAliases: {
+          "Mitrailleuse jumelée": "Twin heavy stubber",
+          "Mortier Lourd": "Heavy mortar",
+          "Roues de tout-terrain": "Armoured hull",
+          "Lance-leurres": "Flare launcher",
+          "Scrutateur": "Spotter"
+        }
       }
     }
   },
