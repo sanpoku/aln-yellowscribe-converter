@@ -138,6 +138,12 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     acolyteAutopistolsSource.modelEquipment[0].items.map(item=>item.name),
     ["Pistolet Mitrailleur","Griffes et poignard de Cultiste"]
   );
+  const autopistolSourceCounts = new Map(
+    acolyteAutopistolsSource.equipmentItems.map(item=>[item.name,Number(item.count)])
+  );
+  assert.equal(autopistolSourceCounts.get("Pistolet Mitrailleur"),4);
+  assert.equal(autopistolSourceCounts.get("Griffes et poignard de Cultiste"),4);
+  assert.equal(autopistolSourceCounts.get("Icône du Culte"),1);
 
   const flamerReport = resolution.reports.find(report =>
     report.unit === "Hybrides Acolytes avec lance-flammes légers"
@@ -164,20 +170,44 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   assert.ok(flamerLeader.equipment.some(item=>item.name==="Leader's cult weapons"));
 
   assert.equal(autopistolReport.matched,true);
-  assert.equal(autopistolReport.ready,false);
-  const autopistolClawAmbiguity = autopistolReport.issues.find(issue =>
-    issue.code === "ambiguous_equipment" &&
-    issue.details?.some(detail=>
-      (detail.sourceName || detail.name)==="Griffes et poignard de Cultiste"
-    )
-  );
-  assert.ok(autopistolClawAmbiguity,
-    JSON.stringify(autopistolReport.issues,null,2) ||
-    "the Autopistol/Icon bundle ambiguity must remain explicit rather than guessed");
   assert.equal(
     autopistolReport.models.reduce((sum,model)=>sum+model.count,0),
     5
   );
+  assert.equal(autopistolReport.ready,true,JSON.stringify(autopistolReport.issues,null,2));
+  const autopistolLeader = autopistolReport.models.find(model=>model.name==="Acolyte Leader");
+  const autopistolHybrids = autopistolReport.models.filter(model=>model.name==="Acolyte Hybrid");
+  assert.equal(autopistolLeader?.count,1);
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Autopistol"));
+  assert.ok(autopistolLeader.equipment.some(item=>item.name==="Cult claws and knife"));
+  assert.equal(autopistolHybrids.reduce((sum,model)=>sum+model.count,0),4);
+  const autopistolBearers = autopistolHybrids.filter(model=>
+    model.equipment.some(item=>item.name==="Autopistol")
+  );
+  const iconBearers = autopistolHybrids.filter(model=>
+    model.equipment.some(item=>item.name==="Cult Icon")
+  );
+  assert.equal(autopistolBearers.reduce((sum,model)=>sum+model.count,0),3);
+  assert.equal(iconBearers.reduce((sum,model)=>sum+model.count,0),1);
+  assert.ok(autopistolHybrids.every(model=>
+    model.equipment.some(item=>item.name==="Cult claws and knife")
+  ));
+
+  for (const setting of [false,true]) {
+    const alternative = resolveAlnCatalogueUnits(parsed,pack,{
+      units:{
+        "Hybrides Acolytes avec pistolets mitrailleurs":{
+          unitEquipmentCountsIncludeNamedModels:setting
+        }
+      }
+    });
+    const report = alternative.reports.find(item=>
+      item.unit==="Hybrides Acolytes avec pistolets mitrailleurs"
+    );
+    assert.ok(report);
+    assert.equal(report.ready,false,
+      "subtracting none or all named equipment cannot account for the source's 3 Autopistol / 4 claws / 1 Icon bundle counts");
+  }
 
   const purestrainReports = resolution.reports.filter(report =>
     report.unit === "Genestealers Pure-souche"
@@ -317,8 +347,8 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     [sourceMeleeWeapon.A, sourceMeleeWeapon.BSWS, sourceMeleeWeapon.S, sourceMeleeWeapon.AP, sourceMeleeWeapon.D],
     ["1", "4+", "4", "0", "1"]
   );
-  assert.equal(resolution.resolvedUnits.length, 7,
-    "The verified subset contains three Goliath Trucks, one Hand Flamer Acolytes card and three fully resolved Metamorph cards.");
+  assert.equal(resolution.resolvedUnits.length, 8,
+    "The verified subset contains three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards.");
   assert.ok(resolution.resolvedUnits.length < parsed.units.length);
 });
 
@@ -479,8 +509,8 @@ test("Neophyte Leader's ALN weapon combination conflicts with its exclusive cata
   assert.equal(reports.length,3);
   assert.ok(reports.every(report=>report.ready===false),
     "the three repeated cards must remain blocked until the Leader's incompatible composite loadout is resolved");
-  assert.equal(resolution.resolvedUnits.length,7,
-    "the three Goliath Trucks, Hand Flamer Acolytes and three fully resolved Metamorph cards are verified");
+  assert.equal(resolution.resolvedUnits.length,8,
+    "the three Goliath Trucks, both Acolyte loadouts and three fully resolved Metamorph cards are verified");
 });
 
 test("Genestealer Cults ROSZ export rejects the full roster but preserves every verified selection", async () => {
@@ -543,10 +573,10 @@ test("Genestealer Cults ROSZ export rejects the full roster but preserves every 
   assert.deepEqual(exportedNames, expectedNames);
   assert.equal(exportedNames.filter(name => name === "Goliath Truck").length, 3);
   assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Hand Flamers").length,1);
+  assert.equal(exportedNames.filter(name => name === "Acolyte Hybrids with Autopistols").length,1);
   assert.equal(exportedNames.filter(name => name === "Hybrid Metamorphs").length,3);
   assert.equal(exportedNames.includes("Purestrain Genestealers"),false,
     "both Purestrain squads remain excluded while their melee profile differs");
-  assert.equal(exportedNames.includes("Acolyte Hybrids with Autopistols"),false);
   assert.equal(exportedNames.includes("Atalan Jackals"),false);
   assert.equal(exportedNames.includes("Neophyte Hybrids"),false);
 });
