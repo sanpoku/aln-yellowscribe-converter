@@ -58,7 +58,12 @@ test("public Leagues of Votann ALN roster resolves against the pinned catalogue 
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  const buriDiagnostic = resolution.reports.find(report => report.unit === "Buri Aegnirssen");
+  assert.equal(
+    resolution.reports.filter(report => report.ready).length,
+    12,
+    JSON.stringify(buriDiagnostic,null,2)
+  );
   assert.equal(resolution.resolvedUnits.length, 12);
   assert.equal(resolution.ready, false);
 
