@@ -244,24 +244,44 @@ test("Necron ALN roster resolves against the pinned 11th-edition catalogue, incl
   assert.equal(totalResolvedModels, 54);
 });
 
-test("legacy Necron Tetrarch variants resolve while unknown multi-model compositions stay blocked", () => {
+test("legacy Necron uniform Immortal and Lychguard squads resolve only from full-unit equipment counts", () => {
   const parsed = loadLegacyNecronList();
   const resolution = resolveAlnCatalogueUnits(parsed, loadNecronPack());
 
   assert.equal(parsed.units.length, 5);
-  assert.equal(resolution.ready, false);
+  assert.equal(resolution.ready, true);
   assert.equal(resolution.reports.length, 5);
-  assert.equal(resolution.resolvedUnits.length, 3);
+  assert.equal(resolution.resolvedUnits.length, 5);
 
   const blockedSquads = resolution.reports.filter(report =>
     ["Immortals", "Lychguard"].includes(report.catalogueUnitName)
   );
   assert.equal(blockedSquads.length, 2);
-  assert.ok(blockedSquads.every(report => !report.ready));
-  assert.ok(blockedSquads.every(report => report.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail => detail.includes("reliable per-model breakdown"))
-  )));
+  assert.ok(blockedSquads.every(report => report.ready));
+
+  const immortals = parsed.units.find(unit => unit.name === "Immortels");
+  assert.equal(immortals.modelCompositionKnown, false);
+  assert.equal(immortals.models, 10);
+  assert.deepEqual(immortals.equipmentItems, [{ name:"Carabine Tesla", count:10 }]);
+  const immortalsReport = resolution.reports.find(report => report.catalogueUnitName === "Immortals");
+  assert.deepEqual(modelCounts(immortalsReport), [["Immortal",10]]);
+  assert.ok(equipmentNames(immortalsReport).includes("Tesla carbine"));
+  assert.deepEqual(
+    equipmentCounts(immortalsReport).filter(([name]) => name === "Tesla carbine"),
+    [["Tesla carbine",10]]
+  );
+
+  const lychguard = parsed.units.find(unit => unit.name === "Factionnaires");
+  assert.equal(lychguard.modelCompositionKnown, false);
+  assert.equal(lychguard.models, 5);
+  assert.deepEqual(lychguard.equipmentItems, [{ name:"Fauchard", count:5 }]);
+  const lychguardReport = resolution.reports.find(report => report.catalogueUnitName === "Lychguard");
+  assert.deepEqual(modelCounts(lychguardReport), [["Lychguard",5]]);
+  assert.ok(equipmentNames(lychguardReport).includes("Warscythe"));
+  assert.deepEqual(
+    equipmentCounts(lychguardReport).filter(([name]) => name === "Warscythe"),
+    [["Warscythe",5]]
+  );
 
   const regular = resolution.reports.find(report => report.unit === "Tétrarque");
   assert.equal(regular.catalogueUnitName, "Overlord");
@@ -286,10 +306,6 @@ test("legacy Necron Tetrarch variants resolve while unknown multi-model composit
   assert.equal(shroud.enhancements.importedAsCatalogueSelections,1);
   assert.deepEqual(shroud.enhancements.preservedAsNotes,[]);
 
-  const immortals = parsed.units.find(unit => unit.name === "Immortels");
-  assert.deepEqual(immortals.equipmentItems, [{ name: "Carabine Tesla", count: 10 }]);
-  const lychguard = parsed.units.find(unit => unit.name === "Factionnaires");
-  assert.deepEqual(lychguard.equipmentItems, [{ name: "Fauchard", count: 5 }]);
   const plasmancer = resolution.reports.find(report => report.catalogueUnitName === "Plasmancer");
   assert.ok(equipmentNames(plasmancer).includes("Plasmic lance"));
 });
@@ -356,29 +372,20 @@ test("Necrons ROSZ export rejects the full Bigbess roster but serializes the 17 
 });
 
 
-test("legacy Necron partial ROSZ preserves the Translocation Shroud Tetrarch Warlord category", async () => {
+test("legacy Necron full ROSZ preserves all five cards and the Translocation Shroud Tetrarch Warlord category", async () => {
   const parsed = loadLegacyNecronList();
   const pack = loadNecronPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(parsed.points, 500);
-  assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 3);
-  assert.equal(resolution.reports.filter(report => !report.ready).length, 2);
+  assert.equal(resolution.ready, true);
+  assert.equal(resolution.resolvedUnits.length, 5);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 0);
 
-  await assert.rejects(
-    () => buildResolvedRosterArchiveFromResolution({
-      resolution,
-      pack,
-      title: parsed.title
-    }),
-    /toutes les cartes ALN/
-  );
-
-  const archive = await buildResolvedRosterArchive({
+  const archive = await buildResolvedRosterArchiveFromResolution({
+    resolution,
     pack,
-    title: parsed.title,
-    units: resolution.resolvedUnits
+    title: parsed.title
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
 
@@ -396,6 +403,8 @@ test("legacy Necron partial ROSZ preserves the Translocation Shroud Tetrarch War
     .get()
     .sort();
   assert.deepEqual(exportedNames, [
+    "Immortals",
+    "Lychguard",
     "Overlord",
     "Overlord with Translocation Shroud",
     "Plasmancer"
