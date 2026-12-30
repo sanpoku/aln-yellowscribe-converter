@@ -251,6 +251,24 @@ test("second public Orks V11 roster is inspected against the pinned catalogue wi
 });
 
 test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflicts", () => {
+  const aliases = getDefaultFactionAliases("Xenos - Orks");
+  for (const sourceName of [
+    "Fling' kustom",
+    "Kikoup' kustom",
+    "Fling'",
+    "Kikoup'",
+    "Kalibr'",
+    "Fuzi kikogn'",
+    "Etripeur",
+    "Mâchoires de Gros Krok'"
+  ]) {
+    assert.equal(
+      aliases.equipmentAliases[sourceName],
+      undefined,
+      "Do not add an Orks equipment alias unless the full relevant source/catalogue evidence supports it."
+    );
+  }
+
   const parsed = loadList();
   const catalogueXml = fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8");
 
@@ -301,6 +319,45 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   assert.equal(mozrogCatalogue.T, "9");
   assert.equal(mozrogCatalogue.W, "10");
 
+  // Mozrog's translated weapon names are deliberately not normalized when
+  // their profiles or rule keywords differ from the pinned composite loadout.
+  const sourceMozrogThumpGun = mozrog.weapons.find(weapon => weapon.name === "Fuzi kikogn'");
+  const sourceMozrogGutrippa = mozrog.weapons.find(weapon => weapon.name === "Etripeur");
+  const sourceMozrogJaws = mozrog.weapons.find(weapon => weapon.name === "Mâchoires de Gros Krok'");
+  assert.ok(sourceMozrogThumpGun && sourceMozrogGutrippa && sourceMozrogJaws);
+  const catalogueThumpGun = profileByName(
+    selectionEntryById("109a-db29-c4a5-f826"),
+    "Thump Gun",
+    "Ranged Weapons"
+  );
+  const catalogueGutrippaStandard = profileByName(
+    selectionEntryById("2fec-7b95-a5df-f688"),
+    "➤ Gutrippa - Standard",
+    "Melee Weapons"
+  );
+  const catalogueGutrippaHunter = profileByName(
+    selectionEntryById("2fec-7b95-a5df-f688"),
+    "➤ Gutrippa - Hunter",
+    "Melee Weapons"
+  );
+  const catalogueMozrogJaws = profileByName(
+    selectionEntryById("2ace-f88f-3405-d191"),
+    "Big Chompa's Jaws",
+    "Melee Weapons"
+  );
+  assert.equal(sourceMozrogThumpGun.A, "D3");
+  assert.equal(catalogueThumpGun.A, "3");
+  assert.equal(sourceMozrogGutrippa.S, "7");
+  assert.equal(catalogueGutrippaStandard.S, "9");
+  assert.equal(catalogueGutrippaHunter.S, "12");
+  assert.deepEqual(
+    { A: sourceMozrogJaws.A, WS: sourceMozrogJaws.BSWS, S: sourceMozrogJaws.S, AP: sourceMozrogJaws.AP, D: sourceMozrogJaws.D },
+    { A: catalogueMozrogJaws.A, WS: catalogueMozrogJaws.WS, S: catalogueMozrogJaws.S, AP: catalogueMozrogJaws.AP, D: catalogueMozrogJaws.D }
+  );
+  assert.match(sourceMozrogJaws.Keywords, /Blessures Dévastatrices/);
+  assert.match(catalogueMozrogJaws.Keywords, /Anti-Monster 3\+/);
+  assert.doesNotMatch(catalogueMozrogJaws.Keywords, /Devastating Wounds/i);
+
   const warbosses = parsed.units.filter(unit => unit.name === "Boss de Guerre");
   assert.equal(warbosses.length, 3);
   assert.ok(warbosses.every(unit => unit.modelBreakdown[0].stats.T === "5"));
@@ -310,6 +367,29 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   );
   assert.equal(warbossCatalogue.T, "6");
 
+  const sourceWarbossShoota = warbosses[0].weapons.find(weapon => weapon.name === "Fling' kustom");
+  const sourceWarbossChoppa = warbosses[0].weapons.find(weapon => weapon.name === "Kikoup' kustom");
+  assert.ok(sourceWarbossShoota && sourceWarbossChoppa);
+  const catalogueWarbossShoota = profileByName(
+    selectionEntryById("6596-aabb-4f12-7630"),
+    "Kustom Shoota",
+    "Ranged Weapons"
+  );
+  const catalogueWarbossChoppa = profileByName(
+    selectionEntryById("45cf-8491-85ad-fa7e"),
+    "Kustom Choppa",
+    "Melee Weapons"
+  );
+  assert.deepEqual(
+    { A: sourceWarbossShoota.A, BS: sourceWarbossShoota.BSWS, S: sourceWarbossShoota.S, AP: sourceWarbossShoota.AP, D: sourceWarbossShoota.D },
+    { A: catalogueWarbossShoota.A, BS: catalogueWarbossShoota.BS, S: catalogueWarbossShoota.S, AP: catalogueWarbossShoota.AP, D: catalogueWarbossShoota.D }
+  );
+  assert.match(sourceWarbossShoota.Keywords, /Tir Rapide 2/);
+  assert.match(catalogueWarbossShoota.Keywords, /Lethal Hits/);
+  assert.doesNotMatch(sourceWarbossShoota.Keywords, /Lethal Hits/i);
+  assert.equal(sourceWarbossChoppa.S, "8");
+  assert.equal(catalogueWarbossChoppa.S, "7");
+
   const boyz = parsed.units.find(unit => unit.name === "Boyz");
   assert.ok(boyz);
   const sourceBossNob = boyz.modelBreakdown.find(model => model.name === "Boss Nob");
@@ -318,6 +398,40 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
   const catalogueBoyz = selectionEntryById("e3b1-1240-2476-cd86");
   assert.equal(profileByName(catalogueBoyz, "Nob").W, "3");
   assert.equal(profileByName(catalogueBoyz, "Boy").W, "1");
+
+  // The Boy's numerical weapon values alone are insufficient: the catalogue
+  // Shoota adds Lethal Hits, the Choppa differs in Strength, and the ALN
+  // Kalibr' is labelled Pistol while the catalogue Slugga has other keywords.
+  const sourceBoyShoota = boyz.weapons.find(weapon => weapon.name === "Fling'");
+  const sourceBoyKalibr = boyz.weapons.find(weapon => weapon.name === "Kalibr'");
+  const sourceBoyChoppa = boyz.weapons.find(weapon => weapon.name === "Kikoup'");
+  assert.ok(sourceBoyShoota && sourceBoyKalibr && sourceBoyChoppa);
+  const catalogueBoyShoota = profileByName(
+    selectionEntryById("b2ed-fcb0-cba1-63c4"),
+    "Shoota",
+    "Ranged Weapons"
+  );
+  const catalogueBoyChoppa = profileByName(
+    selectionEntryById("6456-7965-825f-a646"),
+    "Choppa",
+    "Melee Weapons"
+  );
+  const catalogueBoySlugga = profileByName(
+    selectionEntryById("752e-cd9b-4721-f0b0"),
+    "Slugga",
+    "Ranged Weapons"
+  );
+  assert.deepEqual(
+    { A: sourceBoyShoota.A, BS: sourceBoyShoota.BSWS, S: sourceBoyShoota.S, AP: sourceBoyShoota.AP, D: sourceBoyShoota.D },
+    { A: catalogueBoyShoota.A, BS: catalogueBoyShoota.BS, S: catalogueBoyShoota.S, AP: catalogueBoyShoota.AP, D: catalogueBoyShoota.D }
+  );
+  assert.match(catalogueBoyShoota.Keywords, /Lethal Hits/);
+  assert.doesNotMatch(sourceBoyShoota.Keywords, /Lethal Hits/i);
+  assert.equal(sourceBoyChoppa.S, "4");
+  assert.equal(catalogueBoyChoppa.S, "5");
+  assert.equal(sourceBoyKalibr.Keywords, "Pistolet");
+  assert.match(catalogueBoySlugga.Keywords, /Close-quarters/);
+  assert.match(catalogueBoySlugga.Keywords, /Lethal Hits/);
 
   const gretchinUnit = parsed.units.find(unit =>
     unit.name === "Gretchins avec Fouettard" && unit.models === 11
