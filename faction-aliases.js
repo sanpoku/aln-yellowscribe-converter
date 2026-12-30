@@ -1827,11 +1827,15 @@ const DEFAULT_FACTION_ALIASES = {
   },
   "xenos genestealer cults": {
     unitAliases: {
-      "Chacals Atalans": "Atalan Jackals"
+      "Chacals Atalans": "Atalan Jackals",
+      "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrids with Hand Flamers",
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrids with Autopistols"
     },
     modelAliases: {
       "Chacals Atalans": "Atalan Jackal",
-      "Wolfquad Atalan": "Atalan Wolfquad"
+      "Wolfquad Atalan": "Atalan Wolfquad",
+      "Hybrides Acolytes avec lance-flammes légers": "Acolyte Hybrid",
+      "Hybrides Acolytes avec pistolets mitrailleurs": "Acolyte Hybrid"
     },
     units: {
       "Chacals Atalans": {
@@ -1846,6 +1850,27 @@ const DEFAULT_FACTION_ALIASES = {
           }
         },
         reportEquipmentProfileMismatches:true
+      },
+      "Hybrides Acolytes avec lance-flammes légers": {
+        equipmentAliases: {
+          "Lance-flammes léger": "Hand flamer",
+          "Charges de Démolition": "Demolition charges",
+          "Griffes et poignard de Cultiste": "Cult claws and knife",
+          "Icône du Culte": "Cult Icon",
+          "Bio-armes de Leader": "Leader's cult weapons"
+        },
+        unitEquipmentAssignments: {
+          "Griffes et poignard de Cultiste": "Acolyte Hybrid"
+        },
+        unitEquipmentCountsIncludeNamedModels:true
+      },
+      "Hybrides Acolytes avec pistolets mitrailleurs": {
+        equipmentAliases: {
+          "Pistolet Mitrailleur": "Autopistol",
+          "Griffes et poignard de Cultiste": "Cult claws and knife",
+          "Icône du Culte": "Cult Icon"
+        },
+        unitEquipmentCountsIncludeNamedModels:true
       },
       "Benefictus": {
         equipmentAliases: {
