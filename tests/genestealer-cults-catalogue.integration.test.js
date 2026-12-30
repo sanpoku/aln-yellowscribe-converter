@@ -265,6 +265,50 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     return report.ready === false && psychicCascade && meleeConflict;
   }), "each Benefictus must retain the two-mode psychic cascade and remain blocked by its conflicting melee profile");
 
+  const biophagusReports = resolution.reports.filter(report=>report.unit==="Biophagus");
+  assert.equal(biophagusReports.length,3);
+  assert.ok(biophagusReports.every(report =>
+    report.matched === true &&
+    report.ready === false &&
+    report.issues.some(issue=>
+      issue.code === "unmatched_equipment" &&
+      issue.details?.some(detail=>
+        detail.name === "Pistolet Mitrailleur" &&
+        detail.reason === "ALN weapon profile conflicts with the named catalogue option" &&
+        detail.candidateOptionNames?.includes("Autopistol")
+      )
+    )
+  ),JSON.stringify(biophagusReports.map(report=>report.issues),null,2));
+  const sourceBiophagus = parsed.units.find(unit=>unit.name==="Biophagus");
+  const sourceBiophagusPistol = sourceBiophagus.weapons.find(weapon=>
+    weapon.name==="Pistolet Mitrailleur"
+  );
+  assert.equal(sourceBiophagusPistol.BSWS,"4+");
+
+  const patriarchReport = resolution.reports.find(report=>report.unit==="Patriarche");
+  assert.ok(patriarchReport);
+  assert.equal(patriarchReport.matched,true);
+  assert.equal(patriarchReport.ready,false);
+  const patriarchConflict = patriarchReport.issues.find(issue=>
+    issue.code === "unmatched_equipment" &&
+    issue.details?.some(detail=>detail.name==="Serres de Patriarche")
+  );
+  assert.ok(patriarchConflict,JSON.stringify(patriarchReport.issues,null,2));
+  const patriarchDetail = patriarchConflict.details.find(detail=>
+    detail.name==="Serres de Patriarche"
+  );
+  assert.equal(patriarchDetail.reason,"ALN weapon profile conflicts with the named catalogue option");
+  assert.ok(patriarchDetail.candidateOptionNames?.includes("Patriarch's claws"));
+  const sourcePatriarch = parsed.units.find(unit=>unit.name==="Patriarche");
+  const sourcePatriarchClaws = sourcePatriarch.weapons.find(weapon=>
+    weapon.name==="Serres de Patriarche"
+  );
+  assert.deepEqual(
+    [sourcePatriarchClaws.A,sourcePatriarchClaws.BSWS,sourcePatriarchClaws.S,
+      sourcePatriarchClaws.AP,sourcePatriarchClaws.D],
+    ["5","2+","6","-2","2"]
+  );
+
   const sourceBenefictus = parsed.units.find(unit => unit.name === "Benefictus");
   const sourceMeleeWeapon = sourceBenefictus.weapons.find(
     weapon => weapon.name === "Arme de corps à corps"
