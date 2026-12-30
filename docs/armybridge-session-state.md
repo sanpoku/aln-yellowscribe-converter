@@ -1,6 +1,6 @@
 # ArmyBridge project continuity record
 
-Last verified: 2026-12-30 (UTC)
+Last verified: 2026-12-30 (UTC), updated after PR #14 merge
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `feat/all-factions-resolution-v2`
 
@@ -22,8 +22,8 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 
 - PR #12 merged: real Cheerio DOM boundary regression verifies 1,024 direct children are accepted and 1,025 rejected. Merge commit: `473121f90a495120dc50305bc22e27447e06c4be`.
 - Full branch suite recorded on that merge commit: 509/509 tests passed, zero failures, zero skipped. Independent faction catalogue audit passed.
-- PR #14 is open as a draft, branch `codex/aln-html-safety-exact-boundaries`, head `faa18459fc7eddccd219a56cb14fb5ac5a2ceb4f`. It adds test-only exact-boundary coverage: 128 nested elements accepted (129 rejected) and 10,000 elements accepted (10,001 rejected). Both GitHub Actions workflows completed successfully: Converter tests run #52847496174 and Faction catalogue audit run #52847496207. No runtime limits are changed by this PR.
-- PR #13 is a temporary diagnostic draft, branch `codex/gsc-autopistol-allocation-audit`, head `7a9d5ee8dcbf2b06ec697868700e9c815dfe3807`. It experiments with per-equipment-name subtraction of named-model equipment counts for the Genestealer Cults Autopistol Acolyte case. It is explicitly not intended for merge. Inspect the diagnostic output and tests before deciding whether the approach is valid; do not merge temporary console logging or experimental resolver changes.
+- PR #14 merged after both GitHub Actions workflows succeeded. Its head `faa18459fc7eddccd219a56cb14fb5ac5a2ceb4f` added test-only exact-boundary coverage: 128 nested elements accepted (129 rejected) and 10,000 elements accepted (10,001 rejected). Converter tests run #52847496174 reported 511 tests and zero skipped; Faction catalogue audit run #52847496207 succeeded. Squash merge commit: `91a210a44d61463e75f5c7c6d697ca740412ec95`. No runtime limits were changed.
+- PR #13 is a temporary diagnostic draft, branch `codex/gsc-autopistol-allocation-audit`, latest observed head `a0a30714f9a87dbc3988d1d36d0f94705fb5d4a2` (branch has advanced since initial inspection). It experiments with per-equipment-name subtraction of named-model equipment counts for the Genestealer Cults Autopistol Acolyte case. It is explicitly not intended for merge. Inspect the diagnostic output and tests before deciding whether the approach is valid; do not merge temporary console logging or experimental resolver changes.
 - PR #11 merged with explicit source/catalogue mismatch reporting for Biophagus and Patriarch; it did not increase readiness.
 - PR #10 merged with three Metamorph cards resolved and exported in the diagnostic subset; Purestrain Genestealers remain blocked by ALN S4 versus catalogue S6.
 - Latest README faction matrix records Genestealer Cults at 7/23 ready. Seven-card diagnostic ROSZ is point-free; full 23-row roster remains blocked.
