@@ -1714,18 +1714,64 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     warnings: []
   };
 
-  if (alnUnit?.modelCompositionKnown === false && Number(alnUnit.models || 1) > 1) {
-    result.warnings.push(
-      "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed."
-    );
-    result.ready = false;
-    return result;
-  }
-
   const equipmentProfilesByName = buildEquipmentProfilesByName(
     alnUnit,
     equipmentProfileAliases
   );
+  if (alnUnit?.modelCompositionKnown === false && Number(alnUnit.models || 1) > 1) {
+    const modelCount = Number(alnUnit.models);
+    const sourceItems = Array.isArray(alnUnit.equipmentItems) ? alnUnit.equipmentItems : [];
+    const hasNoModelBreakdown =
+      !Array.isArray(alnUnit.modelBreakdown) || alnUnit.modelBreakdown.length === 0;
+    const mayAcceptUniformSingleModelType =
+      options.allowUniformSingleModelTypeLoadout === true &&
+      hasNoModelBreakdown &&
+      catalogueModels.length === 1 &&
+      modelCount > 1 &&
+      sourceItems.length === 1 &&
+      (!Array.isArray(alnUnit.modelEquipment) || alnUnit.modelEquipment.length === 0) &&
+      Number(sourceItems[0].count === undefined ? 1 : sourceItems[0].count) === modelCount;
+
+    const uniformMatch = mayAcceptUniformSingleModelType
+      ? matchModelEquipmentOptions(
+          catalogueModels[0],
+          sourceItems,
+          equipmentAliases,
+          equipmentProfilesByName
+        )
+      : null;
+    const uniformLoadoutIsExact = Boolean(
+      uniformMatch &&
+      uniformMatch.matches.length === 1 &&
+      uniformMatch.unmatched.length === 0 &&
+      uniformMatch.ambiguous.length === 0
+    );
+
+    if (uniformLoadoutIsExact) {
+      // The source has no named model rows, but it contains exactly one
+      // equipment line whose quantity equals the entire unit size. This
+      // narrowly-scoped opt-in is accepted only when the pinned catalogue
+      // contains exactly one model type and that equipment line maps to one
+      // unique model option. The synthesized row therefore means every model
+      // carries that one verified choice; partial or mixed totals still fail
+      // closed.
+      alnUnit = {
+        ...alnUnit,
+        modelBreakdown:[{
+          name:catalogueModels[0].name,
+          count:modelCount,
+          stats:null
+        }],
+        modelCompositionKnown:true
+      };
+    } else {
+      result.warnings.push(
+        "ALN did not provide a reliable per-model breakdown for this multi-model unit; model types and counts will not be guessed."
+      );
+      result.ready = false;
+      return result;
+    }
+  }
   function matchOptions(model,itemList) {
     return matchModelEquipmentOptions(model,itemList,equipmentAliases,equipmentProfilesByName);
   }
