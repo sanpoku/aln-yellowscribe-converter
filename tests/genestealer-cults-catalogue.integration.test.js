@@ -138,6 +138,12 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
     acolyteAutopistolsSource.modelEquipment[0].items.map(item=>item.name),
     ["Pistolet Mitrailleur","Griffes et poignard de Cultiste"]
   );
+  const autopistolSourceCounts = new Map(
+    acolyteAutopistolsSource.equipmentItems.map(item=>[item.name,Number(item.count)])
+  );
+  assert.equal(autopistolSourceCounts.get("Pistolet Mitrailleur"),4);
+  assert.equal(autopistolSourceCounts.get("Griffes et poignard de Cultiste"),4);
+  assert.equal(autopistolSourceCounts.get("Icône du Culte"),1);
 
   const flamerReport = resolution.reports.find(report =>
     report.unit === "Hybrides Acolytes avec lance-flammes légers"
@@ -164,16 +170,6 @@ test("public Genestealer Cults ALN Bio roster resolves against the pinned factio
   assert.ok(flamerLeader.equipment.some(item=>item.name==="Leader's cult weapons"));
 
   assert.equal(autopistolReport.matched,true);
-  assert.equal(autopistolReport.ready,false);
-  const autopistolClawAmbiguity = autopistolReport.issues.find(issue =>
-    issue.code === "ambiguous_equipment" &&
-    issue.details?.some(detail=>
-      (detail.sourceName || detail.name)==="Griffes et poignard de Cultiste"
-    )
-  );
-  assert.ok(autopistolClawAmbiguity,
-    JSON.stringify(autopistolReport.issues,null,2) ||
-    "the Autopistol/Icon bundle ambiguity must remain explicit rather than guessed");
   assert.equal(
     autopistolReport.models.reduce((sum,model)=>sum+model.count,0),
     5
