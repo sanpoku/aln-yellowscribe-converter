@@ -1875,7 +1875,12 @@ const DEFAULT_FACTION_ALIASES = {
           "Griffes et poignard de Cultiste": "Cult claws and knife",
           "Icône du Culte": "Cult Icon"
         },
-        unitEquipmentCountsIncludeNamedModels:true
+        // The squad aggregate includes the named Leader's Autopistol, but its
+        // four standard Hybrids each still carry Cult claws and knife.
+        // Subtract only the named Autopistol so the remaining 3/4/1 inventory
+        // uniquely partitions four standard models into 3 Autopistol bundles
+        // and one Cult Icon bundle.
+        unitEquipmentCountsIncludeNamedModels:["Pistolet Mitrailleur"]
       },
       "Hybrides Métamorphes": {
         equipmentAliases: {
