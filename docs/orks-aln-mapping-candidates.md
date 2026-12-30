@@ -127,6 +127,13 @@ Three exact-profile correspondences are now explicitly represented in the Orks f
 
 The integration test compares the ALN Pince de Boit' profile with the corresponding catalogue profile before treating the alias as a supported vocabulary mapping. These aliases do not make a whole unit ready when its model profile or other equipment remains incompatible.
 
+### Killa Kans: explicit model statline and composite wargear blocker
+
+The Cocotier62 roster's `Boit'kitu (3)` selection contains three identical models. ALN provides a single model-profile row whose display label falls back to the unit name, so the scoped model alias `Boit'kitu` → `Killa Kan` now identifies the catalogue model directly. The ALN profile is T6 / W5; the pinned `Killa Kan` profile is T7 / W5. The resolver therefore reports a concrete model-profile conflict instead of leaving the identity unresolved. The selection remains blocked.
+
+The equipment audit is independent of that statline conflict. `Pince de Boit'` → `Kan klaw` remains profile-verified (A3 / WS4+ / S8 / AP-2 / D3). However, the Killa Kan's mandatory Wargear 1 choice is a composite parent containing both `Kan Blasta` and `Kan klaw`. The source `Fling' de Boit'` (A3 / BS4+ / S5 / AP0 / D1) does not match any of the three catalogue Kan Blasta firing profiles; in particular, Point Blank has BS N/A and AP-1. `Lance-rokettes` (D3 / BS4+ / S9 / AP-2 / D3) has no selectable counterpart in this composite. No aliases are added for either gun, and the verified claw alias is not treated as proof of the complete loadout.
+
+This test now checks the explicit T6-versus-T7 model conflict for the Killa Kan. The existing profile comparison for `Pince de Boit'` remains a vocabulary-only proof and does not override the statline or mandatory composite-choice constraints.
 ### Squighog Boyz: model identity and equipment audit
 
 The Cocotier62 list contains three repeated four-model Squighog Boyz selections. Each expands to three `Squighog Boy` models (ALN T7 / W3) and one `Nob on Smasha Squig` model (ALN T7 / W4). The pinned catalogue has the matching named model entries and matching W characteristics, but both catalogue models have T6. The Orks model aliases now expose those precise candidate identities (`Boyz sur Squigliers` → `Squighog Boy`; `Nob sur Squig Krazeur` → `Nob on Smasha Squig`) so the resolver reports the actual T7-versus-T6 profile conflicts. All three units remain blocked; the aliases do not override the statline check.
