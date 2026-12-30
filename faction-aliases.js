@@ -1507,6 +1507,9 @@ const DEFAULT_FACTION_ALIASES = {
           "Couteau de la Peste": "Plague Marine"
         }
       },
+      "Rhino du Chaos": {
+        reportEquipmentProfileMismatches:true
+      },
       "Typhus": {
         equipmentAliases: {
           "Faucheuse d'homme de maître": "Lakrimae"
