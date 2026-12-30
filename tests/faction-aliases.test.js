@@ -50,6 +50,11 @@ test("built-in French ALN aliases are selected by normalized root catalogue name
     "Jet kitu - koup'"
   ]);
   assert.equal(orks.units["Trike Morkitu"].equipmentAliases["Pince Kichop'"], "Snagga Klaw");
+  assert.equal(orks.unitAliases["Motoch'nill'"], "Wartrakks");
+  assert.equal(orks.units["Motoch'nill'"].modelAliases["Motoch'nill'"], "Wartrakk");
+  assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Fling' kustom"], "Kustom shoota");
+  assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Lanceur Multi-klateur"], "Multi-busta Launcha");
+  assert.equal(orks.units["Motoch'nill'"].equipmentAliases["Kikoup' kustom"], "Kustom Choppa");
   assert.deepEqual(orks.units["Trike Morkitu"].equipmentProfileAliases["Pince Kichop'"], [
     "Pince Kichop' - Mêlée",
     "Pince Kichop' - Tir"
