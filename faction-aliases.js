@@ -1875,7 +1875,10 @@ const DEFAULT_FACTION_ALIASES = {
           "Griffes et poignard de Cultiste": "Cult claws and knife",
           "Icône du Culte": "Cult Icon"
         },
-        unitEquipmentCountsIncludeNamedModels:true
+        // ALN includes the named Leader's Autopistol in the unit aggregate,
+        // but the four standard Hybrids each still carry Cult claws and knife.
+        // Subtract only the named Autopistol to reveal a unique 3/4/1 split.
+        unitEquipmentCountsIncludeNamedModels:["Pistolet Mitrailleur"]
       },
       "Hybrides Métamorphes": {
         equipmentAliases: {
