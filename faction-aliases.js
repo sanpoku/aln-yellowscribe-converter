@@ -1525,7 +1525,8 @@ const DEFAULT_FACTION_ALIASES = {
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
       "Boyz sur Squigliers": "Squighog Boy",
-      "Nob sur Squig Krazeur": "Nob on Smasha Squig"
+      "Nob sur Squig Krazeur": "Nob on Smasha Squig",
+      "Boit'kitu": "Killa Kan"
     },
     equipmentAliases: {
       "Rugissement de Mork": "Mork's Roar",
