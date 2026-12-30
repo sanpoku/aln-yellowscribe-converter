@@ -449,6 +449,12 @@ test("Killmut third Orks roster resolves exact translated weapon profiles withou
 
   const readyReports = resolution.reports.filter(report => report.ready);
   assert.equal(readyReports.length, 13);
+  const blockedReports = resolution.reports.filter(report => !report.ready);
+  assert.deepEqual(
+    blockedReports.map(report => report.unit).sort(),
+    ["Boyz", "Boss de Guerre", "Kanonnière", "Médiboss", "Motards de guerre"].sort(),
+    "Only the five source cards with documented model, allocation or catalogue-choice blockers should remain blocked."
+  );
   assert.deepEqual(
     readyReports.map(report => report.unit).sort(),
     ["Boyz Alpagueurs", "Boss Dresseur", "Chariot d'guerre", "Ghazghkull Thraka", "Gretchins", "Mekadakka de gros mek", "Motards de guerre", "Motoch'nill'", "Motoch'nill'", "Nob Portétendar", "Trike Morkitu", "Trike Morkitu", "Wazdakka Gutsmek"].sort()
