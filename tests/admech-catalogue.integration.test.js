@@ -55,6 +55,21 @@ test("public Adeptus Mechanicus V11 roster preserves its 2,000-point source tota
 
   assert.equal(parsed.units[0].name, "Thulia Ghuld");
 
+  const kataphronDestroyers = parsed.units.find(unit => unit.name === "Destructeurs Kataphron");
+  assert.ok(kataphronDestroyers, "The six-model Kataphron Destroyers card must be preserved.");
+  assert.equal(kataphronDestroyers.models, 6);
+  assert.deepEqual(
+    kataphronDestroyers.equipmentItems
+      .filter(item => ["Eclateur à phosphore", "Lance-flammes Cognis"].includes(item.name))
+      .map(item => ({ name: item.name, count: item.count }))
+      .sort((left, right) => left.name.localeCompare(right.name)),
+    [
+      { name: "Eclateur à phosphore", count: 6 },
+      { name: "Lance-flammes Cognis", count: 6 }
+    ],
+    "The source's two six-weapon rows must not be collapsed or silently reallocated."
+  );
+
   assert.equal(resolveFactionCatalogue("Adeptus Mechanicus", parsed.units).id, "adeptus-mechanicus");
 });
 
