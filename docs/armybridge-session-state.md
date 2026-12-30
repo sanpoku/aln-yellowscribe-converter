@@ -3,7 +3,7 @@
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `feat/all-factions-resolution-v2`
-Latest verified feature-branch commit: `6079c779c3e39918bf4c221425e29dc3776ff2d6`
+Latest verified feature-branch commit: `9c8ef98ab1ff586d5154c42520cc2be930522f51`
 
 ## Purpose
 
