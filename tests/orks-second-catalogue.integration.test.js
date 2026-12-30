@@ -492,6 +492,15 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     issue.code === "unmatched_equipment"
   );
   assert.ok(dreadIssue);
+  const dreadBigShootas = dreadReport.models.flatMap(model =>
+    model.equipment.filter(item => item.name === "Big shoota")
+  );
+  assert.equal(dreadBigShootas.length,2);
+  assert.deepEqual(dreadBigShootas.map(item => item.count),[1,1]);
+  assert.ok(
+    !dreadIssue.details.some(detail => detail.name === "Gros fling'"),
+    "Both profile-verified ALN Big Shootas must resolve into their separate catalogue groups."
+  );
   for (const [sourceName,catalogueName] of [
     ["Lance-rokettes","Rokkit launcha"],
     ["Méga-klateur kustom","Kustom mega-blasta"]
