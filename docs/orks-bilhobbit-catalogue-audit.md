@@ -47,6 +47,17 @@ The archived fixture preserves the source's actual footer rather than trusting i
 - Independent faction catalogue audit: workflow #52875712180 succeeded.
 - Squash merge into `feat/all-factions-resolution-v2`: `19c31aae9c45fce191553c0638e5aef97a8e5231`.
 
+### Deffkopta / shared choppa mapping, PR #25
+
+- Unit-scoped alias: `Kopters d'la Mort: Kikoup' → Choppas`.
+- Source-backed tests confirm exact numeric profile matches for `Kalibr' → Slugga`, `Kikoup' → Choppas`, and `Lames kitourn' → Spinnin' blades`, including relevant keywords.
+- The ALN `Lance-rokettes - Kiklat’` profile matches catalogue `Rokkit launcha - Blasta`, including Blast 2.
+- The ALN `Lance-rokettes - Kikass` profile matches the catalogue Busta numeric characteristics, but the pinned catalogue adds Lethal Hits, which is absent from the source profile. Therefore no alias is added and the Deffkopta card stays blocked.
+- The other three shared wargear items are children of two competing Wargear 1 parent bundles. Without a verified Rokkit match, the bundle cannot be chosen safely.
+- Converter tests: workflow #52876335632, **523 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit: workflow #52876335617 succeeded.
+- Squash merge into `feat/all-factions-resolution-v2`: `938d004e9948133ae8965d2378c4953007637e5e`.
+
 All listed changes were merged to the feature branch, not to `main`.
 
 ## Resolver outcome
@@ -60,7 +71,7 @@ All listed changes were merged to the feature branch, not to `main`.
 | Kamion | 2 | Trukk | 2 | None on these two source selections |
 | Frimeurs | 2 | Flash Gitz | 2 | None; all three Fling' de luxe profiles match Snazzgun |
 | Méganobz | 1 | Meganobz | 1 | None |
-| Kopters d'la Mort | 1 | Deffkoptas | 0 | Lance-rokettes unmatched; Kalibr', Kikoup' and Lames kitourn' each have multiple candidate catalogue entries |
+| Kopters d'la Mort | 1 | Deffkoptas | 0 | Kalibr', Kikoup' and Lames kitourn' profiles match, but they are shared by two composite parents; the Rokkit Busta profile differs by Lethal Hits, so the parent cannot be selected safely |
 | Motards de guerre | 3 | Warbikers | 3 | None; aggregate Dakkafling' is assigned to the two Warbikers, and the named Boss Nob loadout stays on Biker Nob |
 | Kanonnière | 1 | Gunwagon | 1 | None |
 
@@ -106,21 +117,21 @@ The individual source profiles match the catalogue options `Kombi-skorcha`, `Kus
 
 ### Kopters d'la Mort (one selection)
 
-The three-model card routes to Deffkoptas. The source `Lance-rokettes` is unmatched. The diagnostic reports ambiguous catalogue candidates for:
-- `Kalibr'`: two possible parent bundles.
-- `Kikoup'`: two possible parent choices.
-- `Lames kitourn'`: two possible parent choices.
+The three-model card routes to the pinned catalogue's Deffkoptas. PR #25 verified the shared weapon profiles against their exact catalogue entries:
 
-The source equipment must be allocated to the exact Deffkopta model and legal composite bundle. Do not select one candidate merely because it has the closest translated name.
+| ALN profile | Catalogue profile | Result |
+|---|---|---|
+| `Kalibr'` | `Slugga` | Exact numeric match; Close-quarters and Lethal Hits (non-Monster/Vehicle) match |
+| `Kikoup'` | `Choppas` | Exact melee profile match |
+| `Lames kitourn'` | `Spinnin' blades` | Exact melee profile and keyword match: Abattage 1 / Cleave 1 and A Risque / Hazardous |
+| `Lance-rokettes - Kiklat’` | `Rokkit launcha - Blasta` | Exact numeric and Blast 2 match |
+| `Lance-rokettes - Kikass` | `Rokkit launcha - Busta` | Numeric characteristics match, but the catalogue adds Lethal Hits absent from ALN |
 
-### Kopters d'la Mort (one selection)
+The two legal Wargear 1 composite parents are:
+- `Choppas, Kustom mega-blasta, Slugga, Spinnin' blades`
+- `Choppas, Rokkit launcha, Slugga, Spinnin' blades`
 
-The three-model card routes to Deffkoptas. The source `Lance-rokettes` is unmatched. The diagnostic reports ambiguous catalogue candidates for:
-- `Kalibr'`: two possible parent bundles.
-- `Kikoup'`: two possible parent choices.
-- `Lames kitourn'`: two possible parent choices.
-
-The source equipment must be allocated to the exact Deffkopta model and legal composite bundle. Do not select one candidate merely because it has the closest translated name.
+The three verified shared items belong to both parents and cannot distinguish them. The Rokkit selection would ordinarily distinguish the second parent, but the complete two-mode ALN Rokkit profile is not equivalent to the pinned catalogue profile because of the Busta keyword mismatch. The current unit-scoped `Kikoup' → Choppas` alias is safe and merged, but the full Deffkopta selection remains blocked. Do not alias `Lance-rokettes` or select a parent until that profile discrepancy is resolved by reliable source/catalogue evidence.
 
 ## Already-ready selections
 
@@ -146,11 +157,11 @@ Never describe that partial archive as the complete Bilhobbit army or as accepte
 
 ## Next actions
 
-1. Investigate the two remaining 11-model Boyz cards only if a source-backed legal Nob configuration can be established; preserve their blocked state otherwise.
-2. Investigate Deffkopta parent-bundle ambiguity and weapon profile mismatches.
+1. Investigate the two remaining 11-model Boyz cards only if ALN evidence or a catalogue revision reveals one legal parent for the named Nob's three-item loadout; preserve both blockers otherwise.
+2. Investigate whether the Deffkopta Busta Lethal Hits discrepancy can be reconciled against an authoritative source or a corrected catalogue revision. Until then, keep the Deffkopta card blocked and do not infer a Wargear 1 parent.
 3. Re-run the complete converter suite and independent faction catalogue audit after each integrated mapping.
 4. Keep manual YellowScribe/TTS acceptance deferred until the end of faction coverage.
 
 ## Status
 
-Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **12/15 ready**. Three selections remain blocked. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
+Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **12/15 ready**. Three selections remain blocked: two 11-model Boyz cards with an impossible three-item Nob parent and one Deffkopta card whose Rokkit Busta profile and parent bundle remain unresolved. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
