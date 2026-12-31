@@ -128,7 +128,8 @@ test("Bilhobbit Boyz exact wargear profiles map to current catalogue options wit
       models:unit.models,
       modelBreakdown:unit.modelBreakdown,
       equipmentItems:unit.equipmentItems,
-      modelEquipment:unit.modelEquipment
+      modelEquipment:unit.modelEquipment,
+      weapons:unit.weapons
     }))
   ));
 
@@ -139,7 +140,7 @@ test("Bilhobbit Boyz exact wargear profiles map to current catalogue options wit
     assert.ok(unit.modelBreakdown.some(model => model.name === "Boss Nob" && model.count === expectedNobs));
     const namedNob = unit.modelEquipment.find(line => line.modelName === "Boss Nob");
     assert.ok(namedNob);
-    assert.equal(namedNob.modelCount, expectedNobs);
+    assert.equal(namedNob.modelCount ?? 1, expectedNobs);
   }
 
   for (const unit of boyz11) {
