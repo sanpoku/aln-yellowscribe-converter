@@ -116,8 +116,14 @@ test("AVOIR seventh Orks resolver audit keeps all eighteen source cards blocked"
   assert.deepEqual(notFound, [
     "Chariot d'guerre",
     "Kariol' Kitu",
-    "Médiko"
+    "Médiko",
+    "Pillards"
   ]);
+
+  const pillards = reportFor(resolution, "Pillards");
+  assert.equal(pillards.catalogueUnitName, "Lootas");
+  assert.ok(pillards.issues.some(issue => issue.code === "unit_not_found"),
+    "The pinned Orks catalogue has no Lootas entry; do not fall back to a superficially similar unit.");
 
   const alpagueurs = reportFor(resolution, "Boyz Alpagueurs");
   assert.equal(alpagueurs.catalogueUnitName, "Beast Snagga Boyz");
@@ -170,13 +176,6 @@ test("AVOIR model composition and profile conflicts remain explicit", () => {
     detail.sourceName === "Fouettard" && /no unique catalogue model/i.test(detail.reason)
   ));
 
-  const pillards = reportFor(resolution, "Pillards");
-  assert.ok((pillards.issues || []).some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    (issue.details || []).some(message =>
-      typeof message === "string" && /max 9 failed for Kommando/.test(message)
-    )
-  ), "Ten source Pillards cannot be represented by the catalogue's nine-Kommando maximum.");
 });
 
 test("AVOIR Mek and Deff Dread weapon candidates fail exact profile comparison", () => {
