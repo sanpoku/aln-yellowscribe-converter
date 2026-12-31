@@ -1604,12 +1604,6 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     },
     units: {
-      "Gretchins": {
-        modelAliases: {
-          "Fouettard": "Runtherd"
-        },
-        reportEquipmentProfileMismatches: true
-      },
       "Nobz": {
         modelAliases: {
           "Nobz": "Nob"
