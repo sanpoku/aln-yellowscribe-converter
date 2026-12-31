@@ -96,7 +96,7 @@ function assertNumericProfile(source,catalogue,{melee=false}={}) {
   );
 }
 
-test("Gabou51 sixth Orks roster keeps all 19 selections blocked against exact pinned-catalogue evidence",()=>{
+test("Gabou51 sixth Orks resolver integration preserves all 19 source-backed blockers",()=>{
   const parsed=loadList();
   const resolution=resolveAlnCatalogueUnits(parsed,loadPack());
 
@@ -235,6 +235,22 @@ test("Gabou51 Kass'Tanks exact five-model catalogue maximum and Nob profile conf
     extractEntry(catalogueXml,"b627-e0f3-4274-25ca"),
     "Unit"
   )[0];
+  const bustaProfiles=catalogueProfiles(
+    extractEntry(catalogueXml,"7819-56c3-cf02-6cdb"),
+    "Ranged Weapons"
+  );
+  const rokkitPistol=catalogueProfiles(
+    extractEntry(catalogueXml,"8b60-a95d-b0cb-7349"),
+    "Ranged Weapons"
+  )[0];
+  const smashHammer=catalogueProfiles(
+    extractEntry(catalogueXml,"5987-fa47-5ae9-93d2"),
+    "Melee Weapons"
+  );
+  const choppa=catalogueProfiles(
+    extractEntry(catalogueXml,"e65a-4e1e-a178-daa2"),
+    "Melee Weapons"
+  )[0];
   const sourceTankbusta=unit.modelBreakdown.find(model=>model.name==="Kass'Tanks").stats;
   const sourceNob=unit.modelBreakdown.find(model=>model.name==="Boss Nob").stats;
 
@@ -253,11 +269,69 @@ test("Gabou51 Kass'Tanks exact five-model catalogue maximum and Nob profile conf
   assert.equal(catalogueNobProfile.W,"3",
     "The pinned Tankbustas Nob profile has three wounds, but ALN's named Boss Nob has two.");
 
+  const sourceRokkit=sourceWeapon(unit,"Lance-rokettes");
+  assert.deepEqual(
+    {Range:sourceRokkit.Range,A:sourceRokkit.A,Hit:sourceRokkit.BSWS,S:sourceRokkit.S,AP:sourceRokkit.AP,D:sourceRokkit.D},
+    {Range:"24",A:"D3",Hit:"5+",S:"9",AP:"-2",D:"3"}
+  );
+  assert.ok(bustaProfiles.every(profile=>
+    !(
+      profile.A===sourceRokkit.A &&
+      profile.BS===sourceRokkit.BSWS &&
+      profile.S===sourceRokkit.S &&
+      profile.AP===sourceRokkit.AP &&
+      profile.D===sourceRokkit.D
+    )
+  ),"Neither pinned Busta profile matches ALN's D3 / BS5+ / S9 Lance-rokettes.");
+
+  const sourceMelee=sourceWeapon(unit,"Arme de corps à corps");
+  assert.deepEqual(
+    {A:sourceMelee.A,Hit:sourceMelee.BSWS,S:sourceMelee.S,AP:sourceMelee.AP,D:sourceMelee.D},
+    {A:"3",Hit:"3+",S:"5",AP:"0",D:"1"}
+  );
+  assert.notDeepEqual(
+    {A:choppa.A,Hit:choppa.WS,S:choppa.S,AP:choppa.AP,D:choppa.D},
+    {A:sourceMelee.A,Hit:sourceMelee.BSWS,S:sourceMelee.S,AP:sourceMelee.AP,D:sourceMelee.D}
+  );
+
+  const sourcePistol=sourceWeapon(unit,"Pistolet à rokettes");
+  assert.deepEqual(
+    {A:sourcePistol.A,Hit:sourcePistol.BSWS,S:sourcePistol.S,AP:sourcePistol.AP,D:sourcePistol.D},
+    {A:"1",Hit:"5+",S:"9",AP:"-2",D:"3"}
+  );
+  assert.notDeepEqual(
+    {A:rokkitPistol.A,Hit:rokkitPistol.BS,S:rokkitPistol.AP,D:rokkitPistol.D},
+    {A:sourcePistol.A,Hit:sourcePistol.BSWS,AP:sourcePistol.AP,D:sourcePistol.D}
+  );
+
+  const sourceHammer=sourceWeapon(unit,"Smash Hammer");
+  assert.deepEqual(
+    {A:sourceHammer.A,Hit:sourceHammer.BSWS,S:sourceHammer.S,AP:sourceHammer.AP,D:sourceHammer.D},
+    {A:"2",Hit:"3+",S:"6",AP:"-2",D:"3"}
+  );
+  assert.ok(smashHammer.every(profile=>
+    !(profile.A===sourceHammer.A && profile.WS===sourceHammer.BSWS &&
+      profile.S===sourceHammer.S && profile.AP===sourceHammer.AP && profile.D===sourceHammer.D)
+  ),"Neither Smash Hammer catalogue mode matches the ALN profile.");
+  const bossEquipment=unit.modelEquipment.find(line=>line.modelName==="Boss Nob");
+  assert.deepEqual(
+    bossEquipment.items.map(item=>item.name).sort(),
+    ["Pistolet à rokettes","Smash Hammer"].sort()
+  );
+  assert.match(tankbustas,/<selectionEntry name="Rokkit Pistol, Smash Hammer"/,
+    "The composite parent exists, but its source weapon profiles do not match.");
+
   const report=reportFor(resolveAlnCatalogueUnits(parsed,loadPack()),"Kass'Tanks");
   assert.equal(report.ready,false);
   assert.ok(report.models.some(model=>model.name==="Tankbusta"&&model.count===5));
   assert.ok(issueDetails(report,"unresolved_models").some(detail=>
     detail.sourceName==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+  ));
+  const unmatched=issueDetails(report,"unmatched_equipment");
+  assert.ok(unmatched.some(detail=>detail.name==="Lance-rokettes"));
+  assert.ok(unmatched.some(detail=>detail.name==="Rokette Pulsa"));
+  assert.ok(issueDetails(report,"ambiguous_equipment").some(detail=>
+    detail.sourceName==="Arme de corps à corps" && detail.candidateEntryIds?.length===3
   ));
   assert.ok(
     (report.issues||[]).some(issue=>
