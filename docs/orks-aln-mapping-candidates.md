@@ -215,17 +215,44 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the three resolver-tested public lists, the fixture-specific outcomes are:
+Across the four resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
 | Vulkan48 | footer 1,980 | 15 / 69 | 13/15 |
 | Cocotier62 | footer 1,960 | 21 / 94 | 1/21 |
 | Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 13/18 |
+| Bilhobbit | heading 2,000 / footer 1,990 | 15 / 94 | 12/15 |
 
-Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export.
+Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's 2,000-point heading / 1,990-point footer mismatch is also retained as source metadata only.
 
-The second list does not reduce the first list's result. It broadens the source evidence and confirms that repeated unit expansion and catalogue routing work on another Orks list, while exposing additional older-profile and mixed-model incompatibilities.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The four results are fixture-specific and do not declare the entire faction complete.
+
+### Fourth Orks source: Bilhobbit resolver audit
+
+The fourth public source list, [Orcs V11 2000 by Bilhobbit](https://40k.armylistnetwork.com/liste-2098824-orcs_v11_2000.html), is archived as `tests/fixtures/aln-orks-bilhobbit-v11.html`. The real footer is **1,990 points / 94 models / 15 expanded selections**. The pinned Orks catalogue revision remains 10602. Detailed card-by-card evidence and CI records are maintained in [docs/orks-bilhobbit-catalogue-audit.md](orks-bilhobbit-catalogue-audit.md).
+
+The roster now resolves **12/15 selections**:
+- Ghazghkull Thraka: 1.
+- Kamion: 2, each routed to Trukk.
+- Frimeurs: 2, each routed to Flash Gitz with all three Fling' de luxe modes matched to Snazzgun.
+- Méganobz: 1.
+- Boyz: 2 of 4. The two 20-model cards resolve as 18 Boy + 2 Nob; the two 11-model cards remain blocked.
+- Motards de guerre: 3, each routed to Warbikers with the aggregate Double Dakkafling' assigned to the two Warbiker models and the Boss Nob equipment kept separate.
+- Kanonnière: 1, routed to Gunwagon.
+
+**Boyz equipment evidence.** The source's two 20-model cards each contain 18 ordinary Boyz and two Boss Nob models. The source aggregate `Lance-rokettes (2)` is explicitly assigned to ordinary Boy models and maps to the exact catalogue Rokkit Launcha Blasta/Busta profiles. The named Nob's `Kombi-karbo` profiles match the two Kombi-skorcha modes, while `Pince énergetik'` matches Power Klaw; the catalogue offers the legal composite parent `Kombi-skorcha, Power Klaw`. The two 11-model cards each have one named Boss Nob with `Kombi-karbo`, `Kikoup' kustom` and `Pince énergetik'`. Those source profiles individually match Kombi-skorcha, Kustom Choppa and Power Klaw, but no single catalogue parent combines all three. Both 11-model cards therefore remain blocked rather than losing a weapon or selecting an illegal parent.
+
+**Deffkopta equipment evidence.** The three-model Deffkopta card contains three copies each of Kalibr', Lance-rokettes, Kikoup' and Lames kitourn'. PR #25 adds only the unit-scoped `Kikoup' → Choppas` alias. Tests verify:
+- `Kalibr'` matches Slugga, including Close-quarters and Lethal Hits.
+- `Kikoup'` matches Choppas.
+- `Lames kitourn'` matches Spinnin' blades, including Cleave 1 and Hazardous.
+- `Lance-rokettes - Kiklat’` matches Rokkit launcha - Blasta, including Blast 2.
+- `Lance-rokettes - Kikass` matches the catalogue Busta's numeric characteristics but not its Lethal Hits keyword, which is absent from the ALN profile.
+
+The Deffkopta catalogue's two legal Wargear 1 parent bundles differ by Kustom mega-blasta versus Rokkit launcha; Kalibr'/Slugga and the two melee weapons are common to both. The Rokkit conflict means the parent cannot be selected safely. No Rokkit alias or parent choice is inferred, and the Deffkopta card remains blocked.
+
+The full Bilhobbit roster is rejected by the export gate because three selections remain blocked. A deliberately partial diagnostic ROSZ containing only the twelve verified selections is reopened and checked for the pinned Orks catalogue root/revision and absence of point-cost nodes. It is not the full army and has not been manually imported into YellowScribe or Tabletop Simulator.
 
 ## ROSZ export boundary
 
@@ -235,6 +262,8 @@ The Cocotier62 list is rejected as a complete 21-selection roster while 20 selec
 
 The Killmut list is also rejected as a complete 18-selection roster. Its thirteen verified selections are serialized as a diagnostic partial ROSZ, and the integration test reopens the archive, checks the exported selection names against the thirteen ready resolver reports, and confirms that no ALN point-cost node is written. The full Killmut army is not represented as complete.
 
+The Bilhobhit fourth roster is also rejected as a complete 15-selection roster while its two 11-model Boyz cards and one Deffkopta card remain blocked. The permanent integration test reopens a diagnostic partial ROSZ containing only the twelve ready selections, checks its pinned catalogue metadata, and confirms that no ALN point-cost node or point total is written.
+
 The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration covers the exact Beast Snagga multi-profile mapping, the nine-model Slugga assignment, both Wartrakk cards, the Dakkarig/Bannernob/Beastboss composite mappings, the blocked Painboss profile mismatch and the point-free thirteen-selection partial ROSZ export. A dedicated Boyz regression verifies the 19 Boy + 1 Nob split, the catalogue's maximum of 18 Boy models, and the unresolved or ambiguous source equipment. The integration test also asserts the exact five-card blocked set above. The latest full branch workflow [#52802166198](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52802166198) passed **500 tests, 0 failed and 0 skipped** on code/test commit `384e36170fffd04fc1e786c247e06d46abaaf3ab`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases, explicit Beast Snagga Slugga model assignment, the full five-card blocked set and point-free partial ROSZ regression.
 
-Orks remains **In progress**. These three resolver-tested source lists do not cover the full faction's unit/equipment space; five Killmut cards remain intentionally blocked by model/profile, allocation or catalogue exclusivity constraints. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
+Orks remains **In progress**. These four resolver-tested source lists do not cover the full faction's unit/equipment space. Five Killmut cards remain intentionally blocked by model/profile, allocation or catalogue exclusivity constraints; Bilhobhit retains two incompatible 11-model Nob loadouts and one Deffkopta Rokkit/parent mismatch. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
