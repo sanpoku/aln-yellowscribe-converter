@@ -1687,10 +1687,6 @@ const DEFAULT_FACTION_ALIASES = {
           "Pince énergetik'": "Power Klaw"
         },
         equipmentProfileAliases: {
-          "Lance-rokettes": [
-            "Lance-rokettes - Kiklat’",
-            "Lance-rokettes - Kikass"
-          ],
           "Kombi-karbo": [
             "Kombi-karbo - Fling'",
             "Kombi-karbo - Karbonizeur"
