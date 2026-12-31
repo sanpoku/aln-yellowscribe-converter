@@ -27,6 +27,7 @@ test("Zinzi eighth Orks diagnostic resolver snapshot", () => {
       role: unit.roleLabel || null,
       breakdown: unit.modelBreakdown.map(model => ({name:model.name,count:model.count,stats:model.stats})),
       equipment: unit.equipmentItems,
+      weapons: unit.weapons,
       modelEquipment: unit.modelEquipment
     })),
     ready: resolution.reports.filter(report => report.ready === true).length,
