@@ -17,6 +17,16 @@ test("Zinzi eighth Orks diagnostic resolver snapshot", () => {
     gameSystemXml: fs.readFileSync(path.join(ORKS, "Warhammer 40,000.gst"), "utf8")
   });
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const gabou = extractAlnListJson(
+    fs.readFileSync(path.join(FIXTURES, "aln-orks-gabou51-2043253-v11.html"), "utf8")
+  );
+  const gabouResolution = resolveAlnCatalogueUnits(gabou, pack);
+  console.log("GABOU_MEGANOBZ=" + JSON.stringify(gabouResolution.reports.filter(report => report.unit === "Méganobz")));
+  const kaos = extractAlnListJson(
+    fs.readFileSync(path.join(FIXTURES, "aln-orks-kaos-2073152-v11.html"), "utf8")
+  );
+  const kaosResolution = resolveAlnCatalogueUnits(kaos, pack);
+  console.log("KAOS_WARBOSS=" + JSON.stringify(kaosResolution.reports.filter(report => report.unit === "Boss de Guerre")));
   console.log("ZINZI_RESOLUTION=" + JSON.stringify({
     title: parsed.title,
     points: parsed.points,
