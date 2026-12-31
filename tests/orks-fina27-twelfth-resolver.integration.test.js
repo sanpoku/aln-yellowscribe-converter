@@ -34,7 +34,7 @@ function loadPack() {
 
 function extractEntry(xml, id) {
   const opening = new RegExp(
-    '<selectionEntry\b(?=[^>]*\bid="' + id + '")[^>]*>'
+    String.raw`<selectionEntry\b(?=[^>]*\bid="${id}")[^>]*>`
   ).exec(xml);
   assert.ok(opening, "Missing pinned catalogue entry " + id);
 
