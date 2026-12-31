@@ -31,24 +31,34 @@ test("Killmut Boyz keeps its 19+1 model split and refuses unresolved equipment a
   assert.equal(report.catalogueUnitName, "Boyz");
   assert.equal(report.matched, true);
   assert.equal(report.ready, false);
+  const modelTotals = new Map();
+  for (const model of report.models) {
+    modelTotals.set(model.name,(modelTotals.get(model.name) || 0) + model.count);
+  }
   assert.deepEqual(
-    report.models.map(model => ({ name: model.name, count: model.count })),
-    [
-      { name: "Boy", count: 19 },
-      { name: "Nob", count: 1 }
-    ]
+    [...modelTotals.entries()].sort((a,b) => a[0].localeCompare(b[0])),
+    [["Boy",19],["Nob",1]]
   );
 
-  const boy = report.models.find(model => model.name === "Boy");
+  const boyModels = report.models.filter(model => model.name === "Boy");
   const nob = report.models.find(model => model.name === "Nob");
-  assert.ok(boy && nob);
-  const boyEquipment = Object.fromEntries(
-    boy.equipment.map(item => [item.name,item.count])
+  assert.equal(boyModels.length,2);
+  assert.equal(nob?.count,1);
+  const boyEquipment = new Map();
+  for (const model of boyModels) {
+    for (const item of model.equipment) {
+      boyEquipment.set(item.name,(boyEquipment.get(item.name) || 0) + item.count);
+    }
+  }
+  assert.deepEqual(
+    [...boyEquipment.entries()].sort((a,b) => a[0].localeCompare(b[0])),
+    [
+      ["Choppa",19],
+      ["Rokkit Launcha",2],
+      ["Shoota",17],
+      ["Slugga",19]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
   );
-  assert.equal(boyEquipment.Choppa,19);
-  assert.equal(boyEquipment.Slugga,19);
-  assert.equal(boyEquipment["Rokkit Launcha"],2);
-  assert.ok(Number.isInteger(boyEquipment.Shoota) && boyEquipment.Shoota >= 0);
   assert.ok(nob.equipment.some(item => item.name === "Kombi-skorcha" && item.count === 1));
   assert.ok(nob.equipment.some(item => item.name === "Kustom Choppa" && item.count === 1));
 
