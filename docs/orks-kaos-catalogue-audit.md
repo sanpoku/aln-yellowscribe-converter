@@ -129,3 +129,10 @@ Orks remains **In progress**. Eight public source rosters are now parser/resolve
 3. Preserve both Deffkopta blockers until Rokkit Busta's Lethal Hits discrepancy is reconciled.
 4. Continue validating the other Orks source fixtures and update the faction coverage matrix only when supported by tests.
 5. Keep manual YellowScribe/TTS acceptance deferred until the end of faction coverage.
+
+
+## Cross-roster follow-up: Kombi-karbo exact profile mapping
+
+The eighth-source audit verifies both Kombi-karbo firing modes against the pinned Kombi-skorcha profiles. This same unit-scoped, profile-checked alias resolves the Kaos Boss de Guerre, moving Kaos from **9/15 to 10/15**. The unsupported `[Brigade Taktik'] Kommandant Kitu` enhancement remains preserved as a note and is not fabricated as a selection.
+
+The stacked Orks branch was revalidated after the follow-up with converter workflow [#52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607) (**544 passed, 0 failed, 0 skipped**) and independent faction catalogue audit [#52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650), both successful on code/test commit `6e0b6ed87aecf84764e454206ee292a7c0990ab8`.
