@@ -25,10 +25,11 @@ Points are source metadata only. They are not used to resolve catalogue entries 
 ### Resolver audit, PR #31
 
 - Resolver regression: `tests/orks-gabou51-sixth-resolver.integration.test.js`.
-- Converter tests: workflow #52886819626, **534 passed, 0 failed, 0 skipped**.
-- Independent faction catalogue audit: workflow #52886819598 succeeded.
+- Converter tests on final PR head `18c771e23a9c460aba266865f0205a3f967c52aa`: workflow #52887130178, **534 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit on the same final head: workflow #52887130181 succeeded.
+- Permanent integration test filename: `tests/orks-gabou51-sixth-resolver.integration.test.js`; no temporary console snapshot remains.
+- Squash merge into `feat/all-factions-resolution-v2`: `693a990fb1cfa12e8421b232fde8d7fa0e0d4c14`.
 - The resolver result is **0/19 ready, 19/19 blocked**. This is not a parser failure; it is the current evidence-based outcome against the pinned catalogue.
-- Final PR head before the permanent test rename: `1ca556eb942f1d1ef20f7fdc949fc278dd418028`. The branch was subsequently changed to remove the temporary diagnostic filename; rerun validation for the exact final PR head before merge.
 
 ## Resolver outcome
 
