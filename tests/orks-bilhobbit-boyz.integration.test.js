@@ -240,11 +240,7 @@ test("Bilhobbit's two 20-model Boyz cards resolve while both 11-model cards stay
         detail.modelName === "Nob" && detail.sourceName === name
       ), "The incompatible 11-model Nob bundle must remain blocked at " + name);
     }
-    assert.equal(
-      report.issues.flatMap(issue => issue.details || [])
-        .filter(detail => issue.code === "unmatched_equipment").length,
-      0
-    );
+    assert.ok(report.issues.every(issue => issue.code !== "unmatched_equipment"));
   }
 
   assert.equal(resolution.reports.filter(report => report.ready).length,12);
