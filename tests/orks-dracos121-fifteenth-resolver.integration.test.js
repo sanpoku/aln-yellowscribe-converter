@@ -231,7 +231,7 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   assert.equal(knightsGroup.imported.pack.rootCatalogue.revision, "10602");
 });
 
-test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", () => {
+test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", async () => {
   const parsed = loadList();
   const pack = loadMixedPacks().Orks.pack;
   const catalogueContext = [
@@ -375,7 +375,7 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   assert.doesNotMatch(catalogueStikka.Keywords, /Si cause une touche/i,
     "The ALN conditional anti-monster/vehicle rider is not present in the pinned weapon profile.");
 
-  const resolution = resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+  const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
     getSupportedFactions: () => getSupportedFactions().filter(faction =>
       ["orks", "chaos-knights"].includes(faction.id)
     ),
