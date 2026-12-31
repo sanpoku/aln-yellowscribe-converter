@@ -3242,6 +3242,13 @@ function compareUnitProfile(stats, profiles = []) {
     const key = aliases[normalizeCatalogueName(name).replace(/\s+/g, "")];
     if (!key || value == null || value === "") continue;
     const actual = characteristics.get(key);
+    if (key === "InvSv" && value != null && value !== "" &&
+        (actual == null || actual === "")) {
+      // ALN may publish a conditional invulnerable save (for example 5++ vs
+      // shooting). A catalogue profile with no invulnerable save is not an
+      // equivalent profile; do not silently discard source-only protection.
+      return false;
+    }
     if (actual == null || actual === "") continue;
     compared++;
     if (normalizeStatValue(value, key) !== normalizeStatValue(actual, key)) return false;
