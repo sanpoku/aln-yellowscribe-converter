@@ -126,9 +126,12 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   const knight = reportFor(resolution.reports, "Chevalier Tyran");
   assert.equal(knight.factionId, "chaos-knights");
   assert.equal(knight.routingMethod, "unit_keyword");
-  assert.equal(knight.matched, false,
-    "The French source label has no exact Knight Tyrant alias and must not be assigned to the Orks root.");
-  assert.ok(knight.issues.some(issue => issue.code === "unit_not_found"));
+  assert.equal(knight.matched, true,
+    "The explicit Chaos Knights alias must identify Knight Tyrant without routing the card to Orks.");
+  assert.equal(knight.catalogueUnitName, "Knight Tyrant");
+  assert.equal(knight.ready, false);
+  assert.ok(knight.issues.some(issue => issue.code === "unresolved_models"),
+    "The catalogue's missing invulnerable save must keep the source card blocked.");
 
   const orksNotFound = orksReports
     .filter(report => report.matched !== true)
