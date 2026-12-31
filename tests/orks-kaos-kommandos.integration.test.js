@@ -129,7 +129,7 @@ test("Kaos Kommandos weapon profiles match exact pinned catalogue options",()=>{
       type:"Ranged Weapons",
       keywords:[
         [/Combat Rapproché/i,/Close-quarters/i],
-        [/Touches Fatales non-Monstre\\/Véhicule/i,/Lethal Hits: non-Monster\\/Vehicle/i]
+        [/Touches Fatales non-Monstre\/Véhicule/i,/Lethal Hits: non-Monster\/Vehicle/i]
       ]
     },
     {sourceName:"Kikoup'",id:"ff79-a7a5-9dd2-e89a",type:"Melee Weapons",keywords:[]},
@@ -139,7 +139,7 @@ test("Kaos Kommandos weapon profiles match exact pinned catalogue options",()=>{
       type:"Ranged Weapons",
       keywords:[
         [/Tir Rapide 2/i,/Rapid Fire 2/i],
-        [/Touches Fatales non-Monstre\\/Véhicule/i,/Lethal Hits: non-Monster\\/Vehicle/i]
+        [/Touches Fatales non-Monstre\/Véhicule/i,/Lethal Hits: non-Monster\/Vehicle/i]
       ]
     },
     {
