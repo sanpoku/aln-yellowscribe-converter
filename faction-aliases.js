@@ -1528,6 +1528,14 @@ const DEFAULT_FACTION_ALIASES = {
     unitAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
       "Boss de Guerre": "Warboss",
+      "Boss de Guerre en Méga-armure": "Warboss in Mega Armour",
+      "Boss Dresseur sur Squigosaure": "Beastboss on Squigosaur",
+      "Chokboyz": "Stormboyz",
+      "Blitza-Bomba": "Blitza-bommer",
+      "Boosta-Klasta Kustom": "Kustom Boosta-blasta",
+      "Brikojets Mégach'nillés": "Megatrakk Scrapjet",
+      "Dragsta Shokk": "Shokkjump Dragsta",
+      "Kram'Boyz": "Burna Boyz",
       "Trike Morkitu": "Deffkilla Wartrike",
       "Kamion": "Trukk",
       "Gretchins avec Fouettard": "Gretchin",
@@ -1546,6 +1554,10 @@ const DEFAULT_FACTION_ALIASES = {
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
       "Boss de Guerre": "Warboss",
+      "Boss de Guerre en Méga-armure": "Warboss in Mega Armour",
+      "Boss Dresseur sur Squigosaure": "Beastboss on Squigosaur",
+      "Chokboyz": "Stormboy",
+      "Blitza-Bomba": "Blitza-bommer",
       "Trike Morkitu": "Deffkilla Wartrike",
       "Boyz": "Boy",
       "Boss Nob": "Nob",
@@ -1635,9 +1647,26 @@ const DEFAULT_FACTION_ALIASES = {
         reportEquipmentProfileMismatches: true
       },
       "Chokboyz": {
-        unitEquipmentAssignments: {
-          "Kalibr'": "Stormboy"
+        modelAliases: {
+          "Chokboyz": "Stormboy"
         },
+        equipmentAliases: {
+          "Kalibr'": "Slugga",
+          "Kikoup'": "Choppas"
+        },
+        unitEquipmentAssignments: {
+          "Kalibr'": "Stormboy",
+          "Kikoup'": "Stormboy"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Blitza-Bomba": {
+        equipmentAliases: {
+          "Coque blindée": "Armoured Impact",
+          "Gros fling'": "Big shoota",
+          "Super fling' jumelé": "Dual Supa-shoota"
+        },
+        allowExactDefaultParentBundle: true,
         reportEquipmentProfileMismatches: true
       },
       "Kommandos": {
