@@ -3233,7 +3233,7 @@ function compareUnitProfile(stats, profiles = [], options = {}) {
     w: "W", wounds: "W",
     ld: "LD", leadership: "LD",
     oc: "OC", objectivecontrol: "OC",
-    invsv: "InvSv", invulnerablesave: "InvSv"
+    invsv: "InvSv", insv: "InvSv", invulnerablesave: "InvSv"
   };
   const profile = (profiles || []).find(item =>
     normalizeCatalogueName(item.typeName) === "unit"
