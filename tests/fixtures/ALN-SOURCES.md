@@ -23,6 +23,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-tof72-2076480-v11.html` | https://40k.armylistnetwork.com/liste-2076480-liste_orks_v11.html | Tof72 |
 | `aln-orks-aldakir-1881676-v11.html` | https://40k.armylistnetwork.com/liste-1881676-ork.html | Aldakir |
 | `aln-orks-petouman-1956455-warhorde-2026.html` | https://40k.armylistnetwork.com/liste-1956455-warhorde_2026.html | Petouman |
+| `aln-orks-fina27-2125649-goffs-v11.html` | https://40k.armylistnetwork.com/liste-2125649-orks_quot_goffsquot.html | Fina27 |
 | `aln-orks-gabou51-2043253-v11.html` | https://40k.armylistnetwork.com/liste-2043253-2000_points_v11.html | Gab0u51 |
 | `aln-orks-avoir-2022892-v11.html` | https://40k.armylistnetwork.com/liste-2022892-2000_v11_ork.html | AVOIR |
 | `aln-orks-zinzi-2095216-v11.html` | https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html | Zinzi |
@@ -230,3 +231,6 @@ The Aldakir Orks V11 snapshot was captured from the public ALN list on 31 Decemb
 
 
 The Petouman Orks Warhorde 2026 snapshot was captured from the public ALN list on 31 December 2026. The page title identifies the list as **Warhorde 2026** and the author as Petouman; the page displays a modification date of 20 February without a year. Its actual footer records **1,995 points / 109 models / 17 units**. The archived page carries the ALN CC BY-NC-SA 3.0 notice. This eleventh source is a current-format roster with Nobz, Frimeurs, Kommandos, Chokboyz, multiple Warbosses and Trukks. The permanent parser/resolver integration preserves all 17 cards / 109 models and matches all 17 cards to explicit catalogue unit roots, but **0/17 are ready** because exact model profiles, named-model ownership, equipment options and weapon profiles still conflict. No partial ROSZ is emitted. Full source and catalogue evidence is in `docs/orks-petouman-eleventh-catalogue-audit.md`.
+
+
+The Fina27 Orks "Goffs" V11 snapshot was captured from the public ALN list on 31 December 2026. The page identifies Fina27 as author and displays a modification date of **17 hours ago** at capture time. Its actual footer records **1,985 points / 75 models / 13 units**, despite the 2,000-point page heading. The archived page carries the ALN CC BY-NC-SA 3.0 notice. The permanent parser integration expands the three `[2X]` rows into **16 distinct cards / 75 models**, including the Meneur-prefixed Boss de Guerre pair. The resolver reports **7/16 ready**: Nazdreg, both Mekadakka copies, both Boss de Guerre copies, Médiko and Boit'kitu. A diagnostic partial ROSZ is validated from those seven point-free selections; the complete 16-card roster remains rejected because nine cards are blocked. The profile-checked Kombi-rokette → Kombi-rokkit alias matches both source firing modes exactly and is scoped to Boss de Guerre. Full source and catalogue evidence is in `docs/orks-fina27-twelfth-catalogue-audit.md`.

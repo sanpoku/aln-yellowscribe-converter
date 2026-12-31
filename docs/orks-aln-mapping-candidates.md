@@ -230,10 +230,11 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 | Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
 | Aldakir | heading 2,000 / footer 1,840 | 18 / 103 | 0/18 |
 | Petouman | heading 2,000 / footer 1,995 | 17 / 109 | 0/17 |
+| Fina27 | heading 2,000 / footer 1,985 | 16 / 75 | 7/16 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The ten results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The twelve results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -425,3 +426,26 @@ The permanent tests in `tests/orks-petouman-eleventh-parser.integration.test.js`
 Full source and catalogue evidence is in [docs/orks-petouman-eleventh-catalogue-audit.md](orks-petouman-eleventh-catalogue-audit.md).
 
 PR [#38](https://github.com/sanpoku/aln-yellowscribe-converter/pull/38), stacked after PR #37, adds the eleventh public Orks source and permanent parser/resolver coverage. Converter workflow [#52967988885](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52967988885) passed **556/556 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52967988878](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52967988878) succeeded on code/test commit `c0c8e45bbcd38fd5caeb1cb09ffcc6101a36d225`. PR #38 remains an open draft and is not merged.
+
+
+
+ 
+### Twelfth Orks source: Fina27 Goffs resolver audit
+
+The twelfth public source list, [Orks "Goffs" by Fina27](https://40k.armylistnetwork.com/liste-2125649-orks_quot_goffsquot.html), is archived as `tests/fixtures/aln-orks-fina27-2125649-goffs-v11.html`. The heading advertises **2,000 points**, while the actual footer is **1,985 points / 75 models / 13 unit rows**. The parser expands the three `[2X]` markers into **16 distinct card records / 75 models**: two Mekadakka de gros mek, two Meneur: Boss de Guerre and two Buggys de guerre cards. The copy marker after the attached-leader prefix is now explicitly tested; each Boss de Guerre remains a separate card with its Meneur role.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **7/16 ready and 9/16 blocked**. Ready cards are Nazdreg, both Mekadakka de gros mek, both Boss de Guerre, Médiko and Boit'kitu (three Killa Kans).
+
+**The two Boss de Guerre cards gained exact profile-verified routing.** Unit-scoped `Kombi-rokette → Kombi-rokkit` mapping compares both ALN profiles to the pinned catalogue: Rokette Kikass matches Busta Rokkit at 24" / A1 / BS5+ / S10 / AP-2 / D3; Fling' matches Shoota at 18" / A2 / BS5+ / S4 / AP0 / D1 with Rapid Fire 1 and Lethal Hits. The `reportEquipmentProfileMismatches` safeguard remains enabled, and a negative integration variant changes the source Fling' strength from 4 to 5 to prove that a near-match stays blocked. The alias is scoped only to Boss de Guerre.
+
+**Nine cards remain blocked:**
+- **Three Boyz cards:** two 20-model cards and one 10-model card. The 20-model equipment rows contain unmatched Kalibr' (18), Krameur and Kikoup' (18) quantities and unassigned Boss Nob Fling' kustom; Pince énergetik' remains ambiguous between three catalogue parent choices. The ten-model card has its own Kalibr' / Boss Nob loadout blockers and the same three-parent Pince ambiguity.
+- **Kamion:** Lance-rokettes, Bélié pointu and Pince katrap' have no matching selectable Trukk options in this source loadout.
+- **Kass'Tanks (6):** the separate Boss Nob block retains Pistolet à rokettes and Kikoup' without matching selectable model options; Rokette Pulsor has no matching model equipment option.
+- **Kopters d'la Mort (6):** Lance-rokettes has no matching selectable option; Kustom mega-blasta has two candidate parents and an explicit child quantity conflict with a required sibling in the selected composite parent.
+- **Two Buggys de guerre:** both cards remain blocked on Spécial du mek and Kanon à Rivets, which have no matching selectable Warbuggy options.
+- **Dred eud' la Mort:** Lance-rokettes and Méga-klateur kustom each have two possible catalogue parents; the source does not prove which parent bundle is intended.
+
+The parser regression preserves the source's 1,985-point footer as metadata and keeps all 16 expanded cards distinct. The complete 16-card roster is rejected; the integration test generates a partial ROSZ from only the **seven verified cards**, reopens it, confirms pinned catalogue ID/revision 10602, and verifies that no point-cost data is serialized. Manual YellowScribe/TTS acceptance remains deferred. Full source and catalogue evidence is in [docs/orks-fina27-twelfth-catalogue-audit.md](orks-fina27-twelfth-catalogue-audit.md).
+
+PR [#39](https://github.com/sanpoku/aln-yellowscribe-converter/pull/39), stacked after PR #38, adds the twelfth public Orks source, permanent parser/resolver coverage and the profile-checked Boss de Guerre Kombi-rokkit mapping. Converter workflow [#52977074527](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52977074527) passed **561/561 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52977074523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52977074523) succeeded on code/test commit `b45f6cd7bbc4e0b82e1337ec51354f62af257470`. PR #39 remains an open draft and is not merged.

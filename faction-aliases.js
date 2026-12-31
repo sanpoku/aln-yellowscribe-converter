@@ -1883,12 +1883,17 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Boss de Guerre": {
         equipmentAliases: {
-          "Kombi-karbo": "Kombi-skorcha"
+          "Kombi-karbo": "Kombi-skorcha",
+          "Kombi-rokette": "Kombi-rokkit"
         },
         equipmentProfileAliases: {
           "Kombi-karbo": [
             "Kombi-karbo - Fling'",
             "Kombi-karbo - Karbonizeur"
+          ],
+          "Kombi-rokette": [
+            "Kombi-rokette - Rokette Kikass",
+            "Kombi-rokette - Fling'"
           ]
         },
         reportEquipmentProfileMismatches: true
