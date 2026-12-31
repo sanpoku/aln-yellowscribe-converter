@@ -39,6 +39,17 @@ The page heading advertises 2,000 points; the actual source footer is **1,990 po
 - Independent faction catalogue audit: workflow #52883445198 succeeded.
 - Squash merge into `feat/all-factions-resolution-v2`: `aefa4141ba5cbce0e8e560cfcd5e0bcb23919435`.
 
+### Kommandos keyword equivalence regression, PR #29
+
+- Added keyword-pair assertions in `tests/orks-kaos-kommandos.integration.test.js`, in addition to the existing range, attacks, hit skill, strength, AP and damage comparisons.
+- `Kalibr' / Slugga`: Close-quarters and Lethal Hits (non-Monster/Vehicle).
+- `Fling' kustom / Kustom Shoota`: Rapid Fire 2 and Lethal Hits (non-Monster/Vehicle).
+- `Krameur / Burna`: Blast 1 and Torrent.
+- `Lance-rokettes - Kiklat’ / Rokkit Launcha - Blasta`: Blast 2.
+- The unkeyed Kikoup'/Choppas, Bélié/Breacha Ram and Kikass/Busta profiles are asserted to have no extra keywords.
+- The whole Kommandos card remains blocked for the documented Wargear-group count and cross-group allocation reasons. This regression does not change alias scope or export readiness.
+- **Validation pending:** converter suite and independent faction catalogue audit for PR #29.
+
 PRs #26 through #28 were merged into the feature branch, not `main`.
 
 ## Resolver outcome
