@@ -11,7 +11,8 @@ const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roste
 const {
   buildCatalogueEntryIndex,
   resolveTopLevelEntry,
-  resolveModelEntries
+  resolveModelEntries,
+  unitProfileMatches
 } = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -229,6 +230,45 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   assert.equal(orksGroup.imported.pack.rootCatalogue.revision, "10602");
   assert.equal(knightsGroup.imported.pack.rootCatalogue.id, "46d8-abc8-ef3a-9f85");
   assert.equal(knightsGroup.imported.pack.rootCatalogue.revision, "10602");
+});
+
+test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditional invulnerable save", () => {
+  const parsed = loadList();
+  const sourceUnit = parsed.units.find(unit => unit.name === "Chevalier Tyran");
+  assert.ok(sourceUnit);
+  assert.equal(sourceUnit.stats.InvSv, "5++ (tir)");
+
+  const pack = loadMixedPacks()["Chaos Knights"].pack;
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue =>
+      catalogue.id !== pack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const candidate = resolveTopLevelEntry(
+    pack.rootCatalogue,
+    catalogueContext,
+    "Knight Tyrant",
+    sourceUnit,
+    [pack.rootCatalogue],
+    entryIndex
+  );
+  assert.ok(candidate, "The pinned Chaos Knights library must expose Knight Tyrant.");
+  const unitProfile = candidate.target.profiles.find(profile =>
+    String(profile.typeName).toLowerCase() === "unit"
+  );
+  assert.ok(unitProfile);
+  assert.equal(unitProfile.characteristics.M, '8"');
+  assert.equal(unitProfile.characteristics.T, "12");
+  assert.equal(unitProfile.characteristics.Sv, "3+");
+  assert.equal(unitProfile.characteristics.W, "28");
+  assert.equal(unitProfile.characteristics.InSv, "");
+  assert.equal(
+    unitProfileMatches(sourceUnit.stats,candidate.target.profiles),
+    false,
+    "ALN's conditional 5++ against shooting cannot match a catalogue profile with no invulnerable save."
+  );
 });
 
 test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", async () => {
