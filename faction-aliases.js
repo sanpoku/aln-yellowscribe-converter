@@ -1916,7 +1916,12 @@ const DEFAULT_FACTION_ALIASES = {
             unitSelections: 17,
             modelCount: 61
           },
-          settings: { requireInvulnerableSaveParity: true }
+          settings: {
+            requireInvulnerableSaveParity: true,
+            modelAliases: {
+              "Kariol' Kichass'": "Kill Rig"
+            }
+          }
         }]
       },
       "Chariot d'guerre": {

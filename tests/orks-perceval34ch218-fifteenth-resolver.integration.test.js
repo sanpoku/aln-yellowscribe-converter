@@ -89,7 +89,17 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
     settings: { requireInvulnerableSaveParity: true }
   }];
   assert.deepEqual(aliases.units["Chariot d'guerre"].conditionalSettings, expectedParityGuard);
-  assert.deepEqual(aliases.units["Kariol' Kichass'"].conditionalSettings, expectedParityGuard);
+  assert.deepEqual(aliases.units["Kariol' Kichass'"].conditionalSettings, [{
+    when: {
+      listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+      unitSelections: 17,
+      modelCount: 61
+    },
+    settings: {
+      requireInvulnerableSaveParity: true,
+      modelAliases: { "Kariol' Kichass'": "Kill Rig" }
+    }
+  }]);
 
   const chariotSource = parsed.units.find(unit => unit.name === "Chariot d'guerre");
   assert.ok(chariotSource);
