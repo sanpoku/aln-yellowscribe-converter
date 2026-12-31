@@ -132,7 +132,7 @@ function hasEquipment(report, name, count = 1) {
   );
 }
 
-test("Tof72 ninth Orks roster resolves eleven exact cards and preserves four blockers", () => {
+test("Tof72 ninth Orks roster resolves twelve exact cards and preserves three blockers", () => {
   const parsed = loadList();
   const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
 
@@ -220,6 +220,62 @@ test("Tof72 ninth Orks roster resolves eleven exact cards and preserves four blo
   ), "The two Rokkit Launcha modes do not both match the Morkanaut option profiles.");
 
   assert.equal(resolution.resolvedUnits.length, 12);
+});
+
+test("Tof72 Boyz Fling assignment fails closed when any composition guard differs", () => {
+  const original = loadList();
+  const pack = loadPack();
+  const variants = [
+    {
+      name: "total unit model count",
+      mutate: unit => { unit.models = 11; }
+    },
+    {
+      name: "aggregate Fling count",
+      mutate: unit => {
+        const item = (unit.equipmentItems || []).find(item => item.name === "Fling'");
+        assert.ok(item);
+        item.count = 8;
+      }
+    },
+    {
+      name: "model breakdown",
+      mutate: unit => {
+        const boy = unit.modelBreakdown.find(model => model.name === "Boyz");
+        const nob = unit.modelBreakdown.find(model => model.name === "Boss Nob");
+        assert.ok(boy && nob);
+        boy.count = 8;
+        nob.count = 2;
+      }
+    },
+    {
+      name: "Boss Nob named equipment block",
+      mutate: unit => {
+        const line = unit.modelEquipment.find(item => item.modelName === "Boss Nob");
+        assert.ok(line);
+        const named = line.items.find(item => item.name === "Kikoup' kustom");
+        assert.ok(named);
+        named.count = 2;
+      }
+    }
+  ];
+
+  for (const variant of variants) {
+    const data = JSON.parse(JSON.stringify(original));
+    const unit = data.units.find(item => item.name === "Boyz");
+    assert.ok(unit);
+    variant.mutate(unit);
+
+    const resolution = resolveAlnCatalogueUnits(data, pack);
+    const report = reportFor(resolution, "Boyz");
+    assert.notEqual(report.ready, true,
+      "Changing the " + variant.name + " must disable the Tof72-only Fling' assignment.");
+    assert.ok(issueDetails(report, "ambiguous_equipment").some(detail =>
+      detail.name === "Fling'"
+    ), "Fling' must remain ambiguous when the " + variant.name + " does not match.");
+    assert.ok(!hasEquipment(report, "Shoota", 9),
+      "The resolver must not route nine Shootas to Boy models after the " + variant.name + " changes.");
+  }
 });
 
 test("Tof72 Killa Kan and Morkanaut candidates retain exact source and catalogue weapon comparisons", () => {
