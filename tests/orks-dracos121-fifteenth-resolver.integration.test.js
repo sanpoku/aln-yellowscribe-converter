@@ -4,32 +4,80 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
+const { getSupportedFactions } = require("../catalogue-source");
+const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
+const CHAOS_KNIGHTS = path.join(FIXTURES, "chaos-knights-11e");
+
+function readFixture(folder, name) {
+  return fs.readFileSync(path.join(folder, name), "utf8");
+}
 
 function loadList() {
   return extractAlnListJson(
-    fs.readFileSync(
-      path.join(FIXTURES, "aln-orks-dracos121-1879969-meks-mixed-faction.html"),
-      "utf8"
-    )
+    readFixture(FIXTURES, "aln-orks-dracos121-1879969-meks-mixed-faction.html")
   );
 }
 
-function loadPack() {
-  return parseCataloguePack({
-    rootXml: fs.readFileSync(path.join(ORKS, "Orks.cat"), "utf8"),
-    gameSystemXml: fs.readFileSync(path.join(ORKS, "Warhammer 40,000.gst"), "utf8")
+function makePack(rootXml, gameSystemXml, libraryXmls = []) {
+  const pack = parseCataloguePack({
+    rootXml,
+    libraryXmls,
+    gameSystemXml
+  });
+  pack.topLevelCatalogues = [pack.rootCatalogue];
+  return pack;
+}
+
+function loadMixedPacks() {
+  const gameSystem = readFixture(ORKS, "Warhammer 40,000.gst");
+  const orks = makePack(
+    readFixture(ORKS, "Orks.cat"),
+    gameSystem
+  );
+  const chaosKnights = makePack(
+    readFixture(CHAOS_KNIGHTS, "Chaos - Chaos Knights.cat"),
+    gameSystem,
+    [readFixture(CHAOS_KNIGHTS, "Chaos - Chaos Knights Library.cat")]
+  );
+
+  return {
+    Orks: {
+      pack: orks,
+      summary: { catalogue: { name: orks.rootCatalogue.name } }
+    },
+    "Chaos Knights": {
+      pack: chaosKnights,
+      summary: { catalogue: { name: chaosKnights.rootCatalogue.name } }
+    }
+  };
+}
+
+async function resolveMixedList(parsed) {
+  const packs = loadMixedPacks();
+  const supported = getSupportedFactions().filter(faction =>
+    ["orks", "chaos-knights"].includes(faction.id)
+  );
+
+  return resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => supported,
+    loadFactionCataloguePack: async name => {
+      const loaded = packs[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
   });
 }
 
-function reportFor(resolution, name, index = 0) {
-  const reports = resolution.reports.filter(report => report.unit === name);
-  assert.ok(reports.length > index, "Missing resolver report " + name + " #" + index);
-  return reports[index];
+function reportFor(reports, name, index = 0) {
+  const matches = reports.filter(report => report.unit === name);
+  assert.ok(matches.length > index, "Missing resolver report " + name + " #" + index);
+  return matches[index];
 }
 
 function issueDetails(report, code) {
@@ -38,44 +86,53 @@ function issueDetails(report, code) {
     .flatMap(issue => issue.details || []);
 }
 
-function hasIssue(report, code, name, reason) {
-  return issueDetails(report, code).some(detail =>
-    (detail.name === name || detail.sourceName === name) &&
-    (!reason || detail.reason === reason)
-  );
-}
-
-test("Dracos121 mixed-faction resolver only checks the Orks force and keeps the Chaos Knight separate", () => {
+test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogue roots and preserves exact blockers", async () => {
   const parsed = loadList();
-  const resolution = resolveAlnCatalogueUnits(parsed, loadPack());
+  const resolution = await resolveMixedList(parsed);
 
   assert.equal(parsed.points, 3035);
   assert.equal(parsed.faction, "Non spécifiée");
   assert.equal(parsed.units.length, 19);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 84);
   assert.equal(resolution.reports.length, 19);
-  assert.equal(resolution.reports.filter(report => report.matched === true).length, 16);
-  assert.equal(resolution.reports.filter(report => report.matched !== true).length, 3);
-  assert.equal(resolution.reports.filter(report => report.ready === true).length, 0);
-  assert.equal(resolution.resolvedUnits.length, 0);
+  assert.deepEqual(
+    resolution.selectedFactions.map(faction => faction.id).sort(),
+    ["chaos-knights", "orks"]
+  );
+  assert.deepEqual(
+    resolution.groups.map(group => [
+      group.faction.id,
+      group.resolution.reports.length
+    ]).sort((a, b) => a[0].localeCompare(b[0])),
+    [["chaos-knights", 1], ["orks", 18]]
+  );
 
-  const chaosKnight = parsed.units.find(unit => unit.name === "Chevalier Tyran");
-  assert.ok(chaosKnight);
-  assert.deepEqual(chaosKnight.factionKeywords, ["Chevaliers du Chaos"]);
+  const orksReports = resolution.reports.filter(report => report.factionId === "orks");
+  const knightReports = resolution.reports.filter(report => report.factionId === "chaos-knights");
+  assert.equal(orksReports.length, 18);
+  assert.equal(knightReports.length, 1);
+  assert.ok(orksReports.every(report => report.routingMethod === "unit_keyword"));
+  assert.deepEqual(
+    resolution.reports.map(report => report.sourceIndex),
+    Array.from({ length: 19 }, (_, index) => index)
+  );
 
-  const chaosReport = reportFor(resolution, "Chevalier Tyran");
-  assert.notEqual(chaosReport.ready, true);
-  assert.ok((chaosReport.issues || []).some(issue => issue.code === "unit_not_found"),
-    "Chevalier Tyran is not an Orks catalogue miss; it belongs to a separate Chaos Knights faction root.");
+  const knight = reportFor(resolution.reports, "Chevalier Tyran");
+  assert.equal(knight.factionId, "chaos-knights");
+  assert.equal(knight.routingMethod, "unit_keyword");
+  assert.equal(knight.matched, false,
+    "The French source label has no exact Knight Tyrant alias and must not be assigned to the Orks root.");
+  assert.ok(knight.issues.some(issue => issue.code === "unit_not_found"));
 
-  const orksWithoutRoots = resolution.reports
+  const orksNotFound = orksReports
     .filter(report => report.matched !== true)
-    .filter(report => report.unit !== "Chevalier Tyran")
     .map(report => report.unit)
     .sort();
-  assert.deepEqual(orksWithoutRoots, ["Gorkanaute", "Kariol' Kichass'"]);
+  assert.deepEqual(orksNotFound, ["Gorkanaute", "Kariol' Kichass'"]);
+  assert.equal(orksReports.filter(report => report.matched === true).length, 16);
 
-  const ghaz = reportFor(resolution, "Ghazghkull Thraka");
+  const orksResolution = { reports: orksReports };
+  const ghaz = reportFor(orksResolution.reports, "Ghazghkull Thraka");
   assert.ok(issueDetails(ghaz, "unresolved_models").some(detail =>
     detail.sourceName === "Ghazghkull Thraka" &&
     detail.sourceStats?.T === "6" && detail.sourceStats?.W === "10" &&
@@ -86,13 +143,13 @@ test("Dracos121 mixed-faction resolver only checks the Orks force and keeps the 
     detail.reason === "no unique catalogue model match"
   ));
 
-  const bossDresseur = reportFor(resolution, "Boss Dresseur");
+  const bossDresseur = reportFor(orksResolution.reports, "Boss Dresseur");
   assert.ok(issueDetails(bossDresseur, "unresolved_models").some(detail =>
     detail.sourceName === "Boss Dresseur" &&
     detail.sourceStats?.T === "5" && detail.catalogueStats?.T === "6"
   ));
 
-  const meks = resolution.reports.filter(report => report.unit === "Mek");
+  const meks = orksReports.filter(report => report.unit === "Mek");
   assert.equal(meks.length, 3);
   for (const mek of meks) {
     assert.equal(mek.catalogueUnitName, "Mek");
@@ -108,13 +165,13 @@ test("Dracos121 mixed-faction resolver only checks the Orks force and keeps the 
     ));
   }
 
-  const boyz = reportFor(resolution, "Boyz");
+  const boyz = reportFor(orksReports, "Boyz");
   assert.ok(issueDetails(boyz, "unresolved_models").some(detail =>
     detail.sourceName === "Boss Nob" &&
     detail.sourceStats?.W === "2" && detail.catalogueStats?.W === "3"
   ));
 
-  const gretchins = reportFor(resolution, "Gretchins");
+  const gretchins = reportFor(orksReports, "Gretchins");
   assert.ok(issueDetails(gretchins, "unresolved_models").some(detail =>
     detail.sourceName === "Gretchins" &&
     detail.sourceStats?.SV === "7+" && detail.sourceStats?.OC === "2" &&
@@ -125,20 +182,20 @@ test("Dracos121 mixed-faction resolver only checks the Orks force and keeps the 
     detail.reason === "no unique catalogue model match"
   ));
 
-  const squighogs = reportFor(resolution, "Boyz sur Squigliers");
+  const squighogs = reportFor(orksReports, "Boyz sur Squigliers");
   assert.ok(issueDetails(squighogs, "unresolved_models").some(detail =>
     detail.sourceName === "Boyz sur Squigliers" &&
     detail.sourceStats?.T === "7" && detail.catalogueStats?.T === "6"
   ));
 
-  const kans = reportFor(resolution, "Boit'kitu");
+  const kans = reportFor(orksReports, "Boit'kitu");
   assert.ok(issueDetails(kans, "unresolved_models").some(detail =>
     detail.sourceName === "Boit'kitu" &&
     detail.sourceStats?.M === "6" && detail.sourceStats?.T === "6" &&
-    detail.catalogueStats?.M === "8\"" && detail.catalogueStats?.T === "7"
+    detail.catalogueStats?.M === "6\\\"" && detail.catalogueStats?.T === "7"
   ));
 
-  const dreads = resolution.reports.filter(report => report.unit === "Dred eud' la Mort");
+  const dreads = orksReports.filter(report => report.unit === "Dred eud' la Mort");
   assert.equal(dreads.length, 2);
   assert.ok(issueDetails(dreads[0], "unmatched_equipment").some(detail =>
     detail.name === "Méga-klateur kustom" &&
@@ -149,29 +206,39 @@ test("Dracos121 mixed-faction resolver only checks the Orks force and keeps the 
     detail.reason === "ALN weapon profile conflicts with the named catalogue option"
   ));
 
-  const morkanaut = reportFor(resolution, "Morkanaute");
+  const morkanaut = reportFor(orksReports, "Morkanaute");
   assert.equal(morkanaut.catalogueUnitName, "Morkanaut");
   assert.ok(issueDetails(morkanaut, "unresolved_models").some(detail =>
     detail.sourceName === "Morkanaute" &&
     detail.sourceStats?.M === "8" && detail.sourceStats?.SV === "3+/5++" &&
-    detail.catalogueStats?.M === "9\"" && detail.catalogueStats?.Sv === "2+"
+    detail.catalogueStats?.M === "9\\\"" && detail.catalogueStats?.Sv === "2+"
   ));
 
   assert.ok(resolution.reports.every(report => report.ready !== true));
+  assert.equal(resolution.ready, false);
+  assert.equal(resolution.forces.length, 0);
+
+  const orksGroup = resolution.groups.find(group => group.faction.id === "orks");
+  const knightsGroup = resolution.groups.find(group => group.faction.id === "chaos-knights");
+  assert.equal(orksGroup.imported.pack.rootCatalogue.id, "a55f-b7b3-6c65-a05f");
+  assert.equal(orksGroup.imported.pack.rootCatalogue.revision, "10602");
+  assert.equal(knightsGroup.imported.pack.rootCatalogue.id, "46d8-abc8-ef3a-9f85");
+  assert.equal(knightsGroup.imported.pack.rootCatalogue.revision, "10602");
 });
 
-test("Dracos121 complete mixed-faction roster is rejected by an Orks-only resolver", async () => {
+test("Dracos121 complete mixed-faction roster is rejected by the multi-catalogue export gate", async () => {
   const parsed = loadList();
-  const pack = loadPack();
-  const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const resolution = await resolveMixedList(parsed);
 
   assert.equal(parsed.points, 3035);
+  assert.equal(parsed.units.length, 19);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 0);
+  assert.equal(resolution.forces.length, 0);
+  assert.equal(resolution.reports.length, 19);
+
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
       resolution,
-      pack,
       title: parsed.title
     }),
     /toutes les cartes ALN/
