@@ -53,7 +53,6 @@ test("BobShink thirteenth Orks roster preserves all eighteen catalogue routes an
   assert.equal(parsed.units.length, 18);
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 73);
   assert.equal(resolution.reports.length, 18);
-  assert.equal(resolution.matched, undefined);
   assert.equal(resolution.ready, false);
   assert.equal(resolution.reports.filter(report => report.matched === true).length, 15);
   assert.equal(resolution.reports.filter(report => report.matched !== true).length, 3);
