@@ -1533,6 +1533,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Gretchins avec Fouettard": "Gretchin",
       "Boyz sur Squigliers": "Squighog Boyz",
       "Boit'kitu": "Killa Kans",
+      "Morkanaute": "Morkanaut",
       "Kopters d'la Mort": "Deffkoptas",
       "Motoch'nill'": "Wartrakks",
       "Mekadakka de gros mek": "Big Mek Dakkarig",
@@ -1551,7 +1552,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Gretchins": "Gretchin",
       "Boyz sur Squigliers": "Squighog Boy",
       "Nob sur Squig Krazeur": "Nob on Smasha Squig",
-      "Boit'kitu": "Killa Kan"
+      "Boit'kitu": "Killa Kan",
+      "Morkanaute": "Morkanaut"
     },
     equipmentAliases: {
       "Rugissement de Mork": "Mork's Roar",
@@ -1665,8 +1667,20 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Boit'kitu": {
         equipmentAliases: {
+          "Klateur de Boît’": "Kan Blasta",
           "Pince de Boit'": "Kan klaw"
-        }
+        },
+        equipmentProfileAliases: {
+          "Klateur de Boît’": [
+            "Klateur de Boît’ - Ajusté",
+            "Klateur de Boît’ - Bout Portant",
+            "Klateur de Boît’ - Dakka"
+          ]
+        },
+        unitEquipmentAssignments: {
+          "Klateur de Boît’": "Killa Kan"
+        },
+        reportEquipmentProfileMismatches: true
       },
       "Wazdakka Gutsmek": {
         equipmentAliases: {
@@ -1724,7 +1738,8 @@ const DEFAULT_FACTION_ALIASES = {
           "Lance-rokettes": "Rokkit Launcha",
           "Kombi-karbo": "Kombi-skorcha",
           "Kikoup' kustom": "Kustom Choppa",
-          "Pince énergetik'": "Power Klaw"
+          "Pince énergetik'": "Power Klaw",
+          "Fling'": "Shoota"
         },
         equipmentProfileAliases: {
           "Kombi-karbo": [
@@ -1734,6 +1749,25 @@ const DEFAULT_FACTION_ALIASES = {
         },
         unitEquipmentAssignments: {
           "Lance-rokettes": "Boy"
+        },
+        conditionalUnitEquipmentAssignments: {
+          "Fling'": {
+            model: "Boy",
+            when: {
+              unitModels: 10,
+              equipmentCount: 9,
+              modelBreakdown: {
+                "Boyz": 9,
+                "Boss Nob": 1
+              },
+              namedModelEquipment: {
+                "Boss Nob": {
+                  "Kombi-karbo": 1,
+                  "Kikoup' kustom": 1
+                }
+              }
+            }
+          }
         },
         reportEquipmentProfileMismatches: true
       },
@@ -1776,6 +1810,22 @@ const DEFAULT_FACTION_ALIASES = {
           "Canon Blitz": "Blitzkannon",
           "Lanceur Multi-klateur": "Multi-busta Launcha",
           "Pieds kikraz’": "Stompy Feet"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Morkanaute": {
+        equipmentAliases: {
+          "Double Gros Fling’": "Dual Big Shoota",
+          "Lance-rokettes": "Rokkit launcha",
+          "Méga-klateur kustom": "Kustom mega-blasta",
+          "Mega-zapeur kustom": "Kustom mega-zappa",
+          "Pince de Mork": "Klaw of Mork"
+        },
+        equipmentProfileAliases: {
+          "Lance-rokettes": [
+            "Lance-rokettes - Kiklat'",
+            "Lance-rokettes - Kikass"
+          ]
         },
         reportEquipmentProfileMismatches: true
       },

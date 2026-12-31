@@ -20,6 +20,95 @@ function mergeRecords(...values) {
   return Object.assign({}, ...values.map(plainRecord));
 }
 
+function countNamedItems(items) {
+  const counts = new Map();
+  for (const item of items || []) {
+    const key = normalizeCatalogueName(item?.name);
+    if (!key) continue;
+    counts.set(key,(counts.get(key) || 0) + Number(item?.count || 1));
+  }
+  return counts;
+}
+
+function namedCountsMatch(actualItems,expectedCounts) {
+  const actual = countNamedItems(actualItems);
+  const expected = new Map(
+    Object.entries(plainRecord(expectedCounts))
+      .map(([name,count]) => [normalizeCatalogueName(name),Number(count)])
+      .filter(([name,count]) => name && Number.isFinite(count))
+  );
+  if (!expected.size || actual.size !== expected.size) return false;
+  for (const [name,count] of expected) {
+    if (actual.get(name) !== count) return false;
+  }
+  return true;
+}
+
+/**
+ * Apply only explicitly declared equipment assignments whose complete ALN
+ * composition guard matches. These rules are intentionally stricter than the
+ * normal unitEquipmentAssignments map: they require a unit model total, an
+ * exact aggregate equipment count, an exact model breakdown and the complete
+ * named-model equipment blocks. This lets one roster prove an allocation
+ * without changing another roster that happens to use the same weapon label.
+ */
+function resolveConditionalUnitEquipmentAssignments(scoped,alnUnit) {
+  const assignments = { ...plainRecord(scoped.unitEquipmentAssignments) };
+  const rulesByEquipment = plainRecord(scoped.conditionalUnitEquipmentAssignments);
+  for (const [sourceEquipmentName,configuredRules] of Object.entries(rulesByEquipment)) {
+    if (getConfiguredAlias(assignments,sourceEquipmentName)) continue;
+    const sourceItems = (alnUnit?.equipmentItems || []).filter(item =>
+      normalizeCatalogueName(item?.name) === normalizeCatalogueName(sourceEquipmentName)
+    );
+    if (sourceItems.length !== 1) continue;
+
+    const rules = Array.isArray(configuredRules) ? configuredRules : [configuredRules];
+    for (const configuredRule of rules) {
+      const rule = plainRecord(configuredRule);
+      const when = plainRecord(rule.when);
+      const expectedModelBreakdown = plainRecord(when.modelBreakdown);
+      const expectedNamedEquipment = plainRecord(when.namedModelEquipment);
+      if (typeof rule.model !== "string" || !rule.model.trim() ||
+          !Number.isFinite(Number(when.unitModels)) ||
+          !Number.isFinite(Number(when.equipmentCount)) ||
+          !Object.keys(expectedModelBreakdown).length ||
+          !Object.keys(expectedNamedEquipment).length) continue;
+      if (Number(alnUnit?.models || 1) !== Number(when.unitModels) ||
+          Number(sourceItems[0].count || 1) !== Number(when.equipmentCount)) continue;
+
+      const actualModels = countNamedItems(
+        (alnUnit?.modelBreakdown || []).map(model => ({
+          name:model.name,
+          count:model.count
+        }))
+      );
+      const expectedModels = new Map(
+        Object.entries(expectedModelBreakdown)
+          .map(([name,count]) => [normalizeCatalogueName(name),Number(count)])
+          .filter(([name,count]) => name && Number.isFinite(count))
+      );
+      if (!expectedModels.size || actualModels.size !== expectedModels.size ||
+          [...expectedModels].some(([name,count]) => actualModels.get(name) !== count)) continue;
+
+      const expectedNamedRows = Object.entries(expectedNamedEquipment);
+      const actualNamedRows = Array.isArray(alnUnit?.modelEquipment) ? alnUnit.modelEquipment : [];
+      if (actualNamedRows.length !== expectedNamedRows.length) continue;
+      const namedRowsMatch = expectedNamedRows.every(([modelName,equipment]) => {
+        const matchingRows = actualNamedRows.filter(line =>
+          normalizeCatalogueName(line?.modelName) === normalizeCatalogueName(modelName)
+        );
+        return matchingRows.length === 1 &&
+          namedCountsMatch(matchingRows[0].items,equipment);
+      });
+      if (!namedRowsMatch) continue;
+
+      assignments[sourceEquipmentName] = rule.model.trim();
+      break;
+    }
+  }
+  return assignments;
+}
+
 function collectOptionNames(model) {
   const names = new Map();
   for (const option of model?.directOptions || []) names.set(option.entryId, option.name);
@@ -115,6 +204,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       getConfiguredAlias(scopedUnits, sourceName) ??
       getConfiguredAlias(scopedUnits, unitName)
     );
+    const unitEquipmentAssignments = resolveConditionalUnitEquipmentAssignments(scoped,alnUnit);
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,
       catalogueContext,
@@ -218,7 +308,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       // constraints. This avoids dropping a proven model assignment before
       // resolveAlnModelLoadout can apply unitEquipmentAssignments.
       const explicitModelAssignment = getConfiguredAlias(
-        scoped.unitEquipmentAssignments,
+        unitEquipmentAssignments,
         item.name
       );
       if (
@@ -443,7 +533,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       equipmentProfileAliases,
       equipmentProfileBlocks: plainRecord(scoped.equipmentProfileBlocks),
       equipmentCountMinimums: plainRecord(scoped.equipmentCountMinimums),
-      unitEquipmentAssignments: plainRecord(scoped.unitEquipmentAssignments),
+      unitEquipmentAssignments: plainRecord(unitEquipmentAssignments),
       modelCompositionAliases: plainRecord(scoped.modelCompositionAliases),
       unitEquipmentCountsIncludeNamedModels:
         scoped.unitEquipmentCountsIncludeNamedModels === true ||

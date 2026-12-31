@@ -19,6 +19,8 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-orks-bilhobbit-v11.html` | https://40k.armylistnetwork.com/liste-2098824-orcs_v11_2000.html | Bilhobbit |
 | `aln-orks-kaos-2073152-v11.html` | https://40k.armylistnetwork.com/liste-2073152-the_new_waaagh_v11.html | Kaos |
+| `aln-orks-killmut-2091670-v11.html` | https://40k.armylistnetwork.com/liste-2091670-2000_v11.html | Killmut |
+| `aln-orks-tof72-2076480-v11.html` | https://40k.armylistnetwork.com/liste-2076480-liste_orks_v11.html | Tof72 |
 | `aln-orks-gabou51-2043253-v11.html` | https://40k.armylistnetwork.com/liste-2043253-2000_points_v11.html | Gab0u51 |
 | `aln-orks-avoir-2022892-v11.html` | https://40k.armylistnetwork.com/liste-2022892-2000_v11_ork.html | AVOIR |
 | `aln-orks-zinzi-2095216-v11.html` | https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html | Zinzi |
@@ -217,3 +219,6 @@ The AVOIR `Orks : 2000 V11 ork` snapshot was captured on 31 December 2026 from [
 
 
 The Zinzi Orks V11 snapshot was captured as a prospective eighth Orks source on 31 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html). The source page identifies Zinzi as author and displays a modification date of 9 November. Its footer records **2,000 points / 54 models / 14 ALN units**, while the parser retains 17 separately rendered card records because the attached leader/support rows are separate cards. The fixture preserves the source's named model-equipment blocks and ALN page notice. The permanent parser/resolver integration now reports **13/17 cards ready**; four remain blocked by the documented profile, selectable-option and catalogue-group constraints in `docs/orks-zinzi-eighth-catalogue-audit.md`. A point-free diagnostic partial ROSZ contains only the 13 verified selections; the complete 17-card roster remains rejected.
+
+
+The Tof72 Orks V11 snapshot was captured from the public ALN list on 31 December 2026. The page identifies Tof72 as author and displays a modification date of 8 September (the page does not show a year). The heading advertises 2,000 points; the actual footer records **1,930 points / 95 models / 15 unit rows**. The permanent parser/resolver integration preserves all 15 cards / 95 models and resolves **12/15**. The three blocked cards are two Deff Dreads (Karbonizeur profile mismatch, ambiguous Gros fling' parent and Wargear 3 count limit) and Morkanaute (Lance-rokettes Blasta Strength mismatch). The Boyz Fling' bearer assignment is composition-guarded to the exact 9 Boy + 1 Boss Nob loadout; it does not apply to Killmut's 19+1 / 17 Fling' card, which remains ambiguous. The 12 verified selections pass a point-free diagnostic partial ROSZ round-trip; the complete 15-card roster is rejected. The snapshot is a parser/resolver regression input under the same ALN CC BY-NC-SA 3.0 notice; details are in `docs/orks-tof72-ninth-catalogue-audit.md`.

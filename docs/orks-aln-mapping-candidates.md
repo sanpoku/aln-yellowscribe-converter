@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the eight resolver-tested public lists, the fixture-specific outcomes are:
+Across the nine resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -227,10 +227,11 @@ Across the eight resolver-tested public lists, the fixture-specific outcomes are
 | Gabou51 | footer 2,000 | 19 / 118 | 0/19 |
 | AVOIR | footer 2,000 | 18 / 94 | 0/18 |
 | Zinzi | footer 2,000 | 17 / 54 | 13/17 |
+| Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The eight results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The nine results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -356,3 +357,23 @@ The integration test rejects a full 17-card export and builds a diagnostic parti
 
 
 PR [#34](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), stacked on PR #32, validates the eighth Zinzi source with **544/544 converter tests** ([workflow #52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607)) and a successful independent faction catalogue audit ([#52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650)) on code/test commit `6e0b6ed87aecf84764e454206ee292a7c0990ab8`. PR #34 remains an open draft and is not merged.
+
+
+
+### Ninth Orks source: Tof72 resolver audit
+
+The ninth public source list, [Orks : Liste orks v11 by Tof72](https://40k.armylistnetwork.com/liste-2076480-liste_orks_v11.html), is archived as `tests/fixtures/aln-orks-tof72-2076480-v11.html`. The heading advertises 2,000 points, but the actual source footer is **1,930 points / 95 models / 15 unit rows**. The parser preserves 15 separate card records and all 95 models.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **12/15 ready and 3/15 blocked**. Ready cards are Ghazghkull Thraka, Nazdreg, Boss de Guerre, Groboss, Boyz, all five separate Gretchin cards, Méganobz and Boit'kitu (three Killa Kans).
+
+The Boit'kitu alias is profile-verified rather than name-only: its three Klateur de Boît’ firing modes match the Kan Blasta Kill Shot, Point Blank and Dakka profiles, and Pince de Boit' matches Kan klaw. All three Killa Kans resolve with the complete two-option loadout.
+
+**Boyz uses a composition-guarded assignment.** The Tof72 card contains 9 Boyz + 1 Boss Nob, an aggregate Fling' row of exactly 9, and one complete named Boss Nob equipment block containing Kombi-karbo + Kikoup' kustom. The assignment routes those nine Fling' to Boy models only when all four source conditions match exactly: 10 total unit models, nine Fling', a 9+1 Boy/Boss Nob split, and that exact named Boss Nob equipment block. The ordinary equipment alias Fling' → Shoota still undergoes the exact catalogue profile and option checks. A temporary global assignment was reverted because it broke Killmut's separate Boyz ambiguity regression; Killmut's 19 Boy + 1 Nob / 17 Fling' card does not match the Tof72 guards and remains blocked. The permanent integration suite checks both sides of this behavior.
+
+**Three remaining blocked cards:**
+- **Two Deff Dreads:** Karbonizeur differs from the catalogue Skorcha by AP; Gros fling' has two Big Shoota parent paths; and two Pinces de dread exceed the Deff Dread Wargear 3 maximum of one. The Dread Klaws weapon profile itself matches.
+- **Morkanaute:** the unit now routes to the exact Morkanaut catalogue root. Double Gros Fling’, Méga-klateur kustom, Mega-zapeur kustom and Pince de Mork match Dual Big Shoota, Kustom mega-blasta, Kustom mega-zappa and Klaw of Mork. The grouped Lance-rokettes row remains blocked because source Kiklat' is Strength 4 while catalogue Blasta is Strength 5; Kikass/Busta matches exactly, but the grouped option cannot be forced through the mismatched mode.
+
+The Tof72 integration test rejects the complete 15-card roster and serializes only the **12 verified selections** into a diagnostic partial ROSZ. It reopens the archive and confirms the pinned Orks catalogue ID/revision and absence of any point-cost nodes. This is not a full-army export, and manual YellowScribe/TTS acceptance remains deferred. Detailed evidence is in [docs/orks-tof72-ninth-catalogue-audit.md](orks-tof72-ninth-catalogue-audit.md).
+
+PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36), stacked after PR #34, adds permanent parser/resolver/partial-ROSZ integration coverage and the ninth public source. Converter workflow [#52961712721](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712721) passed **549/549 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52961712716](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712716) succeeded on code/test commit `cbe4dfaebff8de60b4c71163ff7e915f5a91f0cb`. The test also varies each of the four Boyz Fling' guards separately and verifies that every near-match remains ambiguous. PR #36 remains an open draft and is not merged.
