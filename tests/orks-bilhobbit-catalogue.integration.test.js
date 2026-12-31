@@ -62,12 +62,14 @@ test("Bilhobbit fourth Orks roster preserves source totals, repeated cards and m
   }
 
   const boyz = parsed.units.filter(unit => unit.name === "Boyz");
-  assert.ok(boyz.every(unit => unit.models === 11));
-  assert.ok(boyz.every(unit =>
-    unit.modelBreakdown.some(model => model.name === "Boyz" && model.count === 10) &&
-    unit.modelBreakdown.some(model => model.name === "Boss Nob" && model.count === 1)
-  ));
-  assert.ok(boyz.every(unit => unit.modelEquipment.some(item => item.modelName === "Boss Nob")));
+  assert.deepEqual(sorted(boyz.map(unit => unit.models)), [11, 11, 20, 20]);
+  for (const unit of boyz) {
+    const expectedNobs = unit.models === 11 ? 1 : 2;
+    const expectedBoyz = unit.models - expectedNobs;
+    assert.ok(unit.modelBreakdown.some(model => model.name === "Boyz" && model.count === expectedBoyz));
+    assert.ok(unit.modelBreakdown.some(model => model.name === "Boss Nob" && model.count === expectedNobs));
+    assert.ok(unit.modelEquipment.some(item => item.modelName === "Boss Nob"));
+  }
 
   const bikes = parsed.units.filter(unit => unit.name === "Motards de guerre");
   assert.ok(bikes.every(unit => unit.models === 3));
