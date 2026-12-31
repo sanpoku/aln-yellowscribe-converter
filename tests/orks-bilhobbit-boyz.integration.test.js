@@ -123,6 +123,14 @@ test("Bilhobbit Boyz exact wargear profiles map to current catalogue options wit
   const boyz20 = parsed.units.filter(unit => unit.name === "Boyz" && unit.models === 20);
   assert.equal(boyz11.length,2);
   assert.equal(boyz20.length,2);
+  console.log("BILHOBBIT_BOYZ_PARSED=" + JSON.stringify(
+    [...boyz11,...boyz20].map(unit => ({
+      models:unit.models,
+      modelBreakdown:unit.modelBreakdown,
+      equipmentItems:unit.equipmentItems,
+      modelEquipment:unit.modelEquipment
+    }))
+  ));
 
   for (const unit of [...boyz11,...boyz20]) {
     const expectedNobs = unit.models === 11 ? 1 : 2;
@@ -209,6 +217,14 @@ test("Bilhobbit's two 20-model Boyz cards resolve while both 11-model cards stay
   const reports = resolution.reports.filter(report => report.unit === "Boyz");
   const ready = reports.filter(report => report.ready);
   const blocked = reports.filter(report => !report.ready);
+  console.log("BILHOBBIT_BOYZ_REPORTS=" + JSON.stringify(reports.map(report => ({
+    unit:report.unit,
+    models:report.models,
+    ready:report.ready,
+    catalogueUnitName:report.catalogueUnitName,
+    resolvedModels:report.resolvedModels,
+    issues:report.issues
+  }))));
   assert.equal(reports.length,4);
   assert.equal(ready.length,2);
   assert.equal(blocked.length,2);
