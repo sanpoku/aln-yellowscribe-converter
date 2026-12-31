@@ -113,7 +113,7 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
     "The ALN 6++ is absent from the pinned Kill Rig Unit profile and must not be discarded.");
   assert.ok(issueDetails(kariol, "unresolved_models").some(detail =>
     detail.sourceStats?.InvSv === "6++" &&
-    !Object.prototype.hasOwnProperty.call(detail.catalogueStats || {}, "InSv")
+    detail.catalogueStats?.InSv === ""
   ), "The exact conditional invulnerable-save mismatch must remain visible.");
 
   assert.ok(resolution.resolvedUnits.length >= 1);
