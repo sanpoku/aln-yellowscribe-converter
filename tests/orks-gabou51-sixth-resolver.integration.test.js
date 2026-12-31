@@ -114,12 +114,18 @@ test("Gabou51 sixth Orks resolver integration preserves all 19 source-backed blo
     .sort();
   assert.deepEqual(notFound,[
     "Bizarboy",
-    "Boss de Guerre en Méga-armure",
     "Chariot d'guerre",
     "Gretchins",
     "Médiko",
     "Médiko"
   ].sort());
+
+  const megaArmour = reportFor(resolution,"Boss de Guerre en Méga-armure");
+  assert.equal(megaArmour.catalogueUnitName,"Warboss in Mega Armour");
+  assert.equal(megaArmour.ready,false);
+  assert.ok(issueDetails(megaArmour,"unresolved_models").some(detail =>
+    detail.sourceStats?.T === "6" && detail.catalogueStats?.T === "7"
+  ),"The explicit route identifies the exact Warboss candidate but preserves the ALN T6 versus catalogue T7 model conflict.");
 
   const alpagueurs = reportFor(resolution, "Boyz Alpagueurs");
   assert.equal(alpagueurs.catalogueUnitName, "Beast Snagga Boyz");
