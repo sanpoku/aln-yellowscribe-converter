@@ -13,7 +13,7 @@ The source totals are metadata only. They are never used as catalogue costs or w
 
 ## Resolver outcome
 
-**11 of 15 cards are ready; four remain blocked.** This is a source-specific result and does not mean the Orks faction is complete.
+**12 of 15 cards are ready; three remain blocked.** This is a source-specific result and does not mean the Orks faction is complete.
 
 | ALN card | Catalogue route | Ready | Verified outcome |
 |---|---|---:|---|
@@ -21,7 +21,7 @@ The source totals are metadata only. They are never used as catalogue costs or w
 | Nazdreg | Nazdreg | 1 | Exact |
 | Boss de Guerre | Warboss | 1 | Exact |
 | Groboss | Bigboss | 1 | Exact |
-| Boyz | Boyz | 0 | Aggregate Fling' row is ambiguous between Boy and Nob models |
+| Boyz | Boyz | 1 | Guarded Fling' assignment matches only this exact 9 Boy + 1 Boss Nob source composition |
 | Gretchins (10) | Gretchin | 1 | Exact |
 | Gretchins (10) | Gretchin | 1 | Exact |
 | Gretchins (10) | Gretchin | 1 | Exact |
@@ -33,7 +33,7 @@ The source totals are metadata only. They are never used as catalogue costs or w
 | Dred eud' la Mort | Deff Dread | 0 | Same independently preserved blockers |
 | Morkanaute | Morkanaut | 0 | Root resolves; Lance-rokettes has one weapon-mode Strength mismatch |
 
-The permanent regression files are `tests/orks-tof72-ninth-parser.integration.test.js` and `tests/orks-tof72-ninth-resolver.integration.test.js`. They preserve the 15 cards / 95 models, resolve the 11-card subset, compare selected weapon profiles against the pinned catalogue and reopen the generated partial archive.
+The permanent regression files are `tests/orks-tof72-ninth-parser.integration.test.js` and `tests/orks-tof72-ninth-resolver.integration.test.js`. They preserve the 15 cards / 95 models, resolve the 12-card subset, compare selected weapon profiles against the pinned catalogue and reopen the generated partial archive.
 
 ## Exact mappings: Killa Kans
 
@@ -46,13 +46,17 @@ The source `Klateur de Boît’` has three firing modes. All three match the sel
 
 The source `Pince de Boit'` matches `Kan klaw` (A3 / WS4+ / S8 / AP-2 / D3). The resolver therefore accepts all three models with both catalogue options; this is a full card mapping, not a name-only alias.
 
-## Boyz: deliberately unresolved aggregate Fling'
+## Boyz: guarded, composition-specific Fling' assignment
 
-The card contains nine ordinary Boyz and one Boss Nob. The unit-level `Fling'` row has count 9, but the selectable Shoota option is exposed to both the `Boy` and `Nob` model groups. The ALN aggregate row does not identify its bearer group, so the resolver correctly reports an ambiguity between those two model types.
+The card contains nine ordinary Boyz and one Boss Nob. The unit-level `Fling'` row has count 9; the Boss Nob's separately named `.figs` block records only `Kombi-karbo` and `Kikoup' kustom`. The source therefore proves the nine Fling' belong to the nine ordinary Boyz **only when all of those facts are checked together**.
 
-A temporary global `Fling' → Shoota` / Boy assignment made this one source ready but broke the existing Killmut Boyz regression, where the same aggregate label must remain ambiguous. That experiment was reverted. No generic Boyz assignment is retained: Tof72 stays blocked until a source-specific, composition-aware rule can prove the bearer group without weakening other Boyz lists.
+A temporary global `Fling' → Shoota` / Boy assignment made this source ready but broke the existing Killmut Boyz regression, where the same aggregate label must remain ambiguous. That global rule was removed. It has been replaced with a guarded assignment that applies only when:
+- the complete unit has 10 models;
+- the aggregate Fling' row count is exactly 9;
+- the exact model breakdown is 9 `Boyz` + 1 `Boss Nob`;
+- the single named-model equipment block belongs to `Boss Nob` and contains exactly one `Kombi-karbo` and one `Kikoup' kustom`.
 
-The Boss Nob's separately named `.figs` block remains preserved with `Kombi-karbo` and `Kikoup' kustom`; it is not consumed by the ordinary Boy equipment rows.
+The resolver then assigns Fling' to the nine `Boy` models and still validates the Shoota profile and catalogue equipment constraints. Killmut's 19 Boy + 1 Nob / 17 Fling' card does not match these guards and remains ambiguous, as required by its regression test. The rule therefore resolves Tof72 without making a global claim about other Boyz lists.
 
 ## Two Deff Dreads: three independent blockers per card
 
@@ -77,19 +81,19 @@ The grouped `Lance-rokettes` row remains unresolved. Its `Kikass` mode matches t
 
 ## Point-free partial ROSZ validation
 
-The full 15-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because four cards remain blocked. A diagnostic partial archive is generated from only the **11 verified selections**. The integration test reopens it with JSZip and Cheerio and checks:
+The full 15-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because four cards remain blocked. A diagnostic partial archive is generated from only the **12 verified selections**. The integration test reopens it with JSZip and Cheerio and checks:
 - one embedded `.ros` document and the pinned Orks catalogue ID/revision;
-- exactly the 11 selections reported ready by the resolver;
+- exactly the 12 selections reported ready by the resolver;
 - no `<cost>` nodes, `name="pts"` attributes or roster point totals.
 
 The source footer's 1,930 points is never serialized into ROSZ. The partial archive is not the complete Tof72 army, and no manual YellowScribe import or Tabletop Simulator acceptance is claimed.
 
 ## Validation
 
-- Converter suite: [workflow #52959867382](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52959867382), **548 passed / 0 failed / 0 skipped**.
+- Converter suite: [workflow #52960762689](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52960762689), **548 passed / 0 failed / 0 skipped**.
 - Independent faction catalogue audit: [workflow #52959867338](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52959867338), **success**.
-- Both workflows passed on code/test commit `b58a3b8596b9292afcd971fff1a0631159e128d8`.
+- The converter suite passed on code/test commit `6961a684235bf2f620c94d28769361ad67e72782` (548 tests, 0 failures, 0 skipped); the independent catalogue audit for that head is [workflow #52960762629](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52960762629).
 - PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36) is an open draft stacked on PR #34's `codex/orks-zinzi-eighth-source` branch. Merge order remains **PR #32 → PR #34 → PR #36**.
 - No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.
 
-Orks remains **In progress**. This ninth source adds a verified three-model Killa Kan loadout and a Morkanaut root/profile audit; it does not complete faction-wide coverage.
+Orks remains **In progress**. This ninth source adds a verified three-model Killa Kan loadout, a guarded Boyz equipment assignment and a Morkanaut root/profile audit; it does not complete faction-wide coverage.
