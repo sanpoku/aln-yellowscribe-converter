@@ -8,6 +8,8 @@
 - Permanent resolver and export coverage: `tests/orks-bilhobbit-catalogue.integration.test.js`.
 - Frimeurs profile proof: `tests/orks-bilhobbit-frimeurs.integration.test.js`.
 - Motards profile and model-allocation proof: `tests/orks-bilhobbit-motards.integration.test.js`.
+- Boyz weapon/profile and legal Nob parent proof: `tests/orks-bilhobbit-boyz.integration.test.js`.
+- Deffkopta profile comparisons and retained Rokkit blocker: `tests/orks-bilhobbit-deffkopta.integration.test.js`.
 - Source footer: 1,990 points, 94 models, 15 expanded selections. Points are source metadata only and are not written to ROSZ exports.
 
 The archived fixture preserves the source's actual footer rather than trusting its advertised 2,000-point title. Repeated ALN rows remain separate selections after expansion: two 11-model Boyz cards, two 20-model Boyz cards, two Frimeurs cards and three Motards de guerre cards.
