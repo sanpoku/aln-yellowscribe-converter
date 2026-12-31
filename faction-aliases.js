@@ -1893,6 +1893,12 @@ const DEFAULT_FACTION_ALIASES = {
           "Lobeur Lourd": "Eavy Lobba",
           "Lames de scie": "Saw Blades"
         },
+        equipmentProfileBlocks: {
+          "Kanon kipik'": {
+            reason: "ALN conditional anti-MONSTER/VEHICLE charge and Overwatch effect is absent from the pinned Stikka Kannon profile",
+            candidateOptionNames: ["Stikka Kannon"]
+          }
+        },
         reportEquipmentProfileMismatches: true
       },
       "Boss Dresseur sur Squigosaure": {
