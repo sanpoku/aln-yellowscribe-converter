@@ -1920,6 +1920,9 @@ const DEFAULT_FACTION_ALIASES = {
         }]
       },
       "Chariot d'guerre": {
+        modelAliases: {
+          "Chariot d'guerre": "Battlewagon"
+        },
         equipmentAliases: {
           "Gros fling'": "Big shoota",
           "Masse Ekrasante": "Crushin' Bulk",
