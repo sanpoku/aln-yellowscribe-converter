@@ -601,11 +601,13 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   assert.notEqual(gorkReport.ready, true,
     "An unresolved catalogue candidate must never become export-ready.");
   assert.ok(gorkReport.issues.some(issue => issue.code === "unit_not_found"));
-  assert.notEqual(kariolReport.matched, true,
-    "An unresolved candidate must never be treated as a successful catalogue match.");
+  assert.equal(kariolReport.matched, true,
+    "The explicit Kill Rig alias should resolve the real candidate entry.");
+  assert.equal(kariolReport.catalogueUnitName, "Kill Rig");
   assert.notEqual(kariolReport.ready, true,
-    "An unresolved catalogue candidate must never become export-ready.");
-  assert.ok(kariolReport.issues.some(issue => issue.code === "unit_not_found"));
+    "The matched Kill Rig candidate must remain blocked by its weapon profile conflicts.");
+  assert.ok(kariolReport.issues.some(issue => issue.code === "unmatched_equipment"),
+    "Kill Rig should report its Lobeur Lourd, Lames de scie and blocked Kanon kipik' profiles rather than being misreported as an unknown unit.");
 });
 
 test("Dracos121 complete mixed-faction roster is rejected by the multi-catalogue export gate", async () => {
