@@ -228,10 +228,12 @@ test("Tof72 Boyz Fling assignment fails closed when any composition guard differ
   const variants = [
     {
       name: "total unit model count",
+      expectedFlingCount: 9,
       mutate: unit => { unit.models = 11; }
     },
     {
       name: "aggregate Fling count",
+      expectedFlingCount: 8,
       mutate: unit => {
         const item = (unit.equipmentItems || []).find(item => item.name === "Fling'");
         assert.ok(item);
@@ -240,6 +242,7 @@ test("Tof72 Boyz Fling assignment fails closed when any composition guard differ
     },
     {
       name: "model breakdown",
+      expectedFlingCount: 9,
       mutate: unit => {
         const boy = unit.modelBreakdown.find(model => model.name === "Boyz");
         const nob = unit.modelBreakdown.find(model => model.name === "Boss Nob");
@@ -250,6 +253,7 @@ test("Tof72 Boyz Fling assignment fails closed when any composition guard differ
     },
     {
       name: "Boss Nob named equipment block",
+      expectedFlingCount: 9,
       mutate: unit => {
         const line = unit.modelEquipment.find(item => item.modelName === "Boss Nob");
         assert.ok(line);
@@ -270,11 +274,13 @@ test("Tof72 Boyz Fling assignment fails closed when any composition guard differ
     const report = reportFor(resolution, "Boyz");
     assert.notEqual(report.ready, true,
       "Changing the " + variant.name + " must disable the Tof72-only Fling' assignment.");
-    assert.ok(issueDetails(report, "ambiguous_equipment").some(detail =>
+    const unresolvedFling = issueDetails(report, "ambiguous_equipment").find(detail =>
       detail.name === "Fling'"
-    ), "Fling' must remain ambiguous when the " + variant.name + " does not match.");
-    assert.ok(!hasEquipment(report, "Shoota", 9),
-      "The resolver must not route nine Shootas to Boy models after the " + variant.name + " changes.");
+    );
+    assert.ok(unresolvedFling,
+      "Fling' must remain ambiguous when the " + variant.name + " does not match.");
+    assert.equal(unresolvedFling.count,variant.expectedFlingCount,
+      "The resolver must preserve the ALN Fling' quantity rather than manufacturing a model assignment.");
   }
 });
 
