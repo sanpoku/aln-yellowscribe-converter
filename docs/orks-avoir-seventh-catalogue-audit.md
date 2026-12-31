@@ -45,8 +45,8 @@ The full assertions also retain the six-model Meganobz and Mega-armoured Mek equ
 
 - The source total of 2,000 points is parser metadata only; unit and roster points are not serialized into ROSZ.
 - No complete roster archive or partial diagnostic ROSZ was generated from this fixture because **zero selections are eligible**.
-- Converter workflow [#52947043825](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947043825) passed **539/539 tests, 0 failures and 0 skipped** on code commit [`6188b8d`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/6188b8d2825357deec9214984c6e479f343c4b7a).
-- Independent faction catalogue audit [#52947043838](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947043838) succeeded on the same commit.
+- Converter workflow [#52947417628](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947417628) passed **539/539 tests, 0 failures and 0 skipped** on final PR head [`7a92924`](https://github.com/sanpoku/aln-yellowscribe-converter/commit/7a929248bc5517cb2bddb2ea90cf1651481182e8).
+- Independent faction catalogue audit [#52947417528](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947417528) succeeded on the same PR head.
 - PR [#32](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32) remains open against `feat/all-factions-resolution-v2`; no merge to `main`, production deployment or YellowScribe/TTS manual acceptance is claimed.
 
 Orks remains **In progress**. This seventh source expands tested parser and resolver coverage; it does not establish full-faction support. Keep the 18 AVOIR cards blocked until authoritative source or catalogue evidence resolves their specific conflicts.
