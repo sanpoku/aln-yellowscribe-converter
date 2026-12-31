@@ -592,6 +592,50 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     "The Kill Rig base Unit profile is a plausible candidate, so the weapon-profile checks below must decide whether its loadout is safe."
   );
 
+  const boyzBouchers = kariol.sourceUnit.weapons.find(weapon =>
+    weapon.name === "Boyz bouchers"
+  );
+  const catalogueButchaBoyz = optionProfile(kariol, "Butcha Boyz", "Melee Weapons");
+  assert.ok(boyzBouchers, "Expected ALN Boyz bouchers weapon profile.");
+  assert.deepEqual(
+    [boyzBouchers.A, boyzBouchers.BSWS, boyzBouchers.S, boyzBouchers.AP, boyzBouchers.D],
+    ["4", "3+", "5", "-1", "1"]
+  );
+  assert.deepEqual(
+    [catalogueButchaBoyz.A, catalogueButchaBoyz.WS, catalogueButchaBoyz.S,
+      catalogueButchaBoyz.AP, catalogueButchaBoyz.D],
+    ["4", "3+", "5", "-1", "1"]
+  );
+  assert.match(boyzBouchers.Keywords, /Anti-Monstre 4\+/i);
+  assert.match(boyzBouchers.Keywords, /Anti-Véhicule 4\+/i);
+  assert.match(boyzBouchers.Keywords, /Attaques Bonus/i);
+  assert.match(catalogueButchaBoyz.Keywords, /Anti-Monster 4\+/i);
+  assert.match(catalogueButchaBoyz.Keywords, /Anti-Vehicle 4\+/i);
+  assert.match(catalogueButchaBoyz.Keywords, /Extra Attacks/i,
+    "The catalogue's translated Extra Attacks keyword matches ALN Attaques Bonus.");
+
+  const savageHorns = kariol.sourceUnit.weapons.find(weapon =>
+    weapon.name === "Cornes et sabots sauvages"
+  );
+  const catalogueSavageHorns = optionProfile(
+    kariol, "Savage Horns and Hooves", "Melee Weapons"
+  );
+  assert.ok(savageHorns, "Expected ALN Cornes et sabots sauvages weapon profile.");
+  assert.deepEqual(
+    [savageHorns.A, savageHorns.BSWS, savageHorns.S, savageHorns.AP, savageHorns.D],
+    ["4", "4+", "8", "-1", "3"]
+  );
+  assert.deepEqual(
+    [catalogueSavageHorns.A, catalogueSavageHorns.WS, catalogueSavageHorns.S,
+      catalogueSavageHorns.AP, catalogueSavageHorns.D],
+    ["4", "4+", "8", "-1", "3"]
+  );
+  assert.match(savageHorns.Keywords, /Attaques Bonus/i);
+  assert.match(savageHorns.Keywords, /Lance/i);
+  assert.match(catalogueSavageHorns.Keywords, /Extra Attacks/i);
+  assert.match(catalogueSavageHorns.Keywords, /Lance/i,
+    "Both translated melee keywords are preserved on Savage Horns and Hooves.");
+
   const lobeur = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Lobeur Lourd");
   const catalogueLobba = optionProfile(kariol, "Eavy Lobba", "Ranged Weapons");
   assert.ok(lobeur, "Expected ALN Lobeur Lourd weapon profile.");
