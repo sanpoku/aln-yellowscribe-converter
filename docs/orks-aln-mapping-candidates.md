@@ -232,10 +232,11 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 | Petouman | heading 2,000 / footer 1,995 | 17 / 109 | 0/17 |
 | Fina27 | heading 2,000 / footer 1,985 | 16 / 75 | 7/16 |
 | BobShink | heading / footer 2,000 | 18 / 73 | 0/18 |
+| Avactor | heading / footer 2,000 | 22 / 90 | 0/22 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The thirteen results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The fourteen results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -486,3 +487,35 @@ The permanent tests in `tests/orks-bobshink-thirteenth-parser.integration.test.j
 Full source and catalogue evidence is in [docs/orks-bobshink-thirteenth-catalogue-audit.md](orks-bobshink-thirteenth-catalogue-audit.md).
 
 PR [#40](https://github.com/sanpoku/aln-yellowscribe-converter/pull/40), stacked after PR #39, adds the thirteenth public Orks source and permanent parser/resolver coverage. Converter workflow [#52978488598](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52978488598) passed **564/564 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52978488549](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52978488549) succeeded on code/test commit `3bd9d5e6b531e8007bdda1a41c7dd65a73af186b`. Subsequent source documentation was synchronized on the same branch; PR #40 remains an open draft and is not merged.
+
+
+
+ 
+### Fourteenth Orks source: Avactor resolver audit
+
+The fourteenth public source list, [Orks : Test by Avactor](https://40k.armylistnetwork.com/liste-2042536-test.html), is archived as `tests/fixtures/aln-orks-avactor-2042536-test-v11.html`. The actual ALN footer is **2,000 points / 90 models / 22 units**. The parser expands the twelve visible headings into **22 distinct card records / 90 models**, including three Boyz cards, three Kamions, two Kommandos, three Motards de guerre, three Boosta-Klasta Kustom and two Mekadakka de gros mek cards.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **0/22 ready**. **19/22 cards match candidate catalogue unit roots; the three Boosta-Klasta Kustom cards cannot be selected because their Kustom Boosta-blasta candidate is not an available top-level unit entry**.
+
+The three missing selections are all the duplicated **Boosta-Klasta Kustom** cards. The resolver does not fall back to Warbuggies or another similar vehicle when the pinned catalogue lacks a selectable Kustom Boosta-blasta root.
+
+The nineteen cards with candidate roots retain these blockers:
+- **Wazdakka Gutsmek:** the exact root is found, but Masse filante et flammes d'échappement has no matching selectable equipment option. The source Warlord marker is preserved.
+- **Boss Snikrot:** Kalibr' and Crocs de Mork have no matching selectable options on the candidate model.
+- **Mozrog Skragbad:** source T8/W8 versus catalogue T9/W10; Fuzi kikogn', Étripeur and Mâchoires de Gros Krok' remain unmatched.
+- **Three Boyz squads:** each contains nine Boyz and a Boss Nob W2 versus catalogue Nob W3. The named Boss Nob equipment cannot be assigned uniquely; Lance-rokettes profile conflicts with Rokkit Launcha; Kikoup' has no selectable option.
+- **Three Kamions:** Gros fling' conflicts with Dual Big Shoota, Roues kloutées conflicts with Spiked Ram, and Boule kikass' has no selectable option.
+- **Gretchins avec Fouettard:** source Gretchin Sv7+/OC2 versus catalogue Sv6+/OC1; Fouettard has no unique model match; Pétoire and Arme de corps à corps have no selectable model equipment options.
+- **Two Kommandos squads:** Boss Nob W2 versus catalogue W3, several weapon profile/option conflicts, and Kalibr' remains ambiguous between two catalogue parents.
+- **Boyz sur Squigliers (8):** source T7 versus catalogue T6 for seven riders and the named Nob sur Squig Krazeur; the Nob's model-specific equipment remains unresolved.
+- **Three Motards de guerre squads:** each preserves two ordinary bikers and a named Boss Nob; Dakkafling' jumelé, Arme de corps à corps and Gros kikoup' do not resolve to selectable Warbiker equipment.
+- **Motoch'nill':** Fling' kustom has a profile conflict with Kustom shoota; Kikoup's has no matching selectable option.
+- **Two Mekadakka de gros mek:** both route to Big Mek Dakkarig, but Canon Blitz has a profile conflict with Blitzkannon.
+
+The source's repeated-card structure remains distinct: three Boyz, three Kamions, two Kommandos, three Motards de guerre, three Boosta-Klasta Kustom and two Mekadakka cards. Named Boss Nob and Fouettard equipment blocks are not redistributed across ordinary models.
+
+The permanent tests in `tests/orks-avactor-fourteenth-parser.integration.test.js` and `tests/orks-avactor-fourteenth-resolver.integration.test.js` lock the 22 cards / 90 models, every repeated-copy expansion, Wazdakka's Warlord marker, mixed-model equipment blocks, 19/22 candidate roots, the three exact Boosta-Klasta missing roots and the zero-ready export gate. The source footer's 2,000 points is metadata only. Because **zero selections are ready**, the complete roster is rejected and no partial ROSZ archive is emitted.
+
+Full source and catalogue evidence is in [docs/orks-avactor-fourteenth-catalogue-audit.md](orks-avactor-fourteenth-catalogue-audit.md).
+
+PR [#41](https://github.com/sanpoku/aln-yellowscribe-converter/pull/41), stacked after PR #40, adds the fourteenth public Orks source and permanent parser/resolver coverage. Converter workflow [#52980129252](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52980129252) passed **567/567 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52980129208](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52980129208) succeeded on code/test commit `2080d457ff74d7b4b7fcf487041f33e8f531e30e`. PR #41 remains an open draft and is not merged.
