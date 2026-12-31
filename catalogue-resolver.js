@@ -3233,7 +3233,7 @@ function compareUnitProfile(stats, profiles = [], options = {}) {
     w: "W", wounds: "W",
     ld: "LD", leadership: "LD",
     oc: "OC", objectivecontrol: "OC",
-    invsv: "InvSv", insv: "InvSv", invulnerablesave: "InvSv"
+    invsv: "InvSv", invulnerablesave: "InvSv"
   };
   const profile = (profiles || []).find(item =>
     normalizeCatalogueName(item.typeName) === "unit"
@@ -3243,7 +3243,9 @@ function compareUnitProfile(stats, profiles = [], options = {}) {
   const characteristics = new Map();
   for (const [name, value] of Object.entries(profile.characteristics)) {
     const key = normalizeCatalogueName(name).replace(/\s+/g, "");
-    const canonical = aliases[key];
+    const canonical = key === "insv" && options.requireInvulnerableSaveParity !== true
+      ? null
+      : aliases[key];
     if (canonical) characteristics.set(canonical, value);
   }
 
