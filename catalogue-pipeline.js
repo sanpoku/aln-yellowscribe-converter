@@ -247,7 +247,21 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         );
         if (explicitTargetModel) {
           modelEquipmentItems.push(item);
+          if (normalizeCatalogueName(unitName) === "kommandos") {
+            console.log("PIPELINE_KOMMANDO_EXPLICIT_TARGET=" + JSON.stringify({
+              name:item.name,
+              target:explicitTargetModel.name,
+              modelEquipmentItemNames:modelEquipmentItems.map(candidate=>candidate.name)
+            }));
+          }
         } else {
+          if (normalizeCatalogueName(unitName) === "kommandos") {
+            console.log("PIPELINE_KOMMANDO_EXPLICIT_TARGET_MISSING=" + JSON.stringify({
+              name:item.name,
+              explicitModelAssignment,
+              models:models.map(candidate=>candidate.name)
+            }));
+          }
           unitAssignmentIssues.push({
             name:item.name,
             candidateModels:[],
@@ -447,6 +461,9 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       });
     }
 
+    if (normalizeCatalogueName(unitName) === "kommandos") {
+      console.log("PIPELINE_KOMMANDO_FINAL_MODEL_ITEMS=" + JSON.stringify(modelEquipmentItems.map(item=>({name:item.name,count:item.count}))));
+    }
     const modelAlnUnit = {
       ...alnUnit,
       equipmentItems:modelEquipmentItems,
