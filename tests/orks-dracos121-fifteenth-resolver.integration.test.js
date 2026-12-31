@@ -571,8 +571,11 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   );
   assert.equal(rawStikkaMatch?.option?.name, "Stikka Kannon",
     "The profile-only match must be explicitly blocked by the scoped pipeline guard.");
-  assert.deepEqual(killRigEquipmentMatch.unmatched, [],
-    "The raw matcher ignores the conditional keyword rider, so the scoped equipmentProfileBlocks guard must reject it.");
+  assert.deepEqual(
+    killRigEquipmentMatch.unmatched.sort(),
+    ["Lames de scie", "Lobeur Lourd"].sort(),
+    "The raw matcher must flag the two numeric profile conflicts while demonstrating that it incorrectly accepts the keyword-incompatible Stikka Kannon candidate."
+  );
 
   assert.deepEqual(
     killRigEquipmentMatch.profileMismatches.map(issue => issue.sourceName).sort(),
