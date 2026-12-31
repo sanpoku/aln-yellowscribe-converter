@@ -63,12 +63,12 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   assert.equal(ghaz.catalogueUnitName,"Ghazghkull Thraka");
   assert.equal(ghaz.ready,false);
   assert.ok(issueDetails(ghaz,"unresolved_models").some(detail=>
-    detail.name==="Ghazghkull Thraka"&&
+    detail.sourceName==="Ghazghkull Thraka"&&
     detail.sourceStats?.T==="6"&&detail.sourceStats?.W==="10"&&
     detail.catalogueStats?.T==="10"&&detail.catalogueStats?.W==="16"
   ));
   assert.ok(issueDetails(ghaz,"unresolved_models").some(detail=>
-    detail.name==="Makari"&&detail.reason==="no unique catalogue model match"
+    detail.sourceName==="Makari"&&detail.reason==="no unique catalogue model match"
   ));
 
   const megaWarboss=reportFor(resolution,"Boss de Guerre en Méga-armure");
@@ -156,11 +156,11 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   assert.equal(gretchins.catalogueUnitName,"Gretchin");
   assert.equal(gretchins.matched,true);
   assert.ok(issueDetails(gretchins,"unresolved_models").some(detail=>
-    detail.name==="Gretchins"&&detail.sourceStats?.SV==="7+"&&detail.sourceStats?.OC==="2"&&
+    detail.sourceName==="Gretchins"&&detail.sourceStats?.SV==="7+"&&detail.sourceStats?.OC==="2"&&
     detail.catalogueStats?.Sv==="6+"&&detail.catalogueStats?.OC==="1"
   ));
   assert.ok(issueDetails(gretchins,"unresolved_models").some(detail=>
-    detail.name==="Fouettard"&&detail.reason==="no unique catalogue model match"
+    detail.sourceName==="Fouettard"&&detail.reason==="no unique catalogue model match"
   ),"The pinned Gretchin unit offers no selectable Runtherd model; its standalone Runtherd entry is not in this unit's Models group.");
   assert.equal(resolution.resolvedUnits.length,0);
 });
