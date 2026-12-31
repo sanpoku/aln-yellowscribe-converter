@@ -68,9 +68,9 @@ The full 18-card roster is rejected by `buildResolvedRosterArchiveFromResolution
 
 ## Validation
 
-- Converter suite: [workflow #52964253523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964253523), **553 passed / 0 failed / 0 skipped**.
-- Independent faction catalogue audit: [workflow #52964253514](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964253514), **success**.
-- Both workflows passed on code/test commit `caa682e55d62e182113fb18ff67413fddb371ad5`.
+- Converter suite: [workflow #52964880440](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964880440), **553 passed / 0 failed / 0 skipped**.
+- Independent faction catalogue audit: [workflow #52964880436](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964880436), **success**.
+- Both workflows passed on the current PR #37 head `73ddab61180688fabecf8bd4f7b3038c4c42d500`. The latest code/test change is commit `caa682e55d62e182113fb18ff67413fddb371ad5`; subsequent commits synchronize documentation and the PR description.
 - PR [#37](https://github.com/sanpoku/aln-yellowscribe-converter/pull/37) is an open draft stacked on PR #36's `codex/orks-tof72-ninth-source` branch. Merge order remains **PR #32 → PR #34 → PR #36 → PR #37**.
 - No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.
 
