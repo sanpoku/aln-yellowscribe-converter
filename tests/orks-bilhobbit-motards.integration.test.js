@@ -197,10 +197,10 @@ test("Bilhobbit Motards allocate aggregate Double Dakkafling' only to the two Wa
   assert.ok(warbikerGroupEnd > warbikerGroupStart);
   const warbikerWargear = catalogueWarbiker.slice(warbikerGroupStart, warbikerGroupEnd);
   assert.match(warbikerWargear, /type="min" value="1"/);
-  assert.match(warbikerWargear[1], /type="max" value="1"/);
-  assert.match(warbikerWargear[1], /Choppas, Dual Dakkagun/);
-  assert.match(warbikerWargear[1], /entryLink name="Choppas"/);
-  assert.match(warbikerWargear[1], /entryLink name="Dual Dakkagun"/);
+  assert.match(warbikerWargear, /type="max" value="1"/);
+  assert.match(warbikerWargear, /Choppas, Dual Dakkagun/);
+  assert.match(warbikerWargear, /entryLink name="Choppas"/);
+  assert.match(warbikerWargear, /entryLink name="Dual Dakkagun"/);
 });
 
 test("Bilhobbit Motards resolve all three repeated cards without changing other roster blockers", () => {
