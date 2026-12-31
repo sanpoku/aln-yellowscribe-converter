@@ -71,7 +71,7 @@ test("Gab0u51 sixth Orks V11 roster preserves its source totals and distinct rep
   );
   assert.deepEqual(
     equipmentNames(namedModelEquipment(boyz[2],"Boss Nob")),
-    ["Arme combinée","Arme de corps à corps","Lance-rokettes kombiné"].sort()
+    ["Arme kombinée","Arme de corps à corps","Lance-rokettes kombiné"].sort()
   );
   assert.ok(boyz[0].equipmentItems.some(item=>item.name==="Fling'"&&item.count===19));
   assert.ok(boyz[1].equipmentItems.some(item=>item.name==="Lance-rokettes"&&item.count===1));
