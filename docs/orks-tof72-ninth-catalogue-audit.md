@@ -56,7 +56,7 @@ A temporary global `Fling' → Shoota` / Boy assignment made this source ready b
 - the exact model breakdown is 9 `Boyz` + 1 `Boss Nob`;
 - the single named-model equipment block belongs to `Boss Nob` and contains exactly one `Kombi-karbo` and one `Kikoup' kustom`.
 
-The resolver then assigns Fling' to the nine `Boy` models and still validates the Shoota profile and catalogue equipment constraints. Killmut's 19 Boy + 1 Nob / 17 Fling' card does not match these guards and remains ambiguous, as required by its regression test. The rule therefore resolves Tof72 without making a global claim about other Boyz lists.
+The resolver then assigns Fling' to the nine `Boy` models and still validates the Shoota profile and catalogue equipment constraints. Killmut's 19 Boy + 1 Nob / 17 Fling' card does not match these guards and remains ambiguous, as required by its regression test. The rule therefore resolves Tof72 without making a global claim about other Boyz lists. A dedicated integration test also mutates each guard independently (unit model total, aggregate Fling' count, model breakdown and the named Boss Nob equipment block) and verifies that the Fling' row returns to ambiguity whenever any single condition changes; no Shoota allocation is inferred from a near-match.
 
 ## Two Deff Dreads: three independent blockers per card
 
@@ -90,9 +90,9 @@ The source footer's 1,930 points is never serialized into ROSZ. The partial arch
 
 ## Validation
 
-- Converter suite: [workflow #52960762689](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52960762689), **548 passed / 0 failed / 0 skipped**.
-- Independent faction catalogue audit: [workflow #52959867338](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52959867338), **success**.
-- The converter suite passed on code/test commit `6961a684235bf2f620c94d28769361ad67e72782` (548 tests, 0 failures, 0 skipped); the independent catalogue audit for that head is [workflow #52960762629](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52960762629).
+- Converter suite: [workflow #52961712721](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712721), **549 passed / 0 failed / 0 skipped**.
+- Independent faction catalogue audit: [workflow #52961712716](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712716), **success**.
+- Both workflows passed on code/test commit `cbe4dfaebff8de60b4c71163ff7e915f5a91f0cb`. This head includes the four near-match guard regressions described above.
 - PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36) is an open draft stacked on PR #34's `codex/orks-zinzi-eighth-source` branch. Merge order remains **PR #32 → PR #34 → PR #36**.
 - No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.
 
