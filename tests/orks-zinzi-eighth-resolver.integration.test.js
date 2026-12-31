@@ -90,6 +90,13 @@ function normalizeRange(value) {
     .toLowerCase();
 }
 
+function normalizeHit(value) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  return ["-", "n/a", "na", "not applicable"].includes(normalized)
+    ? "not-applicable"
+    : normalized;
+}
+
 function assertNumericProfile(source, catalogue, { melee = false } = {}) {
   if (source.Range && catalogue.Range) {
     assert.equal(normalizeRange(source.Range), normalizeRange(catalogue.Range));
@@ -97,14 +104,14 @@ function assertNumericProfile(source, catalogue, { melee = false } = {}) {
   assert.deepEqual(
     {
       A: source.A,
-      Hit: source.BSWS,
+      Hit: normalizeHit(source.BSWS),
       S: source.S,
       AP: source.AP,
       D: source.D
     },
     {
       A: catalogue.A,
-      Hit: melee ? catalogue.WS : catalogue.BS,
+      Hit: normalizeHit(melee ? catalogue.WS : catalogue.BS),
       S: catalogue.S,
       AP: catalogue.AP,
       D: catalogue.D
