@@ -441,6 +441,33 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     return profile.characteristics;
   }
 
+  function optionProfiles(candidate, optionName, typeName) {
+    const matches = [];
+    const visited = new Set();
+    function visit(entry) {
+      if (!entry || typeof entry !== "object" || visited.has(entry)) return;
+      visited.add(entry);
+      for (const link of entry.entryLinks || []) {
+        if (link.name !== optionName) continue;
+        const target = entryIndex.get(link.targetId);
+        if (target) matches.push(target);
+      }
+      for (const child of entry.selectionEntries || []) visit(child);
+      for (const group of entry.selectionEntryGroups || []) visit(group);
+    }
+    visit(candidate.entry.target);
+    assert.equal(
+      matches.length,
+      1,
+      "Expected one linked " + optionName + " entry in " + candidate.entry.name
+    );
+    const profiles = (matches[0].profiles || []).filter(item =>
+      String(item.typeName).toLowerCase() === String(typeName).toLowerCase()
+    );
+    assert.ok(profiles.length, "Expected " + typeName + " profiles for " + optionName);
+    return profiles;
+  }
+
   const gork = candidateFor("Gorkanaute", "Gorkanaut");
   assert.deepEqual(
     {
@@ -464,6 +491,85 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     "The source Gorkanaute movement must not be silently mapped to Gorkanaut M9.");
   assert.notEqual(gork.sourceUnit.stats.SV.split("/")[0], gork.unitProfile.Sv,
     "The source 3+ armour save must not be treated as the catalogue 2+ save.");
+
+  const gorkAliases = getDefaultFactionAliases(pack.rootCatalogue.name);
+  assert.equal(gorkAliases.unitAliases?.["Gorkanaute"], undefined,
+    "Do not add a unit alias while movement and armour-save characteristics conflict.");
+  const sourceWeapon = name => {
+    const weapon = gork.sourceUnit.weapons.find(item => item.name === name);
+    assert.ok(weapon, "Expected ALN Gorkanaut weapon profile " + name);
+    return weapon;
+  };
+
+  const megaShoota = sourceWeapon("Méga-fling' d'la morkitu");
+  const catalogueMegaShoota = optionProfiles(
+    gork, "Deffstorm mega-shoota", "Ranged Weapons"
+  );
+  assert.equal(catalogueMegaShoota.length, 2,
+    "The catalogue has separate Aimed and Point Blank Deffstorm mega-shoota profiles.");
+  const aimedMegaShoota = catalogueMegaShoota.find(profile =>
+    /Aimed$/i.test(profile.name)
+  );
+  assert.ok(aimedMegaShoota, "Expected the Aimed Deffstorm mega-shoota profile.");
+  assert.deepEqual(
+    [megaShoota.A, megaShoota.BSWS, megaShoota.S, megaShoota.AP, megaShoota.D],
+    ["20", "5+", "6", "-1", "1"]
+  );
+  assert.deepEqual(
+    [aimedMegaShoota.characteristics.A, aimedMegaShoota.characteristics.BS,
+      aimedMegaShoota.characteristics.S, aimedMegaShoota.characteristics.AP,
+      aimedMegaShoota.characteristics.D],
+    ["20", "5+", "6", "-1", "1"],
+    "The Aimed profile is a numeric near-match, not proof of full weapon equivalence."
+  );
+  assert.match(megaShoota.Keywords, /Tir Rapide 10/i);
+  assert.match(aimedMegaShoota.characteristics.Keywords, /Lethal Hits: non-Monster\/Vehicle/i);
+  assert.doesNotMatch(aimedMegaShoota.characteristics.Keywords, /Rapid Fire 10/i,
+    "The catalogue's Lethal Hits rider does not reproduce the ALN Rapid Fire 10 keyword.");
+
+  const twinBigShoota = sourceWeapon("Gros fling' jumelé");
+  const catalogueDualBigShoota = optionProfile(gork, "Dual Big Shoota", "Ranged Weapons");
+  assert.equal(twinBigShoota.A, "3");
+  assert.equal(catalogueDualBigShoota.A, "6",
+    "The source twin big shoota profile does not match the candidate's doubled attack count.");
+
+  const rokkit = sourceWeapon("Lance-rokettes");
+  const catalogueRokkitProfiles = optionProfiles(gork, "Rokkit launcha", "Ranged Weapons");
+  const catalogueBusta = catalogueRokkitProfiles.find(profile => /Busta$/i.test(profile.name));
+  assert.ok(catalogueBusta, "Expected the Busta Rokkit launcha profile.");
+  assert.equal(rokkit.A, "D3");
+  assert.equal(catalogueBusta.characteristics.A, "2");
+  assert.equal(rokkit.S, "9");
+  assert.equal(catalogueBusta.characteristics.S, "10");
+  assert.equal(rokkit.AP, catalogueBusta.characteristics.AP);
+  assert.equal(rokkit.D, catalogueBusta.characteristics.D);
+
+  const skorcha = sourceWeapon("Karbonizeur");
+  const catalogueSkorcha = optionProfile(gork, "Skorcha", "Ranged Weapons");
+  assert.equal(skorcha.A, "D6");
+  assert.equal(catalogueSkorcha.A, "3");
+  assert.equal(skorcha.S, catalogueSkorcha.S);
+  assert.equal(skorcha.AP, "-1");
+  assert.equal(catalogueSkorcha.AP, "0");
+
+  const klawStrike = sourceWeapon("Pince de Gork - Frappe");
+  const klawSweep = sourceWeapon("Pince de Gork - Balayage");
+  const catalogueKlaw = optionProfile(gork, "Klaw of Gork", "Melee Weapons");
+  assert.deepEqual(
+    [klawStrike.A, klawStrike.S, klawStrike.AP, klawStrike.D],
+    ["5", "18", "-3", "6"]
+  );
+  assert.deepEqual(
+    [klawSweep.A, klawSweep.S, klawSweep.AP, klawSweep.D],
+    ["15", "8", "-1", "2"]
+  );
+  assert.deepEqual(
+    [catalogueKlaw.A, catalogueKlaw.S, catalogueKlaw.AP, catalogueKlaw.D],
+    ["6", "18", "-3", "6"]
+  );
+  assert.notEqual(klawStrike.A, catalogueKlaw.A);
+  assert.notEqual(klawSweep.S, catalogueKlaw.S,
+    "The ALN Sweep profile has no equivalent second catalogue Klaw of Gork mode.");
 
   const kariol = candidateFor("Kariol' Kichass'", "Kill Rig");
   assert.deepEqual(
