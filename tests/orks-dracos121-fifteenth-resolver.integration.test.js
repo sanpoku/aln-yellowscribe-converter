@@ -533,7 +533,7 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     normalizeCatalogueName(model.name) === normalizeCatalogueName("Kill Rig")
   );
   assert.ok(killRigModel, "Expected the Kill Rig catalogue model entry.");
-  const killRigAliases = getDefaultFactionAliases("Orks").units["Kariol' Kichass'"];
+  const killRigAliases = getDefaultFactionAliases(pack.rootCatalogue.name).units["Kariol' Kichass'"];
   assert.ok(killRigAliases, "Expected the scoped Kill Rig diagnostic aliases.");
   const killRigEquipmentNames = [
     "Boyz bouchers",
