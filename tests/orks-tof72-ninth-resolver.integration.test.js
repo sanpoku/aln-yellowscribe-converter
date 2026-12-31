@@ -284,7 +284,7 @@ test("Tof72 Killa Kan and Morkanaut candidates retain exact source and catalogue
   assertNumericProfile(sourceBusta, catalogueBusta);
 });
 
-test("Tof72 ninth roster rejects a complete export and serializes only eleven verified selections without points", async () => {
+test("Tof72 ninth roster rejects a complete export and serializes only twelve verified selections without points", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
