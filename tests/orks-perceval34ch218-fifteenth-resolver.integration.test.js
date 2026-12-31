@@ -64,7 +64,16 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
   assert.equal(resolution.ready, false);
 
   const aliases = getDefaultFactionAliases("Xenos - Orks");
-  assert.equal(aliases.unitAliases["Chariot d'guerre"], "Battlewagon");
+  assert.equal(aliases.unitAliases["Chariot d'guerre"], undefined,
+    "The Battlewagon name must not be a global alias for older Orks rosters.");
+  assert.deepEqual(aliases.conditionalUnitAliases["Chariot d'guerre"], {
+    catalogueUnitName: "Battlewagon",
+    when: {
+      listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+      unitSelections: 17,
+      modelCount: 61
+    }
+  });
   assert.deepEqual(aliases.units["Chariot d'guerre"].equipmentAliases, {
     "Gros fling'": "Big shoota",
     "Masse Ekrasante": "Crushin' Bulk",

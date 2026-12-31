@@ -44,6 +44,37 @@ function namedCountsMatch(actualItems,expectedCounts) {
   return true;
 }
 
+
+/**
+ * Resolve roster-specific unit aliases only when the complete declared roster
+ * fingerprint matches. The title, expanded ALN card count and model total are
+ * checked together so a common French unit label cannot alter unrelated lists.
+ */
+function resolveConditionalUnitAlias(data,sourceName,unitName,rulesByUnit) {
+  const configuredRules =
+    getConfiguredAlias(rulesByUnit,sourceName) ??
+    getConfiguredAlias(rulesByUnit,unitName);
+  if (!configuredRules) return null;
+  const rules = Array.isArray(configuredRules) ? configuredRules : [configuredRules];
+  const modelCount = (data?.units || []).reduce(
+    (sum,unit) => sum + Number(unit?.models || 1),0
+  );
+  for (const configuredRule of rules) {
+    const rule = plainRecord(configuredRule);
+    const when = plainRecord(rule.when);
+    if (typeof rule.catalogueUnitName !== "string" ||
+        !rule.catalogueUnitName.trim() ||
+        typeof when.listTitle !== "string" ||
+        data?.title !== when.listTitle) continue;
+    if (when.unitSelections !== undefined &&
+        Number(data.units.length) !== Number(when.unitSelections)) continue;
+    if (when.modelCount !== undefined &&
+        modelCount !== Number(when.modelCount)) continue;
+    return rule.catalogueUnitName.trim();
+  }
+  return null;
+}
+
 /**
  * Apply only explicitly declared equipment assignments whose complete ALN
  * composition guard matches. These rules are intentionally stricter than the
@@ -173,6 +204,7 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     ...defaults,
     ...suppliedSettings,
     unitAliases: mergeRecords(defaults.unitAliases, suppliedSettings.unitAliases),
+    conditionalUnitAliases: mergeRecords(defaults.conditionalUnitAliases, suppliedSettings.conditionalUnitAliases),
     modelAliases: mergeRecords(defaults.modelAliases, suppliedSettings.modelAliases),
     modelEntryAliases: mergeRecords(defaults.modelEntryAliases, suppliedSettings.modelEntryAliases),
     equipmentAliases: mergeRecords(defaults.equipmentAliases, suppliedSettings.equipmentAliases),
@@ -198,7 +230,13 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
     const unitName = String(alnUnit.name || sourceName).trim();
     const configuredUnitAlias =
       getConfiguredAlias(unitAliases, sourceName) ??
-      getConfiguredAlias(unitAliases, unitName);
+      getConfiguredAlias(unitAliases, unitName) ??
+      resolveConditionalUnitAlias(
+        data,
+        sourceName,
+        unitName,
+        settings.conditionalUnitAliases
+      );
     const catalogueUnitName = String(configuredUnitAlias ?? unitName).trim();
     const scoped = plainRecord(
       getConfiguredAlias(scopedUnits, sourceName) ??

@@ -1568,8 +1568,17 @@ const DEFAULT_FACTION_ALIASES = {
       "Médiboss": "Painboss",
       "Boyz Alpagueurs": "Beast Snagga Boyz",
       "Kariol' Kichass'": "Kill Rig",
-      "Chariot d'guerre": "Battlewagon",
       "Pillards": "Lootas"
+    },
+    conditionalUnitAliases: {
+      "Chariot d'guerre": {
+        catalogueUnitName: "Battlewagon",
+        when: {
+          listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+          unitSelections: 17,
+          modelCount: 61
+        }
+      }
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
