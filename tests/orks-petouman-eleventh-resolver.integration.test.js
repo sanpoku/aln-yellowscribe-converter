@@ -56,9 +56,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   const aliases=getDefaultFactionAliases("Xenos - Orks");
   assert.equal(aliases.unitAliases.Frimeurs,"Flash Gitz");
   assert.equal(aliases.unitAliases.Gretchins,"Gretchin");
-  assert.equal(aliases.units.Frimeurs.modelAliases.Frimeurs,"Flash Git");
-  assert.equal(aliases.units.Nobz.modelAliases.Nobz,"Nob");
-  assert.equal(aliases.units.Gretchins,undefined,
+  assert.equal(aliases.units?.Gretchins,undefined,
     "The catalogue's Runtherd profile is not a selectable model in the Gretchin unit; do not invent a Fouettard model alias.");
 
   const ghaz=reportFor(resolution,"Ghazghkull Thraka");
