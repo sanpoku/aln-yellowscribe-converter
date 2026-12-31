@@ -75,6 +75,19 @@ function assertProfileMatches(source,catalogue) {
   );
 }
 
+function assertKeywordPairs(source,catalogue,pairs) {
+  for(const [sourcePattern,cataloguePattern] of pairs) {
+    assert.match(source.Keywords||"",sourcePattern);
+    assert.match(catalogue.Keywords||"",cataloguePattern);
+  }
+}
+
+function assertNoKeywords(source,catalogue) {
+  const clean=value=>String(value||"").replace(/[-\\s]/g,"").toLowerCase();
+  assert.equal(clean(source.Keywords),"");
+  assert.equal(clean(catalogue.Keywords),"");
+}
+
 test("Kaos Kommandos weapon profiles match exact pinned catalogue options",()=>{
   const config=getDefaultFactionAliases("Xenos - Orks").units.Kommandos;
   assert.equal(config.equipmentAliases["Kalibr'"],"Slugga");
@@ -110,26 +123,54 @@ test("Kaos Kommandos weapon profiles match exact pinned catalogue options",()=>{
 
   const xml=fs.readFileSync(path.join(ORKS,"Orks.cat"),"utf8");
   const targets=[
-    ["Kalibr'","Slugga","752e-cd9b-4721-f0b0","Ranged Weapons",null],
-    ["Kikoup'","Choppas","ff79-a7a5-9dd2-e89a","Melee Weapons",null],
-    ["Fling' kustom","Kustom Shoota","8bba-d0bf-1102-2131","Ranged Weapons",null],
-    ["Krameur","Burna","8f0e-a9ba-1cfd-3106","Ranged Weapons",null],
-    ["Bélié","Breacha Ram","4c8b-44bb-8180-b0ed","Melee Weapons",null]
+    {
+      sourceName:"Kalibr'",
+      id:"752e-cd9b-4721-f0b0",
+      type:"Ranged Weapons",
+      keywords:[
+        [/Combat Rapproché/i,/Close-quarters/i],
+        [/Touches Fatales non-Monstre\\/Véhicule/i,/Lethal Hits: non-Monster\\/Vehicle/i]
+      ]
+    },
+    {sourceName:"Kikoup'",id:"ff79-a7a5-9dd2-e89a",type:"Melee Weapons",keywords:[]},
+    {
+      sourceName:"Fling' kustom",
+      id:"8bba-d0bf-1102-2131",
+      type:"Ranged Weapons",
+      keywords:[
+        [/Tir Rapide 2/i,/Rapid Fire 2/i],
+        [/Touches Fatales non-Monstre\\/Véhicule/i,/Lethal Hits: non-Monster\\/Vehicle/i]
+      ]
+    },
+    {
+      sourceName:"Krameur",
+      id:"8f0e-a9ba-1cfd-3106",
+      type:"Ranged Weapons",
+      keywords:[
+        [/Déflagration 1/i,/Blast 1/i],
+        [/Torrent/i,/Torrent/i]
+      ]
+    },
+    {sourceName:"Bélié",id:"4c8b-44bb-8180-b0ed",type:"Melee Weapons",keywords:[]}
   ];
-  for(const [sourceName,catalogueName,id,type] of targets) {
-    const profile=catalogueProfiles(extractEntry(xml,id),type)[0];
-    assertProfileMatches(sourceWeapon(unit,sourceName),profile);
+  for(const target of targets) {
+    const profile=catalogueProfiles(extractEntry(xml,target.id),target.type)[0];
+    const source=sourceWeapon(unit,target.sourceName);
+    assertProfileMatches(source,profile);
+    if(target.keywords.length) assertKeywordPairs(source,profile,target.keywords);
+    else assertNoKeywords(source,profile);
   }
   const rokkit=catalogueProfiles(extractEntry(xml,"5423-e432-63a8-5083"),"Ranged Weapons");
-  for(const [sourceName,catalogueName] of [
-    ["Lance-rokettes - Kiklat’","➤ Rokkit Launcha - Blasta"],
-    ["Lance-rokettes - Kikass","➤ Rokkit Launcha - Busta"]
-  ]) {
-    assertProfileMatches(
-      sourceWeapon(unit,sourceName),
-      rokkit.find(profile=>profile.name===catalogueName)
-    );
-  }
+  const sourceBlasta=sourceWeapon(unit,"Lance-rokettes - Kiklat’");
+  const catalogueBlasta=rokkit.find(profile=>profile.name==="➤ Rokkit Launcha - Blasta");
+  assertProfileMatches(sourceBlasta,catalogueBlasta);
+  assertKeywordPairs(sourceBlasta,catalogueBlasta,[
+    [/Déflagration 2/i,/Blast 2/i]
+  ]);
+  const sourceBusta=sourceWeapon(unit,"Lance-rokettes - Kikass");
+  const catalogueBusta=rokkit.find(profile=>profile.name==="➤ Rokkit Launcha - Busta");
+  assertProfileMatches(sourceBusta,catalogueBusta);
+  assertNoKeywords(sourceBusta,catalogueBusta);
 });
 
 test("Kaos Kommandos resolves exact weapon candidates but preserves illegal group totals",()=>{
