@@ -213,10 +213,10 @@ test("Bilhobbit Motards resolve all three repeated cards without changing other 
   assert.ok(bikeReports.every(report => report.catalogueUnitName === "Warbikers"));
   assert.ok(bikeReports.every(report => report.issues.length === 0));
 
-  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
-  assert.equal(resolution.reports.filter(report => !report.ready).length, 5);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 3);
   assert.deepEqual(
     resolution.reports.filter(report => !report.ready).map(report => report.unit).sort(),
-    ["Boyz", "Boyz", "Boyz", "Boyz", "Kopters d'la Mort"].sort()
+    ["Boyz", "Boyz", "Kopters d'la Mort"].sort()
   );
 });

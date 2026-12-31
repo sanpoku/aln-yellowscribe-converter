@@ -31,45 +31,42 @@ test("Killmut Boyz keeps its 19+1 model split and refuses unresolved equipment a
   assert.equal(report.catalogueUnitName, "Boyz");
   assert.equal(report.matched, true);
   assert.equal(report.ready, false);
+  const modelTotals = new Map();
+  for (const model of report.models) {
+    modelTotals.set(model.name,(modelTotals.get(model.name) || 0) + model.count);
+  }
   assert.deepEqual(
-    report.models.map(model => ({ name: model.name, count: model.count })),
-    [
-      { name: "Boy", count: 19 },
-      { name: "Nob", count: 1 }
-    ]
+    [...modelTotals.entries()].sort((a,b) => a[0].localeCompare(b[0])),
+    [["Boy",19],["Nob",1]]
   );
 
-  const boy = report.models.find(model => model.name === "Boy");
+  const boyModels = report.models.filter(model => model.name === "Boy");
   const nob = report.models.find(model => model.name === "Nob");
-  assert.ok(boy && nob);
+  assert.equal(boyModels.length,2);
+  assert.equal(nob?.count,1);
+  const boyEquipment = new Map();
+  for (const model of boyModels) {
+    for (const item of model.equipment) {
+      boyEquipment.set(item.name,(boyEquipment.get(item.name) || 0) + item.count);
+    }
+  }
   assert.deepEqual(
-    boy.equipment.map(item => ({ name: item.name, count: item.count })).sort((a, b) => a.name.localeCompare(b.name)),
+    [...boyEquipment.entries()].sort((a,b) => a[0].localeCompare(b[0])),
     [
-      { name: "Choppa", count: 19 },
-      { name: "Shoota", count: 19 },
-      { name: "Slugga", count: 19 }
-    ]
+      ["Choppa",19],
+      ["Rokkit Launcha",2],
+      ["Shoota",17],
+      ["Slugga",19]
+    ].sort((a,b) => a[0].localeCompare(b[0]))
   );
   assert.ok(nob.equipment.some(item => item.name === "Kombi-skorcha" && item.count === 1));
   assert.ok(nob.equipment.some(item => item.name === "Kustom Choppa" && item.count === 1));
 
   const unmatched = issueDetails(report, "unmatched_equipment");
-  assert.ok(
-    unmatched.some(detail =>
-      detail.modelName === "Nob" &&
-      detail.name === "Kombi-karbo" &&
-      /no matching catalogue equipment option/i.test(detail.reason)
-    ),
-    "Kombi-karbo must remain unmatched rather than being translated by name similarity."
-  );
-  assert.ok(
-    unmatched.some(detail =>
-      detail.name === "Lance-rokettes" &&
-      detail.count === 2 &&
-      /no matching catalogue model equipment option/i.test(detail.reason)
-    ),
-    "Both source Lance-rokettes must remain unmatched."
-  );
+  assert.ok(!unmatched.some(detail => detail.name === "Kombi-karbo"),
+    "Kombi-karbo is now mapped only after its two source modes were verified against Kombi-skorcha.");
+  assert.ok(!unmatched.some(detail => detail.name === "Lance-rokettes"),
+    "The two exact Rokkit Launcha modes are now mapped to the ordinary Boy models.");
 
   const ambiguous = issueDetails(report, "ambiguous_equipment");
   const unitLevelFling = ambiguous.find(detail => detail.name === "Fling'");
