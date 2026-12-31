@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the nine resolver-tested public lists, the fixture-specific outcomes are:
+Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -228,10 +228,11 @@ Across the nine resolver-tested public lists, the fixture-specific outcomes are:
 | AVOIR | footer 2,000 | 18 / 94 | 0/18 |
 | Zinzi | footer 2,000 | 17 / 54 | 13/17 |
 | Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
+| Aldakir | heading 2,000 / footer 1,840 | 18 / 103 | 0/18 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The nine results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The ten results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -377,3 +378,20 @@ The Boit'kitu alias is profile-verified rather than name-only: its three Klateur
 The Tof72 integration test rejects the complete 15-card roster and serializes only the **12 verified selections** into a diagnostic partial ROSZ. It reopens the archive and confirms the pinned Orks catalogue ID/revision and absence of any point-cost nodes. This is not a full-army export, and manual YellowScribe/TTS acceptance remains deferred. Detailed evidence is in [docs/orks-tof72-ninth-catalogue-audit.md](orks-tof72-ninth-catalogue-audit.md).
 
 PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36), stacked after PR #34, adds permanent parser/resolver/partial-ROSZ integration coverage and the ninth public source. Converter workflow [#52961712721](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712721) passed **549/549 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52961712716](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52961712716) succeeded on code/test commit `cbe4dfaebff8de60b4c71163ff7e915f5a91f0cb`. The test also varies each of the four Boyz Fling' guards separately and verifies that every near-match remains ambiguous. PR #36 remains an open draft and is not merged.
+
+
+
+### Tenth Orks source: Aldakir resolver audit
+
+The tenth public source list, [Orks by Aldakir](https://40k.armylistnetwork.com/liste-1881676-ork.html), is archived as `tests/fixtures/aln-orks-aldakir-1881676-v11.html`. The page heading advertises 2,000 points, but the actual source footer is **1,840 points / 103 models / 18 unit rows**. The parser preserves 18 cards and all 103 models.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **0/18 ready**. The source is not a parser failure; the exact card names, model blocks and equipment rows are retained. The main findings are:
+- **Character profile conflicts:** Boss de Guerre is T5 versus Warboss T6; Boss de Guerre en Méga-armure is T6 versus Warboss in Mega Armour T7; Boss Dresseur sur Squigosaure is T8/W8 versus Beastboss on Squigosaur T9/W10. These explicit routes reveal the candidate but preserve the statline mismatch.
+- **Boyz and Kommandos:** Boss Nob source W2 differs from catalogue Nob W3 across the relevant cards. Additional ALN weapon rows either have no selectable catalogue option or differ from the candidate profiles. Chokboyz routes to Stormboyz but remains blocked by the Boss Nob wound conflict and Kikoup'/Choppas profile mismatch.
+- **Blitza-Bomba:** the source routes to Blitza-bommer. Coque blindée matches Armoured Impact, and Gros fling' matches Big shoota. Super fling' jumelé remains blocked because ALN gives A4, while the catalogue Dual Supa-shoota has A8.
+- **Legacy unit datasheets absent from the pinned catalogue:** Kram'Boyz → Burna Boyz, Pillards → Lootas, Boosta-Klasta Kustom → Kustom Boosta-blasta, Brikojets Mégach'nillés → Megatrakk Scrapjet, and Dragsta Shokk → Shokkjump Dragsta. All five targets are absent from this pinned Orks catalogue. The strict explicit-alias rule therefore refuses fallback to Kommandos or another superficially similar unit.
+- **Other blockers:** Gros Mek with Shokk Attack Gun's Kanon Shokk profile conflicts with the named catalogue option and Grot Assistant is not selectable; Kamion's Gros fling'/Roues kloutées/Boule kikass' do not form an exact Trukk loadout; Boyz Alpagueurs has an unmatched Nob Alpagueur model and weapon rows; Boyz sur Squigliers has source T7 models against catalogue T6.
+
+No selections are ready, so the complete roster is rejected and no partial diagnostic ROSZ is emitted. The source footer's 1,840 points is metadata only. Detailed source, profile and unit-route evidence is in [docs/orks-aldakir-tenth-catalogue-audit.md](orks-aldakir-tenth-catalogue-audit.md).
+
+PR [#37](https://github.com/sanpoku/aln-yellowscribe-converter/pull/37), stacked after PR #36, adds the tenth source fixture and permanent parser/resolver integration tests. Converter workflow [#52964253523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964253523) passed **553/553 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52964253514](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964253514) succeeded on code/test commit `caa682e55d62e182113fb18ff67413fddb371ad5`. PR #37 remains an open draft and is not merged.
