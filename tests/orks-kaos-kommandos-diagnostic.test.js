@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries, buildEquipmentProfilesByName, matchModelEquipmentOptions, normalizeCatalogueName } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname,"fixtures");
@@ -133,8 +134,30 @@ test("Kaos Kommandos aliases are restricted to exact source and catalogue weapon
 
 test("Kaos Kommandos resolver result after exact profile mappings is recorded for bearer and parent audit",()=>{
   const parsed=loadList();
-  const resolution=resolveAlnCatalogueUnits(parsed,loadPack());
+  const pack = loadPack();
+  const resolution=resolveAlnCatalogueUnits(parsed,pack);
   const report=resolution.reports.find(item=>item.unit==="Kommandos");
+  const sourceUnit=parsed.units.find(item=>item.name==="Kommandos");
+  const aliases=getDefaultFactionAliases("Xenos - Orks").units.Kommandos;
+  const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[]).filter(c=>c.id!==pack.rootCatalogue.id)];
+  const entryIndex=buildCatalogueEntryIndex(catalogueContext);
+  const resolvedEntry=resolveTopLevelEntry(
+    pack.rootCatalogue,catalogueContext,"Kommandos",sourceUnit,pack.topLevelCatalogues,entryIndex
+  );
+  const models=resolveModelEntries(resolvedEntry.entryId,resolvedEntry.target,catalogueContext,entryIndex);
+  const profiles=buildEquipmentProfilesByName(sourceUnit,aliases.equipmentProfileAliases);
+  const lance=sourceUnit.equipmentItems.find(item=>item.name==="Lance-rokettes");
+  const model= models.find(item=>item.name==="Kommando");
+  const match=matchModelEquipmentOptions(
+    model,[lance],aliases.equipmentAliases,profiles
+  );
+  console.log("KOMMANDO_LAUNCHER_MATCH="+JSON.stringify({
+    resolvedEntry:{name:resolvedEntry.name,id:resolvedEntry.entryId,type:resolvedEntry.target.type},
+    model:{name:model?.name,id:model?.entryId,groups:model?.selectionGroups?.map(g=>({name:g.name,options:g.options?.map(o=>({name:o.name,id:o.entryId,links:o.linkIds,profileCount:o.profiles?.length}))}))},
+    profileKeys:Object.keys(profiles).filter(k=>k.includes("lance")),
+    profiles:{[normalizeCatalogueName("Lance-rokettes")]:profiles[normalizeCatalogueName("Lance-rokettes")]},
+    match
+  }));
   assert.ok(report);
   console.log("KAOS_KOMMANDOS_RESOLUTION="+JSON.stringify({
     ready:report.ready,
