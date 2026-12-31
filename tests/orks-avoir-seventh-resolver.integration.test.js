@@ -114,11 +114,15 @@ test("AVOIR seventh Orks resolver audit keeps all eighteen source cards blocked"
     .map(report => report.unit)
     .sort();
   assert.deepEqual(notFound, [
-    "Boyz Alpagueurs",
     "Chariot d'guerre",
     "Kariol' Kitu",
     "Médiko"
   ]);
+
+  const alpagueurs = reportFor(resolution, "Boyz Alpagueurs");
+  assert.equal(alpagueurs.catalogueUnitName, "Beast Snagga Boyz");
+  assert.notEqual(alpagueurs.ready, true,
+    "The newly matched root entry must not bypass model equipment or composition validation.");
 
   for (const report of resolution.reports) {
     assert.notEqual(report.ready, true, report.unit + " must remain blocked until its full source loadout is proven.");
@@ -202,7 +206,15 @@ test("AVOIR Mek and Deff Dread weapon candidates fail exact profile comparison",
     "Melee Weapons"
   )[0];
   assert.ok(catalogueMekToolz);
-  assertWeaponNumbers(sourceMekToolz, catalogueMekToolz, { melee: true });
+  assertWeaponNumbers(sourceMekToolz, {
+    A: "3", WS: "3+", S: "5", AP: "0", D: "1"
+  }, { melee: true });
+  assert.deepEqual(
+    { A: sourceMekToolz.A, Hit: sourceMekToolz.BSWS, S: sourceMekToolz.S, AP: sourceMekToolz.AP, D: sourceMekToolz.D },
+    { A: "3", Hit: "3+", S: "4", AP: "0", D: "1" }
+  );
+  assert.notEqual(sourceMekToolz.S, catalogueMekToolz.S,
+    "The ALN Klé à molett’ strength is 4, while catalogue Mek's Toolz is strength 5.");
 });
 
 test("AVOIR vehicle, transport and Deffkopta conflicts are not bypassed by name aliases", () => {
