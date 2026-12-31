@@ -2,8 +2,8 @@
 
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
-Working branch: `codex/orks-avactor-fourteenth-source` (draft PR #41 stacked on PR #40's `codex/orks-bobshink-thirteenth-source` branch)
-Latest verified code/test commit: `2080d457ff74d7b4b7fcf487041f33e8f531e30e` (PR #41; 567/567 converter tests and independent catalogue audit passed)
+Working branch: `codex/orks-dracos-meks-fifteenth-source` (draft PR #42 stacked on PR #41's `codex/orks-avactor-fourteenth-source` branch)
+Latest verified code/test commit: `e81344ce8463ae59373b7019920c8e86aa12517c` (PR #42; 570/570 converter tests and independent catalogue audit passed)
 
 The GitHub branch ref is the canonical current head; the validation commit above is the latest code/test head before the documentation synchronization.
 
@@ -52,10 +52,10 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - The dependency review still records five high-severity production findings in the published Cheerio/domutils dependency tree. Do not replace only domutils or force an incompatible dependency tree. Recheck upstream coordinated releases and validate the entire installed tree before changing dependencies.
 - Repository `main` was restored after one unintended test-only commit landed there during a branch-targeting mistake. Restoring revert commit: `fa47e41765b55802a3e7e65d6e39cb9eb87b71c5`; its tree matches the commit immediately before the accidental test-only write. The feature work from PRs #21 through #31 remains on `feat/all-factions-resolution-v2`, not main.
 
-## Latest hand-off: 31 December 2026, PR #41
+## Latest hand-off: 31 December 2026, PR #42
 
 - **Repository:** `sanpoku/aln-yellowscribe-converter`.
-- **Current work branch:** `codex/orks-avactor-fourteenth-source`.
+- **Current work branch:** `codex/orks-dracos-meks-fifteenth-source`.
 - **PR #32:** [AVOIR seventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), merged by `sanpoku` into `feat/all-factions-resolution-v2` on 31 December 2026. Merge commit: `65d4bfb8fe23daaf4cb30b5d4728abd53a721da6`. This is not a merge to `main`.
 - **PR #34:** [Zinzi eighth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), open draft, based on `codex/orks-avoir-seventh-source`.
 - **PR #36:** [Tof72 ninth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36), open draft, based on PR #34's `codex/orks-zinzi-eighth-source`. Tof72 is 12/15 ready; its guarded Boyz Fling assignment remains limited to the exact 10-model / 9 Boy + 1 Boss Nob / 9 Fling / named Nob equipment composition. Four negative variants plus Killmut's 19+1 / 17 Fling regression keep near-matches blocked. Latest validated Tof72 test head is `cbe4dfaebff8de60b4c71163ff7e915f5a91f0cb` (549/549 tests and independent audit passed).
@@ -63,24 +63,26 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - **PR #38:** [Petouman eleventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/38), open draft on `codex/orks-petouman-eleventh-source`, based on PR #37's `codex/orks-aldakir-tenth-source`. Petouman is 0/17 ready; the full list is rejected and no partial ROSZ is emitted.
 - **PR #39:** [Fina27 twelfth Orks Goffs source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/39), open draft on `codex/orks-fina27-twelfth-source`, based on PR #38's `codex/orks-petouman-eleventh-source`. Fina27 is 7/16 ready; full roster rejected, partial point-free ROSZ validated for the seven verified cards.
 - **PR #40:** [BobShink thirteenth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/40), open draft on `codex/orks-bobshink-thirteenth-source`, based on PR #39's `codex/orks-fina27-twelfth-source`. BobShink is 0/18 ready; 15 cards have candidate roots and three vehicle names have no exact selectable root.
-- **PR #41:** [Avactor fourteenth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/41), open draft on `codex/orks-avactor-fourteenth-source`, based on PR #40's `codex/orks-bobshink-thirteenth-source`. Merge sequence remains **PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41**.
+- **PR #41:** [Avactor fourteenth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/41), open draft on `codex/orks-avactor-fourteenth-source`, based on PR #40's `codex/orks-bobshink-thirteenth-source`. Avactor is 0/22 ready; three Boosta-Klasta Kustom copies have no exact selectable Kustom Boosta-blasta root.
+- **PR #42:** [Dracos121 mixed-faction "Meks" diagnostic](https://github.com/sanpoku/aln-yellowscribe-converter/pull/42), open draft on `codex/orks-dracos-meks-fifteenth-source`, based on PR #41's `codex/orks-avactor-fourteenth-source`. Merge sequence remains **PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41 → PR #42**.
 - **PR #33:** the earlier duplicate Zinzi source PR remains closed and unmerged; it is superseded and not counted separately.
-- **Latest validated code/test commit:** `2080d457ff74d7b4b7fcf487041f33e8f531e30e`. Converter workflow [#52980129252](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52980129252) passed **567/567 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52980129208](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52980129208) succeeded.
-- **Avactor source:** `tests/fixtures/aln-orks-avactor-2042536-test-v11.html`; 2,000-point page heading and actual footer **2,000 points / 90 models / 22 ALN unit rows**. Parser expands twelve source headings into 22 cards / 90 models, including three Boyz, three Kamions, two Kommandos, three Motards de guerre, three Boosta-Klasta Kustom and two Mekadakka de gros mek cards.
-- **Avactor resolver outcome:** **0/22 ready; 19/22 cards match candidate catalogue roots**. The three Boosta-Klasta Kustom copies remain `unit_not_found` because the Kustom Boosta-blasta root is not selectable in pinned Orks.cat. Other blockers include Boss Nob W2/W3, Mozrog T8/W8 versus T9/W10, Gretchins Sv7+/OC2 versus Sv6+/OC1, Squighog rider T7/T6 and numerous equipment/profile conflicts. Full audit: `docs/orks-avactor-fourteenth-catalogue-audit.md`.
-- **Avactor ROSZ boundary:** zero selections are ready, so complete export is rejected and no partial ROSZ is emitted. The 2,000-point source footer remains metadata only. Manual YellowScribe/TTS validation remains deferred.
-- **Faction status:** fourteen public Orks rosters have parser/resolver coverage: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 10/15, Gabou51 0/19, AVOIR 0/18, Zinzi 13/17, Tof72 12/15, Aldakir 0/18, Petouman 0/17, Fina27 7/16, BobShink 0/18 and Avactor 0/22. Orks is not complete.
+- **Latest validated code/test commit:** `e81344ce8463ae59373b7019920c8e86aa12517c`. Converter workflow [#52981734625](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52981734625) passed **570/570 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52981734676](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52981734676) succeeded.
+- **Dracos121 source:** `tests/fixtures/aln-orks-dracos121-1879969-meks-mixed-faction.html`; public footer **3,035 total points / 84 models / 19 unit rows**, split into **2,625 Orks points / 410 Chaos Knights points**. The parser preserves 19 cards / 84 models and classifies 18 with the `Orks` faction keyword and one `Chevalier Tyran` with `Chevaliers du Chaos`. Roster-level faction remains `Non spécifiée`.
+- **Dracos121 resolver boundary:** this regression invokes the resolver with the pinned Orks-only pack. Result is **16/19 candidate roots, 0/19 ready**. `Chevalier Tyran` is a Chaos Knights ally, not a missing Orks datasheet, and must be resolved against its own catalogue in a future complete mixed-force pass. The two missing Orks roots are Gorkanaute and Kariol' Kichass'. The other Orks cards retain source/model/equipment blockers. Full audit: `docs/dracos121-mixed-faction-catalogue-audit.md`.
+- **Mixed-faction/ROSZ boundary:** this is a parser/faction-identity diagnostic, not a fifteenth pure Orks roster and not a complete multi-force export. All 19 cards remain unresolved in the Orks-only run; complete export is rejected and no partial ROSZ is produced. Combined total and faction subtotals are metadata only.
+- **Pure Orks status:** fourteen public pure Orks rosters have parser/resolver coverage: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 10/15, Gabou51 0/19, AVOIR 0/18, Zinzi 13/17, Tof72 12/15, Aldakir 0/18, Petouman 0/17, Fina27 7/16, BobShink 0/18 and Avactor 0/22. The Dracos121 mixed-faction diagnostic is tracked separately; Orks is not complete.
 - **Non-negotiables:** never use or recommend 40k Auto Models; never serialize unit/list points; keep unproven model ownership, weapon parents and catalogue constraints blocked. Manual YellowScribe/TTS checks stay deferred until faction coverage is complete; when they begin, organize them in batches of five distinct ALN units and count duplicates after expansion.
-- **No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.**
+- **No merge to `main`, production deployment, complete mixed-faction export or manual YellowScribe/TTS acceptance has occurred.**
 
 
 ## Next actions
 
-1. Keep PR #41 in draft on the BobShink branch; preserve the PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41 merge sequence.
-2. Keep Avactor at 0/22 until exact model profiles, named-model ownership and selectable equipment are proven. Keep all three Boosta-Klasta Kustom cards blocked while their Kustom Boosta-blasta root is not selectable.
-3. Continue Orks source coverage or inspect the remaining exact pinned-catalogue gaps; do not broaden the composition-guarded Boyz Fling' rule or create generic weapon/model substitutions.
-4. Re-run the converter suite and independent faction catalogue audit after every resolver change; keep source attribution, the mapping report, faction matrix, per-roster audit and hand-off synchronized.
-5. Keep final manual YellowScribe/TTS acceptance deferred until faction coverage is complete; organize those checks in batches of five distinct ALN units.
+1. Keep PR #42 in draft on the Avactor branch; preserve the PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41 → PR #42 merge sequence.
+2. Keep Dracos121 marked as a mixed-faction diagnostic, not a fifteenth pure Orks roster. Do not treat the Chevalier Tyran as an Orks missing root; it requires a Chaos Knights catalogue pass. Keep Gorkanaute and Kariol' Kichass' blocked until exact selectable Orks roots are available.
+3. Continue the multi-faction investigation without claiming an end-to-end ROSZ export until each unit has been resolved against its own faction catalogue and the force groups have been validated together.
+4. Continue pure Orks source coverage or inspect exact pinned-catalogue gaps; do not broaden composition-guarded rules or create generic weapon/model substitutions.
+5. Re-run the converter suite and independent faction catalogue audit after every resolver change; keep source attribution, the faction matrix, per-roster audit and hand-off synchronized.
+6. Keep final manual YellowScribe/TTS acceptance deferred until faction coverage is complete; organize those checks in batches of five distinct ALN units.
 
 ## Session hand-off format
 
