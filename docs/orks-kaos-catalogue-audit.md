@@ -48,7 +48,9 @@ The page heading advertises 2,000 points; the actual source footer is **1,990 po
 - `Lance-rokettes - Kiklat’ / Rokkit Launcha - Blasta`: Blast 2.
 - The unkeyed Kikoup'/Choppas, Bélié/Breacha Ram and Kikass/Busta profiles are asserted to have no extra keywords.
 - The whole Kommandos card remains blocked for the documented Wargear-group count and cross-group allocation reasons. This regression does not change alias scope or export readiness.
-- **Validation pending:** converter suite and independent faction catalogue audit for PR #29.
+- Converter tests: workflow #52884293920, **530 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit: workflow #52884293927 succeeded.
+- Squash merge into `feat/all-factions-resolution-v2`: `76881bf7bc4cc204e58bfe99842ae0f9c8338dbe`.
 
 PRs #26 through #28 were merged into the feature branch, not `main`.
 
