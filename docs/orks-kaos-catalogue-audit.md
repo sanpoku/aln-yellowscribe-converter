@@ -56,7 +56,7 @@ PRs #26 through #28 were merged into the feature branch, not `main`.
 
 ## Resolver outcome
 
-**9 of 15 selections ready; 6 remain blocked.** This is a fixture-specific result, not a claim that the Orks faction is complete.
+**10 of 15 selections ready; 5 remain blocked.** This is a fixture-specific result, not a claim that the Orks faction is complete.
 
 | ALN selection | Catalogue candidate | Ready | Observed outcome |
 |---|---|---:|---|
@@ -69,7 +69,7 @@ PRs #26 through #28 were merged into the feature branch, not `main`.
 | Frimeurs | Flash Gitz | 1 | Exact |
 | Gretchins | Gretchin | 1 | Exact |
 | Boss de Guerre en Méga-armure | Warboss in Mega Armour | 1 | Ready; unmatched enhancement is preserved as a note |
-| Boss de Guerre | Warboss | 0 | `Kombi-karbo` has no matching catalogue equipment option; an enhancement note is also preserved |
+| Boss de Guerre | Warboss | 1 | Two `Kombi-karbo` modes match catalogue Kombi-skorcha - Shoota and - Skorcha; Power Klaw matches; unmatched enhancement preserved as a note |
 | Gros Mek | Big Mek | 0 | `Méga-klateur kustom` profile does not match the pinned Kustom mega-blasta profile |
 | Kommandos | Kommandos | 0 | Six source weapon labels now have scoped profile-backed aliases and aggregate rows route to Kommando models; the full card remains blocked by Wargear group constraints, ten Wargear 2 choices for nine models and unresolved cross-group bearer allocation |
 | Méganobz | Meganobz | 0 | `Paire de Diskeuz'` profile differs from catalogue Twin Killsaws |
@@ -86,7 +86,7 @@ The unit-scoped assignment sends only the aggregate four Kalibr' entries to the 
 
 ### Boss de Guerre / Warboss
 
-The source lists `Kombi-karbo` with its two firing profiles. The resolver does not find a matching catalogue equipment option on the candidate Warboss model, so the unit remains blocked. The source enhancement `[Brigade Taktik'] Kommandant Kitu` is separately recorded as an unmatched enhancement; it is not silently selected or invented.
+The source lists `Kombi-karbo` with its two firing profiles. The Zinzi source establishes the exact source-to-catalogue comparison: Fling' matches Kombi-skorcha - Shoota, and Karbonizeur matches Kombi-skorcha - Skorcha, including keywords. The Power Klaw option also matches the source Pince énergetik'. Those profile-verified, Warboss-scoped mappings now make the Kaos Boss de Guerre card ready. Its enhancement `[Brigade Taktik'] Kommandant Kitu` is still preserved as an unmatched note; it is not silently selected or invented.
 
 ### Gros Mek / Big Mek
 
@@ -110,11 +110,11 @@ Each card has three Deffkoptas with three copies each of Kalibr', Lance-rokettes
 
 ## Export and downstream boundary
 
-The Kaos roster is not eligible for full ROSZ export while six selections are blocked. The Kaos PR adds parser and resolver coverage only; it does not generate a partial ROSZ for this roster. No unit or roster costs are written to ROSZ by the project. Manual YellowScribe import and Tabletop Simulator acceptance remain untested and deferred.
+The Kaos roster is not eligible for full ROSZ export while five selections are blocked. The Kaos PR adds parser and resolver coverage only; it does not generate a partial ROSZ for this roster. No unit or roster costs are written to ROSZ by the project. Manual YellowScribe import and Tabletop Simulator acceptance remain untested and deferred.
 
 ## Status and next actions
 
-Orks remains **In progress**. Five public source rosters are now parser/resolver-tested: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15 and Kaos 9/15.
+Orks remains **In progress**. Eight public source rosters are now parser/resolver-tested: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 10/15, Gabou51 0/19, AVOIR 0/18 and Zinzi 13/17.
 
 1. Revisit Kommandos only if an ALN correction or authoritative roster details reconcile the ten Wargear 2 source choices with nine ordinary Kommandos and establish a legal Wargear 1/Wargear 2 assignment.
 2. Investigate whether a current authoritative catalogue revision or source update resolves the Gros Mek D6 mega-blasta mismatch and Méganobz Twin Killsaws AP/D mismatch.

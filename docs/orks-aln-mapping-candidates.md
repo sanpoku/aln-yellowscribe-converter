@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the seven resolver-tested public lists, the fixture-specific outcomes are:
+Across the eight resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -223,13 +223,14 @@ Across the seven resolver-tested public lists, the fixture-specific outcomes are
 | Cocotier62 | footer 1,960 | 21 / 94 | 1/21 |
 | Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 13/18 |
 | Bilhobbit | heading 2,000 / footer 1,990 | 15 / 94 | 12/15 |
-| Kaos | heading 2,000 / footer 1,990 | 15 / 73 | 9/15 |
+| Kaos | heading 2,000 / footer 1,990 | 15 / 73 | 10/15 |
 | Gabou51 | footer 2,000 | 19 / 118 | 0/19 |
 | AVOIR | footer 2,000 | 18 / 94 | 0/18 |
+| Zinzi | footer 2,000 | 17 / 54 | 13/17 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The seven results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The eight results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -261,7 +262,7 @@ The full Bilhobbit roster is rejected by the export gate because three selection
 
 The fifth public source list, [The new waaagh!v11 by Kaos](https://40k.armylistnetwork.com/liste-2073152-the_new_waaagh_v11.html), is archived as `tests/fixtures/aln-orks-kaos-2073152-v11.html`. The actual footer is **1,990 points / 73 models / 12 army unit rows**. The parser expands the two Deffkopta rows and the attached leaders into **15 resolver selections**. Detailed profile and blocker evidence is in [docs/orks-kaos-catalogue-audit.md](orks-kaos-catalogue-audit.md).
 
-The roster now resolves **9/15 selections**:
+The roster now resolves **10/15 selections**:
 - Ghazghkull Thraka.
 - Boss Snikrot.
 - Wazdakka Gutsmek.
@@ -271,17 +272,17 @@ The roster now resolves **9/15 selections**:
 - Frimeurs, routed to Flash Gitz.
 - Gretchins.
 - Boss de Guerre en Méga-armure, with its unmatched enhancement preserved as a note.
+- Boss de Guerre, with the two source Kombi-karbo modes profile-matched to catalogue Kombi-skorcha modes and its Power Klaw resolved.
 
 **Chokboyz evidence.** The source contains four ordinary Chokboyz and one named Boss Nob. The unit-level equipment row lists `Kalibr' (4)`, while the Boss Nob's `.figs` block separately lists `Kalibr'` and `Pince énergetik'`. PR #27 adds only the unit-scoped assignment of the aggregate four Kalibr' to the four Stormboy models. The named Nob loadout remains attached to the Nob. Source Kalibr' matches the pinned Slugga profile, and source Kikoup' matches the Stormboy Choppas profile. The permanent integration test checks the 4+1 model split, aggregate counts, named Nob loadout, weapon profiles and ready report.
 
-**Six remaining blocked selections.**
-- Boss de Guerre: `Kombi-karbo` has no matching catalogue equipment option; its unmatched enhancement is separately preserved.
+**Five remaining blocked selections.**
 - Gros Mek: source `Méga-klateur kustom` is A3 / BS5+ / S9 / AP-2 / D6 / Hazardous; pinned Big Mek Kustom mega-blasta option is A3 / BS4+ / S9 / AP-2 / D3 / Hazardous. Hit skill and damage differ.
 - Kommandos: PR #28 adds unit-scoped aliases for Kalibr' → Slugga, Kikoup' → Choppas, Fling' kustom → Kustom Shoota, Krameur → Burna, Lance-rokettes → Rokkit Launcha and Bélié → Breacha Ram. The six aggregate equipment rows are routed to the nine Kommando models, while the named Boss Nob's separate .figs loadout remains on the Nob. Source/catalogue statlines and weapon keywords are covered by `tests/orks-kaos-kommandos.integration.test.js`. The full card remains blocked: the ALN equipment totals cannot be represented as one legal nine-model Wargear 1/Wargear 2 configuration; the source does not establish a safe cross-group bearer allocation, and the Wargear 2 counts include nine Kikoup' plus one Bélié for nine Kommando models.
 - Méganobz: source `Paire de Diskeuz'` is A3 / WS4+ / S10 / AP-3 / D2 with `Jumelé`; catalogue Twin Killsaws is A3 / WS4+ / S10 / AP-2 / D3 with Twin-linked. AP and damage differ.
 - Both three-model Deffkopta cards remain blocked. The source Rokkit Busta omits Lethal Hits present in the pinned catalogue; Kalibr', Kikoup' and Lames kitourn' cannot distinguish between the two legal Wargear 1 parent bundles.
 
-The full Kaos roster is not export-ready, and no partial ROSZ is generated by its resolver audit. No source point value is written to ROSZ, and manual YellowScribe/TTS acceptance remains deferred.
+The full Kaos roster is not export-ready, with five selections blocked. No partial ROSZ is generated by its resolver audit. No source point value is written to ROSZ, and manual YellowScribe/TTS acceptance remains deferred.
 
 CI for PR #26: converter workflow #52877525891 **524 passed, 0 failed, 0 skipped** and catalogue audit #52877525951 succeeded. CI for PR #27: converter workflow #52879207358 **528 passed, 0 failed, 0 skipped** and catalogue audit #52879207367 succeeded. PR #27 squash merge: `eb73064397025861405b68944f3b32415ba6c447`. CI for PR #28: converter workflow #52883445264 **530 passed, 0 failed, 0 skipped** and catalogue audit #52883445198 succeeded. PR #28 squash merge: `aefa4141ba5cbce0e8e560cfcd5e0bcb23919435`. PR #29 added keyword equivalence checks for the same Kommandos weapon profiles: converter workflow #52884293920 **530 passed, 0 failed, 0 skipped**; independent catalogue audit #52884293927 succeeded. PR #29 squash merge: `76881bf7bc4cc204e58bfe99842ae0f9c8338dbe`.
 
@@ -307,6 +308,26 @@ The parser preserves all 19 source rows, including three distinct 20-model Boyz 
 The six earlier source lists are documented independently; Gabou51 and AVOIR remain blocked at **0/19** and **0/18** respectively. No aliases are introduced solely to make a unit name route, and no model, weapon bearer or parent bundle is inferred.
 
 CI for PR #30: converter workflow #52885413026 **531 passed, 0 failed, 0 skipped** and independent catalogue audit #52885413203 succeeded. PR #30 squash merge: `03604cd48e8817470d107f2a91f1b429fea98092`. CI for PR #31 on final head `18c771e23a9c460aba266865f0205a3f967c52aa`: converter workflow #52887130178 **534 passed, 0 failed, 0 skipped**; independent catalogue audit #52887130181 succeeded. PR #31 squash merge: `693a990fb1cfa12e8421b232fde8d7fa0e0d4c14`.
+
+### Eighth Orks source: Zinzi resolver audit
+
+The eighth public source list, [Les Orks en V11 by Zinzi](https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html), is archived as `tests/fixtures/aln-orks-zinzi-2095216-v11.html`. The source footer records **2,000 points / 54 models / 14 ALN units**. The parser preserves **17 distinct card records**, including three attached leader/support records. Full profile evidence is documented in [docs/orks-zinzi-eighth-catalogue-audit.md](orks-zinzi-eighth-catalogue-audit.md).
+
+Against pinned catalogue revision 10602, the resolver marks **13/17 ready** and retains four blockers. The ready set is Ghazghkull Thraka, Boss Dresseur sur Squigosaure, Mekadakka de gros mek, Boyz Alpagueurs, Chokboyz, Méganobz, Boss de Guerre, Groboss, Motards de guerre, Trike Morkitu, Kopters d'la Mort, Motoch'nill' and Kanonnière.
+
+The four blocked cards remain:
+- Mek: Outils de Gros Mek differs from catalogue Mek's Toolz by Strength (source S4, catalogue S5).
+- Kommandos: the source Lance-rokettes has no matching selectable option in the pinned Kommandos entry.
+- Nobz: Kombi-rokette is unmatched; Krazeuze Kustom has three possible catalogue parent selections.
+- Dred eud' la Mort: two source Pinces de dread now match Dread Klaws exactly, but the catalogue permits a maximum of one in Wargear 3.
+
+Source-backed aliases were added for the Beastboss on Squigosaur Beastchoppa modes, Warboss Kombi-karbo modes, Meganobz Kustom Shoota modes and Power Klaw, and the plural Deff Dread claw label. The Beastboss, Warboss and Meganobz cards resolve only after numeric profiles and keywords match; the Deff Dread remains blocked by its count constraint.
+
+The same exact Kombi-karbo mapping makes Kaos's Boss de Guerre ready, taking that fifth roster from 9/15 to **10/15**. The enhancement is still preserved as a note and not guessed.
+
+The all-cards export gate rejects Zinzi's complete roster. A point-free diagnostic partial ROSZ with only the thirteen ready cards is reopened and checked for the pinned catalogue root/revision and absence of point-cost nodes. It is not the complete army, and no manual YellowScribe/TTS import is claimed.
+
+CI for PR #35 on final code head `0087f511a1f65216ebe5df747680a91be689fef2`: converter workflow #52950581724 **546 passed, 0 failed, 0 skipped** and independent faction catalogue audit #52950581709 succeeded.
 
 ## ROSZ export boundary
 
