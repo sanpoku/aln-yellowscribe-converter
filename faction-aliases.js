@@ -1336,12 +1336,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Tempest warblade": "Tempest warblade"
     },
     equipmentProfileAliases: {
-      "Décimateur Ectoplasma - Standard": [
-        "➤ Ectoplasma decimator - standard"
-      ],
-      "Décimateur Ectoplasma - Surcharge": [
-        "➤ Ectoplasma decimator - supercharge"
-      ],
       "Serre-tronçonneuse Reaper": [
         "➤ Reaper chaintalon - Strike",
         "➤ Reaper chaintalon - Sweep"
