@@ -129,12 +129,12 @@ test("Kaos fifth Orks roster resolves ten exact cards and preserves all five blo
     "Boss Snikrot",
     "Wazdakka Gutsmek",
     "Boyz",
+    "Boss de Guerre",
     "Kamion",
     "Chokboyz",
     "Frimeurs",
     "Gretchins",
-    "Boss de Guerre en Méga-armure",
-    "Boss de Guerre"
+    "Boss de Guerre en Méga-armure"
   ];
   const actualReady = resolution.reports
     .filter(report => report.ready)
