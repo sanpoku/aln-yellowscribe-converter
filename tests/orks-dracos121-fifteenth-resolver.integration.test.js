@@ -268,6 +268,11 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
   assert.equal(unitProfile.characteristics.W, "28");
   assert.equal(unitProfile.characteristics.InSv, "");
   assert.equal(
+    unitProfileMatches(sourceUnit.stats,candidate.target.profiles),
+    true,
+    "The default comparator must retain its established cross-faction behaviour."
+  );
+  assert.equal(
     unitProfileMatches(sourceUnit.stats,candidate.target.profiles,{
       requireInvulnerableSaveParity:true
     }),
