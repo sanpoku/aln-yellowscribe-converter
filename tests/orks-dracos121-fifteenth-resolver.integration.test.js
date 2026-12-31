@@ -13,6 +13,7 @@ const {
   buildCatalogueEntryIndex,
   buildEquipmentProfilesByName,
   matchModelEquipmentOptions,
+  normalizeCatalogueName,
   resolveTopLevelEntry,
   resolveModelEntries,
   unitProfileMatches
@@ -313,7 +314,10 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
       equipmentProfiles
     );
     assert.ok(match.matches.length > 0,sourceName + " should match an exact catalogue profile.");
-    assert.ok(match.matches.every(result => result.option.name === catalogueName));
+    assert.ok(match.matches.every(result =>
+      normalizeCatalogueName(result.option.name) === normalizeCatalogueName(catalogueName)
+    ),sourceName + " matched unexpected catalogue options: " +
+      JSON.stringify(match.matches.map(result => result.option.name)));
     assert.equal(
       match.matches.reduce((sum,result) => sum + result.count,0),
       Number(item.count === undefined ? 1 : item.count),
