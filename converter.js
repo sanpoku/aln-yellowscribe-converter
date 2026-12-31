@@ -120,16 +120,26 @@ function extractAlnListJson(html) {
   function parseHeading(value) {
     const sourceName = clean(value);
     let name = sourceName;
-    const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
-    const copies = copiesMatch ? Number(copiesMatch[1]) : 1;
-    if (copiesMatch) name = name.slice(copiesMatch[0].length).trim();
+    let copies = 1;
+    let copyMarkerFound = false;
     let warlordLabel = "";
     let roleLabel = "";
-    // ALN may place the Warlord tag before or after an attached-leader prefix.
-    // Strip recognized leading markers until neither form remains.
+    // ALN may place the Warlord tag, attached-leader role and repeated-copy
+    // marker in different orders (for example "Meneur : [2X] Boss de Guerre").
+    // Strip only recognized leading markers, then resolve the unit name.
     let strippedPrefix = true;
     while (strippedPrefix) {
       strippedPrefix = false;
+      if (!copyMarkerFound) {
+        const copiesMatch = name.match(/^\[\s*(\d+)\s*[x×]\s*\]\s*/i);
+        if (copiesMatch) {
+          copies = Number(copiesMatch[1]);
+          name = name.slice(copiesMatch[0].length).trim();
+          copyMarkerFound = true;
+          strippedPrefix = true;
+          continue;
+        }
+      }
       const warlordMatch = name.match(/^\[(Seigneur\s+de\s+Guerre|Warlord)\]\s*/i);
       if (warlordMatch) {
         warlordLabel = warlordLabel || warlordMatch[1];
