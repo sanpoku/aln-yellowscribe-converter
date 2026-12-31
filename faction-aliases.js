@@ -1296,6 +1296,7 @@ const DEFAULT_FACTION_ALIASES = {
   },
 "chaos chaos knights": {
     unitAliases: {
+      "Chevalier Tyran": "Knight Tyrant",
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
@@ -1304,6 +1305,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Dogue Brigand": "War Dog Brigand"
     },
     modelAliases: {
+      "Chevalier Tyran": "Knight Tyrant",
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
@@ -1313,7 +1315,13 @@ const DEFAULT_FACTION_ALIASES = {
     },
     equipmentAliases: {
       "Fuseur Souffle du Démon": "Daemonbreath meltagun",
+      "Fuseur Souffle du Démon jumelé": "Twin daemonbreath meltagun",
       "Lance Souffle du Démon": "Daemonbreath spear",
+      "Lance-missile Foudregheist": "Gheiststrike missile launcher",
+      "Canon Profanateur jumelé": "Twin Desecrator cannon",
+      "Lance Volcano-sulfure": "Brimstone volcano lance",
+      "Pieds titanesques": "Titanic feet",
+      "Décimateur Ectoplasma": "Ectoplasma decimator",
       "Serre-tronçonneuse Reaper": "Reaper chaintalon",
       "Multi-lanceur Havoc": "Havoc multi-launcher",
       "Griffe massacreuse": "Slaughterclaw",
@@ -1323,10 +1331,13 @@ const DEFAULT_FACTION_ALIASES = {
       "Canon gatling Pillard": "Despoiler gatling cannon",
       "Lance-sombreflammes lourd": "Heavy darkflamer",
       "Nacelle de roquettes Lanceruine": "Ruinspear rocket pod",
-      "Pieds titanesques": "Titanic feet",
       "Tempest warblade": "Tempest warblade"
     },
     equipmentProfileAliases: {
+      "Décimateur Ectoplasma": [
+        "Décimateur Ectoplasma - Standard",
+        "Décimateur Ectoplasma - Surcharge"
+      ],
       "Serre-tronçonneuse Reaper": [
         "➤ Reaper chaintalon - Strike",
         "➤ Reaper chaintalon - Sweep"
@@ -1335,6 +1346,11 @@ const DEFAULT_FACTION_ALIASES = {
         "➤ Tempest warblade - strike",
         "➤ Tempest warblade - sweep"
       ]
+    },
+    units: {
+      "Chevalier Tyran": {
+        requireInvulnerableSaveParity: true
+      }
     }
   },
   "chaos chaos daemons": {
@@ -1551,7 +1567,18 @@ const DEFAULT_FACTION_ALIASES = {
       "Boss Dresseur": "Beastboss",
       "Médiboss": "Painboss",
       "Boyz Alpagueurs": "Beast Snagga Boyz",
+      "Kariol' Kichass'": "Kill Rig",
       "Pillards": "Lootas"
+    },
+    conditionalUnitAliases: {
+      "Chariot d'guerre": {
+        catalogueUnitName: "Battlewagon",
+        when: {
+          listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+          unitSelections: 17,
+          modelCount: 61
+        }
+      }
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
@@ -1868,6 +1895,54 @@ const DEFAULT_FACTION_ALIASES = {
           ]
         },
         reportEquipmentProfileMismatches: true
+      },
+      "Kariol' Kichass'": {
+        equipmentAliases: {
+          "Boyz bouchers": "Butcha Boyz",
+          "Cornes et sabots sauvages": "Savage Horns and Hooves",
+          "Lobeur Lourd": "Eavy Lobba",
+          "Lames de scie": "Saw Blades"
+        },
+        equipmentProfileBlocks: {
+          "Kanon kipik'": {
+            reason: "ALN conditional anti-MONSTER/VEHICLE charge and Overwatch effect is absent from the pinned Stikka Kannon profile",
+            candidateOptionNames: ["Stikka Kannon"]
+          }
+        },
+        reportEquipmentProfileMismatches: true,
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+            unitSelections: 17,
+            modelCount: 61
+          },
+          settings: {
+            requireInvulnerableSaveParity: true,
+            modelAliases: {
+              "Kariol' Kichass'": "Kill Rig"
+            }
+          }
+        }]
+      },
+      "Chariot d'guerre": {
+        modelAliases: {
+          "Chariot d'guerre": "Battlewagon"
+        },
+        equipmentAliases: {
+          "Gros fling'": "Big shoota",
+          "Masse Ekrasante": "Crushin' Bulk",
+          "Boule kikass": "Wreckin' Ball",
+          "Pince katrap'": "Grabbin' Klaw"
+        },
+        reportEquipmentProfileMismatches: true,
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+            unitSelections: 17,
+            modelCount: 61
+          },
+          settings: { requireInvulnerableSaveParity: true }
+        }]
       },
       "Boss Dresseur sur Squigosaure": {
         equipmentAliases: {

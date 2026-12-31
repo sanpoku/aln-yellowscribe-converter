@@ -25,11 +25,17 @@ function htmlToLines(html) {
   return out.split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 function parseStatLine(line) {
-  const tokens = line.trim().split(/\s+/);
-  if (tokens.length < 6) return null;
-  const [m,t,sv,w,ld,oc] = tokens;
-  if (!/^(?:\d+"?|-)$/.test(m) || !/^\d+$/.test(t) || !/^\d+\+/.test(sv) || !/^\d+$/.test(w) || !/^\d+\+?$/.test(ld) || !/^\d+$/.test(oc)) return null;
-  return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv: sv.includes("/") ? sv.split("/")[1] : "" };
+  const match = String(line || "").trim().match(
+    /^(\d+"?|-)[\s]+(\d+)[\s]+(\d+\+{1,2}(?:\/\d+\+{1,2})?)(?:\s+\(([^)]*)\))?\s+(\d+)\s+(\d+\+?)\s+(\d+)$/
+  );
+  if (!match) return null;
+  const [,m,t,rawSave,saveQualifier,w,ld,oc] = match;
+  const qualifier = saveQualifier ? " (" + saveQualifier.trim() + ")" : "";
+  const sv = rawSave + qualifier;
+  const invulnerableSave = rawSave.includes("/")
+    ? rawSave.split("/").slice(1).join("/").trim() + qualifier
+    : "";
+  return { M:m, T:t, SV:sv, W:w, LD:ld, OC:oc, InvSv:invulnerableSave };
 }
 function parseWeapon(line) {
   const melee = line.match(/^(.*?)\s+(M[éeê]l[ée]e)\s+(\d+)\s+(\d+\+)\s+(\d+)\s+(-?\d+)\s+(\d+|D\d+(?:[+-]\d+)?)(?:\s+(.*))?$/i);
@@ -392,7 +398,7 @@ function extractAlnListJson(html) {
         if (cells.length < 6) continue;
         const values = cells.slice(0, 6);
         if (!/^(?:\d+"?|-)$/.test(values[0]) || !/^\d+$/.test(values[1]) ||
-            !/^\d+\+{1,2}(?:\/\d+\+{1,2})?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
+            !/^\d+\+{1,2}(?:\/\d+\+{1,2})?(?:\s*\([^)]*\))?$/.test(values[2]) || !/^\d+$/.test(values[3]) ||
             !/^\d+\+?$/.test(values[4]) || !/^\d+$/.test(values[5])) continue;
         statsProfiles.push({
           stats: {
@@ -402,7 +408,7 @@ function extractAlnListJson(html) {
             W:values[3],
             LD:values[4],
             OC:values[5],
-            InvSv: values[2].includes("/") ? values[2].split("/")[1] : ""
+            InvSv: values[2].includes("/") ? values[2].split("/").slice(1).join("/").trim() : ""
           },
           sourceStats: { M:values[0], E:values[1], SV:values[2], PV:values[3], CD:values[4], CO:values[5] },
           modelName: cells[6] || parsedHeading.name
