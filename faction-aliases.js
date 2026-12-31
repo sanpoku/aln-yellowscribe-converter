@@ -1738,16 +1738,14 @@ const DEFAULT_FACTION_ALIASES = {
           "Lance-rokettes": "Rokkit Launcha",
           "Kombi-karbo": "Kombi-skorcha",
           "Kikoup' kustom": "Kustom Choppa",
-          "Pince énergetik'": "Power Klaw"
+          "Pince énergetik'": "Power Klaw",
+          "Fling'": "Shoota"
         },
         equipmentProfileAliases: {
           "Kombi-karbo": [
             "Kombi-karbo - Fling'",
             "Kombi-karbo - Karbonizeur"
           ]
-        },
-        equipmentAliases: {
-          "Fling'": "Shoota"
         },
         unitEquipmentAssignments: {
           "Lance-rokettes": "Boy",
