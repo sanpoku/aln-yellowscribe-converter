@@ -807,11 +807,14 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     );
     assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
   }
-  for (const sourceName of ["Pince de dread","Pieds kikraz’"]) {
+  for (const [sourceName,catalogueName] of [
+    ["Pince de dread","Dread Klaws"],
+    ["Pieds kikraz’","Stompy Feet"]
+  ]) {
     const detail = dreadIssue.details.find(candidate => candidate.name === sourceName);
     assert.ok(detail, `Expected unresolved source equipment ${sourceName}`);
-    assert.equal(detail.reason,"no matching catalogue equipment option");
-    assert.equal(detail.candidateOptionNames,undefined);
+    assert.equal(detail.reason,"ALN weapon profile conflicts with the named catalogue option");
+    assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
   }
 
   const deffkoptaReports = resolution.reports.filter(report =>
