@@ -18,6 +18,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-vulkan48-v11.html` | https://40k.armylistnetwork.com/liste-2121227-liste_2000_point.html | Vulkan48 |
 | `aln-orks-cocotier62-v11.html` | https://40k.armylistnetwork.com/liste-2025055-2000_v11.html | Cocotier62 |
 | `aln-orks-bilhobbit-v11.html` | https://40k.armylistnetwork.com/liste-2098824-orcs_v11_2000.html | Bilhobbit |
+| `aln-orks-kaos-2073152-v11.html` | https://40k.armylistnetwork.com/liste-2073152-the_new_waaagh_v11.html | Kaos |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Dylschen |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
@@ -204,3 +205,5 @@ The Killmut "Orks : 2000 v11" snapshot was captured on 30 December 2026 from [th
 
 
 The Bilhobbit `Orcs V11 2000` Orks snapshot was captured on 30 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2098824-orcs_v11_2000.html). The source heading advertises 2,000 points, while the visible footer records **1,990 points / 94 models / 15 units**. The fixture retains the semantic `#corps` roster table and site licence notice. Its parser regression expands the `[2X]` Boyz, Kamion and Frimeurs markers and the `[3X]` Motards de guerre marker into separate card records, yielding 15 parsed selections while preserving all 94 models. The source page carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). This fixture is parser coverage only; it does not claim that any card is catalogue-resolved or export-ready.
+
+The Kaos `The new waaagh!v11` Orks snapshot was captured on 31 December 2026 from [the public ALN list](https://40k.armylistnetwork.com/liste-2073152-the_new_waaagh_v11.html). Its heading advertises 2,000 points, while the visible footer records **1,990 points / 73 models / 12 army units**. The parser fixture retains the roster body and the ALN licence footer, expanding repeated Deffkopta cards into separate parsed selections. The list supplies a fifth independent Orks parser/catalogue sample, including two Deffkopta squads, one 20-model Boyz card, Kommandos, Chokboyz, Boss Snikrot and Wazdakka Gutsmek. The source page identifies Kaos as author and carries ALN 40K's Creative Commons Attribution-NonCommercial-ShareAlike 3.0 notice (CC BY-NC-SA 3.0). This is a source-fixture statement, not an assertion that the full roster resolves or exports.
