@@ -1614,6 +1614,7 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Karbonizeur": "Skorcha",
           "Pince de dread": "Dread Klaws",
+          "Pinces de dread": "Dread Klaws",
           "Pieds kikraz’": "Stompy Feet",
           "Gros fling'": "Big shoota",
           "Lance-rokettes": "Rokkit launcha",
@@ -1804,6 +1805,43 @@ const DEFAULT_FACTION_ALIASES = {
         },
         equipmentAliases: {
           "Pince d'Alpagueur": "Beast Snagga Klaw"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Boss Dresseur sur Squigosaure": {
+        equipmentAliases: {
+          "Kikoup’ à Bestiass": "Beastchoppa"
+        },
+        equipmentProfileAliases: {
+          "Kikoup’ à Bestiass": [
+            "Kikoup’ à Bestiass - Standard",
+            "Kikoup’ à Bestiass - Chasseur"
+          ]
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Boss de Guerre": {
+        equipmentAliases: {
+          "Kombi-karbo": "Kombi-skorcha"
+        },
+        equipmentProfileAliases: {
+          "Kombi-karbo": [
+            "Kombi-karbo - Fling'",
+            "Kombi-karbo - Karbonizeur"
+          ]
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Méganobz": {
+        equipmentAliases: {
+          "Fling' kustom": "Kustom Shoota",
+          "Pince énergetik'": "Power Klaw"
+        },
+        equipmentProfileAliases: {
+          "Fling' kustom": [
+            "Fling' kustom - Ajusté",
+            "Fling' kustom - Bout portant"
+          ]
         },
         reportEquipmentProfileMismatches: true
       },
