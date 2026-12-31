@@ -54,8 +54,8 @@ test("BobShink thirteenth Orks roster preserves all eighteen catalogue routes an
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 73);
   assert.equal(resolution.reports.length, 18);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.matched === true).length, 15);
-  assert.equal(resolution.reports.filter(report => report.matched !== true).length, 3);
+  assert.equal(resolution.reports.filter(report => report.matched === true).length, 16);
+  assert.equal(resolution.reports.filter(report => report.matched !== true).length, 2);
   assert.equal(resolution.reports.filter(report => report.ready === true).length, 0);
   assert.equal(resolution.resolvedUnits.length, 0);
 
@@ -65,9 +65,19 @@ test("BobShink thirteenth Orks roster preserves all eighteen catalogue routes an
     .sort();
   assert.deepEqual(missing, [
     "Chariot d'guerre",
-    "Gorkanaute",
-    "Kariol' Kichass'"
+    "Gorkanaute"
   ]);
+
+  const kariol = reportFor(resolution, "Kariol' Kichass'");
+  assert.equal(kariol.matched, true,
+    "The source Kill Rig label and base profile should resolve to the named catalogue candidate.");
+  assert.equal(kariol.catalogueUnitName, "Kill Rig");
+  assert.equal(kariol.ready, false,
+    "The Lobeur Lourd and conditional Kanon kipik' differences must still block export.");
+  assert.ok(hasIssue(kariol, "unmatched_equipment", "Lobeur Lourd"));
+  assert.ok(hasIssue(kariol, "unmatched_equipment", "Kanon kipik'"));
+  assert.ok(!hasIssue(kariol, "unmatched_equipment", "Lames de scie"),
+    "BobShink's AP-2 Saw Blades profile matches the catalogue and must not be reported as a conflict.");
 
   const mozrog = reportFor(resolution, "Mozrog Skragbad");
   assert.equal(mozrog.catalogueUnitName, "Mozrog Skragbad");
