@@ -122,6 +122,7 @@ test("Kaos fifth Orks roster resolves nine exact cards and preserves all six blo
   assert.equal(resolution.ready,false);
   assert.equal(resolution.reports.filter(report => report.ready).length,9);
   assert.equal(resolution.reports.filter(report => !report.ready).length,6);
+  assert.equal(resolution.resolvedUnits.length,9);
 
   const expectedReady = [
     "Ghazghkull Thraka",
@@ -207,8 +208,9 @@ test("Kaos keeps Warboss, Big Mek, Kommandos and Meganobz blocked on exact sourc
   const warboss = get("Boss de Guerre");
   assert.equal(warboss.ready,false);
   assert.ok(issueDetails(warboss,"unmatched_equipment").some(item => item.name === "Kombi-karbo"));
-  assert.ok(issueDetails(warboss,"unmatched_enhancement").some(item =>
-    item.enhancement === "[Brigade Taktik'] Kommandant Kitu"
+  assert.ok(warboss.issues.some(issue =>
+    issue.code === "unmatched_enhancement" &&
+    issue.enhancement === "[Brigade Taktik'] Kommandant Kitu"
   ));
 
   const bigMek = get("Gros Mek");
