@@ -35,7 +35,11 @@ function issueDetails(report, code) {
 }
 
 function sorted(values) {
-  return [...values].sort((a,b) => a.localeCompare(b));
+  return [...values].sort((a,b) =>
+    typeof a === "number" && typeof b === "number"
+      ? a - b
+      : String(a).localeCompare(String(b))
+  );
 }
 
 test("Bilhobbit fourth Orks roster preserves source totals, repeated cards and mixed model compositions", () => {
