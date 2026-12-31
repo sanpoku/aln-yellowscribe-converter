@@ -1337,6 +1337,11 @@ const DEFAULT_FACTION_ALIASES = {
         "➤ Tempest warblade - strike",
         "➤ Tempest warblade - sweep"
       ]
+    },
+    units: {
+      "Chevalier Tyran": {
+        requireInvulnerableSaveParity: true
+      }
     }
   },
   "chaos chaos daemons": {
