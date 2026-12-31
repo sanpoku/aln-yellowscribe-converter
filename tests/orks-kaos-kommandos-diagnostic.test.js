@@ -132,9 +132,9 @@ test("Kaos Kommandos aliases are restricted to exact source and catalogue weapon
   }
 });
 
-test("Kaos Kommandos resolver result after exact profile mappings is recorded for bearer and parent audit",()=>{
+test("Kaos Kommandos maps exact profiles but preserves invalid equipment-group totals",()=>{
   const parsed=loadList();
-  const pack = loadPack();
+  const pack=loadPack();
   const resolution=resolveAlnCatalogueUnits(parsed,pack);
   const sourceUnit=parsed.units.find(item=>item.name==="Kommandos");
   const aliases=getDefaultFactionAliases("Xenos - Orks").units.Kommandos;
@@ -146,10 +146,15 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
   const models=resolveModelEntries(resolvedEntry.entryId,resolvedEntry.target,catalogueContext,entryIndex);
   const profiles=buildEquipmentProfilesByName(sourceUnit,aliases.equipmentProfileAliases);
   const lance=sourceUnit.equipmentItems.find(item=>item.name==="Lance-rokettes");
-  const model= models.find(item=>item.name==="Kommando");
+  const model=models.find(item=>item.name==="Kommando");
   const match=matchModelEquipmentOptions(
     model,[lance],aliases.equipmentAliases,profiles
   );
+  assert.equal(match.matches.length,1);
+  assert.equal(match.matches[0].option.name,"Rokkit Launcha");
+  assert.equal(match.unmatched.length,0);
+  assert.equal(match.ambiguous.length,0);
+
   const directLoadout=resolveAlnModelLoadout(models,{
     ...sourceUnit,
     equipmentItems:[lance],
@@ -160,66 +165,33 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
     unitEquipmentAssignments:aliases.unitEquipmentAssignments,
     reportEquipmentProfileMismatches:true
   });
+  assert.equal(directLoadout.ready,true);
+  assert.equal(directLoadout.unmatchedEquipment.length,0);
+  assert.ok(directLoadout.models.some(record=>
+    record.model.name==="Kommando" &&
+    record.selectedOptionIds.includes(match.matches[0].option.entryId)
+  ));
+
   const report=resolution.reports.find(item=>item.unit==="Kommandos");
-  const directFullLoadout=resolveAlnModelLoadout(models,sourceUnit,{
-    equipmentAliases:aliases.equipmentAliases,
-    equipmentProfileAliases:aliases.equipmentProfileAliases,
-    unitEquipmentAssignments:aliases.unitEquipmentAssignments,
-    reportEquipmentProfileMismatches:true
-  });
-  console.log("KOMMANDO_LAUNCHER_MATCH="+JSON.stringify({
-    resolvedEntry:{name:resolvedEntry.name,id:resolvedEntry.entryId,type:resolvedEntry.target.type},
-    model:{name:model?.name,id:model?.entryId,groups:model?.selectionGroups?.map(g=>({name:g.name,options:g.options?.map(o=>({name:o.name,id:o.entryId,links:o.linkIds,profileCount:o.profiles?.length}))}))},
-    profileKeys:Object.keys(profiles).filter(k=>k.includes("lance")),
-    profiles:{lanceEntries:Object.entries(profiles).filter(([key])=>key.toLowerCase().includes("lance"))},
-    match,
-    directLoadout:{
-      ready:directLoadout.ready,
-      unmatchedEquipment:directLoadout.unmatchedEquipment,
-      ambiguousEquipment:directLoadout.ambiguousEquipment,
-      warnings:directLoadout.warnings,
-      models:directLoadout.models.map(record=>({
-        name:record.model.name,
-        number:record.number,
-        selected:record.selectedOptionIds
-      }))
-    },
-    directFullLoadout:{
-      models:directFullLoadout.models.map(record=>({
-        name:record.model.name,
-        number:record.number,
-        equipment:record.equipment
-      })),
-      unmatchedEquipment:directFullLoadout.unmatchedEquipment,
-      ambiguousEquipment:directFullLoadout.ambiguousEquipment,
-      warnings:directFullLoadout.warnings
-    },
-    fullPipelineIssues:report.issues
-  }));
   assert.ok(report);
-  console.log("KAOS_KOMMANDOS_RESOLUTION="+JSON.stringify({
-    ready:report.ready,
-    models:report.models,
-    issues:report.issues
-  }));
   assert.equal(report.catalogueUnitName,"Kommandos");
   assert.equal(report.ready,false,
-    "The source's nine Kikoup' plus one Bélié cannot fit the nine-model Wargear 2 group.");
-  const unmatched = report.issues
-    .filter(issue => issue.code === "unmatched_equipment")
-    .flatMap(issue => issue.details || []);
-  assert.ok(!unmatched.some(item => item.name === "Lance-rokettes"),
-    "The explicit Kommando model assignment must allow the exact Rokkit Launcha profiles to reach the model resolver.");
-  const selectedRocket = report.models.some(model =>
-    model.name === "Kommando" &&
-    model.equipment.some(item => item.name === "Rokkit Launcha" && item.count === 1)
-  );
-  assert.ok(selectedRocket,
-    "The one source Rokkit Launcha must be assigned to one Kommando model.");
-  const constraintMessages = report.issues
-    .filter(issue => issue.code === "catalogue_constraints_or_warnings")
-    .flatMap(issue => issue.details || []);
-  assert.ok(constraintMessages.some(message =>
-    typeof message === "string" && /selections exceed the 9 models in Wargear 2/i.test(message)
-  ), "The excess tenth Wargear 2 selection must continue to block the card.");
+    "The source equipment totals cannot be represented within the two nine-model catalogue wargear groups.");
+
+  const constraintMessages=report.issues
+    .filter(issue=>issue.code==="catalogue_constraints_or_warnings")
+    .flatMap(issue=>issue.details||[]);
+  assert.ok(constraintMessages.some(message=>
+    typeof message==="string" && /selections exceed the 9 models in Wargear 2/i.test(message)
+  ),"Ten source Wargear 2 choices must not be fitted onto nine Kommando models.");
+  assert.ok(constraintMessages.some(message=>
+    typeof message==="string" && /Cannot safely split Kommando/.test(message) &&
+    /cross-group bearer allocation is not stated by the source/.test(message)
+  ),"Mixed choices across Wargear 1 and Wargear 2 must remain unallocated.");
+  assert.ok(constraintMessages.some(message=>
+    typeof message==="string" && /max 1 failed for Wargear 1/.test(message)
+  ),"The Wargear 1 excess must remain visible.");
+  assert.ok(constraintMessages.some(message=>
+    typeof message==="string" && /max 1 failed for Wargear 2/.test(message)
+  ),"The Wargear 2 excess must remain visible.");
 });
