@@ -50,29 +50,56 @@ function namedCountsMatch(actualItems,expectedCounts) {
  * fingerprint matches. The title, expanded ALN card count and model total are
  * checked together so a common French unit label cannot alter unrelated lists.
  */
+function matchesRosterFingerprint(data,when) {
+  const conditions = plainRecord(when);
+  if (typeof conditions.listTitle !== "string" ||
+      data?.title !== conditions.listTitle) return false;
+  if (conditions.unitSelections !== undefined &&
+      Number(data.units.length) !== Number(conditions.unitSelections)) return false;
+  const modelCount = (data?.units || []).reduce(
+    (sum,unit) => sum + Number(unit?.models || 1),0
+  );
+  if (conditions.modelCount !== undefined &&
+      modelCount !== Number(conditions.modelCount)) return false;
+  return true;
+}
+
+/**
+ * Resolve roster-specific unit aliases only when the complete declared roster
+ * fingerprint matches. The title, expanded ALN card count and model total are
+ * checked together so a common French unit label cannot alter unrelated lists.
+ */
 function resolveConditionalUnitAlias(data,sourceName,unitName,rulesByUnit) {
   const configuredRules =
     getConfiguredAlias(rulesByUnit,sourceName) ??
     getConfiguredAlias(rulesByUnit,unitName);
   if (!configuredRules) return null;
   const rules = Array.isArray(configuredRules) ? configuredRules : [configuredRules];
-  const modelCount = (data?.units || []).reduce(
-    (sum,unit) => sum + Number(unit?.models || 1),0
-  );
   for (const configuredRule of rules) {
     const rule = plainRecord(configuredRule);
-    const when = plainRecord(rule.when);
     if (typeof rule.catalogueUnitName !== "string" ||
         !rule.catalogueUnitName.trim() ||
-        typeof when.listTitle !== "string" ||
-        data?.title !== when.listTitle) continue;
-    if (when.unitSelections !== undefined &&
-        Number(data.units.length) !== Number(when.unitSelections)) continue;
-    if (when.modelCount !== undefined &&
-        modelCount !== Number(when.modelCount)) continue;
+        !matchesRosterFingerprint(data,rule.when)) continue;
     return rule.catalogueUnitName.trim();
   }
   return null;
+}
+
+/**
+ * Apply roster-specific resolver safeguards without changing other ALN lists
+ * that happen to contain the same unit label.
+ */
+function resolveConditionalUnitSettings(scoped,data) {
+  const resolved = { ...plainRecord(scoped) };
+  const rules = plainRecord(scoped).conditionalSettings;
+  const configuredRules = Array.isArray(rules) ? rules : (rules ? [rules] : []);
+  for (const configuredRule of configuredRules) {
+    const rule = plainRecord(configuredRule);
+    if (!matchesRosterFingerprint(data,rule.when)) continue;
+    Object.assign(resolved,plainRecord(rule.settings));
+  }
+  delete resolved.conditionalSettings;
+  return resolved;
 }
 
 /**
@@ -238,10 +265,11 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         settings.conditionalUnitAliases
       );
     const catalogueUnitName = String(configuredUnitAlias ?? unitName).trim();
-    const scoped = plainRecord(
+    const baseScoped = plainRecord(
       getConfiguredAlias(scopedUnits, sourceName) ??
       getConfiguredAlias(scopedUnits, unitName)
     );
+    const scoped = resolveConditionalUnitSettings(baseScoped,data);
     const unitEquipmentAssignments = resolveConditionalUnitEquipmentAssignments(scoped,alnUnit);
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,

@@ -80,8 +80,16 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
     "Boule kikass": "Wreckin' Ball",
     "Pince katrap'": "Grabbin' Klaw"
   });
-  assert.equal(aliases.units["Chariot d'guerre"].requireInvulnerableSaveParity, true);
-  assert.equal(aliases.units["Kariol' Kichass'"].requireInvulnerableSaveParity, true);
+  const expectedParityGuard = [{
+    when: {
+      listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+      unitSelections: 17,
+      modelCount: 61
+    },
+    settings: { requireInvulnerableSaveParity: true }
+  }];
+  assert.deepEqual(aliases.units["Chariot d'guerre"].conditionalSettings, expectedParityGuard);
+  assert.deepEqual(aliases.units["Kariol' Kichass'"].conditionalSettings, expectedParityGuard);
 
   const chariotSource = parsed.units.find(unit => unit.name === "Chariot d'guerre");
   assert.ok(chariotSource);
@@ -91,7 +99,8 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
   assert.equal(chariot.matched, true);
   assert.equal(chariot.catalogueUnitName, "Battlewagon");
   assert.equal(chariot.ready, true,
-    "The source Unit profile, two Big shootas and all three melee options match the pinned Battlewagon entry.");
+    "The source Unit profile, two Big shootas and all three melee options match the pinned Battlewagon entry. Report: " +
+    JSON.stringify(chariot, null, 2));
   assert.ok(hasEquipment(chariot, "Big shoota", 2));
   assert.ok(hasEquipment(chariot, "Crushin' Bulk"));
   assert.ok(hasEquipment(chariot, "Wreckin' Ball"));
@@ -155,9 +164,14 @@ test("Perceval34Ch218 refuses a complete export and serializes only verified sel
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
   assert.equal(forces.attr("catalogueRevision"), "10602");
 
-  const exportedNames = forces.children("selections").children("selection")
-    .map((_, selection) => $(selection).attr("name"))
-    .get();
+  const exportedSelections = forces.children("selections").children("selection");
+  const exportedNames = exportedSelections.map((_, selection) => $(selection).attr("name")).get();
+  const chariotEntryId = resolution.resolvedUnits.find(unit =>
+    unit.alnUnit.name === "Chariot d'guerre"
+  )?.resolvedEntry.entryId;
   assert.equal(exportedNames.length, resolution.resolvedUnits.length);
-  assert.ok(exportedNames.includes("Battlewagon"));
+  assert.ok(chariotEntryId, "The verified Chariot must be present in the partial resolver output.");
+  assert.ok(exportedSelections.toArray().some(selection =>
+    $(selection).attr("entryId") === chariotEntryId
+  ), "The serialized Battlewagon must carry the exact pinned catalogue entry ID.");
 });

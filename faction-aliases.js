@@ -1910,7 +1910,14 @@ const DEFAULT_FACTION_ALIASES = {
           }
         },
         reportEquipmentProfileMismatches: true,
-        requireInvulnerableSaveParity: true
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+            unitSelections: 17,
+            modelCount: 61
+          },
+          settings: { requireInvulnerableSaveParity: true }
+        }]
       },
       "Chariot d'guerre": {
         equipmentAliases: {
@@ -1920,7 +1927,14 @@ const DEFAULT_FACTION_ALIASES = {
           "Pince katrap'": "Grabbin' Klaw"
         },
         reportEquipmentProfileMismatches: true,
-        requireInvulnerableSaveParity: true
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : VROOOM VROOOM MOTHEFUCKA [2000 points]",
+            unitSelections: 17,
+            modelCount: 61
+          },
+          settings: { requireInvulnerableSaveParity: true }
+        }]
       },
       "Boss Dresseur sur Squigosaure": {
         equipmentAliases: {
