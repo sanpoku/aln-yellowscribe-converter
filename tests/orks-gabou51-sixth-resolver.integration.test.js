@@ -209,9 +209,10 @@ test("Gabou51 Meganobz weapon profiles do not equal the pinned Killsaw and Kusto
   const report=resolveAlnCatalogueUnits(parsed,loadPack()).reports.find(item=>item.unit==="Méganobz");
   assert.equal(report.ready,false);
   assert.ok(issueDetails(report,"unmatched_equipment").some(detail=>detail.name==="Diskeuz'"));
-  assert.ok(issueDetails(report,"ambiguous_equipment").some(detail=>
-    detail.sourceName==="Fling' kustom" && detail.candidateEntryIds?.length===2
-  ));
+  assert.ok(issueDetails(report,"unmatched_equipment").some(detail=>
+    detail.name==="Fling' kustom" &&
+    detail.reason==="no matching catalogue equipment option"
+  ),"Zinzi-specific profile aliases now narrow this to an exact Kustom Shoota candidate; Gabou51's one-profile source still lacks the catalogue Point Blank mode and Lethal Hits keyword.");
 });
 
 test("Gabou51 Kass'Tanks exact five-model catalogue maximum and Nob profile conflict remain visible",()=>{
