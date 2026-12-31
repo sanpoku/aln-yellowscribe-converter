@@ -114,7 +114,8 @@ test("Perceval34Ch218 resolves its exact Battlewagon loadout and keeps the extra
   assert.ok(issueDetails(kariol, "unresolved_models").some(detail =>
     detail.sourceStats?.InvSv === "6++" &&
     detail.catalogueStats?.InSv === ""
-  ), "The exact conditional invulnerable-save mismatch must remain visible.");
+  ), "The exact conditional invulnerable-save mismatch must remain visible: " +
+    JSON.stringify(kariol, null, 2));
 
   assert.ok(resolution.resolvedUnits.length >= 1);
   assert.ok(resolution.resolvedUnits.some(unit =>
