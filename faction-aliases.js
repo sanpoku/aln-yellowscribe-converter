@@ -1661,6 +1661,19 @@ const DEFAULT_FACTION_ALIASES = {
           ]
         }
       },
+      "Frimeurs": {
+        equipmentAliases: {
+          "Fling' de luxe": "Snazzgun"
+        },
+        equipmentProfileAliases: {
+          "Fling' de luxe": [
+            "Fling' de luxe - Dékoup'",
+            "Fling' de luxe - Dakka",
+            "Fling' de luxe - Tir Fatal"
+          ]
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boyz Alpagueurs": {
         equipmentAliases: {
           "Kalibr'": "Slugga",
