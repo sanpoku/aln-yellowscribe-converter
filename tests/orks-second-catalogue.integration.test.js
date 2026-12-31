@@ -807,15 +807,14 @@ test("Cocotier62 Orks roster records exact ALN-versus-catalogue profile conflict
     );
     assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
   }
-  for (const [sourceName,catalogueName] of [
-    ["Pince de dread","Dread Klaws"],
-    ["Pieds kikraz’","Stompy Feet"]
-  ]) {
-    const detail = dreadIssue.details.find(candidate => candidate.name === sourceName);
-    assert.ok(detail, `Expected unresolved source equipment ${sourceName}`);
-    assert.equal(detail.reason,"ALN weapon profile conflicts with the named catalogue option");
-    assert.deepEqual(detail.candidateOptionNames,[catalogueName]);
-  }
+  const dreadPincer = dreadIssue.details.find(detail => detail.name === "Pince de dread");
+  assert.ok(dreadPincer);
+  assert.equal(dreadPincer.reason,"ALN weapon profile conflicts with the named catalogue option");
+  assert.deepEqual(dreadPincer.candidateOptionNames,["Dread Klaws"]);
+  const dreadFeet = dreadIssue.details.find(detail => detail.name === "Pieds kikraz’");
+  assert.ok(dreadFeet);
+  assert.equal(dreadFeet.reason,"no matching catalogue equipment option",
+    "Stompy Feet exists in the catalogue but is not exposed as a selectable Deff Dread wargear option.");
 
   const deffkoptaReports = resolution.reports.filter(report =>
     report.unit === "Kopters d'la Mort"
