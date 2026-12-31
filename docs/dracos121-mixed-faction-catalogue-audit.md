@@ -20,19 +20,20 @@ The combined 3,035-point total and both faction subtotals are source metadata on
 
 ## Resolver boundary and outcome
 
-**0 of 19 cards are ready. The multi-faction resolver creates two separate catalogue groups: 18 Orks selections and one Chaos Knights selection. Sixteen of the 19 cards match a candidate top-level entry in their assigned catalogue; three remain unmatched.**
+**0 of 19 cards are ready. The multi-faction resolver creates two separate catalogue groups: 18 Orks selections and one Chaos Knights selection. Seventeen cards match a candidate top-level entry in their assigned catalogue; two Orks labels remain unmatched.**
 
 The permanent integration test calls `resolveAlnMultiFactionCatalogueUnits` with both pinned 11th-edition catalogue packs, rather than evaluating the entire list against Orks alone. It verifies the faction split and source ordering, then retains each group's own root:
 
 - **Orks:** 18 selections route by the explicit `Orks` unit keyword to root `Xenos - Orks`, catalogue ID `a55f-b7b3-6c65-a05f`, revision `10602`. Sixteen match candidate Orks entries. `Gorkanaute` and `Kariol' Kichass'` remain unmatched by the current alias map. Their potential catalogue candidates and source-profile conflicts are detailed below.
-- **Chaos Knights:** the single `Chevalier Tyran` selection routes by its explicit `Chevaliers du Chaos` keyword to root `Chaos - Chaos Knights`, catalogue ID `46d8-abc8-ef3a-9f85`, revision `10602`. Its French ALN name does not yet have a verified exact alias to the catalogue entry `Knight Tyrant`, so it remains unmatched with `unit_not_found`. It is not sent to an Orks lookalike.
+- **Chaos Knights:** the single `Chevalier Tyran` selection routes by its explicit `Chevaliers du Chaos` keyword to root `Chaos - Chaos Knights`, catalogue ID `46d8-abc8-ef3a-9f85`, revision `10602`. An explicit unit/model alias now maps it to `Knight Tyrant`. Its base Unit characteristics agree, but ALN declares a conditional invulnerable save `5++ (tir)` while the pinned catalogue profile has no `InSv`; the unit-scoped `requireInvulnerableSaveParity` guard therefore leaves the model unresolved. No weapon aliases have been added for this card, so it remains blocked and cannot enter ROSZ.
 
-The three unmatched reports are therefore **one Chaos Knights name mismatch and two Orks candidate-name/profile checks**. Gorkanaut and Kill Rig entries do exist in the pinned catalogue; they remain unresolved because the source names are not yet explicitly routed and the profile evidence is not fully concordant. The other sixteen cards match candidate Orks entries, but none is ready because of unresolved profile, model ownership, equipment, or composition conflicts.
+The two unmatched reports are both Orks candidate-name/profile checks. Gorkanaut and Kill Rig entries exist in the pinned catalogue, but their source names and profiles are not sufficiently concordant for automatic routing. The separately matched Chaos Knights card remains blocked by its source-only conditional invulnerable save and unresolved weapon names. The other sixteen Orks cards match candidate entries but retain profile, model ownership, equipment, or composition conflicts. Thus **17/19 cards have candidate catalogue entries, but 0/19 are ready**.
 
 ## Source-backed model and equipment blockers
 
 | ALN card | Candidate catalogue route | Verified blocker |
 |---|---|---|
+| Chevalier Tyran | Knight Tyrant | Base Unit profile matches, but ALN's conditional invulnerable save 5++ (tir) is absent from the pinned catalogue Unit profile. A scoped parity guard keeps the model unresolved; weapon aliases remain unverified. |
 | Ghazghkull Thraka (Ghazghkull + Makari) | Ghazghkull Thraka | Source Ghazghkull T6/W10 versus catalogue T10/W16; Makari has no unique model match in the candidate unit, and the Makari-specific equipment cannot be assigned safely. |
 | Boss Dresseur | Beastboss | Source T5 versus catalogue T6; Fling', Kikoup' de Dresseur and Pince d'Alpagueur do not resolve to selectable model equipment. |
 | Gros Mek en Méga-armure | Big Mek in Mega Armour | Méga-klateur kustom, Arme kombinée, Diskeuz' and Champ de force kustom have no matching selectable equipment options on the candidate model. |
@@ -49,13 +50,13 @@ The three unmatched reports are therefore **one Chaos Knights name mismatch and 
 | Gorkanaute | Candidate Gorkanaut, not yet routed | Source M8 / T12 / Sv3+/6++ / W20 / LD7+ / OC8 versus catalogue M9" / T12 / Sv2+ / W20 / LD7+ / OC8 / InSv6+; movement and armour-save profiles conflict. |
 | Kariol' Kichass' | Candidate Kill Rig, not yet routed | Base unit profile matches, but source Lobeur Lourd D6 attacks differs from catalogue 'Eavy Lobba A3, Lames de scie AP-1 differs from Saw Blades AP-2, and Kanon kipik' includes an additional conditional effect not present in the pinned Stikka Kannon profile. |
 
-The Chaos Knights card is assigned to the Chaos Knights catalogue group using its source faction keyword. Its name remains blocked because the source label `Chevalier Tyran` has no verified exact mapping to `Knight Tyrant`; no lookalike unit or approximate translation is substituted. The two unmatched Orks cards are not labelled as absent catalogue entries: Gorkanaut and Kill Rig are possible candidates, but their profile conflicts above prevent an accepted alias.
+The Chaos Knights card is assigned to the Chaos Knights catalogue group using its source faction keyword and now carries the explicit `Chevalier Tyran` → `Knight Tyrant` unit/model alias. The scoped profile guard blocks it because ALN's conditional 5++ invulnerable save against shooting is not present in the pinned catalogue Unit profile. Its weapon choices remain unmapped. The two unmatched Orks cards are not labelled as absent catalogue entries: Gorkanaut and Kill Rig are possible candidates, but their profile conflicts above prevent an accepted alias.
 
 ## Multi-faction conversion boundary
 
 The parser's `Non spécifiée` roster-level faction is intentional: ALN identifies the faction on each card rather than exposing one reliable roster-wide faction for mixed lists. The multi-faction resolver uses those per-card keywords to route the 18 Orks cards and the one Chaos Knights card into separate catalogue groups. The integration test exercises both real, pinned catalogue packs and verifies that the reports retain the original 19-card source order.
 
-This proves faction routing, but not a ready mixed-faction export. All 19 cards remain blocked: 16 Orks cards match candidate entries but contain unresolved profile, model, equipment or composition issues; Gorkanaut and Kill Rig are identified as possible candidates for the two unmatched Orks labels but are not accepted without profile concordance; and the Chaos Knights card has no verified exact name mapping. Since neither group is fully resolved, the multi-catalogue export gate returns no forces and rejects the complete roster.
+This proves faction routing, but not a ready mixed-faction export. All 19 cards remain blocked: 16 Orks cards match candidate entries but retain unresolved profile, model, equipment or composition issues; the matched Chaos Knights card is blocked by its source-only conditional invulnerable save and unmapped weapons; and Gorkanaut / Kill Rig remain candidates for the two unmatched Orks labels but are not accepted without profile concordance. Since neither group is fully resolved, the multi-catalogue export gate returns no forces and rejects the complete roster.
 
 ## Point-free ROSZ boundary
 
@@ -66,13 +67,13 @@ The permanent tests verify that both catalogue groups are used, that every sourc
 ## Permanent regression coverage
 
 - `tests/orks-dracos121-fifteenth-parser.integration.test.js` locks the 3,035-point metadata total, 19 cards / 84 models, the 18 Orks versus one Chaos Knights faction split, repeated Mek/Méganobz cards, Ghazghkull/Makari, Boss Nob, Nob Alpagueur, Fouettard and Squighog Nob equipment blocks.
-- `tests/orks-dracos121-fifteenth-resolver.integration.test.js` locks the two-root routing result (18 Orks / 1 Chaos Knights), 16 exact candidate matches and three unmatched labels, representative model/profile/equipment blockers, and rejection of the complete mixed-faction export.
+- `tests/orks-dracos121-fifteenth-resolver.integration.test.js` locks two-root routing (18 Orks / 1 Chaos Knights), 17/19 candidate matches, the two unmatched Orks labels, the guarded Knight Tyrant conditional-save conflict, Gorkanaut and Kill Rig source-versus-catalogue weapon/stat differences, and rejection of the complete mixed-faction export.
 
 ## Validation
 
-- Converter suite: [workflow #52982380002](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52982380002), **570 passed / 0 failed / 0 skipped** on commit `94586da4f28522447a562aefc9039e1a23dcd010`.
-- Independent faction catalogue audit: [workflow #52982380160](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52982380160), **success** on the same commit.
+- Converter suite: [workflow #53005802698](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53005802698), **572 passed / 0 failed / 0 skipped** on code/test commit `ea7f0551a77bae18ed6655d966a9c7e767a60126`.
+- Independent faction catalogue audit: [workflow #53005802701](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53005802701), **success** on the same code/test commit.
 - PR [#42](https://github.com/sanpoku/aln-yellowscribe-converter/pull/42) is an open draft stacked on PR #41's `codex/orks-avactor-fourteenth-source` branch. Merge order remains **PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41 → PR #42**.
 - No merge to `main`, production deployment, complete mixed-faction export or manual YellowScribe/TTS acceptance has occurred.
 
-This is a **mixed-faction parser/resolver diagnostic**, not a fifteenth pure Orks roster. It proves per-unit routing into the two correct faction catalogue roots while keeping every selection blocked until the Knight Tyrant name is mapped exactly and all remaining Orks model/equipment conflicts are resolved.
+This is a **mixed-faction parser/resolver diagnostic**, not a fifteenth pure Orks roster. It proves per-unit routing into the correct faction catalogue roots while keeping all 19 selections blocked: the Chaos Knight's conditional invulnerable save and weapons remain unresolved, and the two Orks vehicle profiles remain unverified.
