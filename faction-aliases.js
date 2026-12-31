@@ -1332,7 +1332,6 @@ const DEFAULT_FACTION_ALIASES = {
       "Canon gatling Pillard": "Despoiler gatling cannon",
       "Lance-sombreflammes lourd": "Heavy darkflamer",
       "Nacelle de roquettes Lanceruine": "Ruinspear rocket pod",
-      "Pieds titanesques": "Titanic feet",
       "Tempest warblade": "Tempest warblade"
     },
     equipmentProfileAliases: {
