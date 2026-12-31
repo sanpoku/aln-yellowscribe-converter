@@ -5,7 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
-const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries, buildEquipmentProfilesByName, matchModelEquipmentOptions, normalizeCatalogueName } = require("../catalogue-resolver");
+const { buildCatalogueEntryIndex, resolveTopLevelEntry, resolveModelEntries, buildEquipmentProfilesByName, matchModelEquipmentOptions, resolveAlnModelLoadout } = require("../catalogue-resolver");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 
 const FIXTURES = path.join(__dirname,"fixtures");
@@ -151,12 +151,35 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
   const match=matchModelEquipmentOptions(
     model,[lance],aliases.equipmentAliases,profiles
   );
+  const directLoadout=resolveAlnModelLoadout(models,{
+    ...sourceUnit,
+    equipmentItems:[lance],
+    modelEquipment:sourceUnit.modelEquipment
+  },{
+    equipmentAliases:aliases.equipmentAliases,
+    equipmentProfileAliases:aliases.equipmentProfileAliases,
+    unitEquipmentAssignments:aliases.unitEquipmentAssignments,
+    reportEquipmentProfileMismatches:true
+  });
+  const report=resolution.reports.find(item=>item.unit==="Kommandos");
   console.log("KOMMANDO_LAUNCHER_MATCH="+JSON.stringify({
     resolvedEntry:{name:resolvedEntry.name,id:resolvedEntry.entryId,type:resolvedEntry.target.type},
     model:{name:model?.name,id:model?.entryId,groups:model?.selectionGroups?.map(g=>({name:g.name,options:g.options?.map(o=>({name:o.name,id:o.entryId,links:o.linkIds,profileCount:o.profiles?.length}))}))},
     profileKeys:Object.keys(profiles).filter(k=>k.includes("lance")),
     profiles:{[normalizeCatalogueName("Lance-rokettes")]:profiles[normalizeCatalogueName("Lance-rokettes")]},
-    match
+    match,
+    directLoadout:{
+      ready:directLoadout.ready,
+      unmatchedEquipment:directLoadout.unmatchedEquipment,
+      ambiguousEquipment:directLoadout.ambiguousEquipment,
+      warnings:directLoadout.warnings,
+      models:directLoadout.models.map(record=>({
+        name:record.model.name,
+        number:record.number,
+        selected:record.selectedOptionIds
+      }))
+    },
+    fullPipelineIssues:report.issues
   }));
   assert.ok(report);
   console.log("KAOS_KOMMANDOS_RESOLUTION="+JSON.stringify({
