@@ -231,10 +231,11 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 | Aldakir | heading 2,000 / footer 1,840 | 18 / 103 | 0/18 |
 | Petouman | heading 2,000 / footer 1,995 | 17 / 109 | 0/17 |
 | Fina27 | heading 2,000 / footer 1,985 | 16 / 75 | 7/16 |
+| BobShink | heading / footer 2,000 | 18 / 73 | 0/18 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The twelve results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The thirteen results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -449,3 +450,39 @@ Against pinned Orks catalogue revision 10602, the resolver reports **7/16 ready 
 The parser regression preserves the source's 1,985-point footer as metadata and keeps all 16 expanded cards distinct. The complete 16-card roster is rejected; the integration test generates a partial ROSZ from only the **seven verified cards**, reopens it, confirms pinned catalogue ID/revision 10602, and verifies that no point-cost data is serialized. Manual YellowScribe/TTS acceptance remains deferred. Full source and catalogue evidence is in [docs/orks-fina27-twelfth-catalogue-audit.md](orks-fina27-twelfth-catalogue-audit.md).
 
 PR [#39](https://github.com/sanpoku/aln-yellowscribe-converter/pull/39), stacked after PR #38, adds the twelfth public Orks source, permanent parser/resolver coverage and the profile-checked Boss de Guerre Kombi-rokkit mapping. Converter workflow [#52977074527](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52977074527) passed **561/561 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52977074523](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52977074523) succeeded on code/test commit `b45f6cd7bbc4e0b82e1337ec51354f62af257470`. PR #39 remains an open draft and is not merged.
+
+
+
+ 
+### Thirteenth Orks source: BobShink resolver audit
+
+The thirteenth public source list, [Orks : 2000 POINTS by BobShink](https://40k.armylistnetwork.com/liste-1929690-2000_points.html), is archived as `tests/fixtures/aln-orks-bobshink-1929690-2000-points-v11.html`. The actual ALN footer is **2,000 points / 73 models / 18 units**. The parser preserves 18 card records and all 73 models, including two distinct Boyz squads, two separate Boyz Alpagueurs squads, a Gretchin/Fouettard mixed unit, a four-model Squighog unit, and two distinct Deff Dreads.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **0/18 ready**. **15/18 cards match candidate catalogue unit roots; 3/18 have no exact selectable root.** This is not a parser failure, and it does not justify substituting a similar-looking vehicle datasheet.
+
+The missing top-level roots are:
+- **Kariol' Kichass'**: no exact Kariol' Kichass' unit entry. Do not substitute a Gorkanaut, Battlewagon or another large vehicle.
+- **Chariot d'guerre**: no exact Chariot d'guerre unit entry. Do not substitute a Trukk or Battlewagon.
+- **Gorkanaute**: no exact Gorkanaute unit entry. Do not substitute a Morkanaut or another walker.
+
+The fifteen routed cards retain these profile and loadout blockers:
+- **Mozrog Skragbad → Mozrog Skragbad:** source T8/W8 versus catalogue T9/W10; Fuzi kikogn', Étripeur and Mâchoires de Gros Krok' have no matching selectable model options.
+- **Boss Dresseur → Beastboss:** source T5 versus catalogue T6; Fling', Kikoup' de Dresseur and Pince d'Alpagueur do not resolve to selectable model equipment.
+- **Gros Mek en Méga-armure → Big Mek in Mega Armour:** Méga-klateur kustom and Pince énergetik' have no matching selectable options on the candidate model.
+- **Mek → Mek:** source Méga kalibr' kustom conflicts with catalogue Kustom Mega-Slugga; Klé à molett’ conflicts with Mek's Toolz.
+- **Two Boyz (10) cards → Boyz:** each preserves 9 Boyz + 1 Boss Nob; the Boss Nob is W2 versus catalogue Nob W3. The separate named Boss Nob Kalibr' / Gros kikoup' block has no unique selectable owner, and Kikoup' is not a matching option.
+- **Two Boyz Alpagueurs (10) cards → Beast Snagga Boyz:** each preserves 9 Boyz Alpagueurs + 1 Nob Alpagueur. The named Nob has no unique selectable catalogue model match; its named equipment owner is unresolved and Kikoup' is not a matching option.
+- **Gretchins (11) → Gretchin:** source T2/Sv7+/OC2 versus catalogue T2/Sv6+/OC1. Fouettard has no unique selectable model match; Pétoire grot and Arme de corps à corps have no matching model options.
+- **Méganobz (3) → Meganobz:** Fling' kustom has no matching selectable option; Pince énergetik' conflicts with catalogue Power Klaw weapon characteristics.
+- **Boyz sur Squigliers (4) → Squighog Boyz:** source T7 versus catalogue T6 for both ordinary riders and Nob sur Squig Krazeur; Armes de grot de selle, Kipik', Mâchoires de Squiglier and Squig-bombe remain unresolved.
+- **Boit'kitu (3) → Killa Kans:** source M6/T6 versus catalogue M8/T7; Fling' de Boit' and Pince de Boit' do not resolve to selectable model equipment.
+- **Two Dred eud' la Mort cards → Deff Dread:** Pince de dread profile conflicts with Dread Klaws; Pieds kikraz’ has no matching selectable option. The cards stay separate and are not deduplicated.
+- **Kopters d'la Mort (3) → Deffkoptas:** Rokettes de kopter conflicts with Rokkit launcha; Lames kitourn' conflicts with Spinnin' blades; Kalibr' has two possible parent choices and stays ambiguous.
+
+The named-model parser blocks are important in this source: the two Boyz squads' Boss Nob equipment, the two Boyz Alpagueurs squads' Nob Alpagueur equipment, the Gretchin Fouettard block and the Squighog Nob sur Squig Krazeur block remain attached to their source-named models. The resolver does not redistribute those rows to ordinary squad members just to satisfy a candidate catalogue selection.
+
+The permanent tests in `tests/orks-bobshink-thirteenth-parser.integration.test.js` and `tests/orks-bobshink-thirteenth-resolver.integration.test.js` preserve the 18 cards / 73 models, the mixed-model groups and named equipment, the 15/18 routed result, the three exact missing roots, all source/catalogue conflicts and the zero-ready export gate. The source footer's 2,000 points is metadata only. Because **zero selections are ready**, the complete roster is rejected and no partial ROSZ archive is emitted.
+
+Full source and catalogue evidence is in [docs/orks-bobshink-thirteenth-catalogue-audit.md](orks-bobshink-thirteenth-catalogue-audit.md).
+
+PR [#40](https://github.com/sanpoku/aln-yellowscribe-converter/pull/40), stacked after PR #39, adds the thirteenth public Orks source and permanent parser/resolver coverage. Converter workflow [#52978488598](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52978488598) passed **564/564 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52978488549](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52978488549) succeeded on code/test commit `3bd9d5e6b531e8007bdda1a41c7dd65a73af186b`. Subsequent source documentation was synchronized on the same branch; PR #40 remains an open draft and is not merged.
