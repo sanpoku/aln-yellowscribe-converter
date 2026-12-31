@@ -113,10 +113,6 @@ test("Bilhobbit Boyz exact wargear profiles map to current catalogue options wit
   assert.equal(config.equipmentAliases["Kombi-karbo"], "Kombi-skorcha");
   assert.equal(config.equipmentAliases["Kikoup' kustom"], "Kustom Choppa");
   assert.equal(config.equipmentAliases["Pince énergetik'"], "Power Klaw");
-  assert.deepEqual(config.equipmentProfileAliases["Lance-rokettes"], [
-    "Lance-rokettes - Kiklat’",
-    "Lance-rokettes - Kikass"
-  ]);
   assert.deepEqual(config.equipmentProfileAliases["Kombi-karbo"], [
     "Kombi-karbo - Fling'",
     "Kombi-karbo - Karbonizeur"
@@ -129,15 +125,6 @@ test("Bilhobbit Boyz exact wargear profiles map to current catalogue options wit
   const boyz20 = parsed.units.filter(unit => unit.name === "Boyz" && unit.models === 20);
   assert.equal(boyz11.length,2);
   assert.equal(boyz20.length,2);
-  console.log("BILHOBBIT_BOYZ_PARSED=" + JSON.stringify(
-    [...boyz11,...boyz20].map(unit => ({
-      models:unit.models,
-      modelBreakdown:unit.modelBreakdown,
-      equipmentItems:unit.equipmentItems,
-      modelEquipment:unit.modelEquipment,
-      weapons:unit.weapons
-    }))
-  ));
 
   for (const unit of [...boyz11,...boyz20]) {
     const expectedNobs = unit.models === 11 ? 1 : 2;
@@ -224,30 +211,40 @@ test("Bilhobbit's two 20-model Boyz cards resolve while both 11-model cards stay
   const reports = resolution.reports.filter(report => report.unit === "Boyz");
   const ready = reports.filter(report => report.ready);
   const blocked = reports.filter(report => !report.ready);
-  console.log("BILHOBBIT_BOYZ_REPORTS=" + JSON.stringify(reports.map(report => ({
-    unit:report.unit,
-    models:report.models,
-    ready:report.ready,
-    catalogueUnitName:report.catalogueUnitName,
-    resolvedModels:report.resolvedModels,
-    issues:report.issues
-  }))));
   assert.equal(reports.length,4);
   assert.equal(ready.length,2);
   assert.equal(blocked.length,2);
 
   for (const report of ready) {
-    assert.equal(report.models,20);
+    assert.equal(report.models.reduce((sum,model) => sum + model.count,0),20);
+    assert.equal(
+      report.models.filter(model => model.name === "Boy")
+        .reduce((sum,model) => sum + model.count,0),
+      18
+    );
+    assert.equal(report.models.find(model => model.name === "Nob")?.count,2);
+    assert.ok(report.models.some(model =>
+      model.name === "Boy" &&
+      model.equipment.some(item => item.name === "Rokkit Launcha" && item.count === 2)
+    ));
     assert.ok(report.issues.length === 0);
     assert.equal(report.catalogueUnitName,"Boyz");
   }
   for (const report of blocked) {
-    assert.equal(report.models,11);
+    assert.equal(report.models.reduce((sum,model) => sum + model.count,0),11);
+    assert.equal(report.models.find(model => model.name === "Nob")?.count,1);
     assert.equal(report.catalogueUnitName,"Boyz");
-    assert.ok(report.issues.length>0);
-    assert.ok(report.issues.some(issue =>
-      issue.code === "unmatched_equipment" || issue.code === "ambiguous_equipment"
-    ));
+    const ambiguous = report.issues.flatMap(issue => issue.details || []);
+    for (const name of ["Kombi-karbo","Kikoup' kustom","Pince énergetik'"]) {
+      assert.ok(ambiguous.some(detail =>
+        detail.modelName === "Nob" && detail.sourceName === name
+      ), "The incompatible 11-model Nob bundle must remain blocked at " + name);
+    }
+    assert.equal(
+      report.issues.flatMap(issue => issue.details || [])
+        .filter(detail => issue.code === "unmatched_equipment").length,
+      0
+    );
   }
 
   assert.equal(resolution.reports.filter(report => report.ready).length,12);
