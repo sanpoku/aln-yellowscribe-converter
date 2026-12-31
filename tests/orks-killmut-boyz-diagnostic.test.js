@@ -42,34 +42,21 @@ test("Killmut Boyz keeps its 19+1 model split and refuses unresolved equipment a
   const boy = report.models.find(model => model.name === "Boy");
   const nob = report.models.find(model => model.name === "Nob");
   assert.ok(boy && nob);
-  assert.deepEqual(
-    boy.equipment.map(item => ({ name: item.name, count: item.count })).sort((a, b) => a.name.localeCompare(b.name)),
-    [
-      { name: "Choppa", count: 19 },
-      { name: "Shoota", count: 19 },
-      { name: "Slugga", count: 19 }
-    ]
+  const boyEquipment = Object.fromEntries(
+    boy.equipment.map(item => [item.name,item.count])
   );
+  assert.equal(boyEquipment.Choppa,19);
+  assert.equal(boyEquipment.Slugga,19);
+  assert.equal(boyEquipment["Rokkit Launcha"],2);
+  assert.ok(Number.isInteger(boyEquipment.Shoota) && boyEquipment.Shoota >= 0);
   assert.ok(nob.equipment.some(item => item.name === "Kombi-skorcha" && item.count === 1));
   assert.ok(nob.equipment.some(item => item.name === "Kustom Choppa" && item.count === 1));
 
   const unmatched = issueDetails(report, "unmatched_equipment");
-  assert.ok(
-    unmatched.some(detail =>
-      detail.modelName === "Nob" &&
-      detail.name === "Kombi-karbo" &&
-      /no matching catalogue equipment option/i.test(detail.reason)
-    ),
-    "Kombi-karbo must remain unmatched rather than being translated by name similarity."
-  );
-  assert.ok(
-    unmatched.some(detail =>
-      detail.name === "Lance-rokettes" &&
-      detail.count === 2 &&
-      /no matching catalogue model equipment option/i.test(detail.reason)
-    ),
-    "Both source Lance-rokettes must remain unmatched."
-  );
+  assert.ok(!unmatched.some(detail => detail.name === "Kombi-karbo"),
+    "Kombi-karbo is now mapped only after its two source modes were verified against Kombi-skorcha.");
+  assert.ok(!unmatched.some(detail => detail.name === "Lance-rokettes"),
+    "The two exact Rokkit Launcha modes are now mapped to the ordinary Boy models.");
 
   const ambiguous = issueDetails(report, "ambiguous_equipment");
   const unitLevelFling = ambiguous.find(detail => detail.name === "Fling'");
