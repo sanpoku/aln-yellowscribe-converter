@@ -26,6 +26,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-fina27-2125649-goffs-v11.html` | https://40k.armylistnetwork.com/liste-2125649-orks_quot_goffsquot.html | Fina27 |
 | `aln-orks-bobshink-1929690-2000-points-v11.html` | https://40k.armylistnetwork.com/liste-1929690-2000_points.html | BobShink |
 | `aln-orks-avactor-2042536-test-v11.html` | https://40k.armylistnetwork.com/liste-2042536-test.html | Avactor |
+| `aln-orks-dracos121-1879969-meks-mixed-faction.html` | https://40k.armylistnetwork.com/liste-1879969-meks.html | Dracos121 |
 | `aln-orks-gabou51-2043253-v11.html` | https://40k.armylistnetwork.com/liste-2043253-2000_points_v11.html | Gab0u51 |
 | `aln-orks-avoir-2022892-v11.html` | https://40k.armylistnetwork.com/liste-2022892-2000_v11_ork.html | AVOIR |
 | `aln-orks-zinzi-2095216-v11.html` | https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html | Zinzi |
@@ -242,3 +243,6 @@ The BobShink Orks V11 snapshot was captured from the public ALN list on 31 Decem
 
 
 The Avactor Orks "Test" V11 snapshot was captured from the public ALN list on 31 December 2026. The page identifies Avactor as author and displays a modification date of **17 August** without showing a year. Its actual footer records **2,000 points / 90 models / 22 units**, despite the page being titled "Test". The archived page carries the ALN CC BY-NC-SA 3.0 notice. The permanent parser/resolver integrations preserve all **22 cards / 90 models**. Nineteen cards match candidate catalogue roots, but **0/22 are ready**: three Boosta-Klasta Kustom copies have no exact selectable top-level unit entry; the other cards retain model-statline, model-ownership, weapon-profile or equipment-option blockers. No partial ROSZ is emitted because zero selections are ready. Full source and catalogue evidence is in `docs/orks-avactor-fourteenth-catalogue-audit.md`.
+
+
+The Dracos121 Orks "Meks" mixed-faction snapshot was captured from the public ALN list on 31 December 2026. The page identifies Dracos121 as author and displays a modification date of **5 September 2025**. Its actual footer records **3,035 total points / 84 models / 19 units**, divided into **2,625 Orks points** and **410 Chaos Knights points**. The archived page carries the ALN CC BY-NC-SA 3.0 notice. This fifteenth source is a deliberate mixed-faction parser/resolver fixture: it includes an allied Chevalier Tyran entry among Orks cards, alongside Ghazghkull, Gorkanaute, Kariol' Kichass' and Morkanaute. The total and both faction subtotals are retained as source metadata only; unit points and roster totals are not written into ROSZ.
