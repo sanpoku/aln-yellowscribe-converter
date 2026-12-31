@@ -1296,6 +1296,7 @@ const DEFAULT_FACTION_ALIASES = {
   },
 "chaos chaos knights": {
     unitAliases: {
+      "Chevalier Tyran": "Knight Tyrant",
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
@@ -1304,6 +1305,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Dogue Brigand": "War Dog Brigand"
     },
     modelAliases: {
+      "Chevalier Tyran": "Knight Tyrant",
       "Chevalier Cerastus Castigateur du Chaos": "Chaos Cerastus Knight Castigator",
       "Chevalier Pillard": "Knight Despoiler",
       "Dogue Chasseur": "War Dog Huntsman",
