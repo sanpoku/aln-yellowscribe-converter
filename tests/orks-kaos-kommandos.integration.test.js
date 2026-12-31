@@ -177,6 +177,8 @@ test("Kaos Kommandos resolves exact weapon candidates but preserves illegal grou
   assert.equal(report.catalogueUnitName,"Kommandos");
   assert.equal(report.ready,false,
     "The source equipment totals cannot be represented within the two nine-model catalogue wargear groups.");
+  assert.ok(!report.issues.some(issue=>issue.code==="ambiguous_unit_equipment_assignment"),
+    "Explicit unitEquipmentAssignments must route these six source entries to Kommando models rather than leave them in the unit-level matcher.");
 
   const constraintMessages=report.issues
     .filter(issue=>issue.code==="catalogue_constraints_or_warnings")
