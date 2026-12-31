@@ -2,8 +2,8 @@
 
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
-Working branch: `codex/orks-avoir-seventh-source` (PR #32 targets `feat/all-factions-resolution-v2`)
-Latest verified code commit before this documentation sync: `7a929248bc5517cb2bddb2ea90cf1651481182e8` (PR #32; not merged)
+Working branch: `feat/all-factions-resolution-v2`
+Latest verified feature-branch commit before this documentation sync: `65d4bfb8fe23daaf4cb30b5d4728abd53a721da6`
 
 This record itself is committed immediately after the SHA above; the GitHub branch ref is the canonical current head.
 
@@ -50,21 +50,21 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - PR #10 merged with three Metamorph cards resolved and exported in the diagnostic subset; Purestrain Genestealers remain blocked by ALN S4 versus catalogue S6.
 - Latest previously recorded README faction matrix records Genestealer Cults at 7/23 ready. Seven-card diagnostic ROSZ is point-free; full 23-row roster remains blocked.
 - The dependency review still records five high-severity production findings in the published Cheerio/domutils dependency tree. Do not replace only domutils or force an incompatible dependency tree. Recheck upstream coordinated releases and validate the entire installed tree before changing dependencies.
-- Repository `main` was restored after one unintended test-only commit landed there during a branch-targeting mistake. Restoring revert commit: `fa47e41765b55802a3e7e65d6e39cb9eb87b71c5`; its tree matches the commit immediately before the accidental test-only write. The feature work from PRs #21 through #31 remains on `feat/all-factions-resolution-v2`, not main.
+- Repository `main` was restored after one unintended test-only commit landed there during a branch-targeting mistake. Restoring revert commit: `fa47e41765b55802a3e7e65d6e39cb9eb87b71c5`; its tree matches the commit immediately before the accidental test-only write. The feature work from PRs #21 through #32 remains on `feat/all-factions-resolution-v2`, not `main`.
 
 ## Latest hand-off: 31 December 2026
 
-- Working PR: [#32, seventh public Orks AVOIR roster](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), branch `codex/orks-avoir-seventh-source`, base `feat/all-factions-resolution-v2`. PR remains open and unmerged.
+- PR [#32, seventh public Orks AVOIR roster](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32) was squash-merged into `feat/all-factions-resolution-v2` as `65d4bfb8fe23daaf4cb30b5d4728abd53a721da6` (not into `main`).
 - Source fixture: `tests/fixtures/aln-orks-avoir-2022892-v11.html`; 2,000-point / 94-model / 13-ALN-unit footer, 18 parsed card records. Source author AVOIR; attribution is in `tests/fixtures/ALN-SOURCES.md`.
 - Resolver outcome: **0/18 ready**. Four top-level routes remain unavailable: Chariot d'guerre, Kariol' Kitu, Médiko and Pillards. Other cards remain blocked by the exact model and weapon-profile contradictions, composition constraints and Deffkopta parent ambiguity in `docs/orks-avoir-seventh-catalogue-audit.md`.
 - Shared resolver safeguard: an explicit unit alias must have an exact top-level target. If its target is absent, profile-based fallback does not substitute a different unit. The Pillards → Lootas alias therefore remains unresolved because the pinned Orks catalogue has no Lootas entry; no fallback to Kommandos is permitted.
-- Permanent integration coverage replaced the temporary parser/resolver diagnostic tests. Converter workflow [#52947417628](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947417628) passed **539/539, 0 failed, 0 skipped**; independent faction catalogue audit [#52947417528](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947417528) succeeded on final PR head `7a929248bc5517cb2bddb2ea90cf1651481182e8`.
-- No AVOIR ROSZ archive is generated because none of its cards is ready. Points remain excluded from ROSZ. No merge to main, deployment or manual YellowScribe/TTS acceptance has occurred.
+- Permanent integration coverage replaced the temporary parser/resolver diagnostic tests. Converter workflow [#52947920027](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947920027) passed **539/539, 0 failed, 0 skipped**; independent faction catalogue audit [#52947919962](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947919962) succeeded on final PR head `ae7fb89ed5198b6216d944a00a494f149ad5c2fa` before its squash merge.
+- No AVOIR ROSZ archive is generated because none of its cards is ready. Points remain excluded from ROSZ. PR #32 is merged to the feature branch only; `main`, production deployment and manual YellowScribe/TTS acceptance remain untouched.
 - Zinzi's public parser snapshot is retained on the closed duplicate branch `codex/orks-zinzi-seventh-roster` / PR #33 (closed, not merged). Treat it as a prospective eighth Orks source, not part of the current seven-roster matrix.
 
 ## Next actions
 
-1. Keep all nineteen Gabou51 selections blocked unless an authoritative ALN correction or revised pinned catalogue resolves the exact top-level entries, model profiles, equipment profiles and parent constraints. Do not add aliases to make the name-only route appear successful.
+1. Keep all nineteen Gabou51 selections and all eighteen AVOIR cards blocked unless authoritative ALN or pinned-catalogue evidence resolves their exact model, equipment and parent constraints. Do not add aliases to make name-only routes appear successful.
 2. Revisit the Kaos Kommandos card only if an ALN correction or authoritative roster details reconcile nine `Kikoup'` plus one `Bélié` against nine ordinary Kommando models and establish a legal Wargear 1/Wargear 2 assignment. Keep it blocked otherwise.
 3. Revisit the Kaos Gros Mek D6 mega-blasta, Kaos/Bilhobbit Deffkopta Busta differences and Bilhobbit 11-model Boyz Nob bundles only if verified source/catalogue evidence resolves the specific conflicts.
 4. Continue broadening other faction and Orks source coverage using parser snapshots followed by resolver-backed integration tests; keep points out of ROSZ.
