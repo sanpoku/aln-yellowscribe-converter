@@ -56,8 +56,8 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 
 - **Repository:** `sanpoku/aln-yellowscribe-converter`.
 - **Current work branch:** `codex/orks-zinzi-eighth-source`.
-- **PR #32:** [AVOIR seventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), open and unmerged, based on `feat/all-factions-resolution-v2`.
-- **PR #34:** [Zinzi eighth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), open draft, stacked on PR #32's branch. Do not merge it independently of its base branch.
+- **PR #32:** [AVOIR seventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), merged by `sanpoku` on 31 December 2026 at 10:29 UTC into `feat/all-factions-resolution-v2`. Merge commit: `65d4bfb8fe23daaf4cb30b5d4728abd53a721da6`. This is not a merge to `main`.
+- **PR #34:** [Zinzi eighth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), still open draft. Its base remains `codex/orks-avoir-seventh-source`; the branch still exists. Keep this base rather than retargeting directly to `feat/all-factions-resolution-v2`, because the compare against the feature branch would reintroduce PR #32's AVOIR files into the PR #34 diff.
 - **PR #33:** the earlier duplicate Zinzi seventh-source PR is closed and unmerged; its snapshot is superseded by the new eighth-source branch and not counted separately.
 - **Latest validated code/test commit:** `6e0b6ed87aecf84764e454206ee292a7c0990ab8`. Converter workflow [#52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607) passed **544/544 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650) succeeded.
 - **Zinzi source:** `tests/fixtures/aln-orks-zinzi-2095216-v11.html`; 2,000 points / 54 models / 14 ALN rows in the source footer, 17 parsed cards. The resolver returns **13/17 ready** and four blocked: Mek (S4/S5 Toolz conflict), Kommandos (no selectable complete-loadout Lance-rokettes option), Nobz (unresolved Kombi-rokette / ambiguous Kustom Krumpa parent), and Deff Dread (two Pinces de dread versus one allowed Wargear 3 choice). Detailed evidence: `docs/orks-zinzi-eighth-catalogue-audit.md`.
@@ -71,7 +71,7 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 
 ## Next actions
 
-1. Keep PR #34 in draft while its final documentation-head converter suite and catalogue audit are rerun; preserve its stacked relationship to PR #32.
+1. Keep PR #34 in draft on `codex/orks-avoir-seventh-source`; PR #32 is already merged into the feature branch, but retargeting PR #34 directly to the feature branch would duplicate AVOIR files in its diff. Review the current diff before changing the base.
 2. Leave the four Zinzi cards blocked unless authoritative catalogue/source evidence resolves Mek Toolz S4/S5, Kommandos group availability, the Nobz composite parents and the Deff Dread Wargear 3 count.
 3. Continue the Orks source coverage audit with another independent public roster or a source-backed catalogue gap investigation; do not promote readiness from name aliases alone.
 4. Revisit the Kaos Kommandos, Big Mek, Meganobz and Deffkopta blockers only when source/catalogue evidence resolves their exact composition and profile differences.
