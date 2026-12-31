@@ -182,6 +182,21 @@ test("Dracos121 fifteenth mixed-faction source preserves totals, factions, repea
   assert.ok(kariol);
   assert.equal(kariol.models, 1);
 
+  const knightTyrant = parsed.units.find(unit => unit.name === "Chevalier Tyran");
+  assert.ok(knightTyrant);
+  assert.equal(knightTyrant.models, 1);
+  assert.deepEqual(knightTyrant.stats, {
+    M: "8",
+    T: "12",
+    SV: "3+/5++ (tir)",
+    W: "28",
+    LD: "6+",
+    OC: "10",
+    InvSv: "5++ (tir)"
+  });
+  assert.equal(knightTyrant.modelBreakdown.length, 1);
+  assert.equal(knightTyrant.modelBreakdown[0].stats.InvSv, "5++ (tir)");
+
   const morkanaut = parsed.units.find(unit => unit.name === "Morkanaute");
   assert.ok(morkanaut);
   assert.equal(morkanaut.models, 1);
