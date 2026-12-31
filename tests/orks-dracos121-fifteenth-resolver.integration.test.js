@@ -8,8 +8,11 @@ const { getSupportedFactions } = require("../catalogue-source");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 const {
   buildCatalogueEntryIndex,
+  buildEquipmentProfilesByName,
+  matchModelEquipmentOptions,
   resolveTopLevelEntry,
   resolveModelEntries,
   unitProfileMatches
@@ -279,6 +282,64 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
     false,
     "ALN's conditional 5++ against shooting cannot match a catalogue profile with no invulnerable save."
   );
+
+  const catalogueModels = resolveModelEntries(
+    candidate.entry.entryId,
+    candidate.target,
+    catalogueContext,
+    entryIndex
+  );
+  assert.equal(catalogueModels.length,1);
+  const model = catalogueModels[0];
+  const factionAliases = getDefaultFactionAliases(pack.rootCatalogue.name);
+  const equipmentProfiles = buildEquipmentProfilesByName(
+    sourceUnit,
+    factionAliases.equipmentProfileAliases
+  );
+  const exactWeaponAliases = [
+    ["Fuseur Souffle du Démon jumelé","Twin daemonbreath meltagun"],
+    ["Lance-missile Foudregheist","Gheiststrike missile launcher"],
+    ["Canon Profanateur jumelé","Twin Desecrator cannon"],
+    ["Lance Volcano-sulfure","Brimstone volcano lance"],
+    ["Pieds titanesques","Titanic feet"]
+  ];
+  for (const [sourceName,catalogueName] of exactWeaponAliases) {
+    const item = sourceUnit.equipmentItems.find(option => option.name === sourceName);
+    assert.ok(item, "Expected ALN equipment item " + sourceName);
+    const match = matchModelEquipmentOptions(
+      model,
+      [item],
+      factionAliases.equipmentAliases,
+      equipmentProfiles
+    );
+    assert.equal(match.matches.length,1,sourceName + " should match one exact catalogue profile.");
+    assert.equal(match.matches[0].option.name,catalogueName);
+    assert.equal(match.unmatched.length,0);
+    assert.equal(match.ambiguous.length,0);
+    assert.equal(match.profileMismatches.length,0);
+  }
+
+  for (const sourceName of [
+    "Décimateur Ectoplasma - Standard",
+    "Décimateur Ectoplasma - Surcharge"
+  ]) {
+    const item = sourceUnit.equipmentItems.find(option => option.name === sourceName);
+    assert.ok(item, "Expected ALN Ectoplasma equipment item " + sourceName);
+    const match = matchModelEquipmentOptions(
+      model,
+      [item],
+      factionAliases.equipmentAliases,
+      equipmentProfiles
+    );
+    assert.equal(match.matches.length,0,
+      sourceName + " must not map across the source-versus-catalogue Strength mismatch.");
+    assert.deepEqual(match.unmatched,[sourceName]);
+    assert.ok(match.profileMismatches.some(issue =>
+      issue.sourceName === sourceName &&
+      issue.candidateOptionNames.includes("Ectoplasma decimator") &&
+      issue.reason === "ALN weapon profile conflicts with the named catalogue option"
+    ));
+  }
 });
 
 test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", async () => {
