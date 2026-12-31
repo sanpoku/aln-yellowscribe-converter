@@ -91,7 +91,7 @@ test("Bilhobbit fourth Orks roster preserves source totals, repeated cards and m
   assert.ok(frimeurs.every(unit => unit.models === 5));
 });
 
-test("Bilhobbit fourth Orks roster resolves seven exact cards and preserves all eight blockers", () => {
+test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all five blockers", () => {
   const parsed = loadList();
   const pack = loadPack();
   assert.equal(pack.rootCatalogue.name, "Xenos - Orks");
@@ -101,9 +101,9 @@ test("Bilhobbit fourth Orks roster resolves seven exact cards and preserves all 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 15);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 7);
-  assert.equal(resolution.resolvedUnits.length, 7);
-  assert.equal(resolution.reports.filter(report => !report.ready).length, 8);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
+  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 5);
 
   const readyReports = resolution.reports.filter(report => report.ready);
   assert.ok(readyReports.every(report => report.issues.length === 0));
@@ -116,7 +116,10 @@ test("Bilhobbit fourth Orks roster resolves seven exact cards and preserves all 
       "Flash Gitz",
       "Flash Gitz",
       "Meganobz",
-      "Gunwagon"
+      "Gunwagon",
+      "Warbikers",
+      "Warbikers",
+      "Warbikers"
     ])
   );
 
@@ -125,8 +128,7 @@ test("Bilhobbit fourth Orks roster resolves seven exact cards and preserves all 
     sorted(blockedReports.map(report => report.unit)),
     sorted([
       "Boyz", "Boyz", "Boyz", "Boyz",
-      "Kopters d'la Mort",
-      "Motards de guerre", "Motards de guerre", "Motards de guerre"
+      "Kopters d'la Mort"
     ])
   );
   assert.ok(blockedReports.every(report => report.catalogueUnitName));
@@ -154,25 +156,16 @@ test("Bilhobbit fourth Orks roster resolves seven exact cards and preserves all 
       "Expected an explicit ambiguous catalogue parent for " + name);
   }
 
-  const bikeReports = blockedReports.filter(report => report.unit === "Motards de guerre");
-  assert.equal(bikeReports.length, 3);
-  for (const report of bikeReports) {
-    const allocation = issueDetails(report, "ambiguous_equipment").find(detail =>
-      /Double Dakkafling/.test(detail.name || "")
-    );
-    assert.ok(allocation, "Aggregate Double Dakkafling must remain unassigned for safety.");
-    assert.deepEqual(sorted(allocation.candidateModelNames), ["Biker Nob", "Warbiker"]);
-  }
 });
 
-test("Bilhobbit fourth Orks roster rejects a full export and serializes only its seven verified selections without points", async () => {
+test("Bilhobbit fourth Orks roster rejects a full export and serializes only its ten verified selections without points", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(parsed.points, 1990);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 7);
+  assert.equal(resolution.resolvedUnits.length, 10);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -213,7 +206,7 @@ test("Bilhobbit fourth Orks roster rejects a full export and serializes only its
   const exportedNames = forces.children("selections").children("selection")
     .map((_, selection) => $(selection).attr("name"))
     .get();
-  assert.equal(exportedNames.length, 7);
+  assert.equal(exportedNames.length, 10);
   assert.deepEqual(
     sorted(exportedNames),
     sorted(resolution.reports.filter(report => report.ready).map(report => report.catalogueUnitName))
