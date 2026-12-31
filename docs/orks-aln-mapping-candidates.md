@@ -229,6 +229,7 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 | Zinzi | footer 2,000 | 17 / 54 | 13/17 |
 | Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
 | Aldakir | heading 2,000 / footer 1,840 | 18 / 103 | 0/18 |
+| Petouman | heading 2,000 / footer 1,995 | 17 / 109 | 0/17 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
@@ -395,3 +396,32 @@ Against pinned Orks catalogue revision 10602, the resolver reports **0/18 ready*
 No selections are ready, so the complete roster is rejected and no partial diagnostic ROSZ is emitted. The source footer's 1,840 points is metadata only. Detailed source, profile and unit-route evidence is in [docs/orks-aldakir-tenth-catalogue-audit.md](orks-aldakir-tenth-catalogue-audit.md).
 
 PR [#37](https://github.com/sanpoku/aln-yellowscribe-converter/pull/37), stacked after PR #36, adds the tenth source fixture and permanent parser/resolver integration tests. On the current PR head `73ddab61180688fabecf8bd4f7b3038c4c42d500`, converter workflow [#52964880440](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964880440) passed **553/553 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52964880436](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52964880436) succeeded. The latest code/test change is `caa682e55d62e182113fb18ff67413fddb371ad5`; subsequent commits synchronize docs and PR metadata. PR #37 remains an open draft and is not merged.
+
+
+
+ 
+### Eleventh Orks source: Petouman resolver audit
+
+The eleventh public source list, [Orks : Warhorde 2026 by Petouman](https://40k.armylistnetwork.com/liste-1956455-warhorde_2026.html), is archived as `tests/fixtures/aln-orks-petouman-1956455-warhorde-2026.html`. The actual ALN footer is **1,995 points / 109 models / 17 units**. The parser preserves 17 separate card records and all 109 models, including three distinct Boyz cards, two Kamions and two Nobz cards.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **0/17 ready**. All 17 cards now match an explicit catalogue unit route, so the result is not a unit-name parsing failure; the remaining blockers are source/catalogue model profiles, equipment ownership, selectable options and exact weapon profiles. No partial ROSZ is generated.
+
+The eleventh source adds three useful explicit roots that were not previously mapped at unit level:
+- **Frimeurs → Flash Gitz.** The unit/model candidate is identified as Flash Gitz / Flash Git, but the ALN model has W2 versus the pinned catalogue Flash Git W3, and the complete source loadout is not a selectable match.
+- **Gretchins → Gretchin.** The exact unit route exposes a source Gretchin profile T2 / Sv7+ / OC2 versus catalogue T2 / Sv6+ / OC1. The source also contains ten Gretchins plus a named Fouettard. A standalone Runtherd profile exists in the catalogue, but it is not a selectable child of the Gretchin unit's Models group; the converter deliberately does not alias Fouettard to a non-selectable entry.
+- **Nobz → Nob.** The exact unit/model route exposes source Nob W2 versus catalogue Nob W3. The two ten-model Nobz cards each remain blocked, with their Kalibr' and Pince énergetik' rows not proven as selectable model equipment.
+
+Other source-backed blockers:
+- **Ghazghkull and Makari:** source Ghazghkull T6/W10 versus catalogue T10/W16; Makari has no unique selectable model match and the Makari-specific loadout cannot be attached safely.
+- **Warbosses:** both Boss de Guerre cards route to Warboss but source T5 differs from catalogue T6. Boss de Guerre en Méga-armure routes to Warboss in Mega Armour but source T6 differs from catalogue T7. Their weapon and enhancement rows remain unresolved.
+- **Gros Mek:** routes to Big Mek. Méga-klateur kustom conflicts with the named Kustom mega-blasta option; Foreuz' is not selectable on the matched model, and the enhancement is unresolved.
+- **Three Boyz cards:** the source preserves one 19 Boy + 1 Boss Nob card and two 9 Boy + 1 Boss Nob cards. Each Boss Nob is W2 versus catalogue W3. On the 20-model card, the aggregate Kalibr' (20) and Kikoup' (20) quantities cannot be safely distributed over 19 Boy models and one Nob; the resolver does not round, divide or reassign equipment.
+- **Two Kamions:** both route to Trukk but retain the same three equipment conflicts: Gros fling' does not match Dual Big Shoota, Roues kloutées does not match Spiked Ram, and Boule kikass' has no selectable option.
+- **Méganobz:** Fling' kustom has no matching selectable option; Diskeuz' conflicts with catalogue Killsaw (source A2 / WS4+ / S12 / AP-3 / D2 versus catalogue A3 / WS4+ / S10 / AP-2 / D3).
+- **Kommandos and Chokboyz:** each Boss Nob has W2 versus catalogue W3. Kommandos also retain a two-parent ambiguity for Kalibr', Kikoup' and Bélié profile conflicts, and unsupported Grot-leurr' / Squig-bombe rows; Chokboyz Kikoup' conflicts with Choppas.
+
+The permanent tests in `tests/orks-petouman-eleventh-parser.integration.test.js` and `tests/orks-petouman-eleventh-resolver.integration.test.js` preserve every card and named model block, verify the exact unit routes and the source/catalogue conflicts, and reject complete export. The source footer's 1,995 points remains metadata only. Because **zero selections are ready**, the test explicitly verifies that no partial ROSZ archive is emitted.
+
+Full source and catalogue evidence is in [docs/orks-petouman-eleventh-catalogue-audit.md](orks-petouman-eleventh-catalogue-audit.md).
+
+PR [#38](https://github.com/sanpoku/aln-yellowscribe-converter/pull/38), stacked after PR #37, adds the eleventh public Orks source and permanent parser/resolver coverage. Converter workflow [#52967988885](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52967988885) passed **556/556 tests, 0 failed, 0 skipped**, and independent catalogue audit [#52967988878](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52967988878) succeeded on code/test commit `c0c8e45bbcd38fd5caeb1cb09ffcc6101a36d225`. PR #38 remains an open draft and is not merged.

@@ -22,6 +22,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-killmut-2091670-v11.html` | https://40k.armylistnetwork.com/liste-2091670-2000_v11.html | Killmut |
 | `aln-orks-tof72-2076480-v11.html` | https://40k.armylistnetwork.com/liste-2076480-liste_orks_v11.html | Tof72 |
 | `aln-orks-aldakir-1881676-v11.html` | https://40k.armylistnetwork.com/liste-1881676-ork.html | Aldakir |
+| `aln-orks-petouman-1956455-warhorde-2026.html` | https://40k.armylistnetwork.com/liste-1956455-warhorde_2026.html | Petouman |
 | `aln-orks-gabou51-2043253-v11.html` | https://40k.armylistnetwork.com/liste-2043253-2000_points_v11.html | Gab0u51 |
 | `aln-orks-avoir-2022892-v11.html` | https://40k.armylistnetwork.com/liste-2022892-2000_v11_ork.html | AVOIR |
 | `aln-orks-zinzi-2095216-v11.html` | https://40k.armylistnetwork.com/liste-2095216-les_orks_en_v11.html | Zinzi |
@@ -226,3 +227,6 @@ The Tof72 Orks V11 snapshot was captured from the public ALN list on 31 December
 
 
 The Aldakir Orks V11 snapshot was captured from the public ALN list on 31 December 2026. The page identifies Aldakir as author and displays a modification date of 8 September 2025. The heading advertises **2,000 points**, while the actual footer records **1,840 points / 103 models / 18 units**. The archived page carries the ALN CC BY-NC-SA 3.0 notice. This tenth source adds Kram'Boyz, Pillards and four vehicle cards (Boosta-Klasta Kustom, Brikojets Mégach'nillés, Dragsta Shokk and Blitza-Bomba) not present together in the previous Orks fixtures. The permanent parser/resolver integration preserves all 18 cards / 103 models; the resolver reports **0/18 ready**. The missing legacy targets are kept blocked, while the Blitza-bommer route exposes a Super fling' jumelé A4 versus catalogue Dual Supa-shoota A8 mismatch. No partial ROSZ is emitted because no card is ready; full evidence is in `docs/orks-aldakir-tenth-catalogue-audit.md`.
+
+
+The Petouman Orks Warhorde 2026 snapshot was captured from the public ALN list on 31 December 2026. The page title identifies the list as **Warhorde 2026** and the author as Petouman; the page displays a modification date of 20 February without a year. Its actual footer records **1,995 points / 109 models / 17 units**. The archived page carries the ALN CC BY-NC-SA 3.0 notice. This eleventh source is a current-format roster with Nobz, Frimeurs, Kommandos, Chokboyz, multiple Warbosses and Trukks. The permanent parser/resolver integration preserves all 17 cards / 109 models and matches all 17 cards to explicit catalogue unit roots, but **0/17 are ready** because exact model profiles, named-model ownership, equipment options and weapon profiles still conflict. No partial ROSZ is emitted. Full source and catalogue evidence is in `docs/orks-petouman-eleventh-catalogue-audit.md`.

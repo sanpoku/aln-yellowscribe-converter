@@ -46,7 +46,7 @@ Points are source metadata only. They are not used to resolve catalogue entries 
 | Boyz (3 cards) | Boyz | Each source card has 19 Boy + 1 Boss Nob; catalogue maximum is 18 Boy, and source Nob W2 vs catalogue Nob W3 |
 | Boyz Alpagueurs | Beast Snagga Boyz is a related catalogue unit | Source 19+1 model composition includes a named Nob not represented as a selectable model in this unit entry |
 | Kamion | Trukk | Gros fling' and Roues kloutées profiles conflict with Dual Big Shoota and Spiked Ram |
-| Gretchins | Gretchin model exists | No unique top-level unit route; source T2 / Sv7+ / OC2 differs from catalogue T2 / Sv6+ / OC1 |
+| Gretchins | Gretchin | Explicit unit alias now routes to the exact Gretchin root; source T2 / Sv7+ / OC2 still differs from catalogue T2 / Sv6+ / OC1 |
 | Kass'Tanks | Tankbustas | Five standard models match Tankbusta; the one Boss Nob is W2 vs catalogue Nob W3; source weapons also differ |
 | Méganobz | Meganobz | Fling' kustom has keyword/profile-mode differences from Kustom Shoota; Diskeuz' numeric profile differs from Killsaw |
 | Boyz sur Squigliers | Squighog Boyz | Both source model rows are T7; both catalogue model profiles are T6 |
@@ -89,12 +89,12 @@ The source gives both the three ordinary Squighog Boyz and the Nob sur Squig Kra
 - Boss Dresseur: candidate Beastboss has catalogue T6 while source reports T5.
 - Nob Portétendar: candidate Bannernob has catalogue OC3 while source reports OC6.
 - Kamion: source Gros fling' and Roues kloutées profiles do not match the candidate Dual Big Shoota and Spiked Ram.
-- Gretchins: source SV7+ and OC2 differ from catalogue Gretchin SV6+ and OC1.
+- Gretchins: the new explicit `Gretchins → Gretchin` unit route and existing `Gretchins → Gretchin` model alias identify the exact catalogue target, but source SV7+ / OC2 still differs from catalogue SV6+ / OC1; the selection remains blocked.
 - Chariot d'guerre: Battlewagon model exists, but source T10 differs from catalogue T11.
 
 ### No unique top-level entry
 
-Bizarboy, both Médiko cards and Boss de Guerre en Méga-armure have plausible individual model names in the catalogue, but that is not a selectable unit-level match. Gretchins, Boyz Alpagueurs and Chariot d'guerre also do not resolve to a unique complete top-level entry with the current exact routing; their associated model or unit candidates additionally have the profile/composition caveats described above. No unit alias is added solely to make the name appear resolved.
+Bizarboy, both Médiko cards and Chariot d'guerre still lack a unique selectable top-level unit route. Gretchins now routes explicitly to the Gretchin root, which exposes the remaining source T2 / Sv7+ / OC2 versus catalogue T2 / Sv6+ / OC1 profile mismatch. Boyz Alpagueurs also routes to its explicit root, but retains the Nob model and equipment blockers. No unit alias is used to suppress a source/catalogue conflict.
 
 ## Export and downstream boundary
 
