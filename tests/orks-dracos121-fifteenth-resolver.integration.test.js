@@ -284,7 +284,7 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
   );
 
   const catalogueModels = resolveModelEntries(
-    candidate.entry.entryId,
+    candidate.entryId,
     candidate.target,
     catalogueContext,
     entryIndex
