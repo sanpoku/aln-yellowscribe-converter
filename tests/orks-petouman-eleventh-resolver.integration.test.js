@@ -88,7 +88,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   assert.equal(boyz.length,3);
   assert.deepEqual(boyz.map(report=>report.ready),[false,false,false]);
   assert.ok(issueDetails(boyz[0],"unresolved_models").some(detail=>
-    detail.name==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+    detail.sourceName==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
   ));
   assert.ok(issueDetails(boyz[0],"ambiguous_equipment").some(detail=>
     detail.name==="Kalibr'"&&detail.count===20
@@ -123,7 +123,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   const nobz=reportFor(resolution,"Nobz");
   assert.equal(nobz.catalogueUnitName,"Nobz");
   assert.ok(issueDetails(nobz,"unresolved_models").some(detail=>
-    detail.name==="Nobz"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+    detail.sourceName==="Nobz"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
   ));
   assert.ok(issueDetails(nobz,"unmatched_equipment").some(detail=>detail.name==="Kalibr'"));
   assert.ok(issueDetails(nobz,"unmatched_equipment").some(detail=>detail.name==="Pince énergetik'"));
@@ -132,7 +132,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   assert.equal(frimeurs.catalogueUnitName,"Flash Gitz");
   assert.equal(frimeurs.matched,true);
   assert.ok(issueDetails(frimeurs,"unresolved_models").some(detail=>
-    detail.name==="Frimeurs"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+    detail.sourceName==="Frimeurs"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
   ),"The exact Flash Gitz target is identified, but the ALN model has two wounds versus the pinned catalogue's three.");
 
   const kommandos=reportFor(resolution,"Kommandos");
