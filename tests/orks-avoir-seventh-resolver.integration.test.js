@@ -206,9 +206,10 @@ test("AVOIR Mek and Deff Dread weapon candidates fail exact profile comparison",
     "Melee Weapons"
   )[0];
   assert.ok(catalogueMekToolz);
-  assertWeaponNumbers(sourceMekToolz, {
-    A: "3", WS: "3+", S: "5", AP: "0", D: "1"
-  }, { melee: true });
+  assert.deepEqual(
+    { A: catalogueMekToolz.A, Hit: catalogueMekToolz.WS, S: catalogueMekToolz.S, AP: catalogueMekToolz.AP, D: catalogueMekToolz.D },
+    { A: "3", Hit: "3+", S: "5", AP: "0", D: "1" }
+  );
   assert.deepEqual(
     { A: sourceMekToolz.A, Hit: sourceMekToolz.BSWS, S: sourceMekToolz.S, AP: sourceMekToolz.AP, D: sourceMekToolz.D },
     { A: "3", Hit: "3+", S: "4", AP: "0", D: "1" }
