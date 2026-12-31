@@ -200,7 +200,7 @@ test("Kaos Chokboyz aggregate Kalibr' is assigned only to the four Stormboy mode
   assert.match(slugga.Keywords,/Close-quarters/i);
 });
 
-test("Kaos keeps Warboss, Big Mek, Kommandos and Meganobz blocked on exact source conflicts", () => {
+test("Kaos preserves Warboss, Big Mek, Kommandos and Meganobz exact equipment blockers", () => {
   const parsed = loadList();
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
   const get = name => resolution.reports.find(report => report.unit === name);
