@@ -1315,7 +1315,14 @@ const DEFAULT_FACTION_ALIASES = {
     },
     equipmentAliases: {
       "Fuseur Souffle du Démon": "Daemonbreath meltagun",
+      "Fuseur Souffle du Démon jumelé": "Twin daemonbreath meltagun",
       "Lance Souffle du Démon": "Daemonbreath spear",
+      "Lance-missile Foudregheist": "Gheiststrike missile launcher",
+      "Canon Profanateur jumelé": "Twin Desecrator cannon",
+      "Lance Volcano-sulfure": "Brimstone volcano lance",
+      "Pieds titanesques": "Titanic feet",
+      "Décimateur Ectoplasma - Standard": "Ectoplasma decimator",
+      "Décimateur Ectoplasma - Surcharge": "Ectoplasma decimator",
       "Serre-tronçonneuse Reaper": "Reaper chaintalon",
       "Multi-lanceur Havoc": "Havoc multi-launcher",
       "Griffe massacreuse": "Slaughterclaw",
@@ -1329,6 +1336,12 @@ const DEFAULT_FACTION_ALIASES = {
       "Tempest warblade": "Tempest warblade"
     },
     equipmentProfileAliases: {
+      "Décimateur Ectoplasma - Standard": [
+        "➤ Ectoplasma decimator - standard"
+      ],
+      "Décimateur Ectoplasma - Surcharge": [
+        "➤ Ectoplasma decimator - supercharge"
+      ],
       "Serre-tronçonneuse Reaper": [
         "➤ Reaper chaintalon - Strike",
         "➤ Reaper chaintalon - Sweep"
