@@ -37,16 +37,26 @@ The archived fixture preserves the source's actual footer rather than trusting i
 - Independent faction catalogue audit: workflow #52868968775 succeeded.
 - Squash merge into `feat/all-factions-resolution-v2`: `5f89ebe78d905697af66ef300cb27a2ca3c641e9`.
 
+### Boyz / Rokkit Launcha and Nob parent allocation, PR #24
+
+- Unit-scoped aliases map `Lance-rokettes` to `Rokkit Launcha` and `Kombi-karbo` to `Kombi-skorcha`; `Lance-rokettes` is explicitly assigned to ordinary `Boy` models.
+- Both ALN Rokkit Launcha profiles match the pinned catalogue Blasta and Busta profiles. Both Kombi-karbo profiles match the Kombi-skorcha Shoota and Skorcha modes, including hit handling and relevant keywords.
+- The two 20-model Boyz selections now resolve: 18 ordinary Boyz plus two Boss Nob models, with two Rokkit Launcha selections allocated to Boy models and the Nob's `Kombi-skorcha + Power Klaw` composite parent selected exactly.
+- The two 11-model selections stay blocked because each Boss Nob's `Kombi-skorcha + Kustom Choppa + Power Klaw` cannot be represented by one legal catalogue parent. No illegal bundle was inferred.
+- Converter tests: workflow #52875712189, **521 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit: workflow #52875712180 succeeded.
+- Squash merge into `feat/all-factions-resolution-v2`: `19c31aae9c45fce191553c0638e5aef97a8e5231`.
+
 All listed changes were merged to the feature branch, not to `main`.
 
 ## Resolver outcome
 
-**10 of 15 selections ready; 5 remain blocked.** All fifteen source selections route to catalogue candidates, but the four Boyz cards and one Deffkopta card still contain unresolved equipment allocation or parent-choice evidence that prevents a full-roster export.
+**12 of 15 selections ready; 3 remain blocked.** All fifteen source selections route to catalogue candidates. Two 11-model Boyz cards retain incompatible Nob loadouts, and one Deffkopta card still has unresolved equipment allocation and parent-choice evidence that prevent a full-roster export.
 
 | ALN selection | Expanded count | Catalogue candidate | Ready | Observed blocker |
 |---|---:|---|---:|---|
 | Ghazghkull Thraka | 1 | Ghazghkull Thraka | 1 | None |
-| Boyz | 4 | Boyz | 0 | Boss Nob equipment allocation ambiguity, unmatched Kombi-karbo / Lance-rokettes and ambiguous Kikoup' kustom / Pince énergetik' catalogue choices |
+| Boyz | 4 | Boyz | 2 | The two 20-model cards resolve with exact Rokkit Launcha-to-Boy allocation and a legal Kombi-skorcha / Power Klaw Nob bundle; the two 11-model cards remain blocked by an incompatible three-item Nob loadout |
 | Kamion | 2 | Trukk | 2 | None on these two source selections |
 | Frimeurs | 2 | Flash Gitz | 2 | None; all three Fling' de luxe profiles match Snazzgun |
 | Méganobz | 1 | Meganobz | 1 | None |
@@ -80,22 +90,28 @@ The named Boss Nob remains independent. Its W4 profile identifies the catalogue 
 
 The integration test validates all three repeated cards, their 2+1 model split, aggregate counts, named Boss Nob equipment block, numeric weapon profiles, keywords, and both catalogue composite parents. All three Motards reports now resolve to Warbikers with no issues.
 
+## Resolved: 20-model Boyz / Rokkit Launcha
+
+Both 20-model Boyz selections now resolve as 18 ordinary Boyz and two Boss Nob models. The source's aggregate `Lance-rokettes (2)` is explicitly assigned to the ordinary `Boy` model and maps to the catalogue's `Rokkit Launcha`. The ALN `Kiklat’` and `Kikass` modes match the catalogue Blasta and Busta profiles respectively, including range, attacks, hit skill, strength, AP, damage and Blast 2 on the Blasta mode.
+
+The named Boss Nob block contains `Kombi-karbo` and `Pince énergetik'`. Their two Kombi-karbo modes match the catalogue `Kombi-skorcha` Shoota and Skorcha profiles; the Nob's equipment therefore selects the legal `Kombi-skorcha, Power Klaw` composite parent. The two repeated 20-model cards resolve with no issues. The ordinary Boy equipment is kept separate from the Nob equipment.
+
 ## Remaining blockers
 
-### Boyz (four selections)
+### Boyz (two 11-model selections)
 
-The parser preserves the two distinct source compositions:
-- Two 11-model cards: ten ordinary Boyz plus one Boss Nob.
-- Two 20-model cards: eighteen ordinary Boyz plus two Boss Nob.
+The parser preserves both 11-model cards as ten ordinary Boyz plus one Boss Nob, with each named Nob equipment block attached to the Nob record. Each of these cards lists `Kombi-karbo`, `Kikoup' kustom` and `Pince énergetik'` for that one Nob.
 
-Each card also retains its named Boss Nob equipment block. The current resolver maps the unit to Boyz, but the Boss Nob equipment still cannot be assigned uniquely to the catalogue's parent choices.
+The individual source profiles match the catalogue options `Kombi-skorcha`, `Kustom Choppa` and `Power Klaw`. However, the catalogue offers separate legal parent bundles for `Kombi-skorcha + Kustom Choppa` and `Kombi-skorcha + Power Klaw`; it does not offer one parent containing all three items. The two 11-model cards therefore remain blocked. Do not select one pair and silently discard the third weapon, or serialize an illegal combination.
 
-Observed issues:
-- `Kombi-karbo` has no matching catalogue equipment option.
-- `Lance-rokettes` has no matching catalogue model equipment option; counts differ between 11- and 20-model cards.
-- `Kikoup' kustom` and `Pince énergetik'` can point to multiple catalogue parent choices rather than one proven bundle.
+### Kopters d'la Mort (one selection)
 
-Do not add aliases from name similarity alone. The 11-model and 20-model source cards must remain distinct, and the Boss Nob equipment must be checked against complete catalogue profiles and legal parent constraints before any new allocation rule is added.
+The three-model card routes to Deffkoptas. The source `Lance-rokettes` is unmatched. The diagnostic reports ambiguous catalogue candidates for:
+- `Kalibr'`: two possible parent bundles.
+- `Kikoup'`: two possible parent choices.
+- `Lames kitourn'`: two possible parent choices.
+
+The source equipment must be allocated to the exact Deffkopta model and legal composite bundle. Do not select one candidate merely because it has the closest translated name.
 
 ### Kopters d'la Mort (one selection)
 
@@ -108,11 +124,12 @@ The source equipment must be allocated to the exact Deffkopta model and legal co
 
 ## Already-ready selections
 
-The ten verified selections are:
+The twelve verified selections are:
 - Ghazghkull Thraka.
 - Both Kamion cards, each mapped to Trukk.
 - Both Frimeurs cards, each mapped to Flash Gitz.
 - One Méganobz card.
+- Both 20-model Boyz cards.
 - All three Motards cards, mapped to Warbikers.
 - Kanonnière, mapped to Gunwagon.
 
@@ -120,20 +137,20 @@ This is fixture-specific evidence, not a claim that every legal loadout for thes
 
 ## Export boundary
 
-The complete 15-selection roster remains rejected while five selections are blocked. The permanent integration test verifies that:
+The complete 15-selection roster remains rejected while three selections are blocked. The permanent integration test verifies that:
 - Full-roster export through `buildResolvedRosterArchiveFromResolution` is rejected.
-- A deliberately partial diagnostic archive can serialize only the ten verified selections.
+- A deliberately partial diagnostic archive can serialize only the twelve verified selections.
 - The resulting ROSZ reopens successfully, uses the pinned Orks catalogue root and revision, and contains no point-cost nodes or ALN point total.
 
 Never describe that partial archive as the complete Bilhobbit army or as accepted by YellowScribe/TTS.
 
 ## Next actions
 
-1. Investigate the four Boyz cards, retaining both 10+1 and 18+2 source compositions and avoiding guessed allocations for Boss Nob equipment.
+1. Investigate the two remaining 11-model Boyz cards only if a source-backed legal Nob configuration can be established; preserve their blocked state otherwise.
 2. Investigate Deffkopta parent-bundle ambiguity and weapon profile mismatches.
 3. Re-run the complete converter suite and independent faction catalogue audit after each integrated mapping.
 4. Keep manual YellowScribe/TTS acceptance deferred until the end of faction coverage.
 
 ## Status
 
-Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **10/15 ready**. Five selections remain blocked. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
+Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **12/15 ready**. Three selections remain blocked. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
