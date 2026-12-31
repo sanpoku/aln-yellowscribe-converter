@@ -93,7 +93,8 @@ test("Perceval34Ch218 fifteenth Orks source preserves its footer and all sevente
   const chariot = parsed.units.find(unit => unit.name === "Chariot d'guerre");
   assert.equal(chariot.models, 1);
   assert.deepEqual(chariot.stats, {
-    M: "10", T: "11", SV: "3+/6++", W: "16", LD: "7+", OC: "5"
+    M: "10", T: "11", SV: "3+/6++", W: "16", LD: "7+", OC: "5",
+    InvSv: "6++"
   });
   assert.ok(chariot.equipmentItems.some(item =>
     item.name === "Gros fling'" && item.count === 2
