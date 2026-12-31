@@ -115,7 +115,6 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       getConfiguredAlias(scopedUnits, sourceName) ??
       getConfiguredAlias(scopedUnits, unitName)
     );
-
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,
       catalogueContext,
@@ -210,6 +209,37 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         modelEquipmentItems.push(item);
         continue;
       }
+
+      // An explicit unit-scoped assignment is stronger than the heuristic
+      // distinction between a unit-level option and one or more model-level
+      // options. Route it directly to the model loadout resolver, which will
+      // still validate the exact weapon profile and the catalogue parent
+      // constraints. This avoids dropping a proven model assignment before
+      // resolveAlnModelLoadout can apply unitEquipmentAssignments.
+      const explicitModelAssignment = getConfiguredAlias(
+        scoped.unitEquipmentAssignments,
+        item.name
+      );
+      if (
+        typeof explicitModelAssignment === "string" &&
+        explicitModelAssignment.trim()
+      ) {
+        const explicitTargetModel = models.find(model =>
+          normalizeCatalogueName(model.name) ===
+          normalizeCatalogueName(explicitModelAssignment)
+        );
+        if (explicitTargetModel) {
+          modelEquipmentItems.push(item);
+        } else {
+          unitAssignmentIssues.push({
+            name:item.name,
+            candidateModels:[],
+            message:"Explicit unitEquipmentAssignments target does not resolve to a model in the selected catalogue unit."
+          });
+        }
+        continue;
+      }
+
       const unitMatch = matchModelEquipmentOptions(
         unitSelectionModel,
         [item],

@@ -1630,6 +1630,31 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Kommandos": {
+        equipmentAliases: {
+          "Kalibr'": "Slugga",
+          "Kikoup'": "Choppas",
+          "Fling' kustom": "Kustom Shoota",
+          "Krameur": "Burna",
+          "Lance-rokettes": "Rokkit Launcha",
+          "Bélié": "Breacha Ram"
+        },
+        equipmentProfileAliases: {
+          "Lance-rokettes": [
+            "Lance-rokettes - Kiklat’",
+            "Lance-rokettes - Kikass"
+          ]
+        },
+        unitEquipmentAssignments: {
+          "Kalibr'": "Kommando",
+          "Kikoup'": "Kommando",
+          "Fling' kustom": "Kommando",
+          "Krameur": "Kommando",
+          "Lance-rokettes": "Kommando",
+          "Bélié": "Kommando"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
