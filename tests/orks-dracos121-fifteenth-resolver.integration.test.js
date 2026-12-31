@@ -261,28 +261,26 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     return { sourceUnit, entry, unitProfile: unitProfile.characteristics };
   }
 
-  function modelFor(candidate) {
-    const models = resolveModelEntries(
-      candidate.entry.entryId,
-      candidate.entry.target,
-      catalogueContext,
-      entryIndex
-    );
-    assert.ok(models.length > 0, "Expected selectable model data for " + candidate.entry.name);
-    return models.find(model => model.name === candidate.entry.name) || models[0];
-  }
-
-  function optionProfile(model, optionName, typeName) {
-    const options = [...(model.directOptions || [])];
-    function collect(groups) {
-      for (const group of groups || []) {
-        options.push(...(group.options || []));
-        collect(group.selectionGroups || []);
+  function optionProfile(candidate, optionName, typeName) {
+    const matches = [];
+    const visited = new Set();
+    function visit(entry) {
+      if (!entry || typeof entry !== "object" || visited.has(entry)) return;
+      visited.add(entry);
+      for (const link of entry.entryLinks || []) {
+        if (link.name !== optionName) continue;
+        const target = entryIndex.get(link.targetId);
+        if (target) matches.push(target);
       }
+      for (const child of entry.selectionEntries || []) visit(child);
+      for (const group of entry.selectionEntryGroups || []) visit(group);
     }
-    collect(model.selectionGroups || []);
-    const matches = options.filter(option => option.name === optionName);
-    assert.equal(matches.length, 1, "Expected one " + optionName + " option on " + model.name);
+    visit(candidate.entry.target);
+    assert.equal(
+      matches.length,
+      1,
+      "Expected one linked " + optionName + " profile in " + candidate.entry.name
+    );
     const profile = (matches[0].profiles || []).find(item =>
       String(item.typeName).toLowerCase() === String(typeName).toLowerCase()
     );
@@ -335,9 +333,8 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     "The Kill Rig base Unit profile is a plausible candidate, so the weapon-profile checks below must decide whether its loadout is safe."
   );
 
-  const killRig = modelFor(kariol);
   const lobeur = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Lobeur Lourd");
-  const catalogueLobba = optionProfile(killRig, "'Eavy Lobba", "Ranged Weapons");
+  const catalogueLobba = optionProfile(kariol, "Eavy Lobba", "Ranged Weapons");
   assert.ok(lobeur, "Expected ALN Lobeur Lourd weapon profile.");
   assert.equal(lobeur.A, "D6");
   assert.equal(catalogueLobba.A, "3");
@@ -348,7 +345,7 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     "D6 attacks must not be silently treated as the catalogue's fixed A3.");
 
   const sawBlades = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Lames de scie");
-  const catalogueSawBlades = optionProfile(killRig, "Saw Blades", "Melee Weapons");
+  const catalogueSawBlades = optionProfile(kariol, "Saw Blades", "Melee Weapons");
   assert.ok(sawBlades, "Expected ALN Lames de scie weapon profile.");
   assert.equal(sawBlades.A, "6");
   assert.equal(catalogueSawBlades.A, "6");
@@ -362,7 +359,7 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
     "The ALN AP-1 Saw Blades source profile must remain distinct from catalogue AP-2.");
 
   const stikka = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Kanon kipik'");
-  const catalogueStikka = optionProfile(killRig, "Stikka Kannon", "Ranged Weapons");
+  const catalogueStikka = optionProfile(kariol, "Stikka Kannon", "Ranged Weapons");
   assert.ok(stikka, "Expected ALN Kanon kipik' weapon profile.");
   assert.equal(stikka.A, "1");
   assert.equal(catalogueStikka.A, "1");
