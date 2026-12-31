@@ -571,6 +571,112 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   assert.notEqual(klawSweep.S, catalogueKlaw.S,
     "The ALN Sweep profile has no equivalent second catalogue Klaw of Gork mode.");
 
+  const mork = candidateFor("Morkanaute", "Morkanaut");
+  assert.deepEqual(
+    {
+      M: mork.sourceUnit.stats.M,
+      T: mork.sourceUnit.stats.T,
+      SV: mork.sourceUnit.stats.SV,
+      W: mork.sourceUnit.stats.W
+    },
+    { M: "8", T: "12", SV: "3+/5++", W: "20" }
+  );
+  assert.deepEqual(
+    {
+      M: mork.unitProfile.M,
+      T: mork.unitProfile.T,
+      Sv: mork.unitProfile.Sv,
+      W: mork.unitProfile.W,
+      InSv: mork.unitProfile.InSv
+    },
+    { M: '9"', T: "12", Sv: "2+", W: "20", InSv: "5+" }
+  );
+  assert.notEqual(mork.sourceUnit.stats.M, mork.unitProfile.M,
+    "The source Morkanaut movement must not be silently mapped to catalogue M9.");
+  assert.notEqual(mork.sourceUnit.stats.SV.split("/")[0], mork.unitProfile.Sv,
+    "The source 3+ armour save must not be treated as catalogue 2+.");
+
+  const morkWeapon = name => {
+    const weapon = mork.sourceUnit.weapons.find(item => item.name === name);
+    assert.ok(weapon, "Expected ALN Morkanaut weapon profile " + name);
+    return weapon;
+  };
+
+  const morkTwinShoota = morkWeapon("Gros fling' jumelé");
+  const catalogueMorkDualShoota = optionProfile(
+    mork, "Dual Big Shoota", "Ranged Weapons"
+  );
+  assert.equal(morkTwinShoota.A, "3");
+  assert.equal(catalogueMorkDualShoota.A, "6");
+  assert.equal(morkTwinShoota.BSWS, "5+");
+  assert.equal(catalogueMorkDualShoota.BS, "4+");
+
+  const morkRokkits = morkWeapon("Lance-rokettes");
+  const catalogueMorkRokkitProfiles = optionProfiles(
+    mork, "Rokkit launcha", "Ranged Weapons"
+  );
+  const catalogueMorkBusta = catalogueMorkRokkitProfiles.find(profile =>
+    /Busta$/i.test(profile.name)
+  );
+  assert.ok(catalogueMorkBusta, "Expected the Morkanaut Busta Rokkit launcha profile.");
+  assert.deepEqual(
+    [morkRokkits.A, morkRokkits.BSWS, morkRokkits.S, morkRokkits.AP, morkRokkits.D],
+    ["D3", "5+", "9", "-2", "3"]
+  );
+  assert.deepEqual(
+    [catalogueMorkBusta.characteristics.A, catalogueMorkBusta.characteristics.BS,
+      catalogueMorkBusta.characteristics.S, catalogueMorkBusta.characteristics.AP,
+      catalogueMorkBusta.characteristics.D],
+    ["2", "4+", "10", "-2", "3"]
+  );
+
+  const megaBlasta = morkWeapon("Méga-klateur kustom");
+  const catalogueMorkMegaBlasta = optionProfile(
+    mork, "Kustom mega-blasta", "Ranged Weapons"
+  );
+  assert.deepEqual(
+    [megaBlasta.A, megaBlasta.BSWS, megaBlasta.S, megaBlasta.AP, megaBlasta.D],
+    ["3", "5+", "9", "-2", "D6"]
+  );
+  assert.deepEqual(
+    [catalogueMorkMegaBlasta.A, catalogueMorkMegaBlasta.BS,
+      catalogueMorkMegaBlasta.S, catalogueMorkMegaBlasta.AP,
+      catalogueMorkMegaBlasta.D],
+    ["3", "4+", "9", "-2", "3"]
+  );
+
+  const megaZappa = morkWeapon("Mega-zapeur kustom");
+  const catalogueMorkMegaZappa = optionProfile(
+    mork, "Kustom mega-zappa", "Ranged Weapons"
+  );
+  assert.deepEqual(
+    [megaZappa.A, megaZappa.BSWS, megaZappa.S, megaZappa.AP, megaZappa.D],
+    ["D6+3", "5+", "10", "-2", "D6"]
+  );
+  assert.deepEqual(
+    [catalogueMorkMegaZappa.A, catalogueMorkMegaZappa.BS,
+      catalogueMorkMegaZappa.S, catalogueMorkMegaZappa.AP,
+      catalogueMorkMegaZappa.D],
+    ["3", "4+", "12", "-2", "4"]
+  );
+
+  const morkKlawStrike = morkWeapon("Pince de Gork - Frappe");
+  const morkKlawSweep = morkWeapon("Pince de Gork - Balayage");
+  const catalogueMorkKlaw = optionProfile(mork, "Klaw of Mork", "Melee Weapons");
+  assert.equal(morkKlawStrike.A, "4");
+  assert.equal(catalogueMorkKlaw.A, "5");
+  assert.deepEqual(
+    [morkKlawSweep.A, morkKlawSweep.S, morkKlawSweep.AP, morkKlawSweep.D],
+    ["12", "8", "-1", "2"]
+  );
+  assert.deepEqual(
+    [catalogueMorkKlaw.A, catalogueMorkKlaw.S,
+      catalogueMorkKlaw.AP, catalogueMorkKlaw.D],
+    ["5", "18", "-3", "6"]
+  );
+  assert.notEqual(morkKlawSweep.S, catalogueMorkKlaw.S,
+    "The Morkanaut Sweep profile has no separate catalogue Klaw of Mork mode.");
+
   const kariol = candidateFor("Kariol' Kichass'", "Kill Rig");
   assert.deepEqual(
     {
