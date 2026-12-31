@@ -1679,6 +1679,28 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Boyz": {
+        equipmentAliases: {
+          "Lance-rokettes": "Rokkit Launcha",
+          "Kombi-karbo": "Kombi-skorcha",
+          "Kikoup' kustom": "Kustom Choppa",
+          "Pince énergetik'": "Power Klaw"
+        },
+        equipmentProfileAliases: {
+          "Lance-rokettes": [
+            "Lance-rokettes - Kiklat’",
+            "Lance-rokettes - Kikass"
+          ],
+          "Kombi-karbo": [
+            "Kombi-karbo - Fling'",
+            "Kombi-karbo - Karbonizeur"
+          ]
+        },
+        unitEquipmentAssignments: {
+          "Lance-rokettes": "Boy"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boyz Alpagueurs": {
         equipmentAliases: {
           "Kalibr'": "Slugga",
