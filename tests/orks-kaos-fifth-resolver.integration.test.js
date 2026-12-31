@@ -111,7 +111,7 @@ function totalModelCount(report, name) {
     .reduce((sum,model) => sum + model.count,0);
 }
 
-test("Kaos fifth Orks roster resolves nine exact cards and preserves all six blocked cards", () => {
+test("Kaos fifth Orks roster resolves ten exact cards and preserves all five blocked cards", () => {
   const parsed = loadList();
   const resolution = resolveAlnCatalogueUnits(parsed,loadPack());
 
@@ -120,9 +120,9 @@ test("Kaos fifth Orks roster resolves nine exact cards and preserves all six blo
   assert.equal(parsed.units.reduce((sum,unit) => sum + unit.models,0),73);
   assert.equal(resolution.reports.length,15);
   assert.equal(resolution.ready,false);
-  assert.equal(resolution.reports.filter(report => report.ready).length,9);
-  assert.equal(resolution.reports.filter(report => !report.ready).length,6);
-  assert.equal(resolution.resolvedUnits.length,9);
+  assert.equal(resolution.reports.filter(report => report.ready).length,10);
+  assert.equal(resolution.reports.filter(report => !report.ready).length,5);
+  assert.equal(resolution.resolvedUnits.length,10);
 
   const expectedReady = [
     "Ghazghkull Thraka",
@@ -133,7 +133,8 @@ test("Kaos fifth Orks roster resolves nine exact cards and preserves all six blo
     "Chokboyz",
     "Frimeurs",
     "Gretchins",
-    "Boss de Guerre en Méga-armure"
+    "Boss de Guerre en Méga-armure",
+    "Boss de Guerre"
   ];
   const actualReady = resolution.reports
     .filter(report => report.ready)
@@ -141,7 +142,6 @@ test("Kaos fifth Orks roster resolves nine exact cards and preserves all six blo
   assert.deepEqual(actualReady,expectedReady);
 
   const expectedBlocked = [
-    "Boss de Guerre",
     "Gros Mek",
     "Kommandos",
     "Méganobz",
@@ -206,8 +206,12 @@ test("Kaos preserves Warboss, Big Mek, Kommandos and Meganobz exact equipment bl
   const get = name => resolution.reports.find(report => report.unit === name);
 
   const warboss = get("Boss de Guerre");
-  assert.equal(warboss.ready,false);
-  assert.ok(issueDetails(warboss,"unmatched_equipment").some(item => item.name === "Kombi-karbo"));
+  assert.equal(warboss.ready,true,
+    "The source Kombi-karbo profiles exactly match the two selectable Kombi-skorcha modes.");
+  assert.ok(!issueDetails(warboss,"unmatched_equipment").some(item => item.name === "Kombi-karbo"));
+  assert.ok(warboss.models.some(model =>
+    model.equipment.some(item => item.name === "Kombi-skorcha" && item.count === 1)
+  ));
   assert.ok(warboss.issues.some(issue =>
     issue.code === "unmatched_enhancement" &&
     issue.enhancement === "[Brigade Taktik'] Kommandant Kitu"
