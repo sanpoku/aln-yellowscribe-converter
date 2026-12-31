@@ -3,7 +3,7 @@
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `feat/all-factions-resolution-v2`
-Latest verified code/documentation commit before this hand-off update: `4e6bed2573baf1818c7e4c90f54983f03a280c6c`
+Latest verified code/documentation commit before this hand-off update: `4be86a00de2c2e7ada911124d1d26f4598ab0ead`
 
 This record itself is committed immediately after the SHA above; the GitHub branch ref is the canonical current head.
 
