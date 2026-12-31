@@ -331,27 +331,34 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
     assert.equal(match.profileMismatches.length,0);
   }
 
-  for (const sourceName of [
-    "Décimateur Ectoplasma - Standard",
-    "Décimateur Ectoplasma - Surcharge"
-  ]) {
-    const item = sourceUnit.equipmentItems.find(option => option.name === sourceName);
-    assert.ok(item, "Expected ALN Ectoplasma equipment item " + sourceName);
-    const match = matchModelEquipmentOptions(
-      model,
-      [item],
-      factionAliases.equipmentAliases,
-      equipmentProfiles
-    );
-    assert.equal(match.matches.length,0,
-      sourceName + " must not map across the source-versus-catalogue Strength mismatch.");
-    assert.deepEqual(match.unmatched,[sourceName]);
-    assert.ok(match.profileMismatches.some(issue =>
-      issue.sourceName === sourceName &&
-      issue.candidateOptionNames.includes("Ectoplasma decimator") &&
-      issue.reason === "ALN weapon profile conflicts with the named catalogue option"
-    ));
-  }
+  const ectoplasma = sourceUnit.equipmentItems.find(option =>
+    option.name === "Décimateur Ectoplasma"
+  );
+  assert.ok(ectoplasma, "Expected one ALN Ectoplasma inventory item.");
+  const ectoplasmaStandard = sourceUnit.weapons.find(weapon =>
+    weapon.name === "Décimateur Ectoplasma - Standard"
+  );
+  const ectoplasmaSupercharge = sourceUnit.weapons.find(weapon =>
+    weapon.name === "Décimateur Ectoplasma - Surcharge"
+  );
+  assert.ok(ectoplasmaStandard);
+  assert.ok(ectoplasmaSupercharge);
+  assert.equal(ectoplasmaStandard.S, "8");
+  assert.equal(ectoplasmaSupercharge.S, "9");
+  const ectoplasmaMatch = matchModelEquipmentOptions(
+    model,
+    [ectoplasma],
+    factionAliases.equipmentAliases,
+    equipmentProfiles
+  );
+  assert.equal(ectoplasmaMatch.matches.length,0,
+    "The single Ectoplasma inventory item must remain blocked when either ALN firing profile conflicts.");
+  assert.deepEqual(ectoplasmaMatch.unmatched,["Décimateur Ectoplasma"]);
+  assert.ok(ectoplasmaMatch.profileMismatches.some(issue =>
+    issue.sourceName === "Décimateur Ectoplasma" &&
+    issue.candidateOptionNames.includes("Ectoplasma decimator") &&
+    issue.reason === "ALN weapon profile conflicts with the named catalogue option"
+  ));
 });
 
 test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", async () => {
