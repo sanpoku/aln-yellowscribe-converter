@@ -183,10 +183,23 @@ test("Bilhobbit Motards allocate aggregate Double Dakkafling' only to the two Wa
   assert.match(catalogueBikerNob, /entryLink name="Kustom Choppa"/);
 
   const catalogueWarbiker = selectionEntryById(catalogueXml, "3240-0d9e-33fa-69dc");
-  assert.match(catalogueWarbiker, /selectionEntryGroup name="Wargear 2"/);
-  assert.match(catalogueWarbiker, /Choppas, Dual Dakkagun/);
-  assert.match(catalogueWarbiker, /entryLink name="Choppas"/);
-  assert.match(catalogueWarbiker, /entryLink name="Dual Dakkagun"/);
+  const sourceWarbikerChoppa = sourceWeapon(sourceUnit, "Kikoup'");
+  const catalogueWarbikerChoppas = catalogueProfile(
+    selectionEntryById(catalogueXml, "bf1f-71c0-2887-14d5"),
+    "Choppa",
+    "Melee Weapons"
+  );
+  assertWeaponProfileMatches(sourceWarbikerChoppa, catalogueWarbikerChoppas);
+
+  const warbikerWargear = catalogueWarbiker.match(
+    /<selectionEntryGroup name="Wargear 2"[^>]*>([\\s\\S]*?)<\\/selectionEntryGroup>/
+  );
+  assert.ok(warbikerWargear, "Warbiker Wargear 2 group must be present.");
+  assert.match(warbikerWargear[1], /type="min" value="1"/);
+  assert.match(warbikerWargear[1], /type="max" value="1"/);
+  assert.match(warbikerWargear[1], /Choppas, Dual Dakkagun/);
+  assert.match(warbikerWargear[1], /entryLink name="Choppas"/);
+  assert.match(warbikerWargear[1], /entryLink name="Dual Dakkagun"/);
 });
 
 test("Bilhobbit Motards resolve all three repeated cards without changing other roster blockers", () => {
