@@ -30,10 +30,16 @@ function loadPack() {
 }
 
 function extractEntry(xml, id) {
-  const index = xml.indexOf('id="' + id + '"');
-  assert.notEqual(index, -1, "Missing pinned catalogue entry " + id);
-  const start = xml.lastIndexOf("<selectionEntry ", index);
-  assert.ok(start >= 0);
+  const openTag = /<selectionEntry\b([^>]*)>/g;
+  let opening;
+  let start = -1;
+  while ((opening = openTag.exec(xml))) {
+    if (opening[1].match(/\bid="([^"]+)"/)?.[1] === id) {
+      start = opening.index;
+      break;
+    }
+  }
+  assert.ok(start >= 0, "Missing pinned catalogue entry " + id);
   const token = /<\/?selectionEntry\b[^>]*>/g;
   token.lastIndex = start;
   let depth = 0;
