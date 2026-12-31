@@ -73,19 +73,25 @@ function normalizeRange(value) {
     .toLowerCase();
 }
 
+function normalizeHit(value) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if (["-","n/a","na","not applicable"].includes(normalized)) return "not-applicable";
+  return normalized;
+}
+
 function assertProfileMatches(source, catalogue) {
   assert.equal(normalizeRange(source.Range), normalizeRange(catalogue.Range));
   assert.deepEqual(
     {
       A:source.A,
-      Hit:source.BSWS,
+      Hit:normalizeHit(source.BSWS),
       S:source.S,
       AP:source.AP,
       D:source.D
     },
     {
       A:catalogue.A,
-      Hit:catalogue.BS ?? catalogue.WS,
+      Hit:normalizeHit(catalogue.BS ?? catalogue.WS),
       S:catalogue.S,
       AP:catalogue.AP,
       D:catalogue.D
