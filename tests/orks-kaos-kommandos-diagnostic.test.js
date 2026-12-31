@@ -187,4 +187,23 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
     issues:report.issues
   }));
   assert.equal(report.catalogueUnitName,"Kommandos");
+  assert.equal(report.ready,false,
+    "The source's nine Kikoup' plus one Bélié cannot fit the nine-model Wargear 2 group.");
+  const unmatched = report.issues
+    .filter(issue => issue.code === "unmatched_equipment")
+    .flatMap(issue => issue.details || []);
+  assert.ok(!unmatched.some(item => item.name === "Lance-rokettes"),
+    "The explicit Kommando model assignment must allow the exact Rokkit Launcha profiles to reach the model resolver.");
+  const selectedRocket = report.models.some(model =>
+    model.name === "Kommando" &&
+    model.equipment.some(item => item.name === "Rokkit Launcha" && item.count === 1)
+  );
+  assert.ok(selectedRocket,
+    "The one source Rokkit Launcha must be assigned to one Kommando model.");
+  const constraintMessages = report.issues
+    .filter(issue => issue.code === "catalogue_constraints_or_warnings")
+    .flatMap(issue => issue.details || []);
+  assert.ok(constraintMessages.some(message =>
+    typeof message === "string" && /selections exceed the 9 models in Wargear 2/i.test(message)
+  ), "The excess tenth Wargear 2 selection must continue to block the card.");
 });
