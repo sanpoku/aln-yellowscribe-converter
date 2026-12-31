@@ -117,10 +117,14 @@ test("Gabou51 sixth Orks resolver integration preserves all 19 source-backed blo
     "Boss de Guerre en Méga-armure",
     "Chariot d'guerre",
     "Gretchins",
-    "Boyz Alpagueurs",
     "Médiko",
     "Médiko"
   ].sort());
+
+  const alpagueurs = reportFor(resolution, "Boyz Alpagueurs");
+  assert.equal(alpagueurs.catalogueUnitName, "Beast Snagga Boyz");
+  assert.equal(alpagueurs.ready, false,
+    "The root alias only allows an exact model/loadout audit; it must not make the card ready by name.");
 
   for(const name of ["Boss de Guerre","Boss Dresseur","Nob Portétendar","Kamion","Kass'Tanks","Méganobz","Boyz sur Squigliers","Kopters d'la Mort"]) {
     assert.ok(resolution.reports.some(report=>report.unit===name),

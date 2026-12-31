@@ -121,7 +121,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       catalogueUnitName,
       alnUnit,
       pack.topLevelCatalogues,
-      catalogueEntryIndex
+      catalogueEntryIndex,
+      { strictAliasName: Boolean(configuredUnitAlias) }
     );
     if (!resolvedEntry) {
       const issue = {

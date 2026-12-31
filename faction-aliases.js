@@ -1538,7 +1538,9 @@ const DEFAULT_FACTION_ALIASES = {
       "Mekadakka de gros mek": "Big Mek Dakkarig",
       "Nob Portétendar": "Bannernob",
       "Boss Dresseur": "Beastboss",
-      "Médiboss": "Painboss"
+      "Médiboss": "Painboss",
+      "Boyz Alpagueurs": "Beast Snagga Boyz",
+      "Pillards": "Lootas"
     },
     modelAliases: {
       "Gros Mek avec Kanon Shokk": "Big Mek with Shokk Attack Gun",
@@ -1595,6 +1597,8 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Mek": {
         equipmentAliases: {
+          "Méga kalibr' kustom": "Kustom Mega-Slugga",
+          "Klé à molett’": "Mek's Toolz",
           "Outils de Gros Mek": "Mek's Toolz"
         },
         reportEquipmentProfileMismatches: true
@@ -1608,6 +1612,9 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Dred eud' la Mort": {
         equipmentAliases: {
+          "Karbonizeur": "Skorcha",
+          "Pince de dread": "Dread Klaws",
+          "Pieds kikraz’": "Stompy Feet",
           "Gros fling'": "Big shoota",
           "Lance-rokettes": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta"
@@ -1730,6 +1737,9 @@ const DEFAULT_FACTION_ALIASES = {
         reportEquipmentProfileMismatches: true
       },
       "Boyz Alpagueurs": {
+        modelAliases: {
+          "Boyz Alpagueurs": "Beast Snagga Boy"
+        },
         equipmentAliases: {
           "Kalibr'": "Slugga",
           "Kikoup'": "Choppa",

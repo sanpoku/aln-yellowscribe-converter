@@ -3356,7 +3356,7 @@ function collectCatalogueRootLinks(rootCatalogue, catalogues = []) {
   return records;
 }
 
-function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null, entryIndex = null) {
+function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, topLevelCatalogues = null, entryIndex = null, options = {}) {
   const normalizedName = normalizeCatalogueName(name);
   if (!normalizedName) return null;
   const roots = Array.isArray(topLevelCatalogues) && topLevelCatalogues.length
@@ -3369,6 +3369,11 @@ function resolveTopLevelEntry(rootCatalogue, catalogues, name, alnUnit = null, t
   const matches = allLinks.filter(record =>
     normalizeCatalogueName(record.link.name) === normalizedName
   );
+
+  // A configured faction alias is an explicit routing decision. If its target
+  // is absent from the pinned catalogue, do not silently substitute a
+  // different unit just because its model characteristics look similar.
+  if (options.strictAliasName === true && matches.length === 0) return null;
 
   // A chapter catalogue may import the shared Space Marines roster while also
   // exposing a chapter-specific variant under the same display name (for
