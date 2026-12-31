@@ -8,6 +8,11 @@ const { getSupportedFactions } = require("../catalogue-source");
 const { resolveAlnMultiFactionCatalogueUnits } = require("../catalogue-multi-faction");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { buildResolvedRosterArchiveFromResolution } = require("../catalogue-roster-xml");
+const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries
+} = require("../catalogue-resolver");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const ORKS = path.join(FIXTURES, "orks-11e");
@@ -224,6 +229,174 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   assert.equal(orksGroup.imported.pack.rootCatalogue.revision, "10602");
   assert.equal(knightsGroup.imported.pack.rootCatalogue.id, "46d8-abc8-ef3a-9f85");
   assert.equal(knightsGroup.imported.pack.rootCatalogue.revision, "10602");
+});
+
+test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source-versus-catalogue profile conflicts", () => {
+  const parsed = loadList();
+  const pack = loadMixedPacks().Orks.pack;
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue =>
+      catalogue.id !== pack.rootCatalogue.id
+    )
+  ];
+  const entryIndex = buildCatalogueEntryIndex(catalogueContext);
+
+  function candidateFor(sourceName, catalogueName) {
+    const sourceUnit = parsed.units.find(unit => unit.name === sourceName);
+    assert.ok(sourceUnit, "Missing source card " + sourceName);
+    const entry = resolveTopLevelEntry(
+      pack.rootCatalogue,
+      catalogueContext,
+      catalogueName,
+      sourceUnit,
+      [pack.rootCatalogue],
+      entryIndex
+    );
+    assert.ok(entry, "Expected pinned catalogue candidate " + catalogueName);
+    const unitProfile = entry.target.profiles.find(profile =>
+      String(profile.typeName).toLowerCase() === "unit"
+    );
+    assert.ok(unitProfile, "Expected Unit profile on " + catalogueName);
+    return { sourceUnit, entry, unitProfile: unitProfile.characteristics };
+  }
+
+  function modelFor(candidate) {
+    const models = resolveModelEntries(
+      candidate.entry.entryId,
+      candidate.entry.target,
+      catalogueContext,
+      entryIndex
+    );
+    assert.ok(models.length > 0, "Expected selectable model data for " + candidate.entry.name);
+    return models.find(model => model.name === candidate.entry.name) || models[0];
+  }
+
+  function optionProfile(model, optionName, typeName) {
+    const options = [...(model.directOptions || [])];
+    function collect(groups) {
+      for (const group of groups || []) {
+        options.push(...(group.options || []));
+        collect(group.selectionGroups || []);
+      }
+    }
+    collect(model.selectionGroups || []);
+    const matches = options.filter(option => option.name === optionName);
+    assert.equal(matches.length, 1, "Expected one " + optionName + " option on " + model.name);
+    const profile = (matches[0].profiles || []).find(item =>
+      String(item.typeName).toLowerCase() === String(typeName).toLowerCase()
+    );
+    assert.ok(profile, "Expected " + typeName + " profile for " + optionName);
+    return profile.characteristics;
+  }
+
+  const gork = candidateFor("Gorkanaute", "Gorkanaut");
+  assert.deepEqual(
+    {
+      M: gork.sourceUnit.stats.M,
+      T: gork.sourceUnit.stats.T,
+      SV: gork.sourceUnit.stats.SV,
+      W: gork.sourceUnit.stats.W
+    },
+    { M: "8", T: "12", SV: "3+/6++", W: "20" }
+  );
+  assert.deepEqual(
+    {
+      M: gork.unitProfile.M,
+      T: gork.unitProfile.T,
+      Sv: gork.unitProfile.Sv,
+      W: gork.unitProfile.W
+    },
+    { M: '9"', T: "12", Sv: "2+", W: "20" }
+  );
+  assert.notEqual(gork.sourceUnit.stats.M, gork.unitProfile.M,
+    "The source Gorkanaute movement must not be silently mapped to Gorkanaut M9.");
+  assert.notEqual(gork.sourceUnit.stats.SV.split("/")[0], gork.unitProfile.Sv,
+    "The source 3+ armour save must not be treated as the catalogue 2+ save.");
+
+  const kariol = candidateFor("Kariol' Kichass'", "Kill Rig");
+  assert.deepEqual(
+    {
+      M: kariol.sourceUnit.stats.M.replace(/"/g, ""),
+      T: kariol.sourceUnit.stats.T,
+      SV: kariol.sourceUnit.stats.SV,
+      W: kariol.sourceUnit.stats.W,
+      LD: kariol.sourceUnit.stats.LD,
+      OC: kariol.sourceUnit.stats.OC
+    },
+    {
+      M: kariol.unitProfile.M.replace(/"/g, ""),
+      T: kariol.unitProfile.T,
+      SV: kariol.unitProfile.Sv,
+      W: kariol.unitProfile.W,
+      LD: kariol.unitProfile.LD,
+      OC: kariol.unitProfile.OC
+    },
+    "The Kill Rig base Unit profile is a plausible candidate, so the weapon-profile checks below must decide whether its loadout is safe."
+  );
+
+  const killRig = modelFor(kariol);
+  const lobeur = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Lobeur Lourd");
+  const catalogueLobba = optionProfile(killRig, "'Eavy Lobba", "Ranged Weapons");
+  assert.ok(lobeur, "Expected ALN Lobeur Lourd weapon profile.");
+  assert.equal(lobeur.A, "D6");
+  assert.equal(catalogueLobba.A, "3");
+  assert.equal(lobeur.S, catalogueLobba.S);
+  assert.equal(lobeur.AP, catalogueLobba.AP);
+  assert.equal(lobeur.D, catalogueLobba.D);
+  assert.notEqual(lobeur.A, catalogueLobba.A,
+    "D6 attacks must not be silently treated as the catalogue's fixed A3.");
+
+  const sawBlades = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Lames de scie");
+  const catalogueSawBlades = optionProfile(killRig, "Saw Blades", "Melee Weapons");
+  assert.ok(sawBlades, "Expected ALN Lames de scie weapon profile.");
+  assert.equal(sawBlades.A, "6");
+  assert.equal(catalogueSawBlades.A, "6");
+  assert.equal(sawBlades.BSWS, "3+");
+  assert.equal(catalogueSawBlades.WS, "3+");
+  assert.equal(sawBlades.S, "10");
+  assert.equal(catalogueSawBlades.S, "10");
+  assert.equal(sawBlades.AP, "-1");
+  assert.equal(catalogueSawBlades.AP, "-2");
+  assert.notEqual(sawBlades.AP, catalogueSawBlades.AP,
+    "The ALN AP-1 Saw Blades source profile must remain distinct from catalogue AP-2.");
+
+  const stikka = kariol.sourceUnit.weapons.find(weapon => weapon.name === "Kanon kipik'");
+  const catalogueStikka = optionProfile(killRig, "Stikka Kannon", "Ranged Weapons");
+  assert.ok(stikka, "Expected ALN Kanon kipik' weapon profile.");
+  assert.equal(stikka.A, "1");
+  assert.equal(catalogueStikka.A, "1");
+  assert.equal(stikka.BSWS, "5+");
+  assert.equal(catalogueStikka.BS, "5+");
+  assert.equal(stikka.S, "12");
+  assert.equal(catalogueStikka.S, "12");
+  assert.equal(stikka.AP, "-2");
+  assert.equal(catalogueStikka.AP, "-2");
+  assert.equal(stikka.D, "3");
+  assert.equal(catalogueStikka.D, "3");
+  assert.match(stikka.Keywords, /Si cause une touche contre Monstre ou Véhicule/i);
+  assert.doesNotMatch(catalogueStikka.Keywords, /Si cause une touche/i,
+    "The ALN conditional anti-monster/vehicle rider is not present in the pinned weapon profile.");
+
+  const resolution = resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
+    getSupportedFactions: () => getSupportedFactions().filter(faction =>
+      ["orks", "chaos-knights"].includes(faction.id)
+    ),
+    loadFactionCataloguePack: async name => {
+      const loaded = loadMixedPacks()[name];
+      if (!loaded) throw new Error("Unexpected faction pack request: " + name);
+      return loaded;
+    },
+    resolveAlnCatalogueUnits
+  });
+  const gorkReport = reportFor(resolution.reports, "Gorkanaute");
+  const kariolReport = reportFor(resolution.reports, "Kariol' Kichass'");
+  assert.equal(gorkReport.matched, false);
+  assert.equal(gorkReport.ready, false);
+  assert.ok(gorkReport.issues.some(issue => issue.code === "unit_not_found"));
+  assert.equal(kariolReport.matched, false);
+  assert.equal(kariolReport.ready, false);
+  assert.ok(kariolReport.issues.some(issue => issue.code === "unit_not_found"));
 });
 
 test("Dracos121 complete mixed-faction roster is rejected by the multi-catalogue export gate", async () => {
