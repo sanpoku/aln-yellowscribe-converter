@@ -20,16 +20,14 @@ The combined 3,035-point total and both faction subtotals are source metadata on
 
 ## Resolver boundary and outcome
 
-**0 of 19 cards are ready. Sixteen cards match a candidate unit root in the pinned Orks catalogue; three cards do not match that Orks root.**
+**0 of 19 cards are ready. The multi-faction resolver creates two separate catalogue groups: 18 Orks selections and one Chaos Knights selection. Sixteen of the 19 cards match a candidate top-level entry in their assigned catalogue; three remain unmatched.**
 
-This regression intentionally invokes `resolveAlnCatalogueUnits` with the pinned **Orks-only** catalogue pack. It is not a two-catalogue mixed-faction export test. The unit resolver receives no Chaos Knights catalogue pack in this invocation, so `Chevalier Tyran` is correctly left unrouted by this Orks-only diagnostic. It must not be counted as an absent Orks datasheet.
+The permanent integration test calls `resolveAlnMultiFactionCatalogueUnits` with both pinned 11th-edition catalogue packs, rather than evaluating the entire list against Orks alone. It verifies the faction split and source ordering, then retains each group's own root:
 
-The three cards outside the Orks resolver's candidate-root set are:
-- **Chevalier Tyran:** explicitly classified by its source faction keyword as `Chevaliers du Chaos`; it belongs to a different catalogue root and is retained as a separate allied card.
-- **Gorkanaute:** no exact selectable top-level Gorkanaute root in the pinned Orks catalogue.
-- **Kariol' Kichass':** no exact selectable top-level Kariol' Kichass' root in the pinned Orks catalogue.
+- **Orks:** 18 selections route by the explicit `Orks` unit keyword to root `Xenos - Orks`, catalogue ID `a55f-b7b3-6c65-a05f`, revision `10602`. Sixteen match candidate Orks entries. `Gorkanaute` and `Kariol' Kichass'` have no exact selectable top-level entry and remain unmatched.
+- **Chaos Knights:** the single `Chevalier Tyran` selection routes by its explicit `Chevaliers du Chaos` keyword to root `Chaos - Chaos Knights`, catalogue ID `46d8-abc8-ef3a-9f85`, revision `10602`. Its French ALN name does not yet have a verified exact alias to the catalogue entry `Knight Tyrant`, so it remains unmatched with `unit_not_found`. It is not sent to an Orks lookalike.
 
-The remaining sixteen cards match candidate Orks catalogue roots, but none is ready because of unresolved profile, model ownership, equipment, or composition conflicts.
+The three unmatched cards are therefore **one Chaos Knights name mismatch and two missing Orks catalogue entries**, not three missing Orks datasheets. The other sixteen cards match candidate Orks entries, but none is ready because of unresolved profile, model ownership, equipment, or composition conflicts.
 
 ## Source-backed model and equipment blockers
 
@@ -49,30 +47,30 @@ The remaining sixteen cards match candidate Orks catalogue roots, but none is re
 | Dred eud' la Mort (second card) | Deff Dread | Pince de dread profile conflicts with Dread Klaws; Pieds kikraz’ has no matching selectable option. |
 | Morkanaute | Morkanaut | Source M8 versus catalogue M9; source save 3+/5++ versus catalogue Sv2+/InSv5+. Gros fling' jumelé, Lance-rokettes, Méga-klateur kustom, Mega-zapeur kustom and Pince de Gork have no matching selectable model options. |
 
-The separate Chaos Knights card is not assigned to a lookalike Orks model. Its exact source faction keyword is preserved and the Orks-only resolver leaves it without an Orks candidate.
+The Chaos Knights card is assigned to the Chaos Knights catalogue group using its source faction keyword. Its name remains blocked because the source label `Chevalier Tyran` has no verified exact mapping to `Knight Tyrant`; no lookalike unit or approximate translation is substituted.
 
 ## Multi-faction conversion boundary
 
-The parser's `Non spécifiée` roster-level faction is intentional: ALN identifies the faction on each card rather than exposing one reliable roster-wide faction for mixed lists. The Chevalier Tyran is explicitly tagged `Chevaliers du Chaos`; the other eighteen cards are explicitly tagged `Orks`.
+The parser's `Non spécifiée` roster-level faction is intentional: ALN identifies the faction on each card rather than exposing one reliable roster-wide faction for mixed lists. The multi-faction resolver uses those per-card keywords to route the 18 Orks cards and the one Chaos Knights card into separate catalogue groups. The integration test exercises both real, pinned catalogue packs and verifies that the reports retain the original 19-card source order.
 
-This branch proves the parser can preserve the mixed-faction identity and model composition. It does **not** claim that the current single-pack resolver has separately resolved the Chaos Knights card, nor that the full two-force ROSZ export is ready. A complete multi-faction conversion requires each unit to be resolved against its own matching faction catalogue pack and both validated force groups to be assembled in the roster. The serializer supports multiple force groups, but this Dracos121 regression does not exercise a second Chaos Knights resolver pass.
+This proves faction routing, but not a ready mixed-faction export. All 19 cards remain blocked: 16 Orks cards match candidate entries but contain unresolved profile, model, equipment or composition issues; the two unmatched Orks cards have no exact top-level entries; and the Chaos Knights card has no verified exact name mapping. Since neither group is fully resolved, the multi-catalogue export gate returns no forces and rejects the complete roster.
 
 ## Point-free ROSZ boundary
 
-The complete 19-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because **zero cards are ready** in the Orks-only resolver pass. No partial diagnostic ROSZ is emitted. The 3,035 total points and the 2,625 / 410 faction subtotals remain ALN source metadata only; they are never serialized as unit or roster costs.
+The complete 19-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because **zero cards are ready across the two catalogue groups**. The multi-faction resolution returns no exportable forces, and no partial diagnostic ROSZ is emitted. The 3,035 total points and the 2,625 / 410 faction subtotals remain ALN source metadata only; they are never serialized as unit or roster costs.
 
-The permanent tests explicitly verify that this Orks-only resolution cannot produce a complete roster. They do not claim a partial export, a complete mixed-faction export, or manual YellowScribe / Tabletop Simulator acceptance.
+The permanent tests verify that both catalogue groups are used, that every source card retains its own report, and that the full mixed-faction roster is rejected while any card remains unresolved. They do not claim a partial export, a complete mixed-faction export, or manual YellowScribe / Tabletop Simulator acceptance.
 
 ## Permanent regression coverage
 
 - `tests/orks-dracos121-fifteenth-parser.integration.test.js` locks the 3,035-point metadata total, 19 cards / 84 models, the 18 Orks versus one Chaos Knights faction split, repeated Mek/Méganobz cards, Ghazghkull/Makari, Boss Nob, Nob Alpagueur, Fouettard and Squighog Nob equipment blocks.
-- `tests/orks-dracos121-fifteenth-resolver.integration.test.js` locks the Orks-only result of 16/19 candidate roots and 0/19 ready, distinguishes the Chaos Knight ally from the two missing Orks roots, preserves representative model/profile conflicts, and rejects complete export.
+- `tests/orks-dracos121-fifteenth-resolver.integration.test.js` locks the two-root routing result (18 Orks / 1 Chaos Knights), the 16 matched and 3 unmatched candidate entries, representative model/profile/equipment blockers, and rejection of the complete mixed-faction export.
 
 ## Validation
 
-- Converter suite: [workflow #52981734625](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52981734625), **570 passed / 0 failed / 0 skipped** on code/test commit `e81344ce8463ae59373b7019920c8e86aa12517c`.
-- Independent faction catalogue audit: [workflow #52981734676](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52981734676), **success** on that same commit.
+- Converter suite: [workflow #52982380002](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52982380002), **570 passed / 0 failed / 0 skipped** on commit `94586da4f28522447a562aefc9039e1a23dcd010`.
+- Independent faction catalogue audit: [workflow #52982380160](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52982380160), **success** on the same commit.
 - PR [#42](https://github.com/sanpoku/aln-yellowscribe-converter/pull/42) is an open draft stacked on PR #41's `codex/orks-avactor-fourteenth-source` branch. Merge order remains **PR #32 → PR #34 → PR #36 → PR #37 → PR #38 → PR #39 → PR #40 → PR #41 → PR #42**.
 - No merge to `main`, production deployment, complete mixed-faction export or manual YellowScribe/TTS acceptance has occurred.
 
-This is a **mixed-faction parser/resolver diagnostic**, not a fifteenth pure Orks roster. It demonstrates source-level faction separation while keeping every selection blocked until a separately validated Chaos Knights catalogue pass and the remaining Orks model/equipment conflicts can be resolved.
+This is a **mixed-faction parser/resolver diagnostic**, not a fifteenth pure Orks roster. It proves per-unit routing into the two correct faction catalogue roots while keeping every selection blocked until the Knight Tyrant name is mapped exactly and all remaining Orks model/equipment conflicts are resolved.
