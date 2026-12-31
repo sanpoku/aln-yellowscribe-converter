@@ -115,6 +115,15 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       getConfiguredAlias(scopedUnits, sourceName) ??
       getConfiguredAlias(scopedUnits, unitName)
     );
+    if (normalizeCatalogueName(unitName) === "kommandos") {
+      console.log("PIPELINE_KOMMANDO_SCOPED=" + JSON.stringify({
+        sourceName,
+        unitName,
+        scopedKeys:Object.keys(scoped),
+        unitEquipmentAssignments:scoped.unitEquipmentAssignments,
+        lanceAssignment:getConfiguredAlias(scoped.unitEquipmentAssignments,"Lance-rokettes")
+      }));
+    }
 
     const resolvedEntry = resolveTopLevelEntry(
       pack.rootCatalogue,
@@ -221,6 +230,13 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
         scoped.unitEquipmentAssignments,
         item.name
       );
+      if (normalizeCatalogueName(unitName) === "kommandos") {
+        console.log("PIPELINE_KOMMANDO_ROUTE_ITEM=" + JSON.stringify({
+          name:item.name,
+          count:item.count,
+          explicitModelAssignment
+        }));
+      }
       if (
         typeof explicitModelAssignment === "string" &&
         explicitModelAssignment.trim()
