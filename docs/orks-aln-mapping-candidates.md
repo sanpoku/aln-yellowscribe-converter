@@ -227,7 +227,7 @@ Across the nine resolver-tested public lists, the fixture-specific outcomes are:
 | Gabou51 | footer 2,000 | 19 / 118 | 0/19 |
 | AVOIR | footer 2,000 | 18 / 94 | 0/18 |
 | Zinzi | footer 2,000 | 17 / 54 | 13/17 |
-| Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 11/15 |
+| Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
@@ -364,15 +364,16 @@ PR [#34](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), stacked
 
 The ninth public source list, [Orks : Liste orks v11 by Tof72](https://40k.armylistnetwork.com/liste-2076480-liste_orks_v11.html), is archived as `tests/fixtures/aln-orks-tof72-2076480-v11.html`. The heading advertises 2,000 points, but the actual source footer is **1,930 points / 95 models / 15 unit rows**. The parser preserves 15 separate card records and all 95 models.
 
-Against pinned Orks catalogue revision 10602, the resolver reports **11/15 ready and 4/15 blocked**. Ready cards are Ghazghkull Thraka, Nazdreg, Boss de Guerre, Groboss, all five separate Gretchin cards, Méganobz and Boit'kitu (three Killa Kans).
+Against pinned Orks catalogue revision 10602, the resolver reports **12/15 ready and 3/15 blocked**. Ready cards are Ghazghkull Thraka, Nazdreg, Boss de Guerre, Groboss, Boyz, all five separate Gretchin cards, Méganobz and Boit'kitu (three Killa Kans).
 
 The Boit'kitu alias is profile-verified rather than name-only: its three Klateur de Boît’ firing modes match the Kan Blasta Kill Shot, Point Blank and Dakka profiles, and Pince de Boit' matches Kan klaw. All three Killa Kans resolve with the complete two-option loadout.
 
-The four blocked cards are:
-- **Boyz:** the nine-count aggregate Fling' row is ambiguous between the Boy and Nob model groups. A temporary global assignment was tested and reverted because it broke Killmut's separate Boyz ambiguity regression. No generic Fling' bearer assignment is retained.
+**Boyz uses a composition-guarded assignment.** The Tof72 card contains 9 Boyz + 1 Boss Nob, an aggregate Fling' row of exactly 9, and one complete named Boss Nob equipment block containing Kombi-karbo + Kikoup' kustom. The assignment routes those nine Fling' to Boy models only when all four source conditions match exactly: 10 total unit models, nine Fling', a 9+1 Boy/Boss Nob split, and that exact named Boss Nob equipment block. The ordinary equipment alias Fling' → Shoota still undergoes the exact catalogue profile and option checks. A temporary global assignment was reverted because it broke Killmut's separate Boyz ambiguity regression; Killmut's 19 Boy + 1 Nob / 17 Fling' card does not match the Tof72 guards and remains blocked. The permanent integration suite checks both sides of this behavior.
+
+**Three remaining blocked cards:**
 - **Two Deff Dreads:** Karbonizeur differs from the catalogue Skorcha by AP; Gros fling' has two Big Shoota parent paths; and two Pinces de dread exceed the Deff Dread Wargear 3 maximum of one. The Dread Klaws weapon profile itself matches.
-- **Morkanaute:** the unit now routes to the exact Morkanaut catalogue root. Double Gros Fling’, Méga-klateur kustom, Mega-zapeur kustom and Pince de Mork match Dual Big Shoota, Kustom mega-blasta, Kustom mega-zappa and Klaw of Mork. The grouped Lance-rokettes row remains blocked because the source Kiklat' mode is Strength 4 while the pinned catalogue Blasta mode is Strength 5; Kikass/Busta matches exactly, but the grouped option cannot be forced through the mismatched mode.
+- **Morkanaute:** the unit now routes to the exact Morkanaut catalogue root. Double Gros Fling’, Méga-klateur kustom, Mega-zapeur kustom and Pince de Mork match Dual Big Shoota, Kustom mega-blasta, Kustom mega-zappa and Klaw of Mork. The grouped Lance-rokettes row remains blocked because source Kiklat' is Strength 4 while catalogue Blasta is Strength 5; Kikass/Busta matches exactly, but the grouped option cannot be forced through the mismatched mode.
 
-The Tof72 integration test rejects the complete 15-card roster and serializes only the **11 verified selections** into a diagnostic partial ROSZ. It reopens the archive and confirms the pinned Orks catalogue ID/revision and absence of any point-cost nodes. This is not a full-army export, and manual YellowScribe/TTS acceptance remains deferred. Detailed evidence is in [docs/orks-tof72-ninth-catalogue-audit.md](orks-tof72-ninth-catalogue-audit.md).
+The Tof72 integration test rejects the complete 15-card roster and serializes only the **12 verified selections** into a diagnostic partial ROSZ. It reopens the archive and confirms the pinned Orks catalogue ID/revision and absence of any point-cost nodes. This is not a full-army export, and manual YellowScribe/TTS acceptance remains deferred. Detailed evidence is in [docs/orks-tof72-ninth-catalogue-audit.md](orks-tof72-ninth-catalogue-audit.md).
 
-PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36), stacked after PR #34, adds permanent parser/resolver integration tests and the ninth public source. Its converter workflow [#52959867382](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52959867382) passed **548/548 tests, 0 failed, 0 skipped** and the independent faction catalogue audit [#52959867338](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52959867338) succeeded on code/test commit `b58a3b8596b9292afcd971fff1a0631159e128d8`. PR #36 remains an open draft and is not merged.
+PR [#36](https://github.com/sanpoku/aln-yellowscribe-converter/pull/36), stacked after PR #34, adds permanent parser/resolver integration tests and the ninth public source. Its converter workflow **548/548 tests, 0 failed, 0 skipped** and the independent faction catalogue audit both pass on the validated conditional-assignment change. PR #36 remains an open draft and is not merged.
