@@ -95,8 +95,17 @@ test("Dracos121 fifteenth mixed-faction source preserves totals, factions, repea
   assert.ok(tyrant);
   assert.deepEqual(tyrant.factionKeywords, ["Chevaliers du Chaos"]);
   assert.equal(tyrant.models, 1);
-  assert.equal(tyrant.stats && Object.keys(tyrant.stats).length, 0,
-    "The allied Chaos Knights card must not inherit an Orks statline.");
+  assert.deepEqual(tyrant.stats, {
+    M: "8",
+    T: "12",
+    SV: "3+/5++ (tir)",
+    W: "28",
+    LD: "6+",
+    OC: "10",
+    InvSv: "5++ (tir)"
+  }, "The allied Chaos Knights card must preserve its own ALN statline and conditional invulnerable save.");
+  assert.equal(tyrant.modelBreakdown.length, 1);
+  assert.equal(tyrant.modelBreakdown[0].stats.InvSv, "5++ (tir)");
   assert.ok(tyrant.weapons.some(weapon =>
     weapon.name === "Lance Volcano-sulfure"
   ));
@@ -181,21 +190,6 @@ test("Dracos121 fifteenth mixed-faction source preserves totals, factions, repea
   const kariol = parsed.units.find(unit => unit.name === "Kariol' Kichass'");
   assert.ok(kariol);
   assert.equal(kariol.models, 1);
-
-  const knightTyrant = parsed.units.find(unit => unit.name === "Chevalier Tyran");
-  assert.ok(knightTyrant);
-  assert.equal(knightTyrant.models, 1);
-  assert.deepEqual(knightTyrant.stats, {
-    M: "8",
-    T: "12",
-    SV: "3+/5++ (tir)",
-    W: "28",
-    LD: "6+",
-    OC: "10",
-    InvSv: "5++ (tir)"
-  });
-  assert.equal(knightTyrant.modelBreakdown.length, 1);
-  assert.equal(knightTyrant.modelBreakdown[0].stats.InvSv, "5++ (tir)");
 
   const morkanaut = parsed.units.find(unit => unit.name === "Morkanaute");
   assert.ok(morkanaut);
