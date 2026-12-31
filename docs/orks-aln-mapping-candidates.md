@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the four resolver-tested public lists, the fixture-specific outcomes are:
+Across the five resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -223,10 +223,11 @@ Across the four resolver-tested public lists, the fixture-specific outcomes are:
 | Cocotier62 | footer 1,960 | 21 / 94 | 1/21 |
 | Killmut | heading 2,000 / footer 2,015 | 18 / 59 | 13/18 |
 | Bilhobbit | heading 2,000 / footer 1,990 | 15 / 94 | 12/15 |
+| Kaos | heading 2,000 / footer 1,990 | 15 / 73 | 9/15 |
 
-Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's 2,000-point heading / 1,990-point footer mismatch is also retained as source metadata only.
+Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The four results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The five results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -254,6 +255,34 @@ The Deffkopta catalogue's two legal Wargear 1 parent bundles differ by Kustom me
 
 The full Bilhobbit roster is rejected by the export gate because three selections remain blocked. A deliberately partial diagnostic ROSZ containing only the twelve verified selections is reopened and checked for the pinned Orks catalogue root/revision and absence of point-cost nodes. It is not the full army and has not been manually imported into YellowScribe or Tabletop Simulator.
 
+### Fifth Orks source: Kaos resolver audit
+
+The fifth public source list, [The new waaagh!v11 by Kaos](https://40k.armylistnetwork.com/liste-2073152-the_new_waaagh_v11.html), is archived as `tests/fixtures/aln-orks-kaos-2073152-v11.html`. The actual footer is **1,990 points / 73 models / 12 army unit rows**. The parser expands the two Deffkopta rows and the attached leaders into **15 resolver selections**. Detailed profile and blocker evidence is in [docs/orks-kaos-catalogue-audit.md](orks-kaos-catalogue-audit.md).
+
+The roster now resolves **9/15 selections**:
+- Ghazghkull Thraka.
+- Boss Snikrot.
+- Wazdakka Gutsmek.
+- Boyz (20 models).
+- Kamion, routed to Trukk.
+- Chokboyz, routed to Stormboyz after a scoped four-Kalibr assignment to the four ordinary Stormboy models.
+- Frimeurs, routed to Flash Gitz.
+- Gretchins.
+- Boss de Guerre en Méga-armure, with its unmatched enhancement preserved as a note.
+
+**Chokboyz evidence.** The source contains four ordinary Chokboyz and one named Boss Nob. The unit-level equipment row lists `Kalibr' (4)`, while the Boss Nob's `.figs` block separately lists `Kalibr'` and `Pince énergetik'`. PR #27 adds only the unit-scoped assignment of the aggregate four Kalibr' to the four Stormboy models. The named Nob loadout remains attached to the Nob. Source Kalibr' matches the pinned Slugga profile, and source Kikoup' matches the Stormboy Choppas profile. The permanent integration test checks the 4+1 model split, aggregate counts, named Nob loadout, weapon profiles and ready report.
+
+**Six remaining blocked selections.**
+- Boss de Guerre: `Kombi-karbo` has no matching catalogue equipment option; its unmatched enhancement is separately preserved.
+- Gros Mek: source `Méga-klateur kustom` is A3 / BS5+ / S9 / AP-2 / D6 / Hazardous; pinned Big Mek Kustom mega-blasta option is A3 / BS4+ / S9 / AP-2 / D3 / Hazardous. Hit skill and damage differ.
+- Kommandos: the source provides nine Kommandos plus a separately named Boss Nob, but its aggregate weapon counts do not identify a safe allocation across the catalogue's mutually exclusive Wargear 1 and Wargear 2 choices. Rokkit Launcha is unmatched, and the resolver retains the cross-group bearer-allocation warning.
+- Méganobz: source `Paire de Diskeuz'` is A3 / WS4+ / S10 / AP-3 / D2 with `Jumelé`; catalogue Twin Killsaws is A3 / WS4+ / S10 / AP-2 / D3 with Twin-linked. AP and damage differ.
+- Both three-model Deffkopta cards remain blocked. The source Rokkit Busta omits Lethal Hits present in the pinned catalogue; Kalibr', Kikoup' and Lames kitourn' cannot distinguish between the two legal Wargear 1 parent bundles.
+
+The full Kaos roster is not export-ready, and no partial ROSZ is generated by its resolver audit. No source point value is written to ROSZ, and manual YellowScribe/TTS acceptance remains deferred.
+
+CI for PR #26: converter workflow #52877525891 **524 passed, 0 failed, 0 skipped** and catalogue audit #52877525951 succeeded. CI for PR #27: converter workflow #52879207358 **528 passed, 0 failed, 0 skipped** and catalogue audit #52879207367 succeeded. PR #27 squash merge: `eb73064397025861405b68944f3b32415ba6c447`.
+
 ## ROSZ export boundary
 
 The Vulkan48 list is rejected as a complete 15-selection roster while the Big Mek with Shokk Attack Gun and Mek remain blocked. A diagnostic subset of the **13 ready selections** serializes successfully into a ROSZ archive.
@@ -264,6 +293,6 @@ The Killmut list is also rejected as a complete 18-selection roster. Its thirtee
 
 The Bilhobhit fourth roster is also rejected as a complete 15-selection roster while its two 11-model Boyz cards and one Deffkopta card remain blocked. The permanent integration test reopens a diagnostic partial ROSZ containing only the twelve ready selections, checks its pinned catalogue metadata, and confirms that no ALN point-cost node or point total is written.
 
-The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration covers the exact Beast Snagga multi-profile mapping, the nine-model Slugga assignment, both Wartrakk cards, the Dakkarig/Bannernob/Beastboss composite mappings, the blocked Painboss profile mismatch and the point-free thirteen-selection partial ROSZ export. A dedicated Boyz regression verifies the 19 Boy + 1 Nob split, the catalogue's maximum of 18 Boy models, and the unresolved or ambiguous source equipment. The integration test also asserts the exact five-card blocked set above. The latest full branch workflow [#52802166198](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52802166198) passed **500 tests, 0 failed and 0 skipped** on code/test commit `384e36170fffd04fc1e786c247e06d46abaaf3ab`. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases, explicit Beast Snagga Slugga model assignment, the full five-card blocked set and point-free partial ROSZ regression.
+The current regression files contain no temporary diagnostic output. The third Killmut parser and resolver integration covers the exact Beast Snagga multi-profile mapping, the nine-model Slugga assignment, both Wartrakk cards, the Dakkarig/Bannernob/Beastboss composite mappings, the blocked Painboss profile mismatch and the point-free thirteen-selection partial ROSZ export. A dedicated Boyz regression verifies the 19 Boy + 1 Nob split, the catalogue's maximum of 18 Boy models, and the unresolved or ambiguous source equipment. The integration test also asserts the exact five-card blocked set above. The latest verified full converter suite for the five-roster Orks coverage update is workflow [#52879207358](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52879207358), which passed **528 tests, 0 failed and 0 skipped** on the Kaos resolver test commit `bfc8d671438a05e445458591cdb2cc4b9d07b35b`; independent faction catalogue audit [#52879207367](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52879207367) succeeded. The current suite covers both Orks partial ROSZ archives, all-or-nothing rejection of the full 15-selection and 21-selection rosters, the unit-scoped Toolz and Deff Dread aliases, the two distinct Big Shoota allocations, Deff Dread and Deffkopta profile conflicts, the shared-Slugga parent ambiguity, explicit model-profile diagnostics for Mozrog, Squighog Boyz, Killa Kans, Warbosses, Boyz and Gretchins, plus the Killmut third-list parser, exact multi-profile weapon aliases, explicit Beast Snagga Slugga model assignment, the full five-card blocked set and point-free partial ROSZ regression.
 
-Orks remains **In progress**. These four resolver-tested source lists do not cover the full faction's unit/equipment space. Five Killmut cards remain intentionally blocked by model/profile, allocation or catalogue exclusivity constraints; Bilhobhit retains two incompatible 11-model Nob loadouts and one Deffkopta Rokkit/parent mismatch. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
+Orks remains **In progress**. These five resolver-tested source lists do not cover the full faction's unit/equipment space. Five Killmut cards remain intentionally blocked by model/profile, allocation or catalogue exclusivity constraints; Bilhobhit retains two incompatible 11-model Nob loadouts and one Deffkopta Rokkit/parent mismatch; Kaos retains six blockers across Warboss, Big Mek, Kommandos, Meganobz and two Deffkopta cards. No production Render deployment, merge to `main`, YellowScribe import or Tabletop Simulator acceptance was performed.
