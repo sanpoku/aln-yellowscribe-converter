@@ -1567,6 +1567,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Boss Dresseur": "Beastboss",
       "Médiboss": "Painboss",
       "Boyz Alpagueurs": "Beast Snagga Boyz",
+      "Kariol' Kichass'": "Kill Rig",
       "Pillards": "Lootas"
     },
     modelAliases: {
@@ -1882,6 +1883,15 @@ const DEFAULT_FACTION_ALIASES = {
             "Lance-rokettes - Kiklat'",
             "Lance-rokettes - Kikass"
           ]
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Kariol' Kichass'": {
+        equipmentAliases: {
+          "Boyz bouchers": "Butcha Boyz",
+          "Cornes et sabots sauvages": "Savage Horns and Hooves",
+          "Lobeur Lourd": "Eavy Lobba",
+          "Lames de scie": "Saw Blades"
         },
         reportEquipmentProfileMismatches: true
       },
