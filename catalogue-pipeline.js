@@ -542,7 +542,8 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
           : false,
       allowUniformSingleModelTypeLoadout: scoped.allowUniformSingleModelTypeLoadout === true,
       allowExactDefaultParentBundle: scoped.allowExactDefaultParentBundle === true,
-      reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true
+      reportEquipmentProfileMismatches: scoped.reportEquipmentProfileMismatches === true,
+      requireInvulnerableSaveParity: scoped.requireInvulnerableSaveParity === true
     });
 
     let unitSelectionLoadout = null;
