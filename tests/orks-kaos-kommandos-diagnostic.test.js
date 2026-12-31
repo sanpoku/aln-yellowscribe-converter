@@ -136,7 +136,6 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
   const parsed=loadList();
   const pack = loadPack();
   const resolution=resolveAlnCatalogueUnits(parsed,pack);
-  const report=resolution.reports.find(item=>item.unit==="Kommandos");
   const sourceUnit=parsed.units.find(item=>item.name==="Kommandos");
   const aliases=getDefaultFactionAliases("Xenos - Orks").units.Kommandos;
   const catalogueContext=[pack.rootCatalogue,...(pack.catalogues||[]).filter(c=>c.id!==pack.rootCatalogue.id)];
