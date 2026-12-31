@@ -90,9 +90,9 @@ The source's 2,000-point footer is parser metadata only and is never serialized 
 
 ## Validation
 
-- Converter suite: [workflow #52949431815](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431815), **544 passed / 0 failed / 0 skipped**.
-- Independent faction catalogue audit: [workflow #52949431811](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431811), **success**.
-- Both workflows passed on code/test commit `ccf1a7582ec0e92feea1860cc45273f3b87c13e1`.
+- Converter suite: [workflow #52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607), **544 passed / 0 failed / 0 skipped**.
+- Independent faction catalogue audit: [workflow #52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650), **success**.
+- Both workflows passed on code/test commit `6e0b6ed87aecf84764e454206ee292a7c0990ab8`. Later branch commits synchronize documentation and source attribution only.
 - PR [#34](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34) is an open draft stacked on PR #32's branch. No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.
 
 Orks remains **In progress**. The eighth source raises parser/resolver coverage to eight independent public rosters; it does not complete faction-wide coverage.
