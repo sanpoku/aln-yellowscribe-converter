@@ -34,12 +34,12 @@ function loadPack() {
 
 function extractEntry(xml, id) {
   const opening = new RegExp(
-    '<selectionEntry\\b(?=[^>]*\\bid="' + id + '")[^>]*>'
+    '<selectionEntry\b(?=[^>]*\bid="' + id + '")[^>]*>'
   ).exec(xml);
   assert.ok(opening, "Missing pinned catalogue entry " + id);
 
   const start = opening.index;
-  const token = /<\\/?selectionEntry\\b[^>]*>/g;
+  const token = /<\/?selectionEntry\b[^>]*>/g;
   token.lastIndex = start;
   let depth = 0;
   let match;
@@ -57,14 +57,14 @@ function extractEntry(xml, id) {
 }
 
 function catalogueProfiles(entryXml, typeName) {
-  return [...entryXml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
-    .filter(match => match[1].match(/\\btypeName="([^"]+)"/)?.[1] === typeName)
+  return [...entryXml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
+    .filter(match => match[1].match(/\btypeName="([^"]+)"/)?.[1] === typeName)
     .map(match => {
       const fields = Object.fromEntries([
-        ...match[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+        ...match[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
       ].map(field => [field[1], field[2].replace(/<[^>]*>/g, "").trim()]));
       return {
-        name: match[1].match(/\\bname="([^"]+)"/)?.[1],
+        name: match[1].match(/\bname="([^"]+)"/)?.[1],
         ...fields
       };
     });
@@ -96,9 +96,9 @@ function hasEquipment(report, name, count = 1) {
 
 function normalizeRange(value) {
   return String(value || "")
-    .replace(/["\\s]/g, "")
+    .replace(/["\s]/g, "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
 
@@ -334,20 +334,20 @@ test("Fina27 complete roster is rejected and only seven verified cards enter poi
     units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
-  assert.match(archive.filename, /\\.rosz$/);
+  assert.match(archive.filename, /\.rosz$/);
 
   const opened = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
-  assert.equal(files[0].name, archive.filename.replace(/\\.rosz$/i, ".ros"));
+  assert.equal(files[0].name, archive.filename.replace(/\.rosz$/i, ".ros"));
 
   const xml = await files[0].async("string");
-  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '));
-  assert.match(xml, /battleScribeVersion="2\\.03"/);
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '));
+  assert.match(xml, /battleScribeVersion="2\.03"/);
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
-  assert.doesNotMatch(xml, /<cost(?:\\s|>)/i);
+  assert.doesNotMatch(xml, /<cost(?:\s|>)/i);
   assert.doesNotMatch(xml, /name="pts"/i);
-  assert.doesNotMatch(xml, /\\b(?:pointsTotal|totalPoints|rosterPoints)\\s*=/i);
+  assert.doesNotMatch(xml, /\b(?:pointsTotal|totalPoints|rosterPoints)\s*=/i);
 
   const $ = cheerio.load(xml, { xmlMode: true });
   const forces = $("roster > forces > force");
