@@ -1903,7 +1903,9 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
       );
       // Exact names are strong evidence, but must not override a contradictory
       // ALN statline when the catalogue exposes a comparable Unit profile.
-      if (stats && hasUnitProfile && compareUnitProfile(stats,profiles) === false) {
+      if (stats && hasUnitProfile && compareUnitProfile(stats,profiles,{
+        requireInvulnerableSaveParity:options.requireInvulnerableSaveParity === true
+      }) === false) {
         const catalogueProfile = profiles.find(profile =>
           normalizeCatalogueName(profile.typeName) === "unit"
         );
@@ -1938,7 +1940,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
         normalizeCatalogueName(model.name) === singularTarget
       );
       if (singularCandidates.length === 1 &&
-          (!stats || unitProfileMatches(stats, singularCandidates[0].matchingProfiles || singularCandidates[0].profiles))) {
+          (!stats || unitProfileMatches(
+            stats,
+            singularCandidates[0].matchingProfiles || singularCandidates[0].profiles,
+            {requireInvulnerableSaveParity:options.requireInvulnerableSaveParity === true}
+          ))) {
         return singularCandidates[0];
       }
     }
@@ -1947,7 +1953,11 @@ function resolveAlnModelLoadout(models, alnUnit, options = {}) {
     // statline can identify the model without relying on a translated name.
     if (stats) {
       const statCandidates = catalogueModels.filter(model =>
-        unitProfileMatches(stats, model.matchingProfiles || model.profiles)
+        unitProfileMatches(
+          stats,
+          model.matchingProfiles || model.profiles,
+          {requireInvulnerableSaveParity:options.requireInvulnerableSaveParity === true}
+        )
       );
       if (statCandidates.length === 1) return statCandidates[0];
       if (statCandidates.length > 1 && requestedItems.length) {
@@ -3214,7 +3224,7 @@ function unitStatProfilesConflict(left, right) {
   return false;
 }
 
-function compareUnitProfile(stats, profiles = []) {
+function compareUnitProfile(stats, profiles = [], options = {}) {
   if (!stats || typeof stats !== "object") return null;
   const aliases = {
     m: "M", movement: "M",
@@ -3242,11 +3252,12 @@ function compareUnitProfile(stats, profiles = []) {
     const key = aliases[normalizeCatalogueName(name).replace(/\s+/g, "")];
     if (!key || value == null || value === "") continue;
     const actual = characteristics.get(key);
-    if (key === "InvSv" && value != null && value !== "" &&
+    if (options.requireInvulnerableSaveParity === true &&
+        key === "InvSv" && value != null && value !== "" &&
         (actual == null || actual === "")) {
-      // ALN may publish a conditional invulnerable save (for example 5++ vs
-      // shooting). A catalogue profile with no invulnerable save is not an
-      // equivalent profile; do not silently discard source-only protection.
+      // Some source lists publish a conditional invulnerable save that the
+      // pinned Unit profile does not expose. Require parity only for units
+      // whose faction-specific mapping explicitly opts into this safeguard.
       return false;
     }
     if (actual == null || actual === "") continue;
@@ -3256,8 +3267,8 @@ function compareUnitProfile(stats, profiles = []) {
   return compared >= 4 ? true : null;
 }
 
-function unitProfileMatches(stats, profiles = []) {
-  return compareUnitProfile(stats,profiles) === true;
+function unitProfileMatches(stats, profiles = [], options = {}) {
+  return compareUnitProfile(stats,profiles,options) === true;
 }
 
 
