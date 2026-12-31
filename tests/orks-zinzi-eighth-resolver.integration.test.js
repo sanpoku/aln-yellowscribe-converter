@@ -6,6 +6,12 @@ const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { getDefaultFactionAliases } = require("../faction-aliases");
+const {
+  buildResolvedRosterArchive,
+  buildResolvedRosterArchiveFromResolution
+} = require("../catalogue-roster-xml");
+const JSZip = require("jszip");
+const cheerio = require("cheerio");
 
 const FIXTURES = path.join(__dirname,"fixtures");
 const ORKS = path.join(FIXTURES,"orks-11e");
@@ -344,4 +350,62 @@ test("Zinzi Dread Klaws profile matches, while two source Pinces still exceed th
     )
   );
   assert.equal(issueDetails(report,"unmatched_equipment").length,0);
+});
+
+
+test("Zinzi rejects the complete roster and serializes only thirteen verified selections without points",async()=>{
+  const parsed=loadList();
+  const pack=loadPack();
+  const resolution=resolveAlnCatalogueUnits(parsed,pack);
+
+  assert.equal(parsed.points,2000);
+  assert.equal(resolution.reports.length,17);
+  assert.equal(resolution.resolvedUnits.length,13);
+  assert.equal(resolution.reports.filter(report=>report.ready).length,13);
+
+  await assert.rejects(
+    ()=>buildResolvedRosterArchiveFromResolution({
+      resolution,
+      pack,
+      title:parsed.title
+    }),
+    /toutes les cartes ALN/
+  );
+
+  const archive=await buildResolvedRosterArchive({
+    pack,
+    title:parsed.title,
+    units:resolution.resolvedUnits
+  });
+  assert.ok(Buffer.isBuffer(archive.buffer));
+  assert.match(archive.filename,/\.rosz$/);
+
+  const opened=await JSZip.loadAsync(archive.buffer);
+  const files=Object.values(opened.files).filter(file=>!file.dir);
+  assert.equal(files.length,1);
+  assert.equal(files[0].name,archive.filename.replace(/\.rosz$/i,".ros"));
+
+  const xml=await files[0].async("string");
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<roster '));
+  assert.match(xml,/battleScribeVersion="2\.03"/);
+  assert.match(xml,/gameSystemId="sys-352e-adc2-7639-d610"/);
+  assert.doesNotMatch(xml,/<cost(?:\s|>)/i,"No ALN unit or roster costs may be serialized.");
+  assert.doesNotMatch(xml,/name="pts"/i);
+  assert.doesNotMatch(xml,/\b(?:pointsTotal|totalPoints|rosterPoints)\s*=/i);
+
+  const $=cheerio.load(xml,{xmlMode:true});
+  const force=$("roster > forces > force");
+  assert.equal(force.length,1);
+  assert.equal(force.attr("catalogueId"),"a55f-b7b3-6c65-a05f");
+  assert.equal(force.attr("catalogueRevision"),"10602");
+
+  const exported=force.children("selections").children("selection")
+    .map((_,selection)=>$(selection).attr("name"))
+    .get();
+  assert.equal(exported.length,13);
+  assert.deepEqual(
+    [...exported].sort(),
+    resolution.reports.filter(report=>report.ready)
+      .map(report=>report.catalogueUnitName).sort()
+  );
 });
