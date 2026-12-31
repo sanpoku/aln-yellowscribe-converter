@@ -161,6 +161,11 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
       detail.candidateOptionNames?.includes(catalogueName)
     ), sourceName + " must remain a named, explicit catalogue profile conflict.");
   }
+  assert.ok(kariolProfileIssues.some(detail =>
+    detail.name === "Kanon kipik'" &&
+    detail.reason === "ALN conditional anti-MONSTER/VEHICLE charge and Overwatch effect is absent from the pinned Stikka Kannon profile" &&
+    detail.candidateOptionNames?.includes("Stikka Kannon")
+  ), "The numeric-only Stikka Kannon match must be blocked because its conditional source effect is missing.");
 
   const orksResolution = { reports: orksReports };
   const ghaz = reportFor(orksResolution.reports, "Ghazghkull Thraka");
@@ -558,11 +563,17 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   );
   assert.deepEqual(
     [...new Set(explicitKillRigMatches.map(result => result.sourceName))].sort(),
-    ["Boyz bouchers", "Cornes et sabots sauvages"].sort(),
-    "Only the two exactly matching melee profiles should resolve."
+    ["Boyz bouchers", "Cornes et sabots sauvages", "Kanon kipik'"].sort(),
+    "The raw numeric matcher sees three candidates, including the unsafe conditional Stikka Kannon lookalike."
   );
-  assert.deepEqual(killRigEquipmentMatch.unmatched, ["Kanon kipik'"],
-    "Kanon kipik' must stay unmatched while its conditional rider is not modelled.");
+  const rawStikkaMatch = explicitKillRigMatches.find(result =>
+    result.sourceName === "Kanon kipik'"
+  );
+  assert.equal(rawStikkaMatch?.option?.name, "Stikka Kannon",
+    "The profile-only match must be explicitly blocked by the scoped pipeline guard.");
+  assert.deepEqual(killRigEquipmentMatch.unmatched, [],
+    "The raw matcher ignores the conditional keyword rider, so the scoped equipmentProfileBlocks guard must reject it.");
+
   assert.deepEqual(
     killRigEquipmentMatch.profileMismatches.map(issue => issue.sourceName).sort(),
     ["Lames de scie", "Lobeur Lourd"].sort(),
