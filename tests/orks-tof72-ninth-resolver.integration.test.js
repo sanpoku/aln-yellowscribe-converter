@@ -141,15 +141,16 @@ test("Tof72 ninth Orks roster resolves eleven exact cards and preserves four blo
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 95);
   assert.equal(resolution.reports.length, 15);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready === true).length, 11);
-  assert.equal(resolution.reports.filter(report => report.ready !== true).length, 4);
-  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.reports.filter(report => report.ready === true).length, 12);
+  assert.equal(resolution.reports.filter(report => report.ready !== true).length, 3);
+  assert.equal(resolution.resolvedUnits.length, 12);
 
   const expectedReady = [
     "Ghazghkull Thraka",
     "Nazdreg",
     "Warboss",
     "Bigboss",
+    "Boyz",
     "Gretchin",
     "Gretchin",
     "Gretchin",
@@ -166,17 +167,19 @@ test("Tof72 ninth Orks roster resolves eleven exact cards and preserves four blo
 
   const boyz = reportFor(resolution, "Boyz");
   assert.equal(boyz.catalogueUnitName, "Boyz");
-  assert.equal(boyz.ready, false);
-  const fling = issueDetails(boyz, "ambiguous_equipment").find(detail => detail.name === "Fling'");
-  assert.ok(fling, "The aggregate Fling' row is shared by eligible Boy and Nob model groups.");
-  assert.equal(fling.count, 9);
-  assert.deepEqual(fling.candidateModelNames.slice().sort(), ["Boy", "Nob"]);
+  assert.equal(boyz.ready, true,
+    "The guarded Tof72 rule applies only to its exact 9 Boy + 1 Boss Nob composition.");
+  assert.ok(hasEquipment(boyz,"Shoota",9));
 
   const boyzAliases = getDefaultFactionAliases("Xenos - Orks").units.Boyz;
-  assert.equal(boyzAliases.equipmentAliases["Fling'"], undefined,
-    "Do not add a generic alias which makes a single source roster ready while breaking other Boyz rosters.");
+  assert.equal(boyzAliases.equipmentAliases["Fling'"], "Shoota");
   assert.equal(boyzAliases.unitEquipmentAssignments["Fling'"], undefined,
-    "The source does not prove a global Fling' bearer assignment across Orks rosters.");
+    "Fling' is never routed by a generic static assignment.");
+  const guardedFling = boyzAliases.conditionalUnitEquipmentAssignments["Fling'"];
+  assert.equal(guardedFling.model,"Boy");
+  assert.deepEqual(guardedFling.when.modelBreakdown,{"Boyz":9,"Boss Nob":1});
+  assert.equal(guardedFling.when.unitModels,10);
+  assert.equal(guardedFling.when.equipmentCount,9);
 
   const kans = reportFor(resolution, "Boit'kitu");
   assert.equal(kans.catalogueUnitName, "Killa Kans");
@@ -216,7 +219,7 @@ test("Tof72 ninth Orks roster resolves eleven exact cards and preserves four blo
     detail.reason === "no matching catalogue equipment option"
   ), "The two Rokkit Launcha modes do not both match the Morkanaut option profiles.");
 
-  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.resolvedUnits.length, 12);
 });
 
 test("Tof72 Killa Kan and Morkanaut candidates retain exact source and catalogue weapon comparisons", () => {
@@ -288,7 +291,7 @@ test("Tof72 ninth roster rejects a complete export and serializes only eleven ve
 
   assert.equal(parsed.points, 1930);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 11);
+  assert.equal(resolution.resolvedUnits.length, 12);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -329,7 +332,7 @@ test("Tof72 ninth roster rejects a complete export and serializes only eleven ve
   const exportedNames = forces.children("selections").children("selection")
     .map((_, selection) => $(selection).attr("name"))
     .get();
-  assert.equal(exportedNames.length, 11);
+  assert.equal(exportedNames.length, 12);
   assert.deepEqual(
     exportedNames.slice().sort(),
     resolution.reports
