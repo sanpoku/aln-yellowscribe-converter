@@ -68,7 +68,7 @@ test("Aldakir tenth Orks roster preserves source totals, all eighteen cards and 
   const firstBossNob = boyzCards[0].modelEquipment.find(line => line.modelName === "Boss Nob");
   assert.deepEqual(
     firstBossNob.items.map(item => item.name).sort(),
-    ["Arme combinée", "Arme de corps à corps"].sort()
+    ["Arme kombinée", "Arme de corps à corps"].sort()
   );
   const thirdBossNob = boyzCards[2].modelEquipment.find(line => line.modelName === "Boss Nob");
   assert.deepEqual(
