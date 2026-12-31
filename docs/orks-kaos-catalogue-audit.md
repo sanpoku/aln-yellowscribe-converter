@@ -7,7 +7,7 @@
 - Source URL, author and CC BY-NC-SA 3.0 attribution: `tests/fixtures/ALN-SOURCES.md`
 - Pinned catalogue: `tests/fixtures/orks-11e/Orks.cat`, root `Xenos - Orks`, revision 10602.
 - Parser coverage: `tests/orks-kaos-fifth-parser.integration.test.js`
-- Resolver coverage: `tests/orks-kaos-fifth-resolver.integration.test.js`
+- Resolver coverage: `tests/orks-kaos-fifth-resolver.integration.test.js` and `tests/orks-kaos-kommandos.integration.test.js`
 
 The page heading advertises 2,000 points; the actual source footer is **1,990 points / 73 models / 12 army unit rows**. The parser expands the two Deffkopta cards into separate selections and retains the attached leaders, yielding **15 expanded selections** for resolver reporting. Points are source metadata only; they do not influence resolution and must never be serialized into ROSZ costs.
 
@@ -29,7 +29,28 @@ The page heading advertises 2,000 points; the actual source footer is **1,990 po
 - Independent faction catalogue audit: workflow #52879207367 succeeded.
 - Squash merge into `feat/all-factions-resolution-v2`: `eb73064397025861405b68944f3b32415ba6c447`.
 
-Both changes were merged into the feature branch, not `main`.
+### Kommandos exact weapon mapping, PR #28
+
+- Added Kommandos-scoped aliases: `Kalibr' → Slugga`, `Kikoup' → Choppas`, `Fling' kustom → Kustom Shoota`, `Krameur → Burna`, `Lance-rokettes → Rokkit Launcha`, and `Bélié → Breacha Ram`.
+- Both source Rokkit modes are associated with their respective catalogue profiles: `Kiklat’ → Blasta` and `Kikass → Busta`.
+- Explicit unit-equipment assignments route the aggregate rows to the Kommando model group. The separately named Boss Nob's `.figs` equipment remains on the Nob record.
+- Direct model-level matching confirms that the Rokkit Launcha option is a valid candidate when considered independently. The whole Kommandos loadout remains blocked because the aggregate equipment cannot be represented as a proven legal set across the catalogue's Wargear 1 and Wargear 2 groups. In particular, nine `Kikoup'` plus one `Bélié` is ten Wargear 2 choices for nine ordinary Kommandos. The source does not establish a safe cross-group bearer allocation.
+- Converter tests: workflow #52883445264, **530 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit: workflow #52883445198 succeeded.
+- Squash merge into `feat/all-factions-resolution-v2`: `aefa4141ba5cbce0e8e560cfcd5e0bcb23919435`.
+
+### Kommandos keyword equivalence regression, PR #29
+
+- Added keyword-pair assertions in `tests/orks-kaos-kommandos.integration.test.js`, in addition to the existing range, attacks, hit skill, strength, AP and damage comparisons.
+- `Kalibr' / Slugga`: Close-quarters and Lethal Hits (non-Monster/Vehicle).
+- `Fling' kustom / Kustom Shoota`: Rapid Fire 2 and Lethal Hits (non-Monster/Vehicle).
+- `Krameur / Burna`: Blast 1 and Torrent.
+- `Lance-rokettes - Kiklat’ / Rokkit Launcha - Blasta`: Blast 2.
+- The unkeyed Kikoup'/Choppas, Bélié/Breacha Ram and Kikass/Busta profiles are asserted to have no extra keywords.
+- The whole Kommandos card remains blocked for the documented Wargear-group count and cross-group allocation reasons. This regression does not change alias scope or export readiness.
+- **Validation pending:** converter suite and independent faction catalogue audit for PR #29.
+
+PRs #26 through #28 were merged into the feature branch, not `main`.
 
 ## Resolver outcome
 
@@ -48,7 +69,7 @@ Both changes were merged into the feature branch, not `main`.
 | Boss de Guerre en Méga-armure | Warboss in Mega Armour | 1 | Ready; unmatched enhancement is preserved as a note |
 | Boss de Guerre | Warboss | 0 | `Kombi-karbo` has no matching catalogue equipment option; an enhancement note is also preserved |
 | Gros Mek | Big Mek | 0 | `Méga-klateur kustom` profile does not match the pinned Kustom mega-blasta profile |
-| Kommandos | Kommandos | 0 | Unmatched Rokkit Launcha; ambiguous model bearer candidates; cross-group Wargear 1 / Wargear 2 choices cannot be distributed safely from the source |
+| Kommandos | Kommandos | 0 | Six source weapon labels now have scoped profile-backed aliases and aggregate rows route to Kommando models; the full card remains blocked by Wargear group constraints, ten Wargear 2 choices for nine models and unresolved cross-group bearer allocation |
 | Méganobz | Meganobz | 0 | `Paire de Diskeuz'` profile differs from catalogue Twin Killsaws |
 | Kopters d'la Mort | Deffkoptas | 0 | First three-model card retains the Rokkit Busta profile mismatch and ambiguous Wargear 1 parent |
 | Kopters d'la Mort | Deffkoptas | 0 | Second three-model card has the same source/catalogue mismatch and parent ambiguity |
@@ -73,7 +94,9 @@ The source `Méga-klateur kustom` profile is 24", A3, BS5+, S9, AP-2, D6, Hazard
 
 The source unit contains nine Kommandos and one named Boss Nob. The Boss Nob .figs block explicitly records `Kalibr'` and `Pince énergetik'`. Unit-level equipment records four Kalibr', two Fling' kustom, one Krameur, one Lance-rokettes, nine Kikoup' and one Bélié.
 
-The resolver reports ambiguous candidates for aggregate Kalibr' and Kikoup', an unmatched Lance-rokettes, and a cross-group allocation warning. The catalogue's Kommando model has mutually exclusive Wargear 1 options (None, Burna, Kustom Shoota, Rokkit Launcha) and Wargear 2 options (Breacha Ram + Slugga or Choppas + Slugga). The ALN source provides aggregate counts but does not state which individual Kommando carries each option; the current allocation cannot be proven as one legal distribution across both groups. The unit therefore remains blocked. Do not select the first candidate or guess which Kommando carries the Breacha Ram, Rokkit or alternate ranged weapon.
+PR #28 added scoped aliases for all six source equipment labels and tests the source weapon statlines against the pinned catalogue options. The Rokkit Launcha modes are matched separately as Blasta and Busta. Explicit unit-equipment assignments route those aggregate rows to the nine Kommando models, while the named Boss Nob's `.figs` block remains separately attached to the Nob. The `Kikoup'` label now resolves to Choppas; the remaining Kalibr' selection retains two possible Slugga parent paths.
+
+The full card remains blocked. The source lists nine `Kikoup'` plus one `Bélié` for nine ordinary Kommando models, which is ten Wargear 2 choices where the catalogue group allows one per model. The source also combines multiple Wargear 1 and Wargear 2 choices without a model-by-model bearer pairing. Direct matching shows that the Rokkit Launcha profile can be matched to the Kommando model option in isolation, but that does not make the entire aggregate loadout legal. The resolver therefore keeps the card blocked rather than dropping a weapon, exceeding a catalogue constraint or inventing a cross-group assignment.
 
 ### Méganobz
 
@@ -91,7 +114,7 @@ The Kaos roster is not eligible for full ROSZ export while six selections are bl
 
 Orks remains **In progress**. Five public source rosters are now parser/resolver-tested: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15 and Kaos 9/15.
 
-1. Revisit Kommandos only if the ALN source or an authoritative catalogue revision provides a model-specific allocation across both Wargear groups.
+1. Revisit Kommandos only if an ALN correction or authoritative roster details reconcile the ten Wargear 2 source choices with nine ordinary Kommandos and establish a legal Wargear 1/Wargear 2 assignment.
 2. Investigate whether a current authoritative catalogue revision or source update resolves the Gros Mek D6 mega-blasta mismatch and Méganobz Twin Killsaws AP/D mismatch.
 3. Preserve both Deffkopta blockers until Rokkit Busta's Lethal Hits discrepancy is reconciled.
 4. Continue validating the other Orks source fixtures and update the faction coverage matrix only when supported by tests.
