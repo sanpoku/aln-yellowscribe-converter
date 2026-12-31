@@ -242,8 +242,9 @@ test("Kaos preserves Warboss, Big Mek, Kommandos and Meganobz exact equipment bl
     item.name === "Lance-rokettes"
   ));
   const ambiguities = issueDetails(kommandos,"ambiguous_equipment");
-  assert.ok(ambiguities.some(item => item.name === "Kalibr'"));
-  assert.ok(ambiguities.some(item => item.name === "Kikoup'"));
+  assert.ok(ambiguities.some(item => item.sourceName === "Kalibr'"));
+  assert.ok(!ambiguities.some(item => item.sourceName === "Kikoup'"),
+    "The exact Choppas alias resolves the Kikoup' target; the remaining issue is bearer ambiguity for Kalibr'.");
   const constraints = issueDetails(kommandos,"catalogue_constraints_or_warnings");
   assert.ok(constraints.some(message =>
     typeof message === "string" &&
