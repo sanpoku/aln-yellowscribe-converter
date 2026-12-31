@@ -1530,6 +1530,8 @@ const DEFAULT_FACTION_ALIASES = {
       "Boss de Guerre": "Warboss",
       "Boss de Guerre en Méga-armure": "Warboss in Mega Armour",
       "Boss Dresseur sur Squigosaure": "Beastboss on Squigosaur",
+      "Frimeurs": "Flash Gitz",
+      "Gretchins": "Gretchin",
       "Chokboyz": "Stormboyz",
       "Blitza-Bomba": "Blitza-bommer",
       "Boosta-Klasta Kustom": "Kustom Boosta-blasta",
@@ -1602,6 +1604,18 @@ const DEFAULT_FACTION_ALIASES = {
       ]
     },
     units: {
+      "Gretchins": {
+        modelAliases: {
+          "Fouettard": "Runtherd"
+        },
+        reportEquipmentProfileMismatches: true
+      },
+      "Nobz": {
+        modelAliases: {
+          "Nobz": "Nob"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Gros Mek avec Kanon Shokk": {
         equipmentAliases: {
           "Kanon Shokk": "Shokk Attack Gun",
@@ -1750,6 +1764,9 @@ const DEFAULT_FACTION_ALIASES = {
         }
       },
       "Frimeurs": {
+        modelAliases: {
+          "Frimeurs": "Flash Git"
+        },
         equipmentAliases: {
           "Fling' de luxe": "Snazzgun"
         },
