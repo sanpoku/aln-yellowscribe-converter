@@ -1624,6 +1624,12 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Chokboyz": {
+        unitEquipmentAssignments: {
+          "Kalibr'": "Stormboy"
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Boit'kitu": {
         equipmentAliases: {
           "Pince de Boit'": "Kan klaw"
