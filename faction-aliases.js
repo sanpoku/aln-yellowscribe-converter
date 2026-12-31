@@ -1568,6 +1568,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Médiboss": "Painboss",
       "Boyz Alpagueurs": "Beast Snagga Boyz",
       "Kariol' Kichass'": "Kill Rig",
+      "Chariot d'guerre": "Battlewagon",
       "Pillards": "Lootas"
     },
     modelAliases: {
@@ -1899,7 +1900,18 @@ const DEFAULT_FACTION_ALIASES = {
             candidateOptionNames: ["Stikka Kannon"]
           }
         },
-        reportEquipmentProfileMismatches: true
+        reportEquipmentProfileMismatches: true,
+        requireInvulnerableSaveParity: true
+      },
+      "Chariot d'guerre": {
+        equipmentAliases: {
+          "Gros fling'": "Big shoota",
+          "Masse Ekrasante": "Crushin' Bulk",
+          "Boule kikass": "Wreckin' Ball",
+          "Pince katrap'": "Grabbin' Klaw"
+        },
+        reportEquipmentProfileMismatches: true,
+        requireInvulnerableSaveParity: true
       },
       "Boss Dresseur sur Squigosaure": {
         equipmentAliases: {
