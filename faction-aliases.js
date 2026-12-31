@@ -1617,6 +1617,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Kopters d'la Mort": {
         equipmentAliases: {
           "Kalibr'": "Slugga",
+          "Kikoup'": "Choppas",
           "Rokettes de kopter": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta",
           "Lames kitourn'": "Spinnin' blades"
