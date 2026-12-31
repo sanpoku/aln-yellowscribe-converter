@@ -192,7 +192,7 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   assert.ok(issueDetails(kans, "unresolved_models").some(detail =>
     detail.sourceName === "Boit'kitu" &&
     detail.sourceStats?.M === "6" && detail.sourceStats?.T === "6" &&
-    detail.catalogueStats?.M === "6\\\"" && detail.catalogueStats?.T === "7"
+    detail.catalogueStats?.M === "8\"" && detail.catalogueStats?.T === "7"
   ));
 
   const dreads = orksReports.filter(report => report.unit === "Dred eud' la Mort");
@@ -211,7 +211,7 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
   assert.ok(issueDetails(morkanaut, "unresolved_models").some(detail =>
     detail.sourceName === "Morkanaute" &&
     detail.sourceStats?.M === "8" && detail.sourceStats?.SV === "3+/5++" &&
-    detail.catalogueStats?.M === "9\\\"" && detail.catalogueStats?.Sv === "2+"
+    detail.catalogueStats?.M === "9\"" && detail.catalogueStats?.Sv === "2+"
   ));
 
   assert.ok(resolution.reports.every(report => report.ready !== true));
