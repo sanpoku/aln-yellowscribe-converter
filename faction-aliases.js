@@ -1321,8 +1321,7 @@ const DEFAULT_FACTION_ALIASES = {
       "Canon Profanateur jumelé": "Twin Desecrator cannon",
       "Lance Volcano-sulfure": "Brimstone volcano lance",
       "Pieds titanesques": "Titanic feet",
-      "Décimateur Ectoplasma - Standard": "Ectoplasma decimator",
-      "Décimateur Ectoplasma - Surcharge": "Ectoplasma decimator",
+      "Décimateur Ectoplasma": "Ectoplasma decimator",
       "Serre-tronçonneuse Reaper": "Reaper chaintalon",
       "Multi-lanceur Havoc": "Havoc multi-launcher",
       "Griffe massacreuse": "Slaughterclaw",
@@ -1335,6 +1334,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Tempest warblade": "Tempest warblade"
     },
     equipmentProfileAliases: {
+      "Décimateur Ectoplasma": [
+        "Décimateur Ectoplasma - Standard",
+        "Décimateur Ectoplasma - Surcharge"
+      ],
       "Serre-tronçonneuse Reaper": [
         "➤ Reaper chaintalon - Strike",
         "➤ Reaper chaintalon - Sweep"
