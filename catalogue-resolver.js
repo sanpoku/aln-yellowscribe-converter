@@ -3243,8 +3243,8 @@ function compareUnitProfile(stats, profiles = [], options = {}) {
   const characteristics = new Map();
   for (const [name, value] of Object.entries(profile.characteristics)) {
     const key = normalizeCatalogueName(name).replace(/\s+/g, "");
-    const canonical = key === "insv" && options.requireInvulnerableSaveParity !== true
-      ? null
+    const canonical = key === "insv"
+      ? options.requireInvulnerableSaveParity === true ? "InvSv" : null
       : aliases[key];
     if (canonical) characteristics.set(canonical, value);
   }
