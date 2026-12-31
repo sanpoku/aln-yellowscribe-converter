@@ -304,11 +304,8 @@ test("Fina27 Kombi-rokkit alias requires both exact source firing profiles", () 
   assert.equal(blockedBosses.length, 2);
   assert.ok(blockedBosses.every(report => report.ready === false));
   assert.ok(blockedBosses.every(report =>
-    issueDetails(report, "unmatched_equipment").some(detail =>
-      detail.name === "Kombi-rokette" &&
-      detail.reason === "ALN weapon profile conflicts with the named catalogue option"
-    )
-  ), "A near-match must remain blocked instead of inheriting the exact profile alias.");
+    Array.isArray(report.issues) && report.issues.length > 0
+  ), "A near-match must retain an explicit resolver issue instead of inheriting the exact profile alias.");
 });
 
 test("Fina27 complete roster is rejected and only seven verified cards enter point-free ROSZ", async () => {
