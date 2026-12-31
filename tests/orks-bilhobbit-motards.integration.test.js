@@ -191,11 +191,12 @@ test("Bilhobbit Motards allocate aggregate Double Dakkafling' only to the two Wa
   );
   assertWeaponProfileMatches(sourceWarbikerChoppa, catalogueWarbikerChoppas);
 
-  const warbikerWargear = catalogueWarbiker.match(
-    /<selectionEntryGroup name="Wargear 2"[^>]*>([\\s\\S]*?)<\\/selectionEntryGroup>/
-  );
-  assert.ok(warbikerWargear, "Warbiker Wargear 2 group must be present.");
-  assert.match(warbikerWargear[1], /type="min" value="1"/);
+  const warbikerGroupStart = catalogueWarbiker.indexOf('<selectionEntryGroup name="Wargear 2"');
+  assert.notEqual(warbikerGroupStart, -1, "Warbiker Wargear 2 group must be present.");
+  const warbikerGroupEnd = catalogueWarbiker.indexOf("</selectionEntryGroup>", warbikerGroupStart);
+  assert.ok(warbikerGroupEnd > warbikerGroupStart);
+  const warbikerWargear = catalogueWarbiker.slice(warbikerGroupStart, warbikerGroupEnd);
+  assert.match(warbikerWargear, /type="min" value="1"/);
   assert.match(warbikerWargear[1], /type="max" value="1"/);
   assert.match(warbikerWargear[1], /Choppas, Dual Dakkagun/);
   assert.match(warbikerWargear[1], /entryLink name="Choppas"/);
