@@ -137,7 +137,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
 
   const kommandos=reportFor(resolution,"Kommandos");
   assert.ok(issueDetails(kommandos,"unresolved_models").some(detail=>
-    detail.name==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+    detail.sourceName==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
   ));
   assert.ok(issueDetails(kommandos,"unmatched_equipment").some(detail=>
     detail.name==="Kikoup'"&&detail.candidateOptionNames?.includes("Choppas")
@@ -146,7 +146,7 @@ test("Petouman eleventh Orks roster preserves all seventeen source-backed blocke
   const chokboyz=reportFor(resolution,"Chokboyz");
   assert.equal(chokboyz.catalogueUnitName,"Stormboyz");
   assert.ok(issueDetails(chokboyz,"unresolved_models").some(detail=>
-    detail.name==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
+    detail.sourceName==="Boss Nob"&&detail.sourceStats?.W==="2"&&detail.catalogueStats?.W==="3"
   ));
   assert.ok(issueDetails(chokboyz,"unmatched_equipment").some(detail=>
     detail.name==="Kikoup'"&&detail.candidateOptionNames?.includes("Choppas")
