@@ -141,8 +141,26 @@ test("Dracos121 mixed roster routes Orks and Chaos Knights to their own catalogu
     .filter(report => report.matched !== true)
     .map(report => report.unit)
     .sort();
-  assert.deepEqual(orksNotFound, ["Gorkanaute", "Kariol' Kichass'"]);
-  assert.equal(orksReports.filter(report => report.matched === true).length, 16);
+  assert.deepEqual(orksNotFound, ["Gorkanaute"]);
+  assert.equal(orksReports.filter(report => report.matched === true).length, 17);
+
+  const kariolReport = reportFor(orksReports, "Kariol' Kichass'");
+  assert.equal(kariolReport.matched, true,
+    "The explicit Kill Rig alias should expose its real catalogue candidate.");
+  assert.equal(kariolReport.catalogueUnitName, "Kill Rig");
+  assert.equal(kariolReport.ready, false,
+    "The three unresolved Kill Rig wargear items must keep the card blocked.");
+  const kariolProfileIssues = issueDetails(kariolReport, "unmatched_equipment");
+  for (const [sourceName, catalogueName] of [
+    ["Lobeur Lourd", "Eavy Lobba"],
+    ["Lames de scie", "Saw Blades"]
+  ]) {
+    assert.ok(kariolProfileIssues.some(detail =>
+      detail.name === sourceName &&
+      detail.reason === "ALN weapon profile conflicts with the named catalogue option" &&
+      detail.candidateOptionNames?.includes(catalogueName)
+    ), sourceName + " must remain a named, explicit catalogue profile conflict.");
+  }
 
   const orksResolution = { reports: orksReports };
   const ghaz = reportFor(orksResolution.reports, "Ghazghkull Thraka");
@@ -504,6 +522,52 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   assert.match(stikka.Keywords, /Si cause une touche contre Monstre ou Véhicule/i);
   assert.doesNotMatch(catalogueStikka.Keywords, /Si cause une touche/i,
     "The ALN conditional anti-monster/vehicle rider is not present in the pinned weapon profile.");
+
+  const killRigModels = resolveModelEntries(
+    kariol.entry.entryId,
+    kariol.entry.target,
+    catalogueContext,
+    entryIndex
+  );
+  const killRigModel = killRigModels.find(model =>
+    normalizeCatalogueName(model.name) === normalizeCatalogueName("Kill Rig")
+  );
+  assert.ok(killRigModel, "Expected the Kill Rig catalogue model entry.");
+  const killRigAliases = getDefaultFactionAliases("Orks").units["Kariol' Kichass'"];
+  assert.ok(killRigAliases, "Expected the scoped Kill Rig diagnostic aliases.");
+  const killRigEquipmentNames = [
+    "Boyz bouchers",
+    "Cornes et sabots sauvages",
+    "Lobeur Lourd",
+    "Lames de scie",
+    "Kanon kipik'"
+  ];
+  const killRigEquipmentItems = killRigEquipmentNames.map(name => {
+    const item = kariol.sourceUnit.equipmentItems.find(candidate => candidate.name === name);
+    assert.ok(item, "Expected ALN Kill Rig equipment item " + name);
+    return item;
+  });
+  const killRigEquipmentMatch = matchModelEquipmentOptions(
+    killRigModel,
+    killRigEquipmentItems,
+    killRigAliases.equipmentAliases,
+    buildEquipmentProfilesByName(kariol.sourceUnit)
+  );
+  const explicitKillRigMatches = killRigEquipmentMatch.matches.filter(result =>
+    result.inferredFromCompositeParent !== true
+  );
+  assert.deepEqual(
+    [...new Set(explicitKillRigMatches.map(result => result.sourceName))].sort(),
+    ["Boyz bouchers", "Cornes et sabots sauvages"].sort(),
+    "Only the two exactly matching melee profiles should resolve."
+  );
+  assert.deepEqual(killRigEquipmentMatch.unmatched, ["Kanon kipik'"],
+    "Kanon kipik' must stay unmatched while its conditional rider is not modelled.");
+  assert.deepEqual(
+    killRigEquipmentMatch.profileMismatches.map(issue => issue.sourceName).sort(),
+    ["Lames de scie", "Lobeur Lourd"].sort(),
+    "The Saw Blades AP and Eavy Lobba attack-count conflicts must remain explicit."
+  );
 
   const resolution = await resolveAlnMultiFactionCatalogueUnits(parsed, {}, {
     getSupportedFactions: () => getSupportedFactions().filter(faction =>
