@@ -7,6 +7,7 @@
 - Pinned catalogue: `tests/fixtures/orks-11e/Orks.cat`, revision 10602, with `Warhammer 40,000.gst`.
 - Permanent resolver and export coverage: `tests/orks-bilhobbit-catalogue.integration.test.js`.
 - Frimeurs profile proof: `tests/orks-bilhobbit-frimeurs.integration.test.js`.
+- Motards profile and model-allocation proof: `tests/orks-bilhobbit-motards.integration.test.js`.
 - Source footer: 1,990 points, 94 models, 15 expanded selections. Points are source metadata only and are not written to ROSZ exports.
 
 The archived fixture preserves the source's actual footer rather than trusting its advertised 2,000-point title. Repeated ALN rows remain separate selections after expansion: two 11-model Boyz cards, two 20-model Boyz cards, two Frimeurs cards and three Motards de guerre cards.
@@ -28,28 +29,36 @@ The archived fixture preserves the source's actual footer rather than trusting i
 - Squash merge into `feat/all-factions-resolution-v2`: `bdf0446c7aeb86b1a3240fb1efd7c735b06d89a0`.
 - PR #20, the temporary console-snapshot diagnostic, was closed as superseded and was not merged.
 
-Both workflows for PR #22 ran on corrected head `f132278db152f06d144c8ad630ac30eaf89de895`. The branch's final merged feature head is recorded in `docs/armybridge-session-state.md`.
+### Motards / Warbiker allocation, PR #23
+
+- Unit-scoped alias: `Double Dakkafling’ → Dual Dakkagun`.
+- Explicit `unitEquipmentAssignments` maps this aggregate unit-level row to `Warbiker` only. The named Boss Nob/Biker Nob loadout remains separate.
+- Converter tests: workflow #52868968831, **519 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit: workflow #52868968775 succeeded.
+- Squash merge into `feat/all-factions-resolution-v2`: `5f89ebe78d905697af66ef300cb27a2ca3c641e9`.
+
+All listed changes were merged to the feature branch, not to `main`.
 
 ## Resolver outcome
 
-**7 of 15 selections ready; 8 remain blocked.** All fifteen source selections route to catalogue candidates, but unresolved equipment allocation and parent-choice evidence prevent a full-roster export.
+**10 of 15 selections ready; 5 remain blocked.** All fifteen source selections route to catalogue candidates, but the four Boyz cards and one Deffkopta card still contain unresolved equipment allocation or parent-choice evidence that prevents a full-roster export.
 
 | ALN selection | Expanded count | Catalogue candidate | Ready | Observed blocker |
 |---|---:|---|---:|---|
 | Ghazghkull Thraka | 1 | Ghazghkull Thraka | 1 | None |
 | Boyz | 4 | Boyz | 0 | Boss Nob equipment allocation ambiguity, unmatched Kombi-karbo / Lance-rokettes and ambiguous Kikoup' kustom / Pince énergetik' catalogue choices |
 | Kamion | 2 | Trukk | 2 | None on these two source selections |
-| Frimeurs | 2 | Flash Gitz | 2 | Resolved: all three Fling' de luxe profiles match the Snazzgun profiles exactly |
+| Frimeurs | 2 | Flash Gitz | 2 | None; all three Fling' de luxe profiles match Snazzgun |
 | Méganobz | 1 | Meganobz | 1 | None |
 | Kopters d'la Mort | 1 | Deffkoptas | 0 | Lance-rokettes unmatched; Kalibr', Kikoup' and Lames kitourn' each have multiple candidate catalogue entries |
-| Motards de guerre | 3 | Warbikers | 0 | Double Dakkafling' is ambiguous between Warbiker and Biker Nob until the source's model-specific and aggregate loadouts are explicitly allocated |
+| Motards de guerre | 3 | Warbikers | 3 | None; aggregate Dakkafling' is assigned to the two Warbikers, and the named Boss Nob loadout stays on Biker Nob |
 | Kanonnière | 1 | Gunwagon | 1 | None |
 
 The four Boyz rows are four separate ALN selections, not one row. The three Motards rows are also three separate selections. Do not collapse repeated cards when reporting readiness.
 
 ## Resolved: Frimeurs / Snazzgun
 
-Both five-model Frimeurs selections route to Flash Gitz and now resolve with no reported issues. The source provides these three named modes:
+Both five-model Frimeurs selections route to Flash Gitz and resolve with no reported issues. The source provides these three named modes:
 
 | ALN source profile | Pinned catalogue profile | Evidence |
 |---|---|---|
@@ -57,7 +66,19 @@ Both five-model Frimeurs selections route to Flash Gitz and now resolve with no 
 | `Fling' de luxe - Dakka` | `Snazzgun - Dakka` | Range 24, A3, BS4+, S6, AP-1, D2; Lethal Hits non-Monster/Vehicle and Sustained Hits 1 |
 | `Fling' de luxe - Tir Fatal` | `Snazzgun - Kill Shot` | Range 36, A2, BS4+, S8, AP-2, D2; Hazardous |
 
-The faction alias is scoped only to the Frimeurs unit; no global Orks weapon alias was introduced. The permanent profile test asserts all three modes, their relevant keywords, both repeated five-model cards and the expected resolver readiness delta.
+The faction alias is scoped only to the Frimeurs unit; no global Orks weapon alias was introduced. The permanent profile test asserts all three modes, their relevant keywords, both repeated five-model cards and the expected resolver outcome.
+
+## Resolved: Motards de guerre / Warbikers
+
+Each of the three repeated Motards cards contains two ordinary Warbikers and one Boss Nob, represented by the catalogue's Biker Nob. The ALN separates the loadouts:
+- Unit-level aggregate equipment: `Double Dakkafling’ (2)` and `Kikoup' (2)`.
+- Named Boss Nob equipment block: `Double Kombi-rokette` and `Kikoup' kustom`.
+
+The ALN `Double Dakkafling’` ranged profile is A6 / BS5+ / S5 / AP0 / D1 with Assault and Lethal Hits (non-Monster/Vehicle); it exactly matches the pinned catalogue `Dual Dakkagun` profile. The scoped alias maps it to `Dual Dakkagun`, while `unitEquipmentAssignments` assigns the aggregate count specifically to `Warbiker`. The two-model Warbiker selection's required Wargear 2 bundle is `Choppas, Dual Dakkagun`; the ALN `Kikoup'` count of two matches that bundle's Choppas profile.
+
+The named Boss Nob remains independent. Its W4 profile identifies the catalogue Biker Nob, whose Wargear 1 parent is `Dual Kombi-rokkit, Kustom Choppa`. The two `Double Kombi-rokette` source modes match the Dual Kombi-rokkit Dakkagun and Busta Rokkit profiles; `Kikoup' kustom` matches Kustom Choppa. No named equipment is reassigned to the ordinary Warbikers and no aggregate count is subtracted from the Boss Nob.
+
+The integration test validates all three repeated cards, their 2+1 model split, aggregate counts, named Boss Nob equipment block, numeric weapon profiles, keywords, and both catalogue composite parents. All three Motards reports now resolve to Warbikers with no issues.
 
 ## Remaining blockers
 
@@ -85,44 +106,34 @@ The three-model card routes to Deffkoptas. The source `Lance-rokettes` is unmatc
 
 The source equipment must be allocated to the exact Deffkopta model and legal composite bundle. Do not select one candidate merely because it has the closest translated name.
 
-### Motards de guerre (three selections)
-
-Each source card contains two ordinary Warbikers and one Boss Nob, represented by the catalogue's Biker Nob. The ALN separates the loadouts:
-- Unit-level aggregate equipment: `Double Dakkafling’ (2)` and `Kikoup' (2)`.
-- Named Boss Nob equipment block: `Double Kombi-rokette` and `Kikoup' kustom`.
-
-The ALN `Double Dakkafling’` ranged profile is A6 / BS5+ / S5 / AP0 / D1 with Assault and Lethal Hits (non-Monster/Vehicle); it exactly matches the pinned catalogue `Dual Dakkagun` profile. The catalogue Warbikers composition contains two Warbikers, while the named Boss Nob's block is independently attributable to the Biker Nob loadout. This makes an explicit unit-scoped assignment to Warbiker a promising next correction, but it has not yet been implemented or verified in the resolver. Until a regression proves exact model ownership and legal bundle selection, all three Motards cards remain blocked.
-
-The existing `Double Kombi-rokette` profile aliases identify the Biker Nob's two weapon modes as `Dual Kombi-rokkit`; the named loadout must remain separate from the two-model aggregate.
-
 ## Already-ready selections
 
-The seven verified selections are:
+The ten verified selections are:
 - Ghazghkull Thraka.
 - Both Kamion cards, each mapped to Trukk.
 - Both Frimeurs cards, each mapped to Flash Gitz.
 - One Méganobz card.
+- All three Motards cards, mapped to Warbikers.
 - Kanonnière, mapped to Gunwagon.
 
 This is fixture-specific evidence, not a claim that every legal loadout for these units is supported.
 
 ## Export boundary
 
-The complete 15-selection roster remains rejected while eight selections are blocked. The permanent integration test verifies that:
+The complete 15-selection roster remains rejected while five selections are blocked. The permanent integration test verifies that:
 - Full-roster export through `buildResolvedRosterArchiveFromResolution` is rejected.
-- A deliberately partial diagnostic archive can serialize only the seven verified selections.
+- A deliberately partial diagnostic archive can serialize only the ten verified selections.
 - The resulting ROSZ reopens successfully, uses the pinned Orks catalogue root and revision, and contains no point-cost nodes or ALN point total.
 
 Never describe that partial archive as the complete Bilhobbit army or as accepted by YellowScribe/TTS.
 
 ## Next actions
 
-1. Investigate Motards first: use the exact Dual Dakkagun profile proof and the explicit Boss Nob .figs loadout to test a scoped `Double Dakkafling’ → Dual Dakkagun` alias with `unitEquipmentAssignments` targeting Warbiker. Preserve the separate Biker Nob loadout and add exact model/profile regression coverage.
-2. Investigate the four Boyz cards, retaining both 10+1 and 18+2 source compositions; do not infer missing equipment allocation.
-3. Investigate Deffkopta parent-bundle ambiguity and weapon profile mismatches.
-4. Re-run the complete converter suite and independent faction catalogue audit after each integrated mapping.
-5. Keep manual YellowScribe/TTS acceptance deferred until the end of faction coverage.
+1. Investigate the four Boyz cards, retaining both 10+1 and 18+2 source compositions and avoiding guessed allocations for Boss Nob equipment.
+2. Investigate Deffkopta parent-bundle ambiguity and weapon profile mismatches.
+3. Re-run the complete converter suite and independent faction catalogue audit after each integrated mapping.
+4. Keep manual YellowScribe/TTS acceptance deferred until the end of faction coverage.
 
 ## Status
 
-Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **7/15 ready**. Eight selections remain blocked. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
+Orks remains **In progress**. This fourth roster now has permanent, passing parser, resolver and point-free partial-export coverage at **10/15 ready**. Five selections remain blocked. Manual YellowScribe and Tabletop Simulator acceptance remains deferred.
