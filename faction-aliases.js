@@ -1641,14 +1641,19 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Motards de guerre": {
         equipmentAliases: {
-          "Double Kombi-rokette": "Dual Kombi-rokkit"
+          "Double Kombi-rokette": "Dual Kombi-rokkit",
+          "Double Dakkafling’": "Dual Dakkagun"
         },
         equipmentProfileAliases: {
           "Double Kombi-rokette": [
             "Double Kombi-rokette – Dakkafling’",
             "Double Kombi-rokette – Rokette Kikass"
           ]
-        }
+        },
+        unitEquipmentAssignments: {
+          "Double Dakkafling’": "Warbiker"
+        },
+        reportEquipmentProfileMismatches: true
       },
       "Kanonnière": {
         equipmentAliases: {
