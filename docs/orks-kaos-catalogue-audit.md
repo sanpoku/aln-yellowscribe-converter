@@ -56,7 +56,7 @@ PRs #26 through #28 were merged into the feature branch, not `main`.
 
 ## Resolver outcome
 
-**9 of 15 selections ready; 6 remain blocked.** This is a fixture-specific result, not a claim that the Orks faction is complete.
+**10 of 15 selections ready; 5 remain blocked.** This is a fixture-specific result, not a claim that the Orks faction is complete.
 
 | ALN selection | Catalogue candidate | Ready | Observed outcome |
 |---|---|---:|---|
@@ -69,7 +69,7 @@ PRs #26 through #28 were merged into the feature branch, not `main`.
 | Frimeurs | Flash Gitz | 1 | Exact |
 | Gretchins | Gretchin | 1 | Exact |
 | Boss de Guerre en Méga-armure | Warboss in Mega Armour | 1 | Ready; unmatched enhancement is preserved as a note |
-| Boss de Guerre | Warboss | 0 | `Kombi-karbo` has no matching catalogue equipment option; an enhancement note is also preserved |
+| Boss de Guerre | Warboss | 1 | Both `Kombi-karbo` firing profiles match the catalogue `Kombi-skorcha` modes; the separate unmatched enhancement is preserved as a note |
 | Gros Mek | Big Mek | 0 | `Méga-klateur kustom` profile does not match the pinned Kustom mega-blasta profile |
 | Kommandos | Kommandos | 0 | Six source weapon labels now have scoped profile-backed aliases and aggregate rows route to Kommando models; the full card remains blocked by Wargear group constraints, ten Wargear 2 choices for nine models and unresolved cross-group bearer allocation |
 | Méganobz | Meganobz | 0 | `Paire de Diskeuz'` profile differs from catalogue Twin Killsaws |
@@ -82,11 +82,19 @@ The ALN card has five models: four ordinary Chokboyz and one Boss Nob. The unit-
 
 The unit-scoped assignment sends only the aggregate four Kalibr' entries to the four ordinary Stormboy models. It does not consume, subtract or reassign the Boss Nob's named Kalibr'. The exact source Kalibr' ranged profile matches the catalogue Slugga profile (12", A1, BS5+, S4, AP0, D1, Close-quarters and Lethal Hits non-Monster/Vehicle). The source Kikoup' profile matches the pinned Stormboy Choppas profile. The permanent test asserts the 4+1 model split, the aggregate counts, the separate Boss Nob block, the exact weapon profiles and the resulting ready report.
 
+## Resolved: Boss de Guerre / Warboss
+
+A follow-up profile audit on the Zinzi eighth-roster branch confirmed that the French `Kombi-karbo` modes match `Kombi-skorcha` exactly, including their two firing profiles. The unit-scoped alias is therefore applied to the Kaos Warboss as well. This moves the Kaos roster from **9/15 to 10/15 ready**, with five cards still blocked.
+
+The enhancement `[Brigade Taktik'] Kommandant Kitu` remains unsupported and is preserved as a note. It is not a catalogue selection and does not change the exact weapon mapping.
+
 ## Remaining blockers
 
-### Boss de Guerre / Warboss
+### Boss de Guerre / Warboss (resolved by exact profile match)
 
-The source lists `Kombi-karbo` with its two firing profiles. The resolver does not find a matching catalogue equipment option on the candidate Warboss model, so the unit remains blocked. The source enhancement `[Brigade Taktik'] Kommandant Kitu` is separately recorded as an unmatched enhancement; it is not silently selected or invented.
+The source lists `Kombi-karbo` with two firing profiles: the Fling' mode (A2 / BS5+ / S4 / AP0 / D1, Rapid Fire 1 and Lethal Hits) and the Karbonizeur mode (A3 / Torrent / S5 / AP0 / D1, Blast 1). Both match the catalogue `Kombi-skorcha` Shoota and Skorcha profiles. The card is therefore ready after the profile-checked alias is applied.
+
+The source enhancement `[Brigade Taktik'] Kommandant Kitu` is still not a catalogue selection. It is explicitly preserved as a note, rather than silently selected, dropped or invented. The Kaos integration test verifies the ready equipment report and the preserved note.
 
 ### Gros Mek / Big Mek
 
@@ -110,11 +118,11 @@ Each card has three Deffkoptas with three copies each of Kalibr', Lance-rokettes
 
 ## Export and downstream boundary
 
-The Kaos roster is not eligible for full ROSZ export while six selections are blocked. The Kaos PR adds parser and resolver coverage only; it does not generate a partial ROSZ for this roster. No unit or roster costs are written to ROSZ by the project. Manual YellowScribe import and Tabletop Simulator acceptance remain untested and deferred.
+The Kaos roster is not eligible for full ROSZ export while five selections are blocked. The Kaos PR adds parser and resolver coverage only; it does not generate a partial ROSZ for this roster. No unit or roster costs are written to ROSZ by the project. Manual YellowScribe import and Tabletop Simulator acceptance remain untested and deferred.
 
 ## Status and next actions
 
-Orks remains **In progress**. Five public source rosters are now parser/resolver-tested: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15 and Kaos 9/15.
+Orks remains **In progress**. Eight public source rosters are now parser/resolver-tested: Vulkan48 13/15, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 10/15, Gabou51 0/19, AVOIR 0/18 and Zinzi 13/17.
 
 1. Revisit Kommandos only if an ALN correction or authoritative roster details reconcile the ten Wargear 2 source choices with nine ordinary Kommandos and establish a legal Wargear 1/Wargear 2 assignment.
 2. Investigate whether a current authoritative catalogue revision or source update resolves the Gros Mek D6 mega-blasta mismatch and Méganobz Twin Killsaws AP/D mismatch.
