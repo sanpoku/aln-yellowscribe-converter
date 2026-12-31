@@ -3,7 +3,7 @@
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `codex/orks-zinzi-eighth-source` (draft PR #34 stacked on PR #32's `codex/orks-avoir-seventh-source` branch)
-Latest verified code/test commit: `ccf1a7582ec0e92feea1860cc45273f3b87c13e1` (PR #34; 544/544 converter tests and independent catalogue audit passed)
+Latest verified code/test commit: `6e0b6ed87aecf84764e454206ee292a7c0990ab8` (PR #34; 544/544 converter tests and independent catalogue audit passed)
 
 The GitHub branch ref is the canonical current head; the validation commit above is the latest code/test head before the documentation synchronization.
 
@@ -59,13 +59,13 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - **PR #32:** [AVOIR seventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), open and unmerged, based on `feat/all-factions-resolution-v2`.
 - **PR #34:** [Zinzi eighth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), open draft, stacked on PR #32's branch. Do not merge it independently of its base branch.
 - **PR #33:** the earlier duplicate Zinzi seventh-source PR is closed and unmerged; its snapshot is superseded by the new eighth-source branch and not counted separately.
-- **Latest validated code/test commit:** `ccf1a7582ec0e92feea1860cc45273f3b87c13e1`. Converter workflow [#52949431815](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431815) passed **544/544 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52949431811](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431811) succeeded.
+- **Latest validated code/test commit:** `6e0b6ed87aecf84764e454206ee292a7c0990ab8`. Converter workflow [#52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607) passed **544/544 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650) succeeded.
 - **Zinzi source:** `tests/fixtures/aln-orks-zinzi-2095216-v11.html`; 2,000 points / 54 models / 14 ALN rows in the source footer, 17 parsed cards. The resolver returns **13/17 ready** and four blocked: Mek (S4/S5 Toolz conflict), Kommandos (no selectable complete-loadout Lance-rokettes option), Nobz (unresolved Kombi-rokette / ambiguous Kustom Krumpa parent), and Deff Dread (two Pinces de dread versus one allowed Wargear 3 choice). Detailed evidence: `docs/orks-zinzi-eighth-catalogue-audit.md`.
 - **Verified exact mappings:** Beastchoppa Standard/Hunter for Boss Dresseur; Kombi-skorcha Shoota/Skorcha for Boss de Guerre; Kustom Shoota Aimed/Point Blank plus Power Klaw for the three Meganobz. The matching Dread Klaws profile is recognized, but the count still exceeds the catalogue group maximum.
 - **Cross-roster delta:** Kaos advances from **9/15 to 10/15** because its Boss de Guerre Kombi-karbo modes exactly match Kombi-skorcha. Its unsupported `[Brigade Taktik'] Kommandant Kitu` enhancement remains preserved as a note. Gabou51's Meganobz card remains blocked because its source Fling' kustom/Killsaw profiles do not match the same catalogue options.
 - **ROSZ boundary:** the full Zinzi roster is rejected; a diagnostic partial archive is generated from only the 13 ready cards. The integration test reopens that archive and asserts the pinned Orks catalogue ID/revision and absence of costs or point totals. No unit/list points are serialized. Manual YellowScribe/TTS acceptance remains deferred.
 - **Shared resolver hardening from PR #32 remains active:** an explicit unit alias must have an exact top-level catalogue target; no profile-based fallback may silently substitute a different unit (the AVOIR `Pillards → Lootas` case).
-- **Documentation:** the Zinzi audit, Orks mapping report, faction matrix, ALN source attribution and this session record have been updated to eight source rosters. Documentation changes trigger fresh GitHub workflows; the 544-test result above is the last verified code/test head before these doc-only commits.
+- **Documentation:** the Zinzi audit, Orks mapping report, faction matrix, ALN source attribution and this session record have been updated to eight source rosters. The latest successful workflows ran on code/test commit `6e0b6ed87aecf84764e454206ee292a7c0990ab8`. Subsequent branch commits update Markdown documentation/source attribution and the session hand-off only; no code or test files changed after this validated head.
 - **No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.**
 
 
