@@ -2,10 +2,10 @@
 
 Last verified: 2026-12-31 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
-Working branch: `codex/orks-avoir-seventh-source` (PR #32 targets `feat/all-factions-resolution-v2`)
-Latest verified code commit before this hand-off update: `6188b8d2825357deec9214984c6e479f343c4b7a` (PR #32; not merged)
+Working branch: `codex/orks-zinzi-eighth-source` (draft PR #34 stacked on PR #32's `codex/orks-avoir-seventh-source` branch)
+Latest verified code/test commit: `ccf1a7582ec0e92feea1860cc45273f3b87c13e1` (PR #34; 544/544 converter tests and independent catalogue audit passed)
 
-This record itself is committed immediately after the SHA above; the GitHub branch ref is the canonical current head.
+The GitHub branch ref is the canonical current head; the validation commit above is the latest code/test head before the documentation synchronization.
 
 ## Purpose
 
@@ -41,7 +41,7 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - PR #20, the temporary console-snapshot diagnostic for Bilhobbit, was closed as superseded and not merged. Its permanent replacement is in `tests/orks-bilhobbit-catalogue.integration.test.js`.
 - Fourth Orks public source from Bilhobbit (`liste-2098824-orcs_v11_2000.html`) is archived as `tests/fixtures/aln-orks-bilhobbit-v11.html`. Actual footer: 1,990 points / 94 models / 15 expanded selections. Detailed state: `docs/orks-bilhobbit-catalogue-audit.md`. After the Frimeurs, Motards, Boyz and safe Deffkopta shared-weapon mappings, outcome remains **12/15 ready, 3/15 blocked**. Ready: Ghazghkull Thraka, two Kamions (Trukk), two Frimeurs (Flash Gitz), one Méganobz card, both 20-model Boyz cards, three Motards (Warbikers) and Kanonnière (Gunwagon). Blocked: two 11-model Boyz cards (incompatible three-item Nob bundle) and one Deffkopta card (ALN Rokkit Busta lacks Lethal Hits present in pinned catalogue, preventing safe parent selection).
 - The four Bilhobbit Boyz selections are two 11-model cards (10 Boyz + 1 Boss Nob) and two 20-model cards (18 Boyz + 2 Boss Nob). Keep these distinct; the permanent parser test locks both compositions and named Boss Nob equipment.
-- Orks source fixtures: Vulkan48 13/15 ready, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 9/15, Gabou51 0/19 and AVOIR 0/18. These are fixture-specific results, not full-faction readiness. AVOIR's source footer is 2,000 points / 94 models / 13 ALN units, while its parser preserves 18 separate card records. Source attribution and available licence notices are recorded in `tests/fixtures/ALN-SOURCES.md`.
+- Orks source fixtures: Vulkan48 13/15 ready, Cocotier62 1/21, Killmut 13/18, Bilhobbit 12/15, Kaos 10/15, Gabou51 0/19, AVOIR 0/18 and Zinzi 13/17. These are fixture-specific results, not full-faction readiness. AVOIR's source footer is 2,000 points / 94 models / 13 ALN units with 18 parsed card records; Zinzi's footer is 2,000 points / 54 models / 14 ALN unit rows with 17 parsed card records. Source attribution and licence notices are in `tests/fixtures/ALN-SOURCES.md`.
 - The general [faction coverage matrix](faction-coverage-matrix.md) and [Orks mapping candidate report](orks-aln-mapping-candidates.md) now list six Orks source rosters; Gabou51 is 0/19 ready and its complete source-backed profile/composition audit is in `docs/orks-gabou51-catalogue-audit.md`. Kaos remains 9/15; Kommandos has six exact profile-backed weapon aliases and explicit model-group routing, plus statline and keyword-equivalence regression coverage, but the full card remains blocked by Wargear group constraints and unresolved bearer allocation. Other dedicated card evidence is in `docs/orks-bilhobbit-catalogue-audit.md` and `docs/orks-kaos-catalogue-audit.md`.
 - Motards correction is complete and verified. ALN provides two standard Warbikers plus one named Boss Nob/Biker Nob per card. Aggregate `Double Dakkafling’ (2)` is now assigned by a unit-scoped rule to the two `Warbiker` models and maps to the exact catalogue `Dual Dakkagun` profile. The Boss Nob's separate `.figs` block remains on Biker Nob and maps to the separate `Dual Kombi-rokkit, Kustom Choppa` parent bundle. All three Motards cards resolve with no issues. After the subsequent Boyz mapping, the fourth Bilhobbit roster is now 12/15 ready.
 - Deffkopta investigation is complete to the extent supported by the pinned ALN/catalogue evidence. PR #25 maps `Kikoup'` to `Choppas` only within `Kopters d'la Mort`; Kalibr'/Slugga and Lames kitourn'/Spinnin' blades are exact profile matches as well. The source Rokkit Kiklat'/Blasta profile matches, but the source Rokkit Kikass/Busta profile omits Lethal Hits present in the catalogue. The two legal Wargear 1 composite parents differ only by Rokkit launcha vs Kustom mega-blasta; because the Rokkit evidence conflicts, do not choose a parent. Keep the Deffkopta card blocked until an authoritative source or revised catalogue resolves the discrepancy.
@@ -52,24 +52,31 @@ This file is the durable hand-off between ChatGPT sessions. Update it after each
 - The dependency review still records five high-severity production findings in the published Cheerio/domutils dependency tree. Do not replace only domutils or force an incompatible dependency tree. Recheck upstream coordinated releases and validate the entire installed tree before changing dependencies.
 - Repository `main` was restored after one unintended test-only commit landed there during a branch-targeting mistake. Restoring revert commit: `fa47e41765b55802a3e7e65d6e39cb9eb87b71c5`; its tree matches the commit immediately before the accidental test-only write. The feature work from PRs #21 through #31 remains on `feat/all-factions-resolution-v2`, not main.
 
-## Latest hand-off: 31 December 2026
+## Latest hand-off: 31 December 2026, PR #34
 
-- Working PR: [#32, seventh public Orks AVOIR roster](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), branch `codex/orks-avoir-seventh-source`, base `feat/all-factions-resolution-v2`. PR remains open and unmerged.
-- Source fixture: `tests/fixtures/aln-orks-avoir-2022892-v11.html`; 2,000-point / 94-model / 13-ALN-unit footer, 18 parsed card records. Source author AVOIR; attribution is in `tests/fixtures/ALN-SOURCES.md`.
-- Resolver outcome: **0/18 ready**. Four top-level routes remain unavailable: Chariot d'guerre, Kariol' Kitu, Médiko and Pillards. Other cards remain blocked by the exact model and weapon-profile contradictions, composition constraints and Deffkopta parent ambiguity in `docs/orks-avoir-seventh-catalogue-audit.md`.
-- Shared resolver safeguard: an explicit unit alias must have an exact top-level target. If its target is absent, profile-based fallback does not substitute a different unit. The Pillards → Lootas alias therefore remains unresolved because the pinned Orks catalogue has no Lootas entry; no fallback to Kommandos is permitted.
-- Permanent integration coverage replaced the temporary parser/resolver diagnostic tests. Converter run [#52947043825](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947043825) passed **539/539, 0 failed, 0 skipped**; independent faction catalogue audit [#52947043838](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52947043838) succeeded on code commit `6188b8d2825357deec9214984c6e479f343c4b7a`.
-- No AVOIR ROSZ archive is generated because none of its cards is ready. Points remain excluded from ROSZ. No merge to main, deployment or manual YellowScribe/TTS acceptance has occurred.
-- Zinzi's public parser snapshot is retained on the closed duplicate branch `codex/orks-zinzi-seventh-roster` / PR #33 (closed, not merged). Treat it as a prospective eighth Orks source, not part of the current seven-roster matrix.
+- **Repository:** `sanpoku/aln-yellowscribe-converter`.
+- **Current work branch:** `codex/orks-zinzi-eighth-source`.
+- **PR #32:** [AVOIR seventh Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/32), open and unmerged, based on `feat/all-factions-resolution-v2`.
+- **PR #34:** [Zinzi eighth Orks source](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34), open draft, stacked on PR #32's branch. Do not merge it independently of its base branch.
+- **PR #33:** the earlier duplicate Zinzi seventh-source PR is closed and unmerged; its snapshot is superseded by the new eighth-source branch and not counted separately.
+- **Latest validated code/test commit:** `ccf1a7582ec0e92feea1860cc45273f3b87c13e1`. Converter workflow [#52949431815](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431815) passed **544/544 tests, 0 failures and 0 skipped**; independent faction catalogue audit [#52949431811](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949431811) succeeded.
+- **Zinzi source:** `tests/fixtures/aln-orks-zinzi-2095216-v11.html`; 2,000 points / 54 models / 14 ALN rows in the source footer, 17 parsed cards. The resolver returns **13/17 ready** and four blocked: Mek (S4/S5 Toolz conflict), Kommandos (no selectable complete-loadout Lance-rokettes option), Nobz (unresolved Kombi-rokette / ambiguous Kustom Krumpa parent), and Deff Dread (two Pinces de dread versus one allowed Wargear 3 choice). Detailed evidence: `docs/orks-zinzi-eighth-catalogue-audit.md`.
+- **Verified exact mappings:** Beastchoppa Standard/Hunter for Boss Dresseur; Kombi-skorcha Shoota/Skorcha for Boss de Guerre; Kustom Shoota Aimed/Point Blank plus Power Klaw for the three Meganobz. The matching Dread Klaws profile is recognized, but the count still exceeds the catalogue group maximum.
+- **Cross-roster delta:** Kaos advances from **9/15 to 10/15** because its Boss de Guerre Kombi-karbo modes exactly match Kombi-skorcha. Its unsupported `[Brigade Taktik'] Kommandant Kitu` enhancement remains preserved as a note. Gabou51's Meganobz card remains blocked because its source Fling' kustom/Killsaw profiles do not match the same catalogue options.
+- **ROSZ boundary:** the full Zinzi roster is rejected; a diagnostic partial archive is generated from only the 13 ready cards. The integration test reopens that archive and asserts the pinned Orks catalogue ID/revision and absence of costs or point totals. No unit/list points are serialized. Manual YellowScribe/TTS acceptance remains deferred.
+- **Shared resolver hardening from PR #32 remains active:** an explicit unit alias must have an exact top-level catalogue target; no profile-based fallback may silently substitute a different unit (the AVOIR `Pillards → Lootas` case).
+- **Documentation:** the Zinzi audit, Orks mapping report, faction matrix, ALN source attribution and this session record have been updated to eight source rosters. Documentation changes trigger fresh GitHub workflows; the 544-test result above is the last verified code/test head before these doc-only commits.
+- **No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.**
+
 
 ## Next actions
 
-1. Keep all nineteen Gabou51 selections blocked unless an authoritative ALN correction or revised pinned catalogue resolves the exact top-level entries, model profiles, equipment profiles and parent constraints. Do not add aliases to make the name-only route appear successful.
-2. Revisit the Kaos Kommandos card only if an ALN correction or authoritative roster details reconcile nine `Kikoup'` plus one `Bélié` against nine ordinary Kommando models and establish a legal Wargear 1/Wargear 2 assignment. Keep it blocked otherwise.
-3. Revisit the Kaos Gros Mek D6 mega-blasta, Kaos/Bilhobbit Deffkopta Busta differences and Bilhobbit 11-model Boyz Nob bundles only if verified source/catalogue evidence resolves the specific conflicts.
-4. Continue broadening other faction and Orks source coverage using parser snapshots followed by resolver-backed integration tests; keep points out of ROSZ.
-5. Re-run the complete converter suite and independent faction catalogue audit after each integration; keep the matrix, source reports and session record synchronized.
-6. Keep final manual YellowScribe/TTS acceptance explicitly deferred until the end of faction coverage.
+1. Keep PR #34 in draft while its final documentation-head converter suite and catalogue audit are rerun; preserve its stacked relationship to PR #32.
+2. Leave the four Zinzi cards blocked unless authoritative catalogue/source evidence resolves Mek Toolz S4/S5, Kommandos group availability, the Nobz composite parents and the Deff Dread Wargear 3 count.
+3. Continue the Orks source coverage audit with another independent public roster or a source-backed catalogue gap investigation; do not promote readiness from name aliases alone.
+4. Revisit the Kaos Kommandos, Big Mek, Meganobz and Deffkopta blockers only when source/catalogue evidence resolves their exact composition and profile differences.
+5. Re-run the full converter suite and independent faction catalogue audit after changes; keep the mapping report, faction matrix, source attribution and hand-off synchronized.
+6. Keep manual YellowScribe/TTS acceptance deferred until the planned faction coverage work is complete.
 
 ## Session hand-off format
 
