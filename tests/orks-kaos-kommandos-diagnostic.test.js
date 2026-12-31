@@ -165,7 +165,7 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
     resolvedEntry:{name:resolvedEntry.name,id:resolvedEntry.entryId,type:resolvedEntry.target.type},
     model:{name:model?.name,id:model?.entryId,groups:model?.selectionGroups?.map(g=>({name:g.name,options:g.options?.map(o=>({name:o.name,id:o.entryId,links:o.linkIds,profileCount:o.profiles?.length}))}))},
     profileKeys:Object.keys(profiles).filter(k=>k.includes("lance")),
-    profiles:{[normalizeCatalogueName("Lance-rokettes")]:profiles[normalizeCatalogueName("Lance-rokettes")]},
+    profiles:{lanceEntries:Object.entries(profiles).filter(([key])=>key.toLowerCase().includes("lance"))},
     match,
     directLoadout:{
       ready:directLoadout.ready,
