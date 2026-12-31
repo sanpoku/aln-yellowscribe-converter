@@ -91,7 +91,7 @@ test("Bilhobbit fourth Orks roster preserves source totals, repeated cards and m
   assert.ok(frimeurs.every(unit => unit.models === 5));
 });
 
-test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all five blockers", () => {
+test("Bilhobbit fourth Orks roster resolves twelve exact cards and preserves all three blockers", () => {
   const parsed = loadList();
   const pack = loadPack();
   assert.equal(pack.rootCatalogue.name, "Xenos - Orks");
@@ -101,9 +101,9 @@ test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all fi
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   assert.equal(resolution.reports.length, 15);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
-  assert.equal(resolution.resolvedUnits.length, 10);
-  assert.equal(resolution.reports.filter(report => !report.ready).length, 5);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 12);
+  assert.equal(resolution.resolvedUnits.length, 12);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 3);
 
   const readyReports = resolution.reports.filter(report => report.ready);
   assert.ok(readyReports.every(report => report.issues.length === 0));
@@ -119,7 +119,9 @@ test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all fi
       "Gunwagon",
       "Warbikers",
       "Warbikers",
-      "Warbikers"
+      "Warbikers",
+      "Boyz",
+      "Boyz"
     ])
   );
 
@@ -127,22 +129,23 @@ test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all fi
   assert.deepEqual(
     sorted(blockedReports.map(report => report.unit)),
     sorted([
-      "Boyz", "Boyz", "Boyz", "Boyz",
+      "Boyz", "Boyz",
       "Kopters d'la Mort"
     ])
   );
   assert.ok(blockedReports.every(report => report.catalogueUnitName));
 
   const boyzReports = blockedReports.filter(report => report.unit === "Boyz");
-  assert.equal(boyzReports.length, 4);
+  assert.equal(boyzReports.length, 2);
   for (const report of boyzReports) {
-    const unmatched = issueDetails(report, "unmatched_equipment");
+    const namedNob = report.models.find(model => model.name === "Nob");
+    assert.equal(namedNob?.count, 1);
     const ambiguous = issueDetails(report, "ambiguous_equipment");
-    assert.ok(unmatched.some(detail => detail.name === "Kombi-karbo" || detail.modelName === "Nob"));
-    assert.ok(unmatched.some(detail => detail.name === "Lance-rokettes"));
-    assert.ok(ambiguous.some(detail =>
-      detail.sourceName === "Kikoup' kustom" || detail.sourceName === "Pince énergetik'"
-    ));
+    for (const name of ["Kombi-karbo", "Kikoup' kustom", "Pince énergetik'"]) {
+      assert.ok(ambiguous.some(detail => detail.sourceName === name),
+        "The incompatible 11-model Nob bundle must remain blocked at " + name);
+    }
+    assert.equal(issueDetails(report, "unmatched_equipment").length, 0);
   }
 
   const kopterReport = blockedReports.find(report => report.unit === "Kopters d'la Mort");
@@ -158,14 +161,14 @@ test("Bilhobbit fourth Orks roster resolves ten exact cards and preserves all fi
 
 });
 
-test("Bilhobbit fourth Orks roster rejects a full export and serializes only its ten verified selections without points", async () => {
+test("Bilhobbit fourth Orks roster rejects a full export and serializes only its twelve verified selections without points", async () => {
   const parsed = loadList();
   const pack = loadPack();
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
 
   assert.equal(parsed.points, 1990);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(resolution.resolvedUnits.length, 12);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -206,7 +209,7 @@ test("Bilhobbit fourth Orks roster rejects a full export and serializes only its
   const exportedNames = forces.children("selections").children("selection")
     .map((_, selection) => $(selection).attr("name"))
     .get();
-  assert.equal(exportedNames.length, 10);
+  assert.equal(exportedNames.length, 12);
   assert.deepEqual(
     sorted(exportedNames),
     sorted(resolution.reports.filter(report => report.ready).map(report => report.catalogueUnitName))
