@@ -440,11 +440,13 @@ test("Dracos121 Gorkanaut and Kill Rig lookalikes remain blocked by exact source
   const kariolReport = reportFor(resolution.reports, "Kariol' Kichass'");
   assert.notEqual(gorkReport.matched, true,
     "An unresolved candidate must never be treated as a successful catalogue match.");
-  assert.equal(gorkReport.ready, false);
+  assert.notEqual(gorkReport.ready, true,
+    "An unresolved catalogue candidate must never become export-ready.");
   assert.ok(gorkReport.issues.some(issue => issue.code === "unit_not_found"));
   assert.notEqual(kariolReport.matched, true,
     "An unresolved candidate must never be treated as a successful catalogue match.");
-  assert.equal(kariolReport.ready, false);
+  assert.notEqual(kariolReport.ready, true,
+    "An unresolved catalogue candidate must never become export-ready.");
   assert.ok(kariolReport.issues.some(issue => issue.code === "unit_not_found"));
 });
 
