@@ -115,10 +115,19 @@ test("Gabou51 sixth Orks resolver integration preserves all 19 source-backed blo
   assert.deepEqual(notFound,[
     "Bizarboy",
     "Chariot d'guerre",
-    "Gretchins",
     "Médiko",
     "Médiko"
   ].sort());
+
+  const gretchins = reportFor(resolution,"Gretchins");
+  assert.equal(gretchins.catalogueUnitName,"Gretchin");
+  assert.equal(gretchins.matched,true,
+    "The explicit unit route identifies the selectable Gretchin root rather than leaving a false unit-not-found result.");
+  assert.equal(gretchins.ready,false);
+  assert.ok(issueDetails(gretchins,"unresolved_models").some(detail =>
+    detail.sourceStats?.SV==="7+" && detail.catalogueStats?.Sv==="6+" &&
+    detail.sourceStats?.OC==="2" && detail.catalogueStats?.OC==="1"
+  ),"The exact Gretchin route must preserve the ALN T2 / Sv7+ / OC2 versus catalogue T2 / Sv6+ / OC1 model conflict.");
 
   const megaArmour = reportFor(resolution,"Boss de Guerre en Méga-armure");
   assert.equal(megaArmour.catalogueUnitName,"Warboss in Mega Armour");
