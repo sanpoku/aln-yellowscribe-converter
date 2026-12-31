@@ -161,6 +161,12 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
     reportEquipmentProfileMismatches:true
   });
   const report=resolution.reports.find(item=>item.unit==="Kommandos");
+  const directFullLoadout=resolveAlnModelLoadout(models,sourceUnit,{
+    equipmentAliases:aliases.equipmentAliases,
+    equipmentProfileAliases:aliases.equipmentProfileAliases,
+    unitEquipmentAssignments:aliases.unitEquipmentAssignments,
+    reportEquipmentProfileMismatches:true
+  });
   console.log("KOMMANDO_LAUNCHER_MATCH="+JSON.stringify({
     resolvedEntry:{name:resolvedEntry.name,id:resolvedEntry.entryId,type:resolvedEntry.target.type},
     model:{name:model?.name,id:model?.entryId,groups:model?.selectionGroups?.map(g=>({name:g.name,options:g.options?.map(o=>({name:o.name,id:o.entryId,links:o.linkIds,profileCount:o.profiles?.length}))}))},
@@ -177,6 +183,16 @@ test("Kaos Kommandos resolver result after exact profile mappings is recorded fo
         number:record.number,
         selected:record.selectedOptionIds
       }))
+    },
+    directFullLoadout:{
+      models:directFullLoadout.models.map(record=>({
+        name:record.model.name,
+        number:record.number,
+        equipment:record.equipment
+      })),
+      unmatchedEquipment:directFullLoadout.unmatchedEquipment,
+      ambiguousEquipment:directFullLoadout.ambiguousEquipment,
+      warnings:directFullLoadout.warnings
     },
     fullPipelineIssues:report.issues
   }));
