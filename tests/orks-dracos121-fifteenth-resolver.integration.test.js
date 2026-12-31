@@ -312,8 +312,13 @@ test("Dracos121 Chevalier Tyran candidate is blocked by its source-only conditio
       factionAliases.equipmentAliases,
       equipmentProfiles
     );
-    assert.equal(match.matches.length,1,sourceName + " should match one exact catalogue profile.");
-    assert.equal(match.matches[0].option.name,catalogueName);
+    assert.ok(match.matches.length > 0,sourceName + " should match an exact catalogue profile.");
+    assert.ok(match.matches.every(result => result.option.name === catalogueName));
+    assert.equal(
+      match.matches.reduce((sum,result) => sum + result.count,0),
+      Number(item.count === undefined ? 1 : item.count),
+      sourceName + " must preserve the ALN equipment quantity across its catalogue slots."
+    );
     assert.equal(match.unmatched.length,0);
     assert.equal(match.ambiguous.length,0);
     assert.equal(match.profileMismatches.length,0);
