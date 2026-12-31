@@ -198,7 +198,7 @@ test("Bilhobbit fourth Orks roster rejects a full export and serializes only its
   assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
   assert.doesNotMatch(xml, /<cost(?:\s|>)/i, "ROSZ selections must not contain points costs.");
   assert.doesNotMatch(xml, /name="pts"/i);
-  assert.doesNotMatch(xml, /1990/);
+  assert.doesNotMatch(xml, /\b(?:pointsTotal|totalPoints|rosterPoints)\s*=/i);
 
   const $ = cheerio.load(xml, { xmlMode: true });
   const forces = $("roster > forces > force");
