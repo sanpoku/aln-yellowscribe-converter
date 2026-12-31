@@ -151,6 +151,6 @@ test("Bilhobbit Frimeurs map all three exact Fling' de luxe profiles to the Flas
   assert.ok(reports.every(report => report.ready));
   assert.ok(reports.every(report => report.catalogueUnitName === "Flash Gitz"));
   assert.ok(reports.every(report => report.issues.length === 0));
-  assert.equal(resolution.reports.filter(report => report.ready).length, 7);
-  assert.equal(resolution.reports.filter(report => !report.ready).length, 8);
+  assert.equal(resolution.reports.filter(report => report.ready).length, 10);
+  assert.equal(resolution.reports.filter(report => !report.ready).length, 5);
 });
