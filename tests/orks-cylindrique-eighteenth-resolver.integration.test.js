@@ -35,7 +35,7 @@ function selectionEntryById(xml,id) {
   assert.notEqual(index,-1,"Missing pinned catalogue entry " + id);
   const start = xml.lastIndexOf("<selectionEntry ",index);
   assert.ok(start >= 0);
-  const token = /<\\/?selectionEntry\\b[^>]*>/g;
+  const token = /<\/?selectionEntry\b[^>]*>/g;
   token.lastIndex = start;
   let depth = 0;
   let match;
@@ -53,14 +53,14 @@ function selectionEntryById(xml,id) {
 }
 
 function catalogueProfile(entryXml,name) {
-  const profile = [...entryXml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+  const profile = [...entryXml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
     .find(match =>
-      match[1].match(/\\bname="([^"]+)"/)?.[1] === name &&
-      match[1].match(/\\btypeName="([^"]+)"/)?.[1] === "Ranged Weapons"
+      match[1].match(/\bname="([^"]+)"/)?.[1] === name &&
+      match[1].match(/\btypeName="([^"]+)"/)?.[1] === "Ranged Weapons"
     );
   assert.ok(profile,"Missing catalogue ranged profile " + name);
   return Object.fromEntries([
-    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
   ].map(match => [match[1],match[2].replace(/<[^>]*>/g,"").trim()]));
 }
 
@@ -71,7 +71,7 @@ function sourceWeapon(unit,name) {
 }
 
 function normalizeRange(value) {
-  return String(value || "").replace(/["\\s]/g,"").toLowerCase();
+  return String(value || "").replace(/["\s]/g,"").toLowerCase();
 }
 
 function assertNumericProfile(source,catalogue) {
@@ -126,7 +126,7 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     assert.match(sourceShoota.Keywords,/Tir Rapide 1/i);
     assert.match(sourceShoota.Keywords,/Touches Fatales/i);
     assert.match(catalogueShoota.Keywords,/Rapid Fire 1/i);
-    assert.match(catalogueShoota.Keywords,/Lethal Hits: non-Monster\\/Vehicle/i);
+    assert.match(catalogueShoota.Keywords,/Lethal Hits: non-Monster\/Vehicle/i);
   }
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
