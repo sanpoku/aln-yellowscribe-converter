@@ -67,9 +67,9 @@ No new equipment aliases or model-allocation shortcuts were added for these five
 - The XML is checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,995-point footer remains source metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
 
-Validation on code/test commit `f58dd552b3a2fe92be5d687fbeb220079c110a3f`:
+Validation on code/test commit `772ec05175fb4d0ae520373a4cdb4d44623b6688`:
 
-- Converter suite: **581/581 passed, 0 failed, 0 skipped**, workflow [#53140203173](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140203173).
-- Independent faction catalogue audit: succeeded, workflow [#53140203226](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140203226).
+- Converter suite: **581/581 passed, 0 failed, 0 skipped**, workflow [#53140940323](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940323).
+- Independent faction catalogue audit: succeeded, workflow [#53140940336](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940336).
 
 PR [#45](https://github.com/sanpoku/aln-yellowscribe-converter/pull/45) remains a draft stacked after PR #44. This is the **eighteenth pure public Orks source** in the coverage series, not a declaration that the Orks faction is complete.
