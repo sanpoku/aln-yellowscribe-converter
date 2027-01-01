@@ -1,6 +1,6 @@
 # ArmyBridge project continuity record
 
-Last verified: 2027-01-01 (Europe/Brussels)
+Last verified: 2027-01-02 (Europe/Brussels)
 Repository: `sanpoku/aln-yellowscribe-converter`
 Working branch: `codex/orks-ultranours-twenty-fifth-source` (draft PR #52 stacked after PR #51's `codex/orks-babork-alpageur-twenty-fourth-source` branch)
 Latest validated code/test commit: `1dcbe25ee3c20c3519c82c69b5cc1e3bf033ab89` (PR #52; 596/596 converter tests, 0 failed, 0 skipped; independent faction catalogue audit passed). Converter workflow #53215333802 and catalogue audit #53215333776 both succeeded. Documentation-only commits may advance the PR head independently.
