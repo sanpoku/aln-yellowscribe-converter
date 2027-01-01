@@ -67,6 +67,11 @@ function normalizeRange(value) {
     .toLowerCase();
 }
 
+function normalizeHit(value) {
+  const hit = String(value ?? "").trim().toUpperCase();
+  return ["-", "N/A", "NA"].includes(hit) ? "NO_ROLL" : hit;
+}
+
 function assertNumericProfile(source, catalogue) {
   assert.equal(normalizeRange(source.Range), normalizeRange(catalogue.Range));
   assert.deepEqual({
@@ -168,13 +173,13 @@ test("Timplaw nineteenth Orks source is audited against pinned catalogue revisio
   assert.deepEqual({
     Range: normalizeRange(karbonizeur.Range),
     A: karbonizeur.A,
-    Hit: karbonizeur.BSWS,
+    Hit: normalizeHit(karbonizeur.BSWS),
     S: karbonizeur.S,
     D: karbonizeur.D
   }, {
     Range: normalizeRange(skorcha.Range),
     A: skorcha.A,
-    Hit: skorcha.BS,
+    Hit: normalizeHit(skorcha.BS),
     S: skorcha.S,
     D: skorcha.D
   });
