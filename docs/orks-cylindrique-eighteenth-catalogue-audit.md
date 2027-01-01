@@ -59,17 +59,17 @@ The **3 blocked selections** contain **15 models**:
 
 | ALN selection | Candidate catalogue route | Exact blocker retained |
 |---|---|---|
-| Gros Mek | Big Mek | `Tracto-klateur` has no matching selectable catalogue equipment option. |
-| Kass'Tanks | Tankbustas | The catalogue Wargear 2 group receives two selections for the single Boss Nob. The resolver cannot safely split the Nob and the group's maximum of one option is exceeded. |
+| Gros Mek | Big Mek | The closest catalogue candidate is `Traktor blasta`: A3, BS4+, S6, AP-2, D3+3 and Anti-Fly 2+ match the ALN row, but catalogue range is **24 inches** against the source's **36 inches**. It is not an exact profile and must not be aliased. |
+| Kass'Tanks | Tankbustas | The named Boss Nob is explicitly equipped with **two** `Pistolet à rokettes` and **one** `Marteau kikraz`. The pinned Wargear 2 group permits only one option: either `2x Rokkit Pistol`, or the composite `Rokkit Pistol, Smash Hammer` (one pistol plus one hammer). The ALN combination matches neither legal option, so the resolver must not force a composite parent or discard an item. |
 | Nobz | Nobz | The exact profiles for `Kombi-rokette`, `Krazeuze Kustom` and `Gros Fling’ Kustom` are now identified as `Kombi-rokkit`, `Kustom Krumpa` and `Kustom Big Shoota`. The two Kombi-rokkit firing modes match the pinned Busta Rokkit/Shoota profiles and the melee/ranged weapon characteristics match their candidates. The parent for `Krazeuze Kustom` remains ambiguous across three composite catalogue bundles because the ALN card has no named Nob carrier or per-model split that determines which parent is selected. Separately, eight Kustom Big Shoota selections exceed the catalogue group's maximum of two. |
 
 **Nobz profile evidence and retained blockers.** The three Nobz equipment aliases are conditional on this exact Cylindrique list fingerprint (`Orks : Ork v11 [2000 points]`, 18 selections / 84 models), so the new aliases do not change the separate Zinzi Nobz source. `Kombi-rokette` maps to `Kombi-rokkit` with both source firing modes verified against the catalogue's Busta Rokkit and Shoota profiles. `Krazeuze Kustom` matches the Kustom Krumpa melee profile, and `Gros Fling’ Kustom` matches Kustom Big Shoota. Despite those exact name/profile candidates, the resolver keeps the card blocked: Kustom Krumpa appears in three parent bundles and the ALN source does not identify a specific Nob loadout or named carrier to choose one safely; eight Kustom Big Shoota selections exceed the pinned catalogue group's maximum of two. The conditional aliases therefore improve diagnostics without weakening parent ambiguity or unit constraints. A full-suite regression test confirms the earlier Zinzi Nobz behavior remains unchanged.
 
-No new equipment aliases or model-allocation shortcuts were added for these three blocked selections. The exact Boyz profile mappings remain unit-scoped, and the Fling' allocation requires the exact source composition and named Nob loadout.
+No new equipment aliases or model-allocation shortcuts were added for these three blocked selections. The exact Boyz profile mappings remain unit-scoped, and the Fling' allocation requires the exact source composition and named Nob loadout. Regression assertions now lock down the two misleading near-matches: Traktor blasta's 24-inch range versus the ALN Klateur Trakteur's 36-inch range, and the Kass'Tanks Boss Nob's 2-pistol-plus-hammer loadout versus the catalogue's mutually exclusive Wargear 2 bundles.
 
 ## Export and validation boundary
 
-- Complete 18-selection roster export: **rejected** because five selections remain blocked.
+- Complete 18-selection roster export: **rejected** because three selections remain blocked.
 - Diagnostic partial ROSZ: generated from exactly the **15 resolver-approved selections**. The integration test reopens the archive and verifies the single Orks force, pinned catalogue ID/revision, and exactly 15 serialized selections.
 - The XML is checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,995-point footer remains source metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
