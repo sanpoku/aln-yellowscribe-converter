@@ -11,7 +11,7 @@
 
 ## Resolver outcome
 
-**13 of 17 cards are fully ready; four remain blocked.** This is a fixture-specific result, not a declaration that the Orks faction is complete.
+**14 of 17 cards are fully ready; three remain blocked.** This is a fixture-specific result, not a declaration that the Orks faction is complete.
 
 | ALN card | Catalogue route | Result |
 |---|---|---|
@@ -21,7 +21,7 @@
 | Mekadakka de gros mek | Mek Gun / catalogue route | Ready |
 | Boyz Alpagueurs | Beast Snagga Boyz | Ready after complete composition/loadout resolution |
 | Chokboyz | Stormboyz | Ready |
-| Kommandos | Kommandos | Blocked: Lance-rokettes has no matching selectable catalogue option in the full unit loadout |
+| Kommandos | Kommandos | Ready: both Lance-rokettes firing modes match the pinned Rokkit launcha Blasta/Busta profiles |
 | Méganobz | Meganobz | Ready; Fling' kustom two-mode profiles match Kustom Shoota, Pince énergetik' matches Power Klaw |
 | Nobz | Nobz | Blocked: Kombi-rokette has no proven selectable option and Krazeuze Kustom has ambiguous composite parents |
 | Boss de Guerre | Warboss | Ready; Kombi-karbo's two modes match Kombi-skorcha |
@@ -37,6 +37,9 @@ The complete exact ready set and blocked set are fixed by `tests/orks-zinzi-eigh
 
 ## Profile-verified aliases
 
+### Kommandos / Kommandos
+
+The source has two `Lance-rokettes` firing modes: Kiklat' and Kikass. Their numeric characteristics match the pinned catalogue Rokkit launcha Blasta and Busta modes. The previous false blocker came from an unrelated faction-wide `Lance-rokettes Kikass` profile alias, whose normalized key collided with the genuine raw source profile `Lance-rokettes - Kikass`. `buildEquipmentProfilesByName` now preserves an existing raw ALN profile when an unrequested alias would overwrite that key. The selected Kommandos `Lance-rokettes` alias can therefore compare both source modes and the complete card resolves ready.
 ### Boss Dresseur / Beastboss on Squigosaur
 
 The source `Kikoup’ à Bestiass - Standard` profile is A6 / WS2+ / S6 / AP-2 / D2, matching the catalogue Beastchoppa Standard profile. The source `Kikoup’ à Bestiass - Chasseur` is A6 / WS2+ / S12 / AP-2 / D6, matching the catalogue Beastchoppa Hunter profile. The source's melee restriction for Monster/Vehicle targets is consistent with the Hunter profile. The root's composite choice also supplies the matching Slugga and Squigosaur's Jaws; the resolved selection is ready only after the whole bundle is validated.
@@ -67,9 +70,6 @@ The alias is not accepted on name alone. Gabou51's similarly named Fling' kustom
 
 ALN `Outils de Gros Mek`: A3 / WS3+ / S4 / AP0 / D1. Catalogue `Mek's Toolz`: A3 / WS3+ / S5 / AP0 / D1. Strength differs, so no complete loadout mapping is accepted.
 
-### Kommandos
-
-The source has two `Lance-rokettes` modes, Kiklat' and Kikass. Their weapon characteristics can be compared with the catalogue Blasta/Busta profiles, but the complete Kommandos unit does not expose a compatible selectable equipment option in the catalogue's relevant model/group structure for this source card. The resolver therefore does not force the alias through a different parent or group.
 
 ### Nobz
 
@@ -81,9 +81,9 @@ The source `Pince de dread` profile (A5 / WS3+ / S12 / AP-2 / D3, Cleave 1) matc
 
 ## Point-free partial ROSZ validation
 
-The full 17-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because four cards remain blocked. The integration test builds a diagnostic partial archive from only the 13 verified `resolvedUnits`, reopens it with JSZip, parses the embedded ROS document with Cheerio, and checks:
+The full 17-card roster is rejected by `buildResolvedRosterArchiveFromResolution` because three cards remain blocked. The integration test builds a diagnostic partial archive from only the 14 verified `resolvedUnits`, reopens it with JSZip, parses the embedded ROS document with Cheerio, and checks:
 - one embedded `.ros` document and the pinned Orks catalogue ID/revision;
-- exactly the 13 selections corresponding to ready resolver reports;
+- exactly the 14 selections corresponding to ready resolver reports;
 - no `<cost>` nodes, `name="pts"` attributes or roster point totals.
 
 The source's 2,000-point footer is parser metadata only and is never serialized into ROSZ costs. This partial archive is not the complete Zinzi army. No manual YellowScribe import or Tabletop Simulator acceptance is claimed.
@@ -96,3 +96,8 @@ The source's 2,000-point footer is parser metadata only and is never serialized 
 - PR [#34](https://github.com/sanpoku/aln-yellowscribe-converter/pull/34) is an open draft stacked on PR #32's branch. No merge to `main`, production deployment or manual YellowScribe/TTS acceptance has occurred.
 
 Orks remains **In progress**. The eighth source raises parser/resolver coverage to eight independent public rosters; it does not complete faction-wide coverage.
+
+
+## Follow-up resolver validation
+
+On the shared PR #45 head, the normalized-key collision guard also unlocks this source's Kommandos card: the two ALN Rokkit modes are preserved as raw source profiles and now match the pinned Rokkit launcha options. Zinzi therefore advances from **13/17 to 14/17 ready**; Mek, Nobz and Deff Dread remain blocked for their previously documented Strength, parent-ambiguity and Wargear 3 constraint issues. The updated integration suite passed in converter workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535), **582/582 tests**, and independent catalogue audit [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531) succeeded on commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`.

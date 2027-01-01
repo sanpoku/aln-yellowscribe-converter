@@ -16,13 +16,14 @@ The parser preserves the three separate ten-model Boyz cards, two independent Ka
 
 ## Resolver result
 
-**13 of 18 selections are ready; 5 remain blocked.** The thirteen verified selections contain **65 models**:
+**15 of 18 selections are ready; 3 remain blocked.** The fifteen verified selections contain **69 models**:
 
 - Nazdreg: 1.
 - Bizarboy → Weirdboy: 1.
 - Groboss → Bigboss: 1. Its `[Marée Verte] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement issue/warning, but is non-blocking for the exact core unit loadout. The test asserts that this warning remains visible.
 - Médiko → Painboy: 1.
 - Boyz: all 3 separate ten-model cards are ready. Each retains nine ordinary Boy models and one Boss Nob.
+- Kamion: both separate source selections resolve to Trukk; the repeated `[3X]` card remains distinct and expands to three vehicles.
 - Frimeurs → Flash Gitz: 10.
 - Gretchins → Gretchin: 10.
 - Méganobz → Meganobz: 6.
@@ -45,31 +46,38 @@ The Boss Nob's separately named `Kikoup' kustom` maps to `Kustom Choppa`. The tw
 
 The aggregate ALN `Fling'` count is **8**, while the card contains **9 Boy models + 1 Boss Nob** and the named Nob loadout explicitly contains `Kombi-rokette` + `Kikoup' kustom`. A second, narrowly scoped conditional assignment routes the eight Fling' selections to ordinary Boy models only when all of those facts match: unit size 10, eight Fling' selections, exact 9+1 model breakdown and the exact named Boss Nob equipment block. It is separate from the pre-existing nine-Fling' Bilhobbit rule; it does not create a static or faction-wide Fling' bearer assignment. Each of the three source Boyz cards now resolves with 9 Boy / 1 Nob, eight Shootas assigned to Boy models, and the Nob's two-item Kombi-rokkit/Kustom Choppa parent preserved.
 
-### Remaining five blocked selections
+### Kamion: protect raw ALN profiles from unrelated global aliases
 
-The **5 blocked selections** contain **19 models**:
+Both Kamion selections now resolve to the pinned Trukk entry and pass the complete loadout check. The source's two `Lance-rokettes` firing modes are profile-verified against the Trukk `Rokkit launcha` Blasta and Busta profiles.
+
+The underlying defect was a normalized-key collision in `buildEquipmentProfilesByName`: the faction-wide `Lance-rokettes Kikass` profile alias normalized to the same key as the raw ALN weapon row `Lance-rokettes - Kikass`. The alias belonged to a different source equipment label, but the old builder applied it even when that equipment was not selected on the current card. It overwrote the genuine ALN profile and caused a false profile conflict. The resolver now skips an unrequested profile alias only when a raw ALN profile already occupies the same normalized key. The explicitly selected `Lance-rokettes` alias can still combine both source firing modes, while the unrelated alias can no longer erase source evidence.
+
+A focused regression test reproduces this collision and verifies that the raw Kikass row survives, both selected Rokkit launcha modes remain available, and the Trukk option resolves. The change is generic and is covered across the older Cetac, Kaos and Zinzi roster fixtures as well.
+### Remaining three blocked selections
+
+The **3 blocked selections** contain **15 models**:
 
 | ALN selection | Candidate catalogue route | Exact blocker retained |
 |---|---|---|
 | Gros Mek | Big Mek | `Tracto-klateur` has no matching selectable catalogue equipment option. |
-| Kamion (2 separate cards) | Trukk | Each vehicle selection retains an unmatched `Lance-rokettes` option. Both reports remain separate. |
 | Kass'Tanks | Tankbustas | The catalogue Wargear 2 group receives two selections for the single Boss Nob. The resolver cannot safely split the Nob and the group's maximum of one option is exceeded. |
 | Nobz | Nobz | The exact profiles for `Kombi-rokette`, `Krazeuze Kustom` and `Gros Fling’ Kustom` are now identified as `Kombi-rokkit`, `Kustom Krumpa` and `Kustom Big Shoota`. The two Kombi-rokkit firing modes match the pinned Busta Rokkit/Shoota profiles and the melee/ranged weapon characteristics match their candidates. The parent for `Krazeuze Kustom` remains ambiguous across three composite catalogue bundles because the ALN card has no named Nob carrier or per-model split that determines which parent is selected. Separately, eight Kustom Big Shoota selections exceed the catalogue group's maximum of two. |
 
 **Nobz profile evidence and retained blockers.** The three Nobz equipment aliases are conditional on this exact Cylindrique list fingerprint (`Orks : Ork v11 [2000 points]`, 18 selections / 84 models), so the new aliases do not change the separate Zinzi Nobz source. `Kombi-rokette` maps to `Kombi-rokkit` with both source firing modes verified against the catalogue's Busta Rokkit and Shoota profiles. `Krazeuze Kustom` matches the Kustom Krumpa melee profile, and `Gros Fling’ Kustom` matches Kustom Big Shoota. Despite those exact name/profile candidates, the resolver keeps the card blocked: Kustom Krumpa appears in three parent bundles and the ALN source does not identify a specific Nob loadout or named carrier to choose one safely; eight Kustom Big Shoota selections exceed the pinned catalogue group's maximum of two. The conditional aliases therefore improve diagnostics without weakening parent ambiguity or unit constraints. A full-suite regression test confirms the earlier Zinzi Nobz behavior remains unchanged.
 
-No new equipment aliases or model-allocation shortcuts were added for these five blocked selections. The exact Boyz profile mappings remain unit-scoped, and the Fling' allocation requires the exact source composition and named Nob loadout.
+No new equipment aliases or model-allocation shortcuts were added for these three blocked selections. The exact Boyz profile mappings remain unit-scoped, and the Fling' allocation requires the exact source composition and named Nob loadout.
 
 ## Export and validation boundary
 
 - Complete 18-selection roster export: **rejected** because five selections remain blocked.
-- Diagnostic partial ROSZ: generated from exactly the **13 resolver-approved selections**. The integration test reopens the archive and verifies the single Orks force, pinned catalogue ID/revision, and exactly 13 serialized selections.
+- Diagnostic partial ROSZ: generated from exactly the **15 resolver-approved selections**. The integration test reopens the archive and verifies the single Orks force, pinned catalogue ID/revision, and exactly 15 serialized selections.
 - The XML is checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,995-point footer remains source metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
 
-Validation on code/test commit `772ec05175fb4d0ae520373a4cdb4d44623b6688`:
+Validation on code/test commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`:
 
-- Converter suite: **581/581 passed, 0 failed, 0 skipped**, workflow [#53140940323](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940323).
-- Independent faction catalogue audit: succeeded, workflow [#53140940336](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940336).
+- Converter suite: **582/582 passed, 0 failed, 0 skipped**, workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535).
+- Independent faction catalogue audit: succeeded, workflow [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531).
+- The same validation confirms cross-roster follow-through: Cetac is now 10/15 ready, Zinzi 14/17 ready, and Kaos remains 10/15 with its Kommandos bearer/group blockers intact.
 
 PR [#45](https://github.com/sanpoku/aln-yellowscribe-converter/pull/45) remains a draft stacked after PR #44. This is the **eighteenth pure public Orks source** in the coverage series, not a declaration that the Orks faction is complete.

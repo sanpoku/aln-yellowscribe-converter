@@ -108,6 +108,8 @@ PR #28 added scoped aliases for all six source equipment labels and tests the so
 
 The full card remains blocked. The source lists nine `Kikoup'` plus one `Bélié` for nine ordinary Kommando models, which is ten Wargear 2 choices where the catalogue group allows one per model. The source also combines multiple Wargear 1 and Wargear 2 choices without a model-by-model bearer pairing. Direct matching shows that the Rokkit Launcha profile can be matched to the Kommando model option in isolation, but that does not make the entire aggregate loadout legal. The resolver therefore keeps the card blocked rather than dropping a weapon, exceeding a catalogue constraint or inventing a cross-group assignment.
 
+The normalized-key collision regression now also confirms that the raw ALN `Lance-rokettes - Kikass` profile is not overwritten by an unrelated faction-wide alias. Kaos's Kommandos report no longer has a false unmatched-equipment issue for `Lance-rokettes`; the card nevertheless remains blocked by the same ten Wargear 2 choices for nine ordinary models and the unresolved cross-group bearer pairing. The overall Kaos result remains **10/15 ready**.
+
 ### Méganobz
 
 The ALN `Paire de Diskeuz'` profile is A3, WS4+, S10, AP-3, D2, with `Jumelé`. The pinned catalogue Twin Killsaws profile is A3, WS4+, S10, AP-2, D3, with Twin-linked. AP and damage are not equivalent, so no alias is added and the five-model card remains blocked.
@@ -136,3 +138,6 @@ Orks remains **In progress**. Eight public source rosters are now parser/resolve
 The eighth-source audit verifies both Kombi-karbo firing modes against the pinned Kombi-skorcha profiles. This same unit-scoped, profile-checked alias resolves the Kaos Boss de Guerre, moving Kaos from **9/15 to 10/15**. The unsupported `[Brigade Taktik'] Kommandant Kitu` enhancement remains preserved as a note and is not fabricated as a selection.
 
 The stacked Orks branch was revalidated after the follow-up with converter workflow [#52949849607](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849607) (**544 passed, 0 failed, 0 skipped**) and independent faction catalogue audit [#52949849650](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/52949849650), both successful on code/test commit `6e0b6ed87aecf84764e454206ee292a7c0990ab8`.
+
+
+Follow-up CI on PR #45 includes the Kaos cross-roster regression: converter workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535) passed **582/582 tests**, and independent faction catalogue audit [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531) succeeded on commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`.
