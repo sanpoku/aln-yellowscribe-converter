@@ -175,7 +175,10 @@ test("Tof72 ninth Orks roster resolves twelve exact cards and preserves three bl
   assert.equal(boyzAliases.equipmentAliases["Fling'"], "Shoota");
   assert.equal(boyzAliases.unitEquipmentAssignments["Fling'"], undefined,
     "Fling' is never routed by a generic static assignment.");
-  const guardedFling = boyzAliases.conditionalUnitEquipmentAssignments["Fling'"];
+  const guardedFlingRules = boyzAliases.conditionalUnitEquipmentAssignments["Fling'"];
+  const guardedFling = (Array.isArray(guardedFlingRules) ? guardedFlingRules : [guardedFlingRules])
+    .find(rule => rule.when.equipmentCount === 9);
+  assert.ok(guardedFling);
   assert.equal(guardedFling.model,"Boy");
   assert.deepEqual(guardedFling.when.modelBreakdown,{"Boyz":9,"Boss Nob":1});
   assert.equal(guardedFling.when.unitModels,10);

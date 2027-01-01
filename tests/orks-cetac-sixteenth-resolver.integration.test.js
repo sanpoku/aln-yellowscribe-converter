@@ -61,10 +61,10 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   assert.equal(resolution.reports.length, 15);
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
-  assert.equal(readyReports.length, 8, JSON.stringify(cetacAudit, null, 2));
-  assert.equal(blockedReports.length, 7, JSON.stringify(cetacAudit, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 8,
-    "The diagnostic partial ROSZ may contain only the eight independently ready selections.");
+  assert.equal(readyReports.length, 10, JSON.stringify(cetacAudit, null, 2));
+  assert.equal(blockedReports.length, 5, JSON.stringify(cetacAudit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 10,
+    "The diagnostic partial ROSZ may contain only the ten independently ready selections.");
 
   for (const name of ["Boss de Guerre", "Trike Morkitu", "Frimeurs", "Kass'Tanks", "Motards de guerre"]) {
     assert.equal(reportFor(resolution, name).ready, true, name + " should be a verified selection.");
@@ -77,9 +77,11 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
 
   const kamionReports = resolution.reports.filter(report => report.unit === "Kamion");
   assert.equal(kamionReports.length, 2);
-  assert.ok(kamionReports.every(report => report.ready === false &&
-    report.issues.some(issue => issue.code === "unmatched_equipment" &&
-      issue.details.some(detail => detail.name === "Lance-rokettes"))));
+  assert.ok(kamionReports.every(report =>
+    report.ready === true &&
+    report.catalogueUnitName === "Trukk" &&
+    report.issues.length === 0
+  ),"Both independent Kamion selections now pass the exact Trukk Rokkit launcha profile comparison.");
 
   const bigMek = reportFor(resolution, "Gros Mek");
   assert.equal(bigMek.ready, false);
@@ -167,8 +169,8 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
   const exportedSelections = forces.children("selections").children("selection");
-  assert.equal(exportedSelections.length, 8,
-    "The partial diagnostic ROSZ must contain exactly the eight ready ALN selections.");
+  assert.equal(exportedSelections.length, 10,
+    "The partial diagnostic ROSZ must contain exactly the ten ready ALN selections.");
   const exportedNames = exportedSelections.map((_,selection) => $(selection).attr("name")).get();
   assert.equal(exportedNames.filter(name => name === "Killa Kans").length, 2,
     "The two independent Boit'kitu rows must both survive ROSZ serialization.");

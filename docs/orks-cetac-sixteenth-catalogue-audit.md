@@ -16,11 +16,12 @@ The parser preserves the two Kamion and two Boit'kitu cards as independent selec
 
 ## Resolver result
 
-**8 of 15 selections are ready; 7 remain blocked.** The 8 verified selections are:
+**10 of 15 selections are ready; 5 remain blocked.** The 10 verified selections are:
 
 - Boss de Guerre: 1 Warboss.
 - Trike Morkitu: 1 Deffkilla Wartrike.
 - Boyz (10): 1 ten-model Boyz selection.
+- Kamion: both separate source selections resolve independently to Trukk.
 - Frimeurs: 1 Flash Gitz selection; its three Fling' de luxe modes match the pinned Snazzgun modes.
 - Kass'Tanks: 1 Tankbustas selection.
 - Motards de guerre: 1 Warbikers selection.
@@ -32,17 +33,16 @@ The **7 blocked selections** are:
 |---|---|---|
 | Gros Mek | Big Mek | `Méga-klateur kustom` has no matching selectable catalogue option for this source profile. The resolver does not force the Kustom mega-blasta candidate. |
 | Boyz (20) | Boyz | The named Boss Nob's `Kombi-rokette` has no matching option; `Pince énergetik'` is ambiguous across three parent choices; aggregate `Fling'` is ambiguous between Boy and Nob. |
-| Kamion (2) | Trukk | Each copy retains an unmatched `Lance-rokettes` selection. Both copies remain separate blocked reports. |
 | Nobz (10) | Nobz | Catalogue group constraints fail: Wargear 1 selections exceed the 10-model count, the Nob split cannot be inferred safely, the Wargear 1 maximum is exceeded, and the Big Choppa unit-level maximum is exceeded. |
 | Kopters d'la Mort | Deffkoptas | `Lance-rokettes` is unmatched; `Kalibr'`, `Kikoup'` and `Lames kitourn'` are ambiguous between composite parents. |
 | Dred eud' la Mort | Deff Dread | `Karbonizeur` has a weapon-profile conflict with the named Skorcha candidate. The remaining source choices are not silently inferred. |
 
-The full resolution report has **8 ready / 7 blocked** selections. The two Boit'kitu copies are independently ready; their exact model counts and both equipment selections are asserted separately.
+The full resolution report has **10 ready / 5 blocked** selections. Both Kamion copies and both Boit'kitu copies are independently ready; their exact model counts and both equipment selections are asserted separately.
 
 ## Export and validation boundary
 
-- Complete 15-selection roster export: **rejected** because seven selections remain blocked.
-- Diagnostic partial ROSZ: **generated from exactly the 8 resolver-approved selections**. The test reopens the archive and verifies the single Orks force, pinned catalogue ID/revision, and exactly 8 serialized selections.
+- Complete 15-selection roster export: **rejected** because five selections remain blocked.
+- Diagnostic partial ROSZ: **generated from exactly the 10 resolver-approved selections**. The test reopens the archive and verifies the single Orks force, pinned catalogue ID/revision, and exactly 10 serialized selections.
 - The XML is explicitly checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,925-point footer is metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
 
@@ -52,3 +52,8 @@ Validation on PR #43 code/test commit `cc14771f8f3a6dc675f89b384f5d811ec6ac6ae9`
 - Independent faction catalogue audit: succeeded, workflow [#53135781829](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53135781829).
 
 PR [#43](https://github.com/sanpoku/aln-yellowscribe-converter/pull/43) remains a draft stacked after PR #42. This is the **sixteenth pure public Orks source** in the coverage series, not a declaration that the Orks faction is complete.
+
+
+## Follow-up resolver validation
+
+The shared profile-alias collision fix on PR #45 now preserves the raw ALN `Lance-rokettes - Kikass` weapon row when an unrelated faction-wide alias normalizes to the same key. Both Cetac Kamion selections now resolve as Trukk, moving this source from **8/15 to 10/15 ready**; the five other blockers remain unchanged. The updated regression is included in converter workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535), **582/582 passed**, with independent catalogue audit [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531) successful on commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`.

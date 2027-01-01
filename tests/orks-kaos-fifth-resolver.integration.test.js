@@ -244,9 +244,9 @@ test("Kaos preserves Warboss, Big Mek, Kommandos and Meganobz exact equipment bl
 
   const kommandos = get("Kommandos");
   assert.equal(kommandos.ready,false);
-  assert.ok(issueDetails(kommandos,"unmatched_equipment").some(item =>
+  assert.ok(!issueDetails(kommandos,"unmatched_equipment").some(item =>
     item.name === "Lance-rokettes"
-  ));
+  ),"The exact Lance-rokettes source profiles now match the pinned Kommandos option.");
   const ambiguities = issueDetails(kommandos,"ambiguous_equipment");
   assert.ok(ambiguities.some(item => item.sourceName === "Kalibr'"));
   assert.ok(!ambiguities.some(item => item.sourceName === "Kikoup'"),

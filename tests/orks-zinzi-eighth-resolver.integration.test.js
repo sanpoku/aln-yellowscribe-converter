@@ -134,9 +134,9 @@ test("Zinzi eighth Orks roster resolves thirteen exact cards and preserves four 
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 54);
   assert.equal(resolution.reports.length, 17);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.reports.filter(report => report.ready === true).length, 13);
-  assert.equal(resolution.reports.filter(report => report.ready !== true).length, 4);
-  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(resolution.reports.filter(report => report.ready === true).length, 14);
+  assert.equal(resolution.reports.filter(report => report.ready !== true).length, 3);
+  assert.equal(resolution.resolvedUnits.length, 14);
 
   const expectedReady = [
     "Ghazghkull Thraka",
@@ -151,7 +151,8 @@ test("Zinzi eighth Orks roster resolves thirteen exact cards and preserves four 
     "Kopters d'la Mort",
     "Motoch'nill'",
     "Kanonnière",
-    "Boss Dresseur sur Squigosaure"
+    "Boss Dresseur sur Squigosaure",
+    "Kommandos"
   ].sort();
   const actualReady = resolution.reports
     .filter(report => report.ready === true)
@@ -161,7 +162,6 @@ test("Zinzi eighth Orks roster resolves thirteen exact cards and preserves four 
 
   const expectedBlocked = [
     "Mek",
-    "Kommandos",
     "Nobz",
     "Dred eud' la Mort"
   ].sort();
@@ -193,11 +193,10 @@ test("Zinzi eighth Orks roster resolves thirteen exact cards and preserves four 
   ));
 
   const kommandos = reportFor(resolution, "Kommandos");
-  assert.equal(kommandos.ready, false);
-  assert.ok(issueDetails(kommandos, "unmatched_equipment").some(detail =>
-    detail.name === "Lance-rokettes" &&
-    detail.reason === "no matching catalogue equipment option"
-  ));
+  assert.equal(kommandos.ready, true,JSON.stringify(kommandos,null,2));
+  assert.ok(!issueDetails(kommandos, "unmatched_equipment").some(detail =>
+    detail.name === "Lance-rokettes"
+  ),"The exact source Lance-rokettes profiles now resolve to the pinned Kommandos option.");
 
   const nobz = reportFor(resolution, "Nobz");
   assert.equal(nobz.ready, false);
@@ -331,7 +330,7 @@ test("Zinzi eighth roster rejects a complete export and serializes only thirteen
 
   assert.equal(parsed.points, 2000);
   assert.equal(resolution.ready, false);
-  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(resolution.resolvedUnits.length, 14);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -372,7 +371,7 @@ test("Zinzi eighth roster rejects a complete export and serializes only thirteen
   const exportedNames = forces.children("selections").children("selection")
     .map((_, selection) => $(selection).attr("name"))
     .get();
-  assert.equal(exportedNames.length, 13);
+  assert.equal(exportedNames.length, 14);
   assert.deepEqual(
     exportedNames.slice().sort(),
     resolution.reports
