@@ -1643,6 +1643,16 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Nobz": "Nob"
         },
+        equipmentAliases: {
+          "Kombi-rokette": "Kombi-rokkit",
+          "Krazeuze Kustom": "Kustom Krumpa"
+        },
+        equipmentProfileAliases: {
+          "Kombi-rokette": [
+            "Kombi-rokette - Rokette Kikass",
+            "Kombi-rokette - Fling'"
+          ]
+        },
         reportEquipmentProfileMismatches: true
       },
       "Gros Mek avec Kanon Shokk": {
