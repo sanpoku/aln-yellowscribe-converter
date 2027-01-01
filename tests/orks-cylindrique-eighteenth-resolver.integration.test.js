@@ -7,14 +7,6 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 const {
-  buildCatalogueEntryIndex,
-  resolveTopLevelEntry,
-  resolveModelEntries,
-  buildEquipmentProfilesByName,
-  matchModelEquipmentOptions,
-  resolveAlnModelLoadout
-} = require("../catalogue-resolver");
-const {
   buildResolvedRosterArchive,
   buildResolvedRosterArchiveFromResolution
 } = require("../catalogue-roster-xml");
@@ -146,67 +138,6 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   const trukkCatalogueBusta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Busta");
   const kamionSourceCards = parsed.units.filter(unit => unit.name === "Kamion");
   assert.equal(kamionSourceCards.length,2);
-  const catalogueContext = [
-    pack.rootCatalogue,
-    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
-  ];
-  const catalogueEntryIndex = buildCatalogueEntryIndex(catalogueContext);
-  const trukkEntry = resolveTopLevelEntry(
-    pack.rootCatalogue,catalogueContext,"Trukk",kamionSourceCards[0],
-    pack.topLevelCatalogues,catalogueEntryIndex,{strictAliasName:true}
-  );
-  assert.ok(trukkEntry,"The Kamion source must resolve its pinned Trukk root entry.");
-  const trukkModels = resolveModelEntries(
-    trukkEntry.entryId,trukkEntry.target,catalogueContext,catalogueEntryIndex
-  );
-  const trukkModel = trukkModels.find(model => model.name === "Trukk");
-  assert.ok(trukkModel,"The Trukk selection must expose its model record.");
-  const kamionProfiles = buildEquipmentProfilesByName(
-    kamionSourceCards[0],kamionAliases.equipmentProfileAliases
-  );
-  const directKamionMatch = matchModelEquipmentOptions(
-    trukkModel,kamionSourceCards[0].equipmentItems,
-    kamionAliases.equipmentAliases,kamionProfiles
-  );
-  const directKamionLoadout = resolveAlnModelLoadout(
-    trukkModels,
-    kamionSourceCards[0],
-    {
-      equipmentAliases:kamionAliases.equipmentAliases,
-      equipmentProfileAliases:kamionAliases.equipmentProfileAliases,
-      reportEquipmentProfileMismatches:true
-    }
-  );
-  const compactOptions = directKamionLoadout.models.flatMap(record => {
-    const options = [
-      ...(record.model.directOptions || []),
-      ...(record.model.selectionGroups || []).flatMap(group => group.options || [])
-    ];
-    return record.selectedOptionIds.map(id => ({
-      id,
-      name:options.find(option => option.entryId === id)?.name || null,
-      count:record.selectedOptionCounts[id] || 1
-    }));
-  });
-  console.log("[Kamion direct loadout diagnostic]",JSON.stringify({
-    sourceName:kamionSourceCards[0].sourceName,
-    sourceItems:kamionSourceCards[0].equipmentItems,
-    sourceWeaponNames:kamionSourceCards[0].weapons.map(weapon => weapon.name),
-    directMatch:{
-      matches:directKamionMatch.matches.map(match => ({sourceName:match.sourceName,option:match.option.name})),
-      unmatched:directKamionMatch.unmatched,
-      ambiguous:directKamionMatch.ambiguous
-    },
-    directLoadout:{
-      ready:directKamionLoadout.ready,
-      models:directKamionLoadout.models.map(record => ({model:record.model.name,number:record.number})),
-      selectedOptions:compactOptions,
-      unresolvedModels:directKamionLoadout.unresolvedModels,
-      unmatchedEquipment:directKamionLoadout.unmatchedEquipment,
-      ambiguousEquipment:directKamionLoadout.ambiguousEquipment,
-      warnings:directKamionLoadout.warnings
-    }
-  }));
   for (const unit of kamionSourceCards) {
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kikass"),trukkCatalogueBusta);
