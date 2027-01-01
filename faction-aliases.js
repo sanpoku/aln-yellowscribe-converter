@@ -1680,9 +1680,6 @@ const DEFAULT_FACTION_ALIASES = {
         reportEquipmentProfileMismatches: true
       },
       "Krabouilleur": {
-        modelAliases: {
-          "Krabouilleur": "Stompa"
-        },
         conditionalSettings: [{
           when: {
             listTitle: "Orks : 21 novembre 2026 [2000 points]",
@@ -1690,10 +1687,13 @@ const DEFAULT_FACTION_ALIASES = {
             modelCount: 26
           },
           settings: {
-            requireInvulnerableSaveParity: true
+            modelAliases: {
+              "Krabouilleur": "Stompa"
+            },
+            requireInvulnerableSaveParity: true,
+            reportEquipmentProfileMismatches: true
           }
-        }],
-        reportEquipmentProfileMismatches: true
+        }]
       },
       "Kopters d'la Mort": {
         equipmentAliases: {
