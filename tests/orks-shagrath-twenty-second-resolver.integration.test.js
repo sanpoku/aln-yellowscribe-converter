@@ -48,8 +48,23 @@ test("Shagrath twenty-second Orks source is audited against pinned catalogue rev
 
   assert.equal(resolution.reports.length, 17,
     "Every physical ALN card must receive an independent resolver report.");
-  assert.ok(resolution.reports.every(report => typeof report.ready === "boolean"));
-  assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
+  const matchedReports = resolution.reports.filter(report => report.matched === true);
+  const unmatchedReports = resolution.reports.filter(report => report.matched === false);
+  assert.equal(matchedReports.length, 13);
+  assert.equal(unmatchedReports.length, 4);
+  assert.ok(matchedReports.every(report => typeof report.ready === "boolean"));
+  assert.ok(unmatchedReports.every(report =>
+    (report.issues || []).some(issue => issue.code === "unit_not_found")
+  ));
+  assert.deepEqual(unmatchedReports.map(report => report.unit), [
+    "Kariol' Kitu",
+    "Kariol' Kitu",
+    "Kariol' Kitu",
+    "Chariot d'guerre"
+  ]);
+  assert.ok(resolution.reports.every(report => report.ready !== true));
+  assert.equal(resolution.resolvedUnits.length, 0,
+    "No selection may be exported until the legacy profile and catalogue gaps are resolved.");
 
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
