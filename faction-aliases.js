@@ -1643,27 +1643,49 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Nobz": "Nob"
         },
-        conditionalSettings: [{
-          when: {
-            listTitle: "Orks : Ork v11 [2000 points]",
-            unitSelections: 18,
-            modelCount: 84
+        conditionalSettings: [
+          {
+            when: {
+              listTitle: "Orks : Ork v11 [2000 points]",
+              unitSelections: 18,
+              modelCount: 84
+            },
+            settings: {
+              equipmentAliases: {
+                "Kombi-rokette": "Kombi-rokkit",
+                "Krazeuze Kustom": "Kustom Krumpa",
+                "Gros Fling’ Kustom": "Kustom Big Shoota"
+              },
+              equipmentProfileAliases: {
+                "Kombi-rokette": [
+                  "Kombi-rokette - Rokette Kikass",
+                  "Kombi-rokette - Fling'"
+                ]
+              },
+              reportEquipmentProfileMismatches: true
+            }
           },
-          settings: {
-            equipmentAliases: {
-              "Kombi-rokette": "Kombi-rokkit",
-              "Krazeuze Kustom": "Kustom Krumpa",
-              "Gros Fling’ Kustom": "Kustom Big Shoota"
+          {
+            when: {
+              listTitle: "Orks : 11/12/2026 [2000 points]",
+              unitSelections: 16,
+              modelCount: 76
             },
-            equipmentProfileAliases: {
-              "Kombi-rokette": [
-                "Kombi-rokette - Rokette Kikass",
-                "Kombi-rokette - Fling'"
-              ]
-            },
-            reportEquipmentProfileMismatches: true
+            settings: {
+              equipmentAliases: {
+                "Kombi-rokette": "Kombi-rokkit",
+                "Krazeuze Kustom": "Kustom Krumpa"
+              },
+              equipmentProfileAliases: {
+                "Kombi-rokette": [
+                  "Kombi-rokette - Rokette Kikass",
+                  "Kombi-rokette - Fling'"
+                ]
+              },
+              reportEquipmentProfileMismatches: true
+            }
           }
-        }],
+        ],
         reportEquipmentProfileMismatches: true
       },
       "Gros Mek avec Kanon Shokk": {
@@ -1723,13 +1745,35 @@ const DEFAULT_FACTION_ALIASES = {
           }
         }]
       },
+      "Kass'Tanks": {
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : 11/12/2026 [2000 points]",
+            unitSelections: 16,
+            modelCount: 76
+          },
+          settings: {
+            equipmentAliases: {
+              "Rokette Pulsor": "Pulsa Rokkit (Once per battle, per unit)"
+            },
+            reportEquipmentProfileMismatches: true
+          }
+        }]
+      },
       "Kopters d'la Mort": {
         equipmentAliases: {
           "Kalibr'": "Slugga",
           "Kikoup'": "Choppas",
           "Rokettes de kopter": "Rokkit launcha",
+          "Lance-rokettes": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta",
           "Lames kitourn'": "Spinnin' blades"
+        },
+        equipmentProfileAliases: {
+          "Lance-rokettes": [
+            "Lance-rokettes - Kiklat’",
+            "Lance-rokettes - Kikass"
+          ]
         },
         reportEquipmentProfileMismatches: true
       },
