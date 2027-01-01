@@ -1643,17 +1643,27 @@ const DEFAULT_FACTION_ALIASES = {
         modelAliases: {
           "Nobz": "Nob"
         },
-        equipmentAliases: {
-          "Kombi-rokette": "Kombi-rokkit",
-          "Krazeuze Kustom": "Kustom Krumpa",
-          "Gros Fling’ Kustom": "Kustom Big Shoota"
-        },
-        equipmentProfileAliases: {
-          "Kombi-rokette": [
-            "Kombi-rokette - Rokette Kikass",
-            "Kombi-rokette - Fling'"
-          ]
-        },
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : Ork v11 [2000 points]",
+            unitSelections: 18,
+            modelCount: 84
+          },
+          settings: {
+            equipmentAliases: {
+              "Kombi-rokette": "Kombi-rokkit",
+              "Krazeuze Kustom": "Kustom Krumpa",
+              "Gros Fling’ Kustom": "Kustom Big Shoota"
+            },
+            equipmentProfileAliases: {
+              "Kombi-rokette": [
+                "Kombi-rokette - Rokette Kikass",
+                "Kombi-rokette - Fling'"
+              ]
+            },
+            reportEquipmentProfileMismatches: true
+          }
+        }],
         reportEquipmentProfileMismatches: true
       },
       "Gros Mek avec Kanon Shokk": {
