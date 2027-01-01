@@ -84,6 +84,18 @@ test("Cylindrique eighteenth Orks source preserves the measured footer, eighteen
     ]
   );
   assert.ok(hasNamedEquipment(tanks, "Boss Nob", ["Pistolet à rokettes", "Marteau kikraz"]));
+  const bossNobLoadout = tanks.modelEquipment.find(line =>
+    line.modelName.trim() === "Boss Nob"
+  );
+  assert.ok(bossNobLoadout);
+  assert.deepEqual(
+    bossNobLoadout.items.map(item => ({ name: item.name, count: item.count })),
+    [
+      { name: "Pistolet à rokettes", count: 2 },
+      { name: "Marteau kikraz", count: 1 }
+    ],
+    "The source explicitly gives its one Boss Nob two Rokkit Pistols and one hammer."
+  );
 
   const nobz = parsed.units.find(unit => unit.name === "Nobz");
   assert.ok(nobz);
