@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the ten resolver-tested public lists, the fixture-specific outcomes are:
+Across the eighteen resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -226,13 +226,17 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 | Kaos | heading 2,000 / footer 1,990 | 15 / 73 | 10/15 |
 | Gabou51 | footer 2,000 | 19 / 118 | 0/19 |
 | AVOIR | footer 2,000 | 18 / 94 | 0/18 |
-| Zinzi | footer 2,000 | 17 / 54 | 13/17 |
+| Zinzi | footer 2,000 | 17 / 54 | 14/17 |
 | Tof72 | heading 2,000 / footer 1,930 | 15 / 95 | 12/15 |
 | Aldakir | heading 2,000 / footer 1,840 | 18 / 103 | 0/18 |
 | Petouman | heading 2,000 / footer 1,995 | 17 / 109 | 0/17 |
 | Fina27 | heading 2,000 / footer 1,985 | 16 / 75 | 7/16 |
 | BobShink | heading / footer 2,000 | 18 / 73 | 0/18 |
 | Avactor | heading / footer 2,000 | 22 / 90 | 0/22 |
+| Perceval34Ch218 | footer 1,990 | 17 / 61 | Battlewagon verified; Kill Rig blocked |
+| Cetac | heading 2,000 / footer 1,925 | 15 / 77 | 10/15 |
+| Angmar | footer 2,000 | 14 / 26 | 11/14 |
+| Cylindrique | heading 2,000 / footer 1,995 | 18 / 84 | 15/18 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
@@ -535,9 +539,9 @@ The resolver integration test rejects a complete export and builds only a diagno
 
 The sixteenth pure public Orks source, [Orks : ORKS 2000 by Cetac](https://40k.armylistnetwork.com/liste-2112171-orks_2000.html), is archived as `tests/fixtures/aln-orks-cetac-2112171-orks-2000-v11.html`. The ALN heading advertises 2,000 points, while the actual footer records **1,925 points / 77 models / 15 units**. The semantic snapshot preserves **13 displayed rows / 77 models**; the two `[2X]` markers expand Kamion and Boit'kitu into **15 separate selections**.
 
-Against pinned Orks catalogue revision 10602, the resolver reports **8/15 ready** and **7/15 blocked**. The ready set contains Boss de Guerre, Trike Morkitu, the 10-model Boyz card, Frimeurs, Kass'Tanks, Motards de guerre and both Boit'kitu cards. The two Boit'kitu cards remain separate three-model Killa Kans selections, each with its three Kan Blasta and three Kan klaw entries preserved. The blocked set contains Gros Mek (unmatched Méga-klateur kustom), the 20-model Boyz card (unmatched/ambiguous Nob and aggregate Fling' allocation), two Kamions (unmatched Lance-rokettes), Nobz (catalogue group constraints), Kopters d'la Mort (unmatched Rokkit and ambiguous composite parents) and Dred eud' la Mort (Karbonizeur/Skorcha profile conflict).
+Against pinned Orks catalogue revision 10602, the resolver now reports **10/15 ready** and **5/15 blocked**. The ready set contains Boss de Guerre, Trike Morkitu, the 10-model Boyz card, both Kamion/Trukk selections, Frimeurs, Kass'Tanks, Motards de guerre and both Boit'kitu cards. The two Boit'kitu cards remain separate three-model Killa Kans selections, each with its three Kan Blasta and three Kan klaw entries preserved. The blocked set contains Gros Mek (unmatched Méga-klateur kustom), the 20-model Boyz card (unmatched/ambiguous Nob and aggregate Fling' allocation), Nobz (catalogue group constraints), Kopters d'la Mort (unmatched Rokkit and ambiguous composite parents) and Dred eud' la Mort (Karbonizeur/Skorcha profile conflict).
 
-The complete 15-selection roster is rejected by the export gate. The diagnostic partial ROSZ contains **exactly the 8 ready selections**, reopens against the pinned Orks catalogue root/revision and is checked for absence of all point-cost and roster-total fields. ALN's 1,925 points remain source metadata only. Full evidence is in [docs/orks-cetac-sixteenth-catalogue-audit.md](orks-cetac-sixteenth-catalogue-audit.md). On code/test commit `cc14771f8f3a6dc675f89b384f5d811ec6ac6ae9`, converter workflow [#53135781913](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53135781913) passed **577/577 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53135781829](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53135781829) succeeded. PR #43 remains a draft stacked after PR #42.
+The complete 15-selection roster is rejected by the export gate. The diagnostic partial ROSZ contains **exactly the 10 ready selections**, reopens against the pinned Orks catalogue root/revision and is checked for absence of all point-cost and roster-total fields. ALN's 1,925 points remain source metadata only. Full evidence is in [docs/orks-cetac-sixteenth-catalogue-audit.md](orks-cetac-sixteenth-catalogue-audit.md). On code/test commit `cc14771f8f3a6dc675f89b384f5d811ec6ac6ae9`, converter workflow [#53135781913](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53135781913) originally passed **577/577 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53135781829](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53135781829) succeeded. The follow-up PR #45 head advances Cetac to **10/15 ready**, with a ten-selection partial ROSZ verified by workflow #53143646535 (582/582 tests) and catalogue audit #53143646531. PR #43 remains a draft stacked after PR #42.
 
 ### Seventeenth Orks source: Angmar catalogue audit
 
@@ -554,20 +558,23 @@ Orks now has **eighteen pure public source fixtures with parser/resolver coverag
 
 The eighteenth pure public Orks source, [Orks : Ork v11 by Cylindrique le germain](https://40k.armylistnetwork.com/liste-2079581-ork_v11.html), is archived as `tests/fixtures/aln-orks-cylindrique-2079581-ork-v11.html`. The page heading advertises 2,000 points, while the actual ALN footer records **1,995 points / 84 models / 18 units**. The parser preserves all **18 displayed rows / 84 models**, including three separate Boyz cards, two Kamions and all named Boss Nob equipment groups.
 
-Against pinned Orks catalogue revision 10602, the resolver now reports **13/18 ready** and **5/18 blocked**. Ready: Nazdreg, Bizarboy → Weirdboy, Groboss → Bigboss, Médiko → Painboy, all three Boyz cards → Boyz, Frimeurs → Flash Gitz, Gretchins → Gretchin, Méganobz → Meganobz, Motards de guerre → Warbikers, Motoch'nill' → Wartrakks and Kanonnière → Gunwagon. Groboss' `[Marée Verte] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement note/warning but does not block the exact core unit loadout.
+Against pinned Orks catalogue revision 10602, the resolver now reports **15/18 ready** and **3/18 blocked**. Ready: Nazdreg, Bizarboy → Weirdboy, Groboss → Bigboss, Médiko → Painboy, all three Boyz cards → Boyz, both Kamion cards → Trukk, Frimeurs → Flash Gitz, Gretchins → Gretchin, Méganobz → Meganobz, Motards de guerre → Warbikers, Motoch'nill' → Wartrakks and Kanonnière → Gunwagon. Groboss' `[Marée Verte] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement note/warning but does not block the exact core unit loadout.
 
 **Boyz profile evidence and composition guard.** `Kombi-rokette` now maps to `Kombi-rokkit` under the Boyz unit scope, with both firing modes explicitly mapped to their ALN source profiles. Their characteristics match the pinned catalogue exactly: Busta Rokkit 24" / A1 / BS5+ / S10 / AP-2 / D3; Shoota 18" / A2 / BS5+ / S4 / AP0 / D1, Rapid Fire 1 and Lethal Hits. The named Boss Nob's `Kikoup' kustom` maps to `Kustom Choppa`; intersecting those two options uniquely selects the composite parent `Kombi-rokkit, Kustom Choppa`.
 
 The three ten-model Boyz cards each preserve **9 Boy + 1 Boss Nob**. A second conditional assignment sends the aggregate `Fling'` count of **8** to ordinary Boy models only when the exact 10-model / 9+1 split and the named Nob's `Kombi-rokette` + `Kikoup' kustom` inventory match. This second rule is separate from the pre-existing nine-Fling' Bilhobbit configuration. It does not create a static or faction-wide Shoota bearer rule. All three Boyz cards now resolve ready with eight Shootas assigned to ordinary Boy models and the Boss Nob's two-item Kombi-rokkit/Kustom Choppa parent preserved.
 
-The **five blocked selections** are:
+The **three blocked selections** are:
 - Gros Mek: `Tracto-klateur` has no matching selectable catalogue option.
-- Two Kamion cards: each retains unmatched `Lance-rokettes`.
 - Kass'Tanks: the two Wargear 2 choices cannot be safely assigned to its one Boss Nob; the catalogue group's maximum of one option is exceeded.
 - Nobz: the exact `Kombi-rokette` profiles map to `Kombi-rokkit`, `Krazeuze Kustom` matches `Kustom Krumpa`, and `Gros Fling’ Kustom` matches `Kustom Big Shoota`. The `Krazeuze Kustom` option nevertheless remains ambiguous among three catalogue parents because no per-model Nob split or named carrier is present in the ALN card; eight Kustom Big Shoota selections also exceed the pinned catalogue group's maximum of two.
 
 **Nobz diagnostic refinement.** These three Nobz aliases are configured only for the exact Cylindrique fingerprint (`Orks : Ork v11 [2000 points]`, 18 selections / 84 models), so the unrelated Zinzi Nobz source keeps its prior behavior. The two Kombi-rokkit firing modes are profile-verified against Busta Rokkit and Shoota, the melee profile of Krazeuze Kustom matches Kustom Krumpa, and the Gros Fling’ Kustom profile matches Kustom Big Shoota. Exact profile aliases do not settle the Nob parent choice: three composite bundles still contain Kustom Krumpa, and the source card does not provide a named Nob loadout or per-model split to establish which parent bundle is selected. Separately, eight Kustom Big Shoota selections violate the catalogue group's maximum of two. This card therefore remains blocked; aliases clarify candidates, not readiness.
 
-The complete 18-selection export is rejected. The diagnostic partial ROSZ contains **exactly the 13 resolver-approved selections**, reopens against the pinned Orks catalogue root/revision and is checked for absence of unit/roster costs and total-point fields. ALN's 1,995-point footer remains metadata only. Full evidence is in [docs/orks-cylindrique-eighteenth-catalogue-audit.md](orks-cylindrique-eighteenth-catalogue-audit.md). On code/test commit `772ec05175fb4d0ae520373a4cdb4d44623b6688`, converter workflow [#53140940323](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940323) passed **581/581 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53140940336](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140940336) succeeded. PR #45 remains an open draft stacked after PR #44.
+The complete 18-selection export is rejected. The diagnostic partial ROSZ contains **exactly the 15 resolver-approved selections**, reopens against the pinned Orks catalogue root/revision and is checked for absence of unit/roster costs and total-point fields. ALN's 1,995-point footer remains metadata only. Full evidence is in [docs/orks-cylindrique-eighteenth-catalogue-audit.md](orks-cylindrique-eighteenth-catalogue-audit.md). On code/test commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`, converter workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535) passed **582/582 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531) succeeded. PR #45 remains an open draft stacked after PR #44.
+
+
+
+**Cross-roster profile-alias collision fix (1 January 2027).** The faction-wide profile alias `Lance-rokettes Kikass` normalized to the same key as the raw ALN profile `Lance-rokettes - Kikass`. Before the fix, the profile builder applied that unrelated alias even when the equipment was not selected on the current card, overwriting genuine source evidence and producing false unmatched/profile-conflict blockers. `buildEquipmentProfilesByName` now skips an unrequested alias when an existing raw ALN profile already occupies that normalized key, while continuing to process explicitly selected aliases and named-model equipment. The regression proves that both Rokkit launcha firing modes remain available. This unlocks both Kamion cards in Cylindrique and Cetac, and the Kommandos card in Zinzi; Kaos remains blocked only by its genuine Wargear-group and bearer-allocation constraints. The shared PR #45 head passed 582/582 converter tests and the independent faction catalogue audit.
 
 Orks now has **eighteen pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
