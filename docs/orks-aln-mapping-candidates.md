@@ -236,7 +236,7 @@ Across the ten resolver-tested public lists, the fixture-specific outcomes are:
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The seventeen results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The eighteen results are fixture-specific and do not declare the entire faction complete.
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -548,3 +548,16 @@ Against pinned Orks catalogue revision 10602, the resolver reports **11/14 ready
 The conditional Krabouilleur route and model alias are scoped to that exact roster fingerprint, and invulnerable-save parity remains a mandatory guard. No generic Krabouilleur → Stompa mapping or unsupported Stompa weapon aliases are introduced. The complete 14-selection export is rejected; a point-free diagnostic partial ROSZ contains exactly the **11 ready cards**, and is reopened against the pinned Orks root/revision. Full evidence is in [docs/orks-angmar-seventeenth-catalogue-audit.md](orks-angmar-seventeenth-catalogue-audit.md). On code/test commit `c083f3cf2e820753ca510718a50930fcc663026d`, converter workflow [#53136684435](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684435) passed **579/579 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53136684438](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684438) succeeded. PR #44 remains an open draft stacked after PR #43.
 
 Orks now has **seventeen pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
+
+
+### Eighteenth Orks source: Cylindrique le germain catalogue audit
+
+The eighteenth pure public Orks source, [Orks : Ork v11 by Cylindrique le germain](https://40k.armylistnetwork.com/liste-2079581-ork_v11.html), is archived as `tests/fixtures/aln-orks-cylindrique-2079581-ork-v11.html`. The page heading advertises 2,000 points, while the actual ALN footer records **1,995 points / 84 models / 18 units**. The parser preserves all **18 displayed rows / 84 models**, including three separate Boyz cards, two Kamions and all named Boss Nob equipment groups.
+
+Against pinned Orks catalogue revision 10602, the resolver reports **10/18 ready** and **8/18 blocked**. Ready: Nazdreg, Bizarboy → Weirdboy, Groboss → Bigboss, Médiko → Painboy, Frimeurs → Flash Gitz, Gretchins → Gretchin, Méganobz → Meganobz, Motards de guerre → Warbikers, Motoch'nill' → Wartrakks and Kanonnière → Gunwagon. Groboss' `[Marée Verte] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement note/warning but does not block the exact core unit loadout.
+
+Blocked: Gros Mek (Tracto-klateur has no selectable option); all three Boyz cards (Kombi-rokette unmatched, Kikoup' kustom ambiguous across three parents, and aggregate Fling' x8 ambiguous between Boy/Nob); both Kamions (Lance-rokettes unmatched); Kass'Tanks (two Wargear 2 choices cannot be safely assigned to its single Boss Nob; max1 constraint fails); and Nobz (Kombi-rokette unmatched, Krazeuze Kustom ambiguous across three parents, and the maximum two Kustom Big Shoota/Kustom Choppa group is exceeded). No new guessed equipment aliases or bearer assignments were added for these blockers.
+
+The complete 18-selection export is rejected. The diagnostic partial ROSZ contains **exactly the 10 resolver-approved selections**, reopens against the pinned Orks catalogue root/revision and is checked for absence of unit/roster costs and total-point fields. ALN's 1,995-point footer remains metadata only. Full evidence is in [docs/orks-cylindrique-eighteenth-catalogue-audit.md](orks-cylindrique-eighteenth-catalogue-audit.md). On code/test commit `5448aab32ecda4e38997b7cb8778d7cfb858c514`, converter workflow [#53137834669](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53137834669) passed **581/581 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53137834932](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53137834932) succeeded. PR #45 remains an open draft stacked after PR #44.
+
+Orks now has **eighteen pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
