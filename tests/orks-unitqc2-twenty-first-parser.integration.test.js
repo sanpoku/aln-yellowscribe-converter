@@ -24,7 +24,7 @@ test("Unitqc2 twenty-first Orks source preserves physical cards, repeated select
   const parsed = loadList();
 
   assert.equal(parsed.title, "Orks : 2000 - Orks [2000 points]");
-  assert.equal(parsed.points, 2000);
+  assert.equal(parsed.points, 2160, "The parser reads the actual ALN footer; the 2,000-point heading is retained in parsed.title.");
   assert.equal(parsed.units.length, 16,
     "The [2X] Gretchins card must expand into two separate resolver selections.");
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 75);
