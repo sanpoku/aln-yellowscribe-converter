@@ -35,6 +35,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-unitqc2-2092984-2000-orks.html` | https://40k.armylistnetwork.com/liste-2092984-2000_orks.html | Unitqc2 |
 | `aln-orks-shagrath-2026204-v11.html` | https://40k.armylistnetwork.com/liste-2026204-v11.html | Shagrath |
 | `aln-orks-babork-2023462-dread-mob-v11.html` | https://40k.armylistnetwork.com/liste-2023462-dread_mob_v11.html | Babork |
+| `aln-orks-babork-2022677-alpageur-v11.html` | https://40k.armylistnetwork.com/liste-2022677-alpageur_v11.html | Babork |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Dylschen |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
@@ -279,3 +280,6 @@ The Shagrath `Orks : V11` snapshot was captured on 1 January 2027 from [the publ
 
 
 The Babork `Dread Mob V11` snapshot was captured on 1 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2023462-dread_mob_v11.html). The source page identifies Babork as author and displays a modification date of 11 June without a year. Its heading advertises **2,000 points**, while the footer records **1,915 points / 84 models / 12 army units**, with 85 points remaining. All 12 physical card rows are preserved, including three different Boyz card sizes (10 / 16 / 20), Gretchins (20 / 10) and the one-model Krabouilleur. The Krabouilleur retains its source 30-wound profile and eight weapon profiles. The ALN CC BY-NC-SA 3.0 source notice is preserved in the fixture. The resolver approves only Zodgrod Wortsnagga (1 selection / 1 model); eleven other cards remain blocked, and the full roster is rejected. The diagnostic partial ROSZ contains only Zodgrod and no points or costs. Full evidence is in `docs/orks-babork-dread-mob-twenty-third-catalogue-audit.md`.
+
+
+The Babork `Alpageur V11` snapshot was captured on 1 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2022677-alpageur_v11.html). The source page identifies Babork as author and displays a modification date of 24 June without a year. Its footer records **2,000 points / 72 models / 18 army units**. All 18 physical card rows are preserved separately, including two Boss Dresseur cards with different enhancements, three Boyz Alpagueurs cards, two Kass'Tanks cards, two Boyz sur Squigliers cards, and one three-model Kopters d'la Mort card. The ALN CC BY-NC-SA 3.0 source notice is preserved in the fixture. The parser regression passes; the resolver finds 15 candidate roots, but **0/18 cards are ready**. Zarboy, Kariol' Kitu and Chariot d'guerre return `unit_not_found`. No partial ROSZ is generated. Full evidence is in `docs/orks-babork-alpageur-twenty-fourth-catalogue-audit.md`.
