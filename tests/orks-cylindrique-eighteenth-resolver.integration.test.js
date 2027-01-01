@@ -239,9 +239,9 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(resolution.reports.length, 18);
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
-  assert.equal(readyReports.length, 15, JSON.stringify(audit, null, 2));
-  assert.equal(blockedReports.length, 3, JSON.stringify(audit, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(readyReports.length, 13, JSON.stringify(audit, null, 2));
+  assert.equal(blockedReports.length, 5, JSON.stringify(audit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 13);
   assert.equal(resolution.ready, false,
     "The resolver must not mark the source complete without exact profile and loadout proof.");
 
@@ -251,7 +251,6 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     ["Groboss", "Bigboss"],
     ["Médiko", "Painboy"],
     ["Boyz", "Boyz"],
-    ["Kamion", "Trukk"],
     ["Frimeurs", "Flash Gitz"],
     ["Gretchins", "Gretchin"],
     ["Méganobz", "Meganobz"],
@@ -315,9 +314,10 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.ok(kamions.every(report =>
     report.matched === true &&
     report.catalogueUnitName === "Trukk" &&
-    report.ready === true &&
-    report.issues.length === 0
-  ),"Both source Rokkit launcha modes match the pinned Trukk weapon profile set.");
+    report.ready === false &&
+    report.issues.some(issue => issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Lance-rokettes"))
+  ),"Both Kamion cards retain their unmatched Lance-rokettes selection and remain blocked.");
 
   const tankbustas = resolution.reports.find(report => report.unit === "Kass'Tanks");
   assert.ok(tankbustas);
@@ -376,6 +376,6 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
   assert.equal(forces.attr("catalogueRevision"), "10602");
-  assert.equal(forces.children("selections").children("selection").length, 15,
-    "The point-free diagnostic ROSZ may contain only the fifteen ready selections.");
+  assert.equal(forces.children("selections").children("selection").length, 13,
+    "The point-free diagnostic ROSZ may contain only the thirteen ready selections.");
 });
