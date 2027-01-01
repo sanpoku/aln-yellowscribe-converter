@@ -59,7 +59,10 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   const kans = resolution.reports.filter(report => report.unit === "Boit'kitu");
   assert.equal(kans.length, 2,
     "Both expanded Boit'kitu selections must retain independent resolver reports.");
-  assert.ok(kans.every(report => report.matched && report.catalogueUnitName === "Killa Kan"));
+  assert.ok(kans.every(report =>
+    report.ready !== true && Array.isArray(report.issues) && report.issues.length > 0
+  ), "Both Boit'kitu copies must remain explicitly diagnosed until their candidate route and loadout are independently confirmed: " +
+    JSON.stringify(kans, null, 2));
 
   const flashGitz = reportFor(resolution, "Frimeurs");
   assert.equal(flashGitz.matched, true);
