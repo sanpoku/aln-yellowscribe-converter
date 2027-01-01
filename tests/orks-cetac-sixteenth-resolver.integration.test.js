@@ -59,10 +59,19 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   const kans = resolution.reports.filter(report => report.unit === "Boit'kitu");
   assert.equal(kans.length, 2,
     "Both expanded Boit'kitu selections must retain independent resolver reports.");
-  assert.ok(kans.every(report =>
-    report.ready !== true && Array.isArray(report.issues) && report.issues.length > 0
-  ), "Both Boit'kitu copies must remain explicitly diagnosed until their candidate route and loadout are independently confirmed: " +
-    JSON.stringify(kans, null, 2));
+  for (const report of kans) {
+    assert.equal(report.matched, true);
+    assert.equal(report.catalogueUnitName, "Killa Kans");
+    assert.equal(report.ready, true,
+      "The Cetac Boit'kitu loadout must remain ready only after its exact model and both weapon selections resolve.");
+    assert.deepEqual(report.models.map(model => ({ name: model.name, count: model.count })), [
+      { name: "Killa Kan", count: 3 }
+    ]);
+    assert.deepEqual(
+      report.models[0].equipment.map(item => ({ name: item.name, count: item.count })).sort((a,b) => a.name.localeCompare(b.name)),
+      [{ name: "Kan Blasta", count: 3 }, { name: "Kan klaw", count: 3 }]
+    );
+  }
 
   const flashGitz = reportFor(resolution, "Frimeurs");
   assert.equal(flashGitz.matched, true);
