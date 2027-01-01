@@ -715,10 +715,12 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
   for (const sourceEquipmentName of Object.keys(equipmentProfileAliases || {})) {
     const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
     // Faction-wide aliases can belong to a different roster and may normalize
-    // to the same key as a real weapon profile in this ALN source. Only apply
-    // profile remapping when the corresponding equipment is actually selected
-    // on this unit (either in its aggregate inventory or a named-model block).
-    if (!requestedEquipmentNames.has(equipmentKey)) continue;
+    // to the same key as a real weapon profile in this ALN source. In that case,
+    // an unrequested alias must not overwrite the source weapon row. Keep other
+    // alias entries available for pipeline paths that route named-model or
+    // normalized selections later in the resolution process.
+    if (!requestedEquipmentNames.has(equipmentKey) &&
+        equipmentProfilesByName[equipmentKey] !== undefined) continue;
     const configuredNames = getConfiguredAlias(equipmentProfileAliases,sourceEquipmentName);
     const profileNames = Array.isArray(configuredNames)
       ? configuredNames
