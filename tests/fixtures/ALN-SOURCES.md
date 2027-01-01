@@ -33,6 +33,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-timplaw-2082121-les-orks.html` | https://40k.armylistnetwork.com/liste-2082121-les_orks.html | Timplaw |
 | `aln-orks-adi-2116839-11-12-2026-v11.html` | https://40k.armylistnetwork.com/liste-2116839-11_12_2026.html | Adi |
 | `aln-orks-unitqc2-2092984-2000-orks.html` | https://40k.armylistnetwork.com/liste-2092984-2000_orks.html | Unitqc2 |
+| `aln-orks-shagrath-2026204-v11.html` | https://40k.armylistnetwork.com/liste-2026204-v11.html | Shagrath |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Dylschen |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
@@ -271,3 +272,6 @@ The Adi "11/12/2026" Orks snapshot was captured on 1 January 2027 from [the publ
 
 
 The Unitqc2 `2000 - Orks` snapshot was captured on 1 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2092984-2000_orks.html). The source page identifies Unitqc2 as author and displays a modification date of 12 October without a year. Its heading advertises **2,000 points**, while the actual ALN footer records **2,160 points / 75 models / 13 army units**, or 160 points over. The fixture retains the source card markup and the site's CC BY-NC-SA 3.0 notice. It preserves **15 physical card rows**; one `[2X] Gretchins` row expands to **16 parser selections / 75 models**. The title/footer discrepancy is deliberately preserved as source metadata only and is never serialized into YellowScribe/TTS ROSZ. The parser and resolver integration report 10/16 selections ready, with the six remaining blockers documented in `docs/orks-unitqc2-twenty-first-catalogue-audit.md`. This fixture records public source provenance and parser input, not a claim that the full roster is export-ready.
+
+
+The Shagrath `Orks : V11` snapshot was captured on 1 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2026204-v11.html). The source page identifies Shagrath as author and displays a modification date of 17 June without a year. Its footer records **2,000 points / 71 models / 17 units** and the source contains 17 separate physical card rows. Repeated Boss Dresseur, Boyz Alpagueurs and Kariol' Kitu cards remain separate selections; Ghazghkull Thraka (2) preserves the Ghazghkull and Makari profiles separately. The source page carries the ALN CC BY-NC-SA 3.0 notice. Against pinned Orks catalogue revision 10602, 13 cards have candidate roots but **0/17 are ready**; four legacy cards have no unique root and the remaining cards retain measured profile/equipment blockers. No partial ROSZ is generated because zero selections are approved. Full evidence is in `docs/orks-shagrath-twenty-second-catalogue-audit.md`.
