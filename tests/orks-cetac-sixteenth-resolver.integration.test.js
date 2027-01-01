@@ -166,5 +166,11 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   const forces = $("roster > forces > force");
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
+  const exportedSelections = forces.children("selections").children("selection");
+  assert.equal(exportedSelections.length, 8,
+    "The partial diagnostic ROSZ must contain exactly the eight ready ALN selections.");
+  const exportedNames = exportedSelections.map((_,selection) => $(selection).attr("name")).get();
+  assert.equal(exportedNames.filter(name => name === "Killa Kans").length, 2,
+    "The two independent Boit'kitu rows must both survive ROSZ serialization.");
   assert.equal(forces.attr("catalogueRevision"), "10602");
 });
