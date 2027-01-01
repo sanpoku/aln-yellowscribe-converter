@@ -25,11 +25,11 @@ function loadPack() {
 }
 
 function xmlNodeById(xml, tag, id) {
-  const opening = [...xml.matchAll(new RegExp(`<${tag}\\\\b[^>]*>`, "g"))]
-    .find(match => match[0].match(/\\\\bid="([^"]+)"/)?.[1] === id);
+  const opening = [...xml.matchAll(new RegExp("<" + tag + "\\b[^>]*>", "g"))]
+    .find(match => match[0].match(/\bid="([^"]+)"/)?.[1] === id);
   assert.ok(opening, "Missing pinned catalogue entry " + id);
   const start = opening.index;
-  const token = new RegExp(`<\\\\/?${tag}\\\\b[^>]*>`, "g");
+  const token = new RegExp("</?" + tag + "\\b[^>]*>", "g");
   token.lastIndex = start;
   let depth = 0;
   let match;
@@ -42,14 +42,14 @@ function xmlNodeById(xml, tag, id) {
 }
 
 function catalogueProfile(entryXml, name, typeName) {
-  const profile = [...entryXml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+  const profile = [...entryXml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
     .find(match =>
-      match[1].match(/\\bname="([^"]+)"/)?.[1] === name &&
-      match[1].match(/\\btypeName="([^"]+)"/)?.[1] === typeName
+      match[1].match(/\bname="([^"]+)"/)?.[1] === name &&
+      match[1].match(/\btypeName="([^"]+)"/)?.[1] === typeName
     );
   assert.ok(profile, "Missing pinned catalogue profile " + name + " (" + typeName + ")");
   return Object.fromEntries([
-    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\s\S]*?)<\/characteristic>/g)
   ].map(match => [match[1], match[2].replace(/<[^>]*>/g, "").trim()]));
 }
 
@@ -61,9 +61,9 @@ function sourceWeapon(unit, name) {
 
 function normalizeRange(value) {
   return String(value || "")
-    .replace(/[\\"\\s]/g, "")
+    .replace(/["\s]/g, "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
 
