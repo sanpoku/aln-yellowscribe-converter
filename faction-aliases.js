@@ -1914,6 +1914,31 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Boyz sur Squigliers": {
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : Les Orks  [2000 points]",
+            unitSelections: 18,
+            modelCount: 63
+          },
+          settings: {
+            equipmentAliases: {
+              "Kipik'": "Stikka",
+              "Gueule de Squig": "Squig's Jaws"
+            },
+            equipmentProfileAliases: {
+              "Kipik'": [
+                "Kipik' - Tir",
+                "Kipik' - Mêlée"
+              ]
+            },
+            unitEquipmentAssignments: {
+              "Gueule de Squig": "Squighog Boy"
+            },
+            reportEquipmentProfileMismatches: true
+          }
+        }]
+      },
       "Boyz Alpagueurs": {
         modelAliases: {
           "Boyz Alpagueurs": "Beast Snagga Boy"
