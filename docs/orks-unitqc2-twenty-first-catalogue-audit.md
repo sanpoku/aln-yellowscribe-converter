@@ -39,7 +39,7 @@ The parser test is `tests/orks-unitqc2-twenty-first-parser.integration.test.js`.
 
 ## Resolver result
 
-<summary>**10 of 16 selections ready; 50 of 75 models approved.**</summary>
+**10 of 16 selections ready; 50 of 75 models approved.**
 
 | ALN selection | Catalogue match | Models | Result |
 |---|---|---:|---|
