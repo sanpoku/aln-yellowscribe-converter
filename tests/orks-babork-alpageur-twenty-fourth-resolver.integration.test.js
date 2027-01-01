@@ -51,6 +51,23 @@ test("Babork Alpageur twenty-fourth Orks source is audited against pinned catalo
   assert.ok(resolution.reports.every(report => typeof report.matched === "boolean"));
   assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
 
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const matchedReports = resolution.reports.filter(report => report.matched === true);
+  const unmatchedReports = resolution.reports.filter(report => report.matched === false);
+  assert.equal(readyReports.length, 0,
+    "No Alpageur selection has a complete profile/equipment resolution.");
+  assert.equal(matchedReports.length, 15);
+  assert.deepEqual(unmatchedReports.map(report => report.unit), [
+    "Zarboy",
+    "Kariol' Kitu",
+    "Chariot d'guerre"
+  ]);
+  assert.ok(unmatchedReports.every(report =>
+    (report.issues || []).some(issue => issue.code === "unit_not_found")
+  ));
+  assert.equal(resolution.resolvedUnits.length, 0,
+    "The 18-card Alpageur roster must not produce a partial ROSZ while no selection is approved.");
+
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
     .reduce((sum, report) =>
