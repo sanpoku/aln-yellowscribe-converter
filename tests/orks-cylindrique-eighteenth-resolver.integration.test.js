@@ -71,7 +71,11 @@ function sourceWeapon(unit,name) {
 }
 
 function normalizeRange(value) {
-  return String(value || "").replace(/["\s]/g,"").toLowerCase();
+  return String(value || "")
+    .replace(/["\s]/g,"")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase();
 }
 
 function assertNumericProfile(source,catalogue) {
@@ -130,10 +134,16 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   }
 
   const nobzAliases = getDefaultFactionAliases(pack.rootCatalogue.name).units.Nobz;
-  assert.equal(nobzAliases.equipmentAliases["Kombi-rokette"],"Kombi-rokkit");
-  assert.equal(nobzAliases.equipmentAliases["Krazeuze Kustom"],"Kustom Krumpa");
-  assert.equal(nobzAliases.equipmentAliases["Gros Fling’ Kustom"],"Kustom Big Shoota");
-  assert.deepEqual(nobzAliases.equipmentProfileAliases["Kombi-rokette"],[
+  const cylNobzRule = nobzAliases.conditionalSettings.find(rule =>
+    rule.when.listTitle === parsed.title &&
+    rule.when.unitSelections === 18 &&
+    rule.when.modelCount === 84
+  );
+  assert.ok(cylNobzRule,"Nobz equipment candidates must be limited to the exact Cylindrique source fingerprint.");
+  assert.equal(cylNobzRule.settings.equipmentAliases["Kombi-rokette"],"Kombi-rokkit");
+  assert.equal(cylNobzRule.settings.equipmentAliases["Krazeuze Kustom"],"Kustom Krumpa");
+  assert.equal(cylNobzRule.settings.equipmentAliases["Gros Fling’ Kustom"],"Kustom Big Shoota");
+  assert.deepEqual(cylNobzRule.settings.equipmentProfileAliases["Kombi-rokette"],[
     "Kombi-rokette - Rokette Kikass",
     "Kombi-rokette - Fling'"
   ]);
