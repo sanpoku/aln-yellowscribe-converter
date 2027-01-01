@@ -5,6 +5,7 @@ const path = require("node:path");
 const { extractAlnListJson } = require("../converter");
 const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
+const { getDefaultFactionAliases } = require("../faction-aliases");
 const {
   buildResolvedRosterArchive,
   buildResolvedRosterArchiveFromResolution
@@ -29,6 +30,67 @@ function loadPack() {
   });
 }
 
+function selectionEntryById(xml,id) {
+  const index = xml.indexOf('id="' + id + '"');
+  assert.notEqual(index,-1,"Missing pinned catalogue entry " + id);
+  const start = xml.lastIndexOf("<selectionEntry ",index);
+  assert.ok(start >= 0);
+  const token = /<\\/?selectionEntry\\b[^>]*>/g;
+  token.lastIndex = start;
+  let depth = 0;
+  let match;
+  let end = -1;
+  while ((match = token.exec(xml))) {
+    if (match[0].startsWith("</")) depth--;
+    else if (!match[0].endsWith("/>")) depth++;
+    if (depth === 0) {
+      end = token.lastIndex;
+      break;
+    }
+  }
+  assert.ok(end > start);
+  return xml.slice(start,end);
+}
+
+function catalogueProfile(entryXml,name) {
+  const profile = [...entryXml.matchAll(/<profile\\b([^>]*)>([\\s\\S]*?)<\\/profile>/g)]
+    .find(match =>
+      match[1].match(/\\bname="([^"]+)"/)?.[1] === name &&
+      match[1].match(/\\btypeName="([^"]+)"/)?.[1] === "Ranged Weapons"
+    );
+  assert.ok(profile,"Missing catalogue ranged profile " + name);
+  return Object.fromEntries([
+    ...profile[2].matchAll(/<characteristic name="([^"]+)"[^>]*>([\\s\\S]*?)<\\/characteristic>/g)
+  ].map(match => [match[1],match[2].replace(/<[^>]*>/g,"").trim()]));
+}
+
+function sourceWeapon(unit,name) {
+  const weapon = (unit.weapons || []).find(item => item.name === name);
+  assert.ok(weapon,"Missing ALN weapon profile " + name);
+  return weapon;
+}
+
+function normalizeRange(value) {
+  return String(value || "").replace(/["\\s]/g,"").toLowerCase();
+}
+
+function assertNumericProfile(source,catalogue) {
+  assert.equal(normalizeRange(source.Range),normalizeRange(catalogue.Range));
+  assert.deepEqual({
+    A:source.A,
+    Hit:source.BSWS,
+    S:source.S,
+    AP:source.AP,
+    D:source.D
+  },{
+    A:catalogue.A,
+    Hit:catalogue.BS,
+    S:catalogue.S,
+    AP:catalogue.AP,
+    D:catalogue.D
+  });
+}
+
 test("Cylindrique eighteenth Orks source is routed through the pinned catalogue without forced completeness", async () => {
   const parsed = loadList();
   const pack = loadPack();
@@ -40,6 +102,32 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(pack.rootCatalogue.name, "Xenos - Orks");
   assert.equal(pack.rootCatalogue.id, "a55f-b7b3-6c65-a05f");
   assert.equal(pack.rootCatalogue.revision, "10602");
+
+  const boyzAliases = getDefaultFactionAliases(pack.rootCatalogue.name).units.Boyz;
+  assert.equal(boyzAliases.equipmentAliases["Kombi-rokette"],"Kombi-rokkit");
+  assert.deepEqual(boyzAliases.equipmentProfileAliases["Kombi-rokette"],[
+    "Kombi-rokette - Rokette Kikass",
+    "Kombi-rokette - Fling'"
+  ]);
+  assert.equal(boyzAliases.conditionalUnitEquipmentAssignments["Fling'"].length,2,
+    "The 8-count Fling' route is separate from the existing 9-count Bilhobbit source rule.");
+
+  const catalogueXml = fs.readFileSync(path.join(ORKS,"Orks.cat"),"utf8");
+  const kombiRokkit = selectionEntryById(catalogueXml,"32ab-c37c-b71f-8415");
+  const catalogueBusta = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Busta Rokkit");
+  const catalogueShoota = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Shoota");
+  const boyzSourceCards = parsed.units.filter(unit => unit.name === "Boyz");
+  assert.equal(boyzSourceCards.length,3);
+  for (const unit of boyzSourceCards) {
+    const sourceBusta = sourceWeapon(unit,"Kombi-rokette - Rokette Kikass");
+    const sourceShoota = sourceWeapon(unit,"Kombi-rokette - Fling'");
+    assertNumericProfile(sourceBusta,catalogueBusta);
+    assertNumericProfile(sourceShoota,catalogueShoota);
+    assert.match(sourceShoota.Keywords,/Tir Rapide 1/i);
+    assert.match(sourceShoota.Keywords,/Touches Fatales/i);
+    assert.match(catalogueShoota.Keywords,/Rapid Fire 1/i);
+    assert.match(catalogueShoota.Keywords,/Lethal Hits: non-Monster\\/Vehicle/i);
+  }
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   const audit = resolution.reports.map(report => ({
@@ -55,9 +143,9 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(resolution.reports.length, 18);
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
-  assert.equal(readyReports.length, 10, JSON.stringify(audit, null, 2));
-  assert.equal(blockedReports.length, 8, JSON.stringify(audit, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(readyReports.length, 13, JSON.stringify(audit, null, 2));
+  assert.equal(blockedReports.length, 5, JSON.stringify(audit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 13);
   assert.equal(resolution.ready, false,
     "The resolver must not mark the source complete without exact profile and loadout proof.");
 
@@ -66,6 +154,7 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     ["Bizarboy", "Weirdboy"],
     ["Groboss", "Bigboss"],
     ["Médiko", "Painboy"],
+    ["Boyz", "Boyz"],
     ["Frimeurs", "Flash Gitz"],
     ["Gretchins", "Gretchin"],
     ["Méganobz", "Meganobz"],
@@ -101,17 +190,23 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   ));
 
   const boyz = resolution.reports.filter(report => report.unit === "Boyz");
-  assert.equal(boyz.length, 3,
-    "All three ten-model Boyz rows remain independent reports.");
-  assert.ok(boyz.every(report => report.ready === false));
+  assert.equal(boyz.length,3,
+    "All three ten-model Boyz rows remain independent resolver reports.");
   assert.ok(boyz.every(report =>
-    report.issues.some(issue => issue.code === "unmatched_equipment" &&
-      issue.details.some(detail => detail.name === "Kombi-rokette")) &&
-    report.issues.some(issue => issue.code === "ambiguous_equipment" &&
-      issue.details.some(detail => detail.sourceName === "Kikoup' kustom")) &&
-    report.issues.some(issue => issue.code === "ambiguous_equipment" &&
-      issue.details.some(detail => detail.name === "Fling'" && detail.count === 8))
-  ), "Each Boyz card preserves the named Nob's unresolved Kombi-rokette/Kustom Choppa and aggregate Fling' bearer ambiguity.");
+    report.matched === true &&
+    report.ready === true &&
+    report.catalogueUnitName === "Boyz"
+  ), "All three Boyz cards should resolve after exact Kombi-rokkit profiles and the composition-guarded 8-Shoota bearer assignment.");
+  for (const report of boyz) {
+    const ordinaryBoys = report.models.find(model => model.name === "Boy");
+    const bossNob = report.models.find(model => model.name === "Nob");
+    assert.equal(ordinaryBoys?.count,9);
+    assert.equal(bossNob?.count,1);
+    assert.ok(ordinaryBoys.equipment.some(item => item.name === "Shoota" && item.count === 8),
+      "The ALN's eight Fling' selections belong to eight of the nine ordinary Boy models.");
+    assert.ok(bossNob.equipment.some(item => item.name === "Kombi-rokkit" && item.count === 1));
+    assert.ok(bossNob.equipment.some(item => item.name === "Kustom Choppa" && item.count === 1));
+  }
 
   const kamions = resolution.reports.filter(report => report.unit === "Kamion");
   assert.equal(kamions.length, 2);
@@ -171,6 +266,6 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
   assert.equal(forces.attr("catalogueRevision"), "10602");
-  assert.equal(forces.children("selections").children("selection").length, 10,
-    "The point-free diagnostic ROSZ may contain only the ten ready selections.");
+  assert.equal(forces.children("selections").children("selection").length, 13,
+    "The point-free diagnostic ROSZ may contain only the thirteen ready selections.");
 });
