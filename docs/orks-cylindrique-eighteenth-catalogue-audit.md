@@ -20,7 +20,7 @@ The parser preserves the three separate ten-model Boyz cards, two independent Ka
 
 - Nazdreg: 1.
 - Bizarboy → Weirdboy: 1.
-- Groboss → Bigboss: 1. Its `[Marée Verde] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement issue/warning, but is non-blocking for the exact core unit loadout. The test asserts that this warning remains visible.
+- Groboss → Bigboss: 1. Its `[Marée Verte] M’as-tu-vu Féroce` enhancement remains an explicit unmatched-enhancement issue/warning, but is non-blocking for the exact core unit loadout. The test asserts that this warning remains visible.
 - Médiko → Painboy: 1.
 - Boyz: all 3 separate ten-model cards are ready. Each retains nine ordinary Boy models and one Boss Nob.
 - Frimeurs → Flash Gitz: 10.
