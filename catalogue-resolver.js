@@ -696,6 +696,12 @@ function weaponProfileMatches(alnWeapon, catalogueProfile) {
 
 function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
   const equipmentProfilesByName = Object.create(null);
+  const requestedEquipmentNames = new Set([
+    ...(alnUnit?.equipmentItems || []).map(item => item?.name),
+    ...(alnUnit?.modelEquipment || []).flatMap(line =>
+      Array.isArray(line?.items) ? line.items.map(item => item?.name) : []
+    )
+  ].map(normalizeCatalogueName).filter(Boolean));
   for (const weapon of alnUnit?.weapons || []) {
     const key = normalizeCatalogueName(weapon.name);
     if (!key) continue;
@@ -707,6 +713,12 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
     }
   }
   for (const sourceEquipmentName of Object.keys(equipmentProfileAliases || {})) {
+    const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
+    // Faction-wide aliases can belong to a different roster and may normalize
+    // to the same key as a real weapon profile in this ALN source. Only apply
+    // profile remapping when the corresponding equipment is actually selected
+    // on this unit (either in its aggregate inventory or a named-model block).
+    if (!requestedEquipmentNames.has(equipmentKey)) continue;
     const configuredNames = getConfiguredAlias(equipmentProfileAliases,sourceEquipmentName);
     const profileNames = Array.isArray(configuredNames)
       ? configuredNames
@@ -715,7 +727,6 @@ function buildEquipmentProfilesByName(alnUnit, equipmentProfileAliases = {}) {
     const sourceProfiles = profileNames.map(name =>
       equipmentProfilesByName[normalizeCatalogueName(name)]
     );
-    const equipmentKey = normalizeCatalogueName(sourceEquipmentName);
     // No ALN weapon rows at all means there is no profile evidence to compare,
     // so the explicit equipment-name alias remains usable. But a raw row using
     // the equipment label itself is not a substitute for an explicitly
