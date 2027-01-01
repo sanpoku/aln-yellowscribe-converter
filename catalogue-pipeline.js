@@ -592,6 +592,26 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       equipmentItems:modelEquipmentItems,
       modelEquipment:preparedModelEquipment
     };
+    if (unitName === "Kamion") {
+      console.log("[Pipeline Kamion pre-loadout]",JSON.stringify({
+        sourceName,
+        unitName,
+        configuredUnitAlias,
+        catalogueUnitName,
+        resolvedEntry:{name:resolvedEntry.name,type:resolvedEntry.target.type,entryId:resolvedEntry.entryId,targetId:resolvedEntry.target.id},
+        modelCount:models.length,
+        models:models.map(model=>({name:model.name,entryId:model.entryId,targetEntryId:model.targetEntryId,from:model.from,unitProfiles:(model.profiles||[]).filter(profile=>/unit/i.test(profile.typeName||""))})),
+        unitSelectionModel:Boolean(unitSelectionModel),
+        scopedKeys:Object.keys(scoped),
+        baseScopedKeys:Object.keys(baseScoped),
+        equipmentAliases,
+        equipmentProfileAliases,
+        unitEquipmentAssignments,
+        equipmentItems:modelAlnUnit.equipmentItems,
+        sourceModelEquipment:alnUnit.modelEquipment,
+        preparedModelEquipment
+      }));
+    }
     const loadout = resolveAlnModelLoadout(models, modelAlnUnit, {
       modelAliases,
       modelEntryAliases,
@@ -612,6 +632,16 @@ function resolveAlnCatalogueUnits(data, pack, config = {}) {
       requireInvulnerableSaveParity: scoped.requireInvulnerableSaveParity === true
     });
 
+    if (unitName === "Kamion") {
+      console.log("[Pipeline Kamion loadout]",JSON.stringify({
+        ready:loadout.ready,
+        models:loadout.models.map(record=>({model:record.model.name,number:record.number,selectedOptionIds:record.selectedOptionIds,selectedOptionCounts:record.selectedOptionCounts})),
+        unresolvedModels:loadout.unresolvedModels,
+        unmatchedEquipment:loadout.unmatchedEquipment,
+        ambiguousEquipment:loadout.ambiguousEquipment,
+        warnings:loadout.warnings
+      }));
+    }
     let unitSelectionLoadout = null;
     if (unitSelectionModel &&
         ((unitSelectionModel.directOptions || []).length ||
