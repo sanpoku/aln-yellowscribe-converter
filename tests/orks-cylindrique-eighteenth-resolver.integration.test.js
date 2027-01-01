@@ -11,7 +11,8 @@ const {
   resolveTopLevelEntry,
   resolveModelEntries,
   buildEquipmentProfilesByName,
-  matchModelEquipmentOptions
+  matchModelEquipmentOptions,
+  resolveAlnModelLoadout
 } = require("../catalogue-resolver");
 const {
   buildResolvedRosterArchive,
@@ -161,13 +162,23 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     trukkModel,kamionSourceCards[0].equipmentItems,
     kamionAliases.equipmentAliases,kamionProfiles
   );
+  const directKamionLoadout = resolveAlnModelLoadout(
+    trukkModels,
+    kamionSourceCards[0],
+    {
+      equipmentAliases:kamionAliases.equipmentAliases,
+      equipmentProfileAliases:kamionAliases.equipmentProfileAliases,
+      reportEquipmentProfileMismatches:true
+    }
+  );
   console.log("[Kamion direct loadout diagnostic]",JSON.stringify({
     sourceName:kamionSourceCards[0].sourceName,
     sourceItems:kamionSourceCards[0].equipmentItems,
     sourceWeaponNames:kamionSourceCards[0].weapons.map(weapon => weapon.name),
     profileAlias:kamionProfiles["lance-rokettes"],
     optionNames:trukkModel.selectionGroups.flatMap(group => group.options.map(option => option.name)),
-    directKamionMatch
+    directKamionMatch,
+    directKamionLoadout
   }));
   for (const unit of kamionSourceCards) {
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
