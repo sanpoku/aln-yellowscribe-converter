@@ -52,11 +52,11 @@ function selectionEntryById(xml,id) {
   return xml.slice(start,end);
 }
 
-function catalogueProfile(entryXml,name) {
+function catalogueProfile(entryXml,name,typeName = "Ranged Weapons") {
   const profile = [...entryXml.matchAll(/<profile\b([^>]*)>([\s\S]*?)<\/profile>/g)]
     .find(match =>
       match[1].match(/\bname="([^"]+)"/)?.[1] === name &&
-      match[1].match(/\btypeName="([^"]+)"/)?.[1] === "Ranged Weapons"
+      match[1].match(/\btypeName="([^"]+)"/)?.[1] === typeName
     );
   assert.ok(profile,"Missing catalogue ranged profile " + name);
   return Object.fromEntries([
@@ -84,7 +84,7 @@ function assertNumericProfile(source,catalogue) {
     D:source.D
   },{
     A:catalogue.A,
-    Hit:catalogue.BS,
+    Hit:catalogue.BS ?? catalogue.WS,
     S:catalogue.S,
     AP:catalogue.AP,
     D:catalogue.D
@@ -128,6 +128,39 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     assert.match(catalogueShoota.Keywords,/Rapid Fire 1/i);
     assert.match(catalogueShoota.Keywords,/Lethal Hits: non-Monster\/Vehicle/i);
   }
+
+  const nobzAliases = getDefaultFactionAliases(pack.rootCatalogue.name).units.Nobz;
+  assert.equal(nobzAliases.equipmentAliases["Kombi-rokette"],"Kombi-rokkit");
+  assert.equal(nobzAliases.equipmentAliases["Krazeuze Kustom"],"Kustom Krumpa");
+  assert.equal(nobzAliases.equipmentAliases["Gros Fling’ Kustom"],"Kustom Big Shoota");
+  assert.deepEqual(nobzAliases.equipmentProfileAliases["Kombi-rokette"],[
+    "Kombi-rokette - Rokette Kikass",
+    "Kombi-rokette - Fling'"
+  ]);
+
+  const nobzSource = parsed.units.find(unit => unit.name === "Nobz");
+  assert.ok(nobzSource);
+  const nobzKombiRokkit = catalogueProfile(
+    selectionEntryById(catalogueXml,"32ab-c37c-b71f-8415"),
+    "➤ Kombi-rokkit - Busta Rokkit"
+  );
+  const nobzKombiShoota = catalogueProfile(
+    selectionEntryById(catalogueXml,"32ab-c37c-b71f-8415"),
+    "➤ Kombi-rokkit - Shoota"
+  );
+  assertNumericProfile(sourceWeapon(nobzSource,"Kombi-rokette - Rokette Kikass"),nobzKombiRokkit);
+  assertNumericProfile(sourceWeapon(nobzSource,"Kombi-rokette - Fling'"),nobzKombiShoota);
+  const kustomKrumpa = catalogueProfile(
+    selectionEntryById(catalogueXml,"392a-657c-8bfe-a1e6"),
+    "Kustom Krumpa",
+    "Melee Weapons"
+  );
+  assertNumericProfile(sourceWeapon(nobzSource,"Krazeuze Kustom"),kustomKrumpa);
+  const kustomBigShoota = catalogueProfile(
+    selectionEntryById(catalogueXml,"a699-e1c3-e17f-5098"),
+    "Kustom Big Shoota"
+  );
+  assertNumericProfile(sourceWeapon(nobzSource,"Gros Fling’ Kustom"),kustomBigShoota);
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
   const audit = resolution.reports.map(report => ({
@@ -233,11 +266,16 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   const nobz = resolution.reports.find(report => report.unit === "Nobz");
   assert.ok(nobz);
   assert.equal(nobz.ready, false);
-  assert.ok(nobz.issues.some(issue => issue.code === "unmatched_equipment" &&
+  assert.ok(!nobz.issues.some(issue => issue.code === "unmatched_equipment" &&
     issue.details.some(detail => detail.name === "Kombi-rokette")));
-  assert.ok(nobz.issues.some(issue => issue.code === "ambiguous_equipment" &&
+  assert.ok(!nobz.issues.some(issue => issue.code === "ambiguous_equipment" &&
     issue.details.some(detail => detail.sourceName === "Krazeuze Kustom")));
-  assert.ok(nobz.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"));
+  assert.ok(!nobz.issues.some(issue => issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Gros Fling’ Kustom")));
+  assert.ok(nobz.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => /max 2 failed.*Kustom Big Shoota, Kustom Choppa|Kustom Big Shoota, Kustom Choppa.*max 2/i.test(String(detail)))
+  ), "The exact Kustom Big Shoota profile is matched, but eight requested selections exceed the pinned catalogue group's maximum of two.");
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
