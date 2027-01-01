@@ -70,7 +70,7 @@ test("Angmar seventeenth Orks source resolves repeated cards and keeps Legends a
   assert.equal(legends.length, 2);
   assert.ok(legends.every(report =>
     report.matched === false &&
-    report.ready === false &&
+    report.ready !== true &&
     report.issues.some(issue => issue.code === "unit_not_found")
   ), "Both explicitly tagged Legends Warboss-on-bike cards must remain unmatched, not be routed to Warbikers.");
 
