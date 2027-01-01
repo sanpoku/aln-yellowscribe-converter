@@ -1645,7 +1645,8 @@ const DEFAULT_FACTION_ALIASES = {
         },
         equipmentAliases: {
           "Kombi-rokette": "Kombi-rokkit",
-          "Krazeuze Kustom": "Kustom Krumpa"
+          "Krazeuze Kustom": "Kustom Krumpa",
+          "Gros Fling’ Kustom": "Kustom Big Shoota"
         },
         equipmentProfileAliases: {
           "Kombi-rokette": [
