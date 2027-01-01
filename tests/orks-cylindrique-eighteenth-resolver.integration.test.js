@@ -198,14 +198,18 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     report.catalogueUnitName === "Boyz"
   ), "All three Boyz cards should resolve after exact Kombi-rokkit profiles and the composition-guarded 8-Shoota bearer assignment.");
   for (const report of boyz) {
-    const ordinaryBoys = report.models.find(model => model.name === "Boy");
-    const bossNob = report.models.find(model => model.name === "Nob");
-    assert.equal(ordinaryBoys?.count,9);
-    assert.equal(bossNob?.count,1);
-    assert.ok(ordinaryBoys.equipment.some(item => item.name === "Shoota" && item.count === 8),
+    const ordinaryBoys = report.models.filter(model => model.name === "Boy");
+    const bossNobs = report.models.filter(model => model.name === "Nob");
+    assert.equal(ordinaryBoys.reduce((sum,model) => sum + model.count,0),9);
+    assert.equal(bossNobs.reduce((sum,model) => sum + model.count,0),1);
+    const equipmentCount = (models,name) => models
+      .flatMap(model => model.equipment || [])
+      .filter(item => item.name === name)
+      .reduce((sum,item) => sum + item.count,0);
+    assert.equal(equipmentCount(ordinaryBoys,"Shoota"),8,
       "The ALN's eight Fling' selections belong to eight of the nine ordinary Boy models.");
-    assert.ok(bossNob.equipment.some(item => item.name === "Kombi-rokkit" && item.count === 1));
-    assert.ok(bossNob.equipment.some(item => item.name === "Kustom Choppa" && item.count === 1));
+    assert.equal(equipmentCount(bossNobs,"Kombi-rokkit"),1);
+    assert.equal(equipmentCount(bossNobs,"Kustom Choppa"),1);
   }
 
   const kamions = resolution.reports.filter(report => report.unit === "Kamion");
