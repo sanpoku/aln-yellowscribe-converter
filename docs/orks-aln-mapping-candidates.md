@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the nineteen resolver-tested public lists, the fixture-specific outcomes are:
+Across the twenty resolver-tested pure public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -238,14 +238,25 @@ Across the nineteen resolver-tested public lists, the fixture-specific outcomes 
 | Angmar | footer 2,000 | 14 / 26 | 11/14 |
 | Cylindrique | heading 2,000 / footer 1,995 | 18 / 84 | 15/18 |
 | Timplaw | heading 2,000 / footer 1,840 (160 remaining) | 18 / 63 | 17/18 |
+| Adi | heading / footer 2,000 | 16 / 76 | 13/16 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The nineteen results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The twenty results are fixture-specific and do not declare the entire faction complete.
 
 ### Nineteenth Orks source: Timplaw resolver audit
 
 The public [Les Orks list by Timplaw](https://40k.armylistnetwork.com/liste-2082121-les_orks.html) is archived as `tests/fixtures/aln-orks-timplaw-2082121-les-orks.html`. Its page heading advertises 2,000 points, while the actual footer reports **1,840 points / 63 models / 14 ALN units**, with 160 points remaining. The parser preserves 18 distinct physical card rows, including three separate Boyz cards and the attached Warboss in Mega Armour card. Against pinned Orks catalogue revision 10602, the resolver reports **17/18 ready**, covering 62 models. The only blocker is the Deff Dread: source Karbonizeur AP-1 conflicts with catalogue Skorcha AP0, and the single source Gros fling' row matches Big shoota but is ambiguous between the Deff Dread's two selectable Wargear groups. The exact-fingerprint Squighog Boyz configuration maps both Kipik' profiles to Stikka and assigns the three unit-level Gueule de Squig weapons to the three Squighog Boy models, preserving the Nob's separately named loadout. A point-free diagnostic partial ROSZ contains exactly seventeen selections; the complete eighteen-card source remains rejected. Full evidence and CI are maintained in [the Timplaw catalogue audit](orks-timplaw-nineteenth-catalogue-audit.md).
+
+### Twentieth Orks source: Adi resolver audit
+
+The public [11/12/2026 Orks list by Adi](https://40k.armylistnetwork.com/liste-2116839-11_12_2026.html) is archived as `tests/fixtures/aln-orks-adi-2116839-11-12-2026-v11.html`. The actual ALN footer records **2,000 points / 76 models / 12 army units**, while the parser preserves all **16 physical card rows / 76 models**: three Gretchins, two Kass'Tanks, two Appui Meks, two Nobz, and the separately displayed attached Leaders. Against pinned Orks catalogue revision 10602, the resolver reports **13/16 ready**, covering 73 models.
+
+The ready cards include both Kass'Tanks and both Nobz selections. Each Kass'Tanks card is resolved as five Tankbustas plus one Boss Nob; the five ordinary models carry Busta Rokkit Launcha + Gitstikka, the once-per-unit `Rokette Pulsor` maps to the Pulsa Rokkit composite, and the named Nob retains two Rokkit Pistols plus a Choppa. Each five-model Nobz card selects the exact `Kombi-rokkit, Kustom Krumpa` catalogue parent. The Kopters d'la Mort card resolves all three Deffkoptas using the exact Choppas / Rokkit launcha / Slugga / Spinnin' blades composite. The new `Lance-rokettes` firing-mode mapping is restricted to Adi's exact title / 16-selection / 76-model fingerprint, preventing changes to older Deffkopta fixtures.
+
+Three selections remain blocked: both Appui Mek cards because ALN `Outils de Gros Mek` is S4 while catalogue `Mek's Toolz` is S5; and the attached Gros Mek because the source `Méga-klateur kustom` is BS5+ / D6 while the closest catalogue `Kustom mega-blasta` is BS4+ / D3. The Boss de Guerre unmatched enhancement and Frimeurs ambiguous enhancement remain visible non-blocking notes. A point-free diagnostic partial ROSZ contains exactly the thirteen approved selections; the complete 16-card roster remains rejected.
+
+The new source-specific alias rules do not relax catalogue constraints or modify earlier rosters. Converter workflow [#53191163873](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53191163873) passed **586/586 tests, 0 failed, 0 skipped**, and the independent faction catalogue audit [#53191163930](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53191163930) succeeded on code/test commit `550135146fea5ba074defecbca3e1358ab59d1e9`. Full parser/resolver evidence is documented in [the Adi catalogue audit](orks-adi-twentieth-catalogue-audit.md).
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
@@ -556,7 +567,7 @@ Against pinned Orks catalogue revision 10602, the resolver reports **11/14 ready
 
 The conditional Krabouilleur route and model alias are scoped to that exact roster fingerprint, and invulnerable-save parity remains a mandatory guard. No generic Krabouilleur → Stompa mapping or unsupported Stompa weapon aliases are introduced. The complete 14-selection export is rejected; a point-free diagnostic partial ROSZ contains exactly the **11 ready cards**, and is reopened against the pinned Orks root/revision. Full evidence is in [docs/orks-angmar-seventeenth-catalogue-audit.md](orks-angmar-seventeenth-catalogue-audit.md). On code/test commit `c083f3cf2e820753ca510718a50930fcc663026d`, converter workflow [#53136684435](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684435) passed **579/579 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53136684438](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684438) succeeded. PR #44 remains an open draft stacked after PR #43.
 
-Orks now has **eighteen pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
+Orks now has **twenty pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
 
 
 ### Eighteenth Orks source: Cylindrique le germain catalogue audit
@@ -582,4 +593,4 @@ The complete 18-selection export is rejected. The diagnostic partial ROSZ contai
 
 **Cross-roster profile-alias collision fix (1 January 2027).** The faction-wide profile alias `Lance-rokettes Kikass` normalized to the same key as the raw ALN profile `Lance-rokettes - Kikass`. Before the fix, the profile builder applied that unrelated alias even when the equipment was not selected on the current card, overwriting genuine source evidence and producing false unmatched/profile-conflict blockers. `buildEquipmentProfilesByName` now skips an unrequested alias when an existing raw ALN profile already occupies that normalized key, while continuing to process explicitly selected aliases and named-model equipment. The regression proves that both Rokkit launcha firing modes remain available. This unlocks both Kamion cards in Cylindrique and Cetac, and the Kommandos card in Zinzi; Kaos remains blocked only by its genuine Wargear-group and bearer-allocation constraints. The shared PR #45 head passed 582/582 converter tests and the independent faction catalogue audit.
 
-Orks now has **eighteen pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
+Orks now has **twenty pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
