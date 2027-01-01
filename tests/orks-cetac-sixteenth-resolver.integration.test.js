@@ -47,6 +47,20 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
   assert.equal(pack.rootCatalogue.revision, "10602");
 
   const resolution = resolveAlnCatalogueUnits(parsed, pack);
+  const cetacAudit = resolution.reports.map(report => ({
+    unit: report.unit,
+    catalogueUnitName: report.catalogueUnitName || null,
+    matched: report.matched === true,
+    ready: report.ready === true,
+    blockers: (report.issues || []).map(issue => ({
+      code: issue.code,
+      details: (issue.details || []).map(detail => ({
+        name: detail.name || detail.sourceName || null,
+        reason: detail.reason || detail.message || null
+      }))
+    }))
+  }));
+  console.log("[Cetac sixteenth Orks resolver audit]", JSON.stringify(cetacAudit));
   assert.equal(resolution.reports.length, 15);
   assert.equal(resolution.ready, false,
     "The source contains equipment/profile conflicts and must not become a complete export by name matching alone.");
