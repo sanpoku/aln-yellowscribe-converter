@@ -54,7 +54,9 @@ The **5 blocked selections** contain **19 models**:
 | Gros Mek | Big Mek | `Tracto-klateur` has no matching selectable catalogue equipment option. |
 | Kamion (2 separate cards) | Trukk | Each vehicle selection retains an unmatched `Lance-rokettes` option. Both reports remain separate. |
 | Kass'Tanks | Tankbustas | The catalogue Wargear 2 group receives two selections for the single Boss Nob. The resolver cannot safely split the Nob and the group's maximum of one option is exceeded. |
-| Nobz | Nobz | `Kombi-rokette` is unmatched; `Krazeuze Kustom` is ambiguous among three catalogue parents; the catalogue's maximum of two selections for `Kustom Big Shoota, Kustom Choppa` is exceeded by eight selections. |
+| Nobz | Nobz | The exact profiles for `Kombi-rokette`, `Krazeuze Kustom` and `Gros Fling’ Kustom` are now identified as `Kombi-rokkit`, `Kustom Krumpa` and `Kustom Big Shoota`. The two Kombi-rokkit firing modes match the pinned Busta Rokkit/Shoota profiles and the melee/ranged weapon characteristics match their candidates. The parent for `Krazeuze Kustom` remains ambiguous across three composite catalogue bundles because the ALN card has no named Nob carrier or per-model split that determines which parent is selected. Separately, eight Kustom Big Shoota selections exceed the catalogue group's maximum of two. |
+
+**Nobz profile evidence and retained blockers.** The three Nobz equipment aliases are conditional on this exact Cylindrique list fingerprint (`Orks : Ork v11 [2000 points]`, 18 selections / 84 models), so the new aliases do not change the separate Zinzi Nobz source. `Kombi-rokette` maps to `Kombi-rokkit` with both source firing modes verified against the catalogue's Busta Rokkit and Shoota profiles. `Krazeuze Kustom` matches the Kustom Krumpa melee profile, and `Gros Fling’ Kustom` matches Kustom Big Shoota. Despite those exact name/profile candidates, the resolver keeps the card blocked: Kustom Krumpa appears in three parent bundles and the ALN source does not identify a specific Nob loadout or named carrier to choose one safely; eight Kustom Big Shoota selections exceed the pinned catalogue group's maximum of two. The conditional aliases therefore improve diagnostics without weakening parent ambiguity or unit constraints. A full-suite regression test confirms the earlier Zinzi Nobz behavior remains unchanged.
 
 No new equipment aliases or model-allocation shortcuts were added for these five blocked selections. The exact Boyz profile mappings remain unit-scoped, and the Fling' allocation requires the exact source composition and named Nob loadout.
 
@@ -65,9 +67,9 @@ No new equipment aliases or model-allocation shortcuts were added for these five
 - The XML is checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,995-point footer remains source metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
 
-Validation on code/test commit `de446f6db2dc7a47c6f1f7c7fd8352a079ecebc3`:
+Validation on code/test commit `f58dd552b3a2fe92be5d687fbeb220079c110a3f`:
 
-- Converter suite: **581/581 passed, 0 failed, 0 skipped**, workflow [#53138882998](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53138882998).
-- Independent faction catalogue audit: succeeded, workflow [#53138883302](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53138883302).
+- Converter suite: **581/581 passed, 0 failed, 0 skipped**, workflow [#53140203173](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140203173).
+- Independent faction catalogue audit: succeeded, workflow [#53140203226](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53140203226).
 
 PR [#45](https://github.com/sanpoku/aln-yellowscribe-converter/pull/45) remains a draft stacked after PR #44. This is the **eighteenth pure public Orks source** in the coverage series, not a declaration that the Orks faction is complete.
