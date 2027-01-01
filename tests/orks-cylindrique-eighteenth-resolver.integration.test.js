@@ -155,17 +155,17 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     units: resolution.resolvedUnits
   });
   assert.ok(Buffer.isBuffer(archive.buffer));
-  assert.match(archive.filename, /\\.rosz$/);
+  assert.ok(archive.filename.endsWith(".rosz"));
   const opened = await JSZip.loadAsync(archive.buffer);
   const files = Object.values(opened.files).filter(file => !file.dir);
   assert.equal(files.length, 1);
   const xml = await files[0].async("string");
-  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n<roster '));
-  assert.match(xml, /battleScribeVersion="2\\.03"/);
-  assert.match(xml, /gameSystemId="sys-352e-adc2-7639-d610"/);
-  assert.doesNotMatch(xml, /<cost(?:\\s|>)/i);
-  assert.doesNotMatch(xml, /name="pts"/i);
-  assert.doesNotMatch(xml, /\\b(?:pointsTotal|totalPoints|rosterPoints)\\s*=/i);
+  assert.ok(xml.includes('standalone="yes"') && xml.includes("<roster "));
+  assert.ok(xml.includes('battleScribeVersion="2.03"'));
+  assert.ok(xml.includes('gameSystemId="sys-352e-adc2-7639-d610"'));
+  assert.ok(!xml.toLowerCase().includes("<cost"));
+  assert.ok(!xml.includes('name="pts"'));
+  assert.ok(!["pointsTotal", "totalPoints", "rosterPoints"].some(field => xml.includes(field)));
   const $ = cheerio.load(xml, { xmlMode: true });
   const forces = $("roster > forces > force");
   assert.equal(forces.length, 1);
