@@ -51,10 +51,33 @@ test("Babork Dread Mob twenty-third Orks source is audited against pinned catalo
   assert.ok(resolution.reports.every(report => typeof report.matched === "boolean"));
   assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
 
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  const unmatchedReports = resolution.reports.filter(report => report.matched === false);
+  assert.deepEqual(readyReports.map(report => report.unit), ["Zodgrod Wortsnagga"]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Bigboss",
+    "Bizarboy",
+    "Médiko",
+    "Mek",
+    "Boyz",
+    "Boyz",
+    "Boyz",
+    "Gretchins",
+    "Gretchins",
+    "Krabouilleur"
+  ]);
+  assert.deepEqual(unmatchedReports.map(report => report.unit), ["Bizarboy", "Médiko"]);
+  assert.equal(resolution.resolvedUnits.length, 1,
+    "Only Zodgrod Wortsnagga is currently approved for the diagnostic partial export.");
+
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
     .reduce((sum, report) =>
       sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(approvedModelCount, 1,
+    "The sole approved Zodgrod selection must represent one model.");
   console.log("[Babork Dread Mob approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     totalSelections: resolution.reports.length,
