@@ -1691,12 +1691,6 @@ const DEFAULT_FACTION_ALIASES = {
           "Lance-rokettes": [
             "Lance-rokettes - Kiklat’",
             "Lance-rokettes - Kikass"
-          ],
-          "Gros fling'": [
-            "Double Gros Fling’"
-          ],
-          "Roues kloutées": [
-            "Bélié pointu"
           ]
         },
         reportEquipmentProfileMismatches: true
