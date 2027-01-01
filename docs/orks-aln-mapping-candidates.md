@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the twenty resolver-tested pure public lists, the fixture-specific outcomes are:
+Across the twenty-one resolver-tested pure public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
