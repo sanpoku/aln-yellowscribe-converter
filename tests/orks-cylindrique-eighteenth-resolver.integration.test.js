@@ -31,11 +31,11 @@ function loadPack() {
 }
 
 function selectionEntryById(xml,id) {
-  const index = xml.indexOf('id="' + id + '"');
-  assert.notEqual(index,-1,"Missing pinned catalogue entry " + id);
-  const start = xml.lastIndexOf("<selectionEntry ",index);
-  assert.ok(start >= 0);
-  const token = /<\/?selectionEntry\b[^>]*>/g;
+  const opening = [...xml.matchAll(/<selectionEntry\\b[^>]*>/g)]
+    .find(match => match[0].match(/\\bid="([^"]+)"/)?.[1] === id);
+  assert.ok(opening,"Missing pinned catalogue selection entry " + id);
+  const start = opening.index;
+  const token = /<\\/?selectionEntry\\b[^>]*>/g;
   token.lastIndex = start;
   let depth = 0;
   let match;
@@ -116,10 +116,26 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(boyzAliases.conditionalUnitEquipmentAssignments["Fling'"].length,2,
     "The 8-count Fling' route is separate from the existing 9-count Bilhobbit source rule.");
 
+  const kamionAliases = getDefaultFactionAliases(pack.rootCatalogue.name).units.Kamion;
+  assert.equal(kamionAliases.equipmentAliases["Lance-rokettes"],"Rokkit launcha");
+  assert.deepEqual(kamionAliases.equipmentProfileAliases["Lance-rokettes"],[
+    "Lance-rokettes - Kiklat’",
+    "Lance-rokettes - Kikass"
+  ]);
+
   const catalogueXml = fs.readFileSync(path.join(ORKS,"Orks.cat"),"utf8");
   const kombiRokkit = selectionEntryById(catalogueXml,"32ab-c37c-b71f-8415");
   const catalogueBusta = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Busta Rokkit");
   const catalogueShoota = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Shoota");
+  const trukkRokkitLauncha = selectionEntryById(catalogueXml,"4f43-98f3-f15a-324d");
+  const catalogueBlasta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Blasta");
+  const catalogueBusta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Busta");
+  const kamionSourceCards = parsed.units.filter(unit => unit.name === "Kamion");
+  assert.equal(kamionSourceCards.length,2);
+  for (const unit of kamionSourceCards) {
+    assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
+    assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kikass"),catalogueBusta);
+  }
   const boyzSourceCards = parsed.units.filter(unit => unit.name === "Boyz");
   assert.equal(boyzSourceCards.length,3);
   for (const unit of boyzSourceCards) {
@@ -186,9 +202,9 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(resolution.reports.length, 18);
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
-  assert.equal(readyReports.length, 13, JSON.stringify(audit, null, 2));
-  assert.equal(blockedReports.length, 5, JSON.stringify(audit, null, 2));
-  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(readyReports.length, 15, JSON.stringify(audit, null, 2));
+  assert.equal(blockedReports.length, 3, JSON.stringify(audit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 15);
   assert.equal(resolution.ready, false,
     "The resolver must not mark the source complete without exact profile and loadout proof.");
 
@@ -198,6 +214,7 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     ["Groboss", "Bigboss"],
     ["Médiko", "Painboy"],
     ["Boyz", "Boyz"],
+    ["Kamion", "Trukk"],
     ["Frimeurs", "Flash Gitz"],
     ["Gretchins", "Gretchin"],
     ["Méganobz", "Meganobz"],
@@ -256,13 +273,14 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   }
 
   const kamions = resolution.reports.filter(report => report.unit === "Kamion");
-  assert.equal(kamions.length, 2);
+  assert.equal(kamions.length,2,
+    "Both ALN Kamion rows remain independent Trukk selections.");
   assert.ok(kamions.every(report =>
+    report.matched === true &&
     report.catalogueUnitName === "Trukk" &&
-    report.ready === false &&
-    report.issues.some(issue => issue.code === "unmatched_equipment" &&
-      issue.details.some(detail => detail.name === "Lance-rokettes"))
-  ));
+    report.ready === true &&
+    report.issues.length === 0
+  ),"Both source Rokkit launcha modes match the pinned Trukk weapon profile set.");
 
   const tankbustas = resolution.reports.find(report => report.unit === "Kass'Tanks");
   assert.ok(tankbustas);
@@ -321,6 +339,6 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(forces.length, 1);
   assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
   assert.equal(forces.attr("catalogueRevision"), "10602");
-  assert.equal(forces.children("selections").children("selection").length, 13,
-    "The point-free diagnostic ROSZ may contain only the thirteen ready selections.");
+  assert.equal(forces.children("selections").children("selection").length, 15,
+    "The point-free diagnostic ROSZ may contain only the fifteen ready selections.");
 });
