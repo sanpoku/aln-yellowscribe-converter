@@ -35,9 +35,9 @@ test("UltraNours twenty-fifth Orks source preserves heading/footer mismatch, rep
     "Zodgrod Wortsnagga",
     "Boss de Guerre",
     "Boss de Guerre",
-    "Boyz (10)",
-    "Boyz (10)",
-    "Gretchins avec Fouettard (11)"
+    "Boyz",
+    "Boyz",
+    "Gretchins avec Fouettard"
   ]);
   assert.deepEqual(parsed.units.map(unit => unit.models), [1, 1, 1, 1, 10, 10, 11]);
 
@@ -49,7 +49,7 @@ test("UltraNours twenty-fifth Orks source preserves heading/footer mismatch, rep
     String(enhancement).includes("Tromblon Ratich'")
   )));
 
-  const boyz = parsed.units.filter(unit => unit.name === "Boyz (10)");
+  const boyz = parsed.units.filter(unit => unit.name === "Boyz");
   assert.equal(boyz.length, 2);
   assert.ok(boyz.every(unit =>
     unit.modelBreakdown.some(model => model.name.trim() === "Boyz" && model.count === 9) &&
@@ -64,7 +64,7 @@ test("UltraNours twenty-fifth Orks source preserves heading/footer mismatch, rep
     String(enhancement).includes("Fling' Kitu Kibrill'")
   )));
 
-  const gretchins = parsed.units.find(unit => unit.name === "Gretchins avec Fouettard (11)");
+  const gretchins = parsed.units.find(unit => unit.name === "Gretchins avec Fouettard");
   assert.equal(gretchins.models, 11);
   assert.ok(gretchins.modelBreakdown.some(model =>
     model.name.trim() === "Gretchins" && model.count === 10

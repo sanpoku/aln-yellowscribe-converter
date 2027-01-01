@@ -48,14 +48,30 @@ test("UltraNours twenty-fifth Orks source is audited against pinned catalogue re
 
   assert.equal(resolution.reports.length, 7,
     "Every physical ALN card must receive an independent resolver report.");
-  assert.ok(resolution.reports.every(report => typeof report.matched === "boolean"));
-  assert.ok(resolution.reports.every(report => report.ready !== true || report.matched === true));
+  assert.ok(resolution.reports.every(report => report.matched === true));
   assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
+
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.deepEqual(readyReports.map(report => report.unit), ["Zodgrod Wortsnagga"]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Mozrog Skragbad",
+    "Boss de Guerre",
+    "Boss de Guerre",
+    "Boyz",
+    "Boyz",
+    "Gretchins avec Fouettard"
+  ]);
+  assert.equal(resolution.resolvedUnits.length, 1,
+    "Only Zodgrod Wortsnagga is approved; the six other selections retain profile/equipment blockers.");
+
 
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
     .reduce((sum, report) =>
       sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(approvedModelCount, 1,
+    "The only approved selection is the single Zodgrod Wortsnagga model.");
   console.log("[UltraNours approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     totalSelections: resolution.reports.length,
