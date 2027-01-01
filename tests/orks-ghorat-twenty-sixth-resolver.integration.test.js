@@ -48,13 +48,46 @@ test("Ghorat twenty-sixth Orks source is audited against pinned catalogue revisi
 
   assert.equal(resolution.reports.length, 16,
     "Every expanded ALN selection must receive its own resolver report.");
-  assert.ok(resolution.reports.every(report => typeof report.matched === "boolean"));
+  assert.ok(resolution.reports.every(report => report.matched === true));
   assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
+
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Boss Snikrot",
+    "Nazdreg",
+    "Boss de Guerre en Méga-armure",
+    "Boss Dresseur sur Squigosaure",
+    "Trike Morkitu",
+    "Boyz Alpagueurs",
+    "Boyz Alpagueurs",
+    "Chokboyz",
+    "Gretchins",
+    "Gretchins",
+    "Méganobz",
+    "Méganobz",
+    "Motards de guerre"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Kommandos",
+    "Kariol' Kichass'"
+  ]);
+  const kommandosBlock = blockedReports.find(report => report.unit === "Kommandos");
+  assert.ok(kommandosBlock.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings"
+  ));
+  const kariolBlock = blockedReports.find(report => report.unit === "Kariol' Kichass'");
+  assert.ok(kariolBlock.issues.some(issue => issue.code === "unmatched_equipment"));
+  assert.equal(resolution.resolvedUnits.length, 14,
+    "The 14 verified selections must remain exportable as a diagnostic partial roster.");
 
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
     .reduce((sum, report) =>
       sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(approvedModelCount, 65,
+    "The 14 approved selections must account for exactly 65 source models.");
   console.log("[Ghorat approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     totalSelections: resolution.reports.length,
