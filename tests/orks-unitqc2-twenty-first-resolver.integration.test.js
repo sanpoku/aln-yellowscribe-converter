@@ -51,10 +51,45 @@ test("Unitqc2 twenty-first Orks source is audited against pinned catalogue revis
   assert.ok(resolution.reports.every(report => typeof report.ready === "boolean"));
   assert.equal(resolution.ready, resolution.reports.every(report => report.ready === true));
 
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Boss de Guerre",
+    "Mekadakka de gros mek",
+    "Mekadakka de gros mek",
+    "Chokboyz",
+    "Frimeurs",
+    "Gretchins",
+    "Gretchins",
+    "Nazdreg",
+    "Boit'kitu",
+    "Boit'kitu"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Kamion",
+    "Mek",
+    "Kass'Tanks",
+    "Gros Mek avec Kanon Shokk",
+    "Kommandos",
+    "Méganobz"
+  ]);
+  const nonBlockingEnhancementWarnings = resolution.reports
+    .filter(report => (report.warnings || []).some(warning =>
+      warning.code === "ambiguous_enhancement"
+    ))
+    .map(report => report.unit);
+  assert.deepEqual(nonBlockingEnhancementWarnings, [
+    "Mekadakka de gros mek",
+    "Frimeurs"
+  ]);
+
   const approvedModelCount = resolution.reports
     .filter(report => report.ready === true)
     .reduce((sum, report) =>
       sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(approvedModelCount, 50,
+    "The ten approved selections must account for exactly fifty source models.");
   console.log("[Unitqc2 approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     totalSelections: resolution.reports.length,
