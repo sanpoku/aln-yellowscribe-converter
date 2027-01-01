@@ -21,7 +21,7 @@ function hasNamedEquipment(unit, modelName, names) {
 test("Timplaw nineteenth Orks source preserves eighteen separate ALN cards, the 1,840-point section total and role labels", () => {
   const parsed = loadList();
 
-  assert.equal(parsed.title, "Orks : Les Orks [2000 points]");
+  assert.equal(parsed.title, "Orks : Les Orks  [2000 points]");
   assert.equal(parsed.points, 1840,
     "The 2,000-point page heading must not replace the 1,840-point ALN section/footer total.");
   assert.equal(parsed.units.length, 18,
