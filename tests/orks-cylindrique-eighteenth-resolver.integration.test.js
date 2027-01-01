@@ -316,23 +316,24 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     issue.details.some(detail => /Wargear 2|Cannot safely split Nob|max 1 failed/i.test(String(detail)))
   ));
   const tankbustaNob = selectionEntryById(catalogueXml,"b627-e0f3-4274-25ca");
-  const tankbustaWargear2 = tankbustaNob.match(
-    /<selectionEntryGroup name="Wargear 2"[\\s\\S]*?<\\/selectionEntryGroup>/
-  )?.[0];
-  assert.ok(tankbustaWargear2,"The Tankbusta Nob has an explicit Wargear 2 group.");
-  assert.match(tankbustaWargear2,/<constraint[^>]*type="max" value="1"/);
-  assert.match(tankbustaWargear2,/name="Rokkit Pistol, Smash Hammer"/);
-  assert.match(tankbustaWargear2,/name="2x Rokkit Pistol"/);
-  assert.match(
-    selectionEntryById(catalogueXml,"f9ff-83af-e591-6117"),
-    /name="Rokkit Pistol"[\\s\\S]*name="Smash Hammer"/,
-    "One catalogue choice is exactly one Rokkit Pistol plus one Smash Hammer."
+  const wargear2Start = tankbustaNob.indexOf('<selectionEntryGroup name="Wargear 2"');
+  const wargear2End = tankbustaNob.indexOf("</selectionEntryGroup>",wargear2Start);
+  assert.ok(wargear2Start >= 0 && wargear2End > wargear2Start,
+    "The Tankbusta Nob has an explicit Wargear 2 group.");
+  const tankbustaWargear2 = tankbustaNob.slice(
+    wargear2Start,
+    wargear2End + "</selectionEntryGroup>".length
   );
-  assert.match(
-    selectionEntryById(catalogueXml,"b162-8acd-385b-8a94"),
-    /name="2x Rokkit Pistol"/,
-    "The alternative choice is exactly two Rokkit Pistols, without the hammer."
-  );
+  assert.ok(tankbustaWargear2.includes('type="max" value="1"'));
+  assert.ok(tankbustaWargear2.includes('name="Rokkit Pistol, Smash Hammer"'));
+  assert.ok(tankbustaWargear2.includes('name="2x Rokkit Pistol"'));
+  const onePistolHammer = selectionEntryById(catalogueXml,"f9ff-83af-e591-6117");
+  assert.ok(onePistolHammer.includes('entryLink name="Rokkit Pistol"'));
+  assert.ok(onePistolHammer.includes('entryLink name="Smash Hammer"'),
+    "One catalogue choice is exactly one Rokkit Pistol plus one Smash Hammer.");
+  const twoPistols = selectionEntryById(catalogueXml,"b162-8acd-385b-8a94");
+  assert.ok(twoPistols.includes('name="2x Rokkit Pistol"'),
+    "The alternative choice is exactly two Rokkit Pistols, without the hammer.");
 
   const nobz = resolution.reports.find(report => report.unit === "Nobz");
   assert.ok(nobz);
