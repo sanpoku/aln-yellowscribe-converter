@@ -87,9 +87,11 @@ Resolver test: `tests/orks-shagrath-twenty-second-resolver.integration.test.js`.
 
 ## CI validation
 
-Validated code/test commit: `63f58c2b73230b716bd98289ebc6daf2d8560dd1`.
+Validated code/test commit: `5ff51a7b402e8a5602bde8ed617101368544a284`.
 
-- Converter workflow [#53204768883](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53204768883): **590/590 passed, 0 failed, 0 skipped**.
-- Independent faction catalogue audit [#53204768889](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53204768889): **success**.
+- Converter workflow [#53205649753](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53205649753): **590/590 passed, 0 failed, 0 skipped**.
+- Independent faction catalogue audit [#53205649737](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53205649737): **success**.
+
+The ROSZ absence checks were hardened after this source audit: they now reject any `<cost` element and explicit points-total attributes without relying on incorrectly double-escaped regular expressions. The corrected resolver test and the full suite passed on the commit above.
 
 This is a fixture-specific result, not a declaration that the Orks faction is complete. It does not establish manual YellowScribe or Tabletop Simulator acceptance.
