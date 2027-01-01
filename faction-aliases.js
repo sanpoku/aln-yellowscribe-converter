@@ -1578,6 +1578,14 @@ const DEFAULT_FACTION_ALIASES = {
           unitSelections: 17,
           modelCount: 61
         }
+      },
+      "Krabouilleur": {
+        catalogueUnitName: "Stompa",
+        when: {
+          listTitle: "Orks : 21 novembre 2026 [2000 points]",
+          unitSelections: 14,
+          modelCount: 26
+        }
       }
     },
     modelAliases: {
@@ -1669,6 +1677,22 @@ const DEFAULT_FACTION_ALIASES = {
           "Lance-rokettes": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta"
         },
+        reportEquipmentProfileMismatches: true
+      },
+      "Krabouilleur": {
+        modelAliases: {
+          "Krabouilleur": "Stompa"
+        },
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : 21 novembre 2026 [2000 points]",
+            unitSelections: 14,
+            modelCount: 26
+          },
+          settings: {
+            requireInvulnerableSaveParity: true
+          }
+        }],
         reportEquipmentProfileMismatches: true
       },
       "Kopters d'la Mort": {
