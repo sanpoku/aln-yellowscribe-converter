@@ -58,6 +58,11 @@ test("Angmar seventeenth Orks source resolves repeated cards and keeps Legends a
   console.log("[Angmar seventeenth Orks resolver audit]", JSON.stringify(angmarAudit));
 
   assert.equal(resolution.reports.length, 14);
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.equal(readyReports.length, 11, JSON.stringify(angmarAudit, null, 2));
+  assert.equal(blockedReports.length, 3, JSON.stringify(angmarAudit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 11);
   assert.equal(resolution.ready, false,
     "The source contains explicitly unresolved Legends and vehicle/profile conflicts.");
 
@@ -65,6 +70,7 @@ test("Angmar seventeenth Orks source resolves repeated cards and keeps Legends a
   assert.equal(legends.length, 2);
   assert.ok(legends.every(report =>
     report.matched === false &&
+    report.ready === false &&
     report.issues.some(issue => issue.code === "unit_not_found")
   ), "Both explicitly tagged Legends Warboss-on-bike cards must remain unmatched, not be routed to Warbikers.");
 
@@ -75,22 +81,45 @@ test("Angmar seventeenth Orks source resolves repeated cards and keeps Legends a
   assert.equal(krabouilleur[0].catalogueUnitName, "Stompa");
   assert.equal(krabouilleur[0].ready, false,
     "The source 5++ invulnerable save must not be discarded against the pinned Stompa 6+ InSv.");
-  assert.ok(krabouilleur[0].issues.some(issue => issue.code === "unresolved_models"),
-    JSON.stringify(krabouilleur[0].issues, null, 2));
+  const modelIssue = krabouilleur[0].issues.find(issue => issue.code === "unresolved_models");
+  assert.ok(modelIssue, JSON.stringify(krabouilleur[0].issues, null, 2));
+  const profileConflict = modelIssue.details.find(detail => detail.sourceName === "Krabouilleur");
+  assert.ok(profileConflict);
+  assert.equal(profileConflict.reason, "ALN model profile conflicts with the exact catalogue model profile");
+  assert.equal(profileConflict.catalogueModel, "Stompa");
+  assert.equal(profileConflict.sourceStats.M, "10");
+  assert.equal(profileConflict.sourceStats.T, "14");
+  assert.equal(profileConflict.sourceStats.SV, "2+/5++");
+  assert.equal(profileConflict.sourceStats.W, "30");
+  assert.equal(profileConflict.sourceStats.InvSv, "5++");
+  assert.equal(profileConflict.catalogueStats.T, "14");
+  assert.equal(profileConflict.catalogueStats.InSv, "6+");
+
+  const equipmentIssue = krabouilleur[0].issues.find(issue => issue.code === "unmatched_equipment");
+  assert.ok(equipmentIssue);
+  assert.deepEqual(
+    equipmentIssue.details.map(detail => detail.name).sort(),
+    ["Gros fling'", "Kanon d'la mort et Super Rokettes", "Karbonizeur", "Méga-kikoup'", "Super gatling"].sort()
+  );
 
   const motards = reportsFor(resolution, "Motards de guerre");
   assert.equal(motards.length, 6);
-  assert.ok(motards.every(report => report.matched && report.catalogueUnitName === "Warbikers"),
-    "All six separate three-model biker selections should resolve to the Warbiker candidate.");
+  assert.ok(motards.every(report =>
+    report.matched && report.ready === true && report.catalogueUnitName === "Warbikers"
+  ), "All six separate three-model biker selections should resolve to ready Warbiker selections.");
 
   const blitzas = reportsFor(resolution, "Blitza-Bomba");
   assert.equal(blitzas.length, 2);
-  assert.ok(blitzas.every(report => report.matched && report.catalogueUnitName === "Blitza-bommer"),
-    "Both Blitza-Bomba copies should use the existing exact aircraft route.");
+  assert.ok(blitzas.every(report =>
+    report.matched && report.ready === true && report.catalogueUnitName === "Blitza-bommer"
+  ), "Both Blitza-Bomba copies should use the existing exact aircraft route and pass the pinned model/loadout checks.");
 
   const beasts = reportsFor(resolution, "Boss Dresseur");
   assert.equal(beasts.length, 2);
-  assert.ok(beasts.every(report => report.matched && report.catalogueUnitName === "Beastboss"));
+  assert.ok(beasts.every(report =>
+    report.matched && report.ready === true && report.catalogueUnitName === "Beastboss"
+  ));
+  assert.equal(reportsFor(resolution, "Ghazghkull Thraka")[0].ready, true);
 
   await assert.rejects(
     () => buildResolvedRosterArchiveFromResolution({
@@ -129,7 +158,7 @@ test("Angmar seventeenth Orks source resolves repeated cards and keeps Legends a
   assert.equal(forces.attr("catalogueRevision"), "10602");
   assert.equal(
     forces.children("selections").children("selection").length,
-    resolution.resolvedUnits.length,
-    "The diagnostic ROSZ must contain only resolver-approved selections."
+    11,
+    "The diagnostic ROSZ must contain exactly the eleven ready ALN selections."
   );
 });
