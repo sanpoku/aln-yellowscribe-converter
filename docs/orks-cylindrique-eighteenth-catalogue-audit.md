@@ -74,10 +74,10 @@ No new equipment aliases or model-allocation shortcuts were added for these thre
 - The XML is checked for absence of `cost` nodes, `pts` cost names and roster/unit point-total fields. ALN's 1,995-point footer remains source metadata only and is not serialized.
 - Manual YellowScribe and Tabletop Simulator import: **not performed**; final downstream acceptance remains deferred until faction coverage is complete.
 
-Validation on code/test commit `7632cbe6801e7c88cc0b5c7fdfab4f6847dd2332`:
+Validation on code/test commit `0d1019a71a9edb274dc4e2d045b9176b315e03d3`:
 
-- Converter suite: **582/582 passed, 0 failed, 0 skipped**, workflow [#53143646535](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646535).
-- Independent faction catalogue audit: succeeded, workflow [#53143646531](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53143646531).
+- Converter suite: **582/582 passed, 0 failed, 0 skipped**, workflow [#53170794457](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53170794457).
+- Independent faction catalogue audit: succeeded, workflow [#53170794460](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53170794460).
 - The same validation confirms cross-roster follow-through: Cetac is now 10/15 ready, Zinzi 14/17 ready, and Kaos remains 10/15 with its Kommandos bearer/group blockers intact.
 
 PR [#45](https://github.com/sanpoku/aln-yellowscribe-converter/pull/45) remains a draft stacked after PR #44. This is the **eighteenth pure public Orks source** in the coverage series, not a declaration that the Orks faction is complete.
