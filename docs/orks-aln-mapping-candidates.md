@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the eighteen resolver-tested public lists, the fixture-specific outcomes are:
+Across the nineteen resolver-tested public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -237,10 +237,15 @@ Across the eighteen resolver-tested public lists, the fixture-specific outcomes 
 | Cetac | heading 2,000 / footer 1,925 | 15 / 77 | 10/15 |
 | Angmar | footer 2,000 | 14 / 26 | 11/14 |
 | Cylindrique | heading 2,000 / footer 1,995 | 18 / 84 | 15/18 |
+| Timplaw | heading 2,000 / footer 1,840 (160 remaining) | 18 / 63 | 17/18 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The eighteen results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The nineteen results are fixture-specific and do not declare the entire faction complete.
+
+### Nineteenth Orks source: Timplaw resolver audit
+
+The public [Les Orks list by Timplaw](https://40k.armylistnetwork.com/liste-2082121-les_orks.html) is archived as `tests/fixtures/aln-orks-timplaw-2082121-les-orks.html`. Its page heading advertises 2,000 points, while the actual footer reports **1,840 points / 63 models / 14 ALN units**, with 160 points remaining. The parser preserves 18 distinct physical card rows, including three separate Boyz cards and the attached Warboss in Mega Armour card. Against pinned Orks catalogue revision 10602, the resolver reports **17/18 ready**, covering 62 models. The only blocker is the Deff Dread: source Karbonizeur AP-1 conflicts with catalogue Skorcha AP0, and the single source Gros fling' row matches Big shoota but is ambiguous between the Deff Dread's two selectable Wargear groups. The exact-fingerprint Squighog Boyz configuration maps both Kipik' profiles to Stikka and assigns the three unit-level Gueule de Squig weapons to the three Squighog Boy models, preserving the Nob's separately named loadout. A point-free diagnostic partial ROSZ contains exactly seventeen selections; the complete eighteen-card source remains rejected. Full evidence and CI are maintained in [the Timplaw catalogue audit](orks-timplaw-nineteenth-catalogue-audit.md).
 
 ### Fourth Orks source: Bilhobbit resolver audit
 
