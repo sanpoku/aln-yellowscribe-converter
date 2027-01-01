@@ -31,11 +31,11 @@ function loadPack() {
 }
 
 function selectionEntryById(xml,id) {
-  const opening = [...xml.matchAll(/<selectionEntry\\b[^>]*>/g)]
-    .find(match => match[0].match(/\\bid="([^"]+)"/)?.[1] === id);
+  const opening = [...xml.matchAll(/<selectionEntry\b[^>]*>/g)]
+    .find(match => match[0].match(/\bid="([^"]+)"/)?.[1] === id);
   assert.ok(opening,"Missing pinned catalogue selection entry " + id);
   const start = opening.index;
-  const token = /<\\/?selectionEntry\\b[^>]*>/g;
+  const token = /<\/?selectionEntry\b[^>]*>/g;
   token.lastIndex = start;
   let depth = 0;
   let match;
@@ -129,12 +129,12 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   const catalogueShoota = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Shoota");
   const trukkRokkitLauncha = selectionEntryById(catalogueXml,"4f43-98f3-f15a-324d");
   const catalogueBlasta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Blasta");
-  const catalogueBusta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Busta");
+  const trukkCatalogueBusta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Busta");
   const kamionSourceCards = parsed.units.filter(unit => unit.name === "Kamion");
   assert.equal(kamionSourceCards.length,2);
   for (const unit of kamionSourceCards) {
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
-    assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kikass"),catalogueBusta);
+    assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kikass"),trukkCatalogueBusta);
   }
   const boyzSourceCards = parsed.units.filter(unit => unit.name === "Boyz");
   assert.equal(boyzSourceCards.length,3);
