@@ -54,14 +54,47 @@ test("Cetac sixteenth Orks source resolves repeated selections against the pinne
     ready: report.ready === true,
     blockers: (report.issues || []).map(issue => ({
       code: issue.code,
-      details: (issue.details || []).map(detail => ({
-        name: detail.name || detail.sourceName || null,
-        reason: detail.reason || detail.message || null
-      }))
+      details: issue.details || []
     }))
   }));
   console.log("[Cetac sixteenth Orks resolver audit]", JSON.stringify(cetacAudit));
   assert.equal(resolution.reports.length, 15);
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.equal(readyReports.length, 8, JSON.stringify(cetacAudit, null, 2));
+  assert.equal(blockedReports.length, 7, JSON.stringify(cetacAudit, null, 2));
+  assert.equal(resolution.resolvedUnits.length, 8,
+    "The diagnostic partial ROSZ may contain only the eight independently ready selections.");
+
+  for (const name of ["Boss de Guerre", "Trike Morkitu", "Frimeurs", "Kass'Tanks", "Motards de guerre"]) {
+    assert.equal(reportFor(resolution, name).ready, true, name + " should be a verified selection.");
+  }
+
+  const boyzReports = resolution.reports.filter(report => report.unit === "Boyz");
+  assert.equal(boyzReports.length, 2);
+  assert.deepEqual(boyzReports.map(report => report.ready), [false, true],
+    "The 20-model Boyz selection remains blocked; the 10-model selection is independently ready.");
+
+  const kamionReports = resolution.reports.filter(report => report.unit === "Kamion");
+  assert.equal(kamionReports.length, 2);
+  assert.ok(kamionReports.every(report => report.ready === false &&
+    report.issues.some(issue => issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Lance-rokettes"))));
+
+  const bigMek = reportFor(resolution, "Gros Mek");
+  assert.equal(bigMek.ready, false);
+  assert.ok(bigMek.issues.some(issue => issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Méga-klateur kustom")));
+
+  const nobz = reportFor(resolution, "Nobz");
+  assert.equal(nobz.ready, false);
+  assert.ok(nobz.issues.some(issue => issue.code === "catalogue_constraints_or_warnings"));
+
+  const kopters = reportFor(resolution, "Kopters d'la Mort");
+  assert.equal(kopters.ready, false);
+  assert.ok(kopters.issues.some(issue => issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Lance-rokettes")));
+
   assert.equal(resolution.ready, false,
     "The source contains equipment/profile conflicts and must not become a complete export by name matching alone.");
 
