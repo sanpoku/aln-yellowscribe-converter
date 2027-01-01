@@ -171,14 +171,35 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
       reportEquipmentProfileMismatches:true
     }
   );
+  const compactOptions = directKamionLoadout.models.flatMap(record => {
+    const options = [
+      ...(record.model.directOptions || []),
+      ...(record.model.selectionGroups || []).flatMap(group => group.options || [])
+    ];
+    return record.selectedOptionIds.map(id => ({
+      id,
+      name:options.find(option => option.entryId === id)?.name || null,
+      count:record.selectedOptionCounts[id] || 1
+    }));
+  });
   console.log("[Kamion direct loadout diagnostic]",JSON.stringify({
     sourceName:kamionSourceCards[0].sourceName,
     sourceItems:kamionSourceCards[0].equipmentItems,
     sourceWeaponNames:kamionSourceCards[0].weapons.map(weapon => weapon.name),
-    profileAlias:kamionProfiles["lance-rokettes"],
-    optionNames:trukkModel.selectionGroups.flatMap(group => group.options.map(option => option.name)),
-    directKamionMatch,
-    directKamionLoadout
+    directMatch:{
+      matches:directKamionMatch.matches.map(match => ({sourceName:match.sourceName,option:match.option.name})),
+      unmatched:directKamionMatch.unmatched,
+      ambiguous:directKamionMatch.ambiguous
+    },
+    directLoadout:{
+      ready:directKamionLoadout.ready,
+      models:directKamionLoadout.models.map(record => ({model:record.model.name,number:record.number})),
+      selectedOptions:compactOptions,
+      unresolvedModels:directKamionLoadout.unresolvedModels,
+      unmatchedEquipment:directKamionLoadout.unmatchedEquipment,
+      ambiguousEquipment:directKamionLoadout.ambiguousEquipment,
+      warnings:directKamionLoadout.warnings
+    }
   }));
   for (const unit of kamionSourceCards) {
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
