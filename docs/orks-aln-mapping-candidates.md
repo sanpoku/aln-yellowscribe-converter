@@ -215,7 +215,7 @@ The weapon audit does not add further equipment aliases:
 The integration regression checks both model identity conflicts and the weapon-profile evidence above. This keeps the three repeated units blocked even though several of their individual weapon names look familiar.
 ## Current Orks result and verification
 
-Across the twenty-two resolver-tested pure public lists, the fixture-specific outcomes are:
+Across the twenty-three resolver-tested pure public lists, the fixture-specific outcomes are:
 
 | Public list | ALN points (source metadata only) | Selections / models | Ready |
 |---|---:|---:|---:|
@@ -241,10 +241,39 @@ Across the twenty-two resolver-tested pure public lists, the fixture-specific ou
 | Adi | heading / footer 2,000 | 16 / 76 | 13/16 |
 | Unitqc2 | heading 2,000 / footer 2,160 | 16 / 75 | 10/16 |
 | Shagrath | heading / footer 2,000 | 17 / 71 | 0/17 |
+| Babork Dread Mob | heading 2,000 / footer 1,915 | 12 / 84 | 1/12 |
 
 Killmut's 13/18 ready result is intentionally partial: it does not certify the full 18-card roster. Its 2,000-point heading / 2,015-point footer mismatch remains a source-side metadata discrepancy, not an input to resolution or export. Bilhobbit's and Kaos's 2,000-point headings / 1,990-point footers are also retained as source metadata only.
 
-Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The twenty-one results are fixture-specific and do not declare the entire faction complete.
+Each roster tests a distinct source layout and set of Orks unit families. Readiness is counted by expanded ALN selection, not just distinct unit name. The twenty-three results are fixture-specific and do not declare the entire faction complete.
+
+### Twenty-third Orks source: Babork Dread Mob resolver audit
+
+The public [Dread Mob V11 list by Babork](https://40k.armylistnetwork.com/liste-2023462-dread_mob_v11.html) is archived as `tests/fixtures/aln-orks-babork-2023462-dread-mob-v11.html`. The heading advertises **2,000 points**, while the ALN footer records **1,915 points / 84 models / 12 units**, leaving 85 points. All 12 physical rows are preserved separately: Ghazghkull Thraka (2), Zodgrod Wortsnagga, Bigboss, Bizarboy, Médiko, Mek, Boyz (10), Boyz (16), Boyz (20), Gretchins (20), Gretchins (10), and Krabouilleur.
+
+Against pinned Orks catalogue revision 10602, **10/12 selections have a candidate root and 1/12 is ready**. Zodgrod Wortsnagga is the sole ready selection and represents one model. Nine matched-root cards remain blocked by measured profile, equipment or catalogue composition conflicts. Bizarboy and Médiko each report `unit_not_found`; no lookalike character is substituted.
+
+| ALN selection | Candidate catalogue entry | Blocking evidence |
+|---|---|---|
+| Ghazghkull Thraka (2) | Ghazghkull Thraka | Source Ghazghkull profile M5 / T6 / Sv2+ / W10 / 4++ conflicts with catalogue M8" / T10 / Sv2+ / W16 / 4+. Makari has no unique child-model match; named Makari equipment and catalogue model-count constraints remain unresolved. |
+| Zodgrod Wortsnagga | Zodgrod Wortsnagga | **Ready: 1 selection / 1 model.** |
+| Bigboss | Big Mek | Candidate root matched, but its source equipment has no matching catalogue equipment option. |
+| Bizarboy | No unique root | `unit_not_found`; no top-level catalogue entry is selected. |
+| Médiko | No unique root | `unit_not_found`; no top-level catalogue entry is selected. |
+| Mek | Mek | Two ALN weapon profiles conflict with the named catalogue options. |
+| Boyz (10) | Boyz | Nine ordinary Boyz are identified; the Boss Nob profile W2 conflicts with catalogue W3, its named equipment does not resolve uniquely, and the catalogue Models group minimum of ten fails with nine resolved models. |
+| Boyz (16) | Boyz | Fifteen ordinary Boyz are identified; Boss Nob profile W2 conflicts with catalogue W3 and its model-specific loadout remains unresolved. |
+| Boyz (20) | Boyz | Nineteen ordinary Boyz are identified; Boss Nob profile W2 conflicts with catalogue W3, while the catalogue Boy maximum of 18 is exceeded by the 19 resolved Boy models. |
+| Gretchins (20) | Gretchin | Source profile Sv7+ / OC2 conflicts with catalogue Sv6+ / OC1; model count cannot be verified against the catalogue after the profile mismatch. |
+| Gretchins (10) | Gretchin | Same Sv7+ / OC2 versus Sv6+ / OC1 conflict, plus unmatched model equipment. |
+| Krabouilleur | Stompa | Unit root and model are identified, but five equipment options do not match catalogue choices; Big shoota's composite child quantity cannot determine a unique parent-selection count, and Wargear 1 minimum-one constraint fails. |
+
+The parser regression preserves the exact 12-card order, the 84-model total, Ghazghkull + Makari as a two-profile composition, Boyz model splits of 9+1 / 15+1 / 19+1, the 20- and 10-model Gretchins cards, and the Krabouilleur's **30-wound profile and eight weapon profiles**. It also retains the mismatch between the 2,000-point title and the 1,915-point footer as a parser warning/source metadata, not as an export value.
+
+The resolver regression locks the exact readiness set: only Zodgrod Wortsnagga is ready; the other eleven selections remain blocked, with Bizarboy and Médiko explicitly marked `unit_not_found`. A diagnostic partial ROSZ is built with exactly one selection / one model. It is reopened and checked for the absence of any `<cost` element, `name="pts"` field or points-total attribute. The full 12-card roster remains rejected.
+
+Converter workflow [#53205806861](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53205806861) passed **592/592 tests, 0 failed, 0 skipped**, and independent faction catalogue audit [#53205806868](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53205806868) succeeded on code/test commit `53e3d7c77b4a5d549946e5c2053448e520a8a87e`. Source fixture and tests are `tests/fixtures/aln-orks-babork-2023462-dread-mob-v11.html`, `tests/orks-babork-dread-mob-twenty-third-parser.integration.test.js` and `tests/orks-babork-dread-mob-twenty-third-resolver.integration.test.js`.
+
 
 ### Twenty-second Orks source: Shagrath resolver audit
 
@@ -620,7 +649,7 @@ Against pinned Orks catalogue revision 10602, the resolver reports **11/14 ready
 
 The conditional Krabouilleur route and model alias are scoped to that exact roster fingerprint, and invulnerable-save parity remains a mandatory guard. No generic Krabouilleur → Stompa mapping or unsupported Stompa weapon aliases are introduced. The complete 14-selection export is rejected; a point-free diagnostic partial ROSZ contains exactly the **11 ready cards**, and is reopened against the pinned Orks root/revision. Full evidence is in [docs/orks-angmar-seventeenth-catalogue-audit.md](orks-angmar-seventeenth-catalogue-audit.md). On code/test commit `c083f3cf2e820753ca510718a50930fcc663026d`, converter workflow [#53136684435](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684435) passed **579/579 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53136684438](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53136684438) succeeded. PR #44 remains an open draft stacked after PR #43.
 
-Orks now has **twenty-two pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
+Orks now has **twenty-three pure public source fixtures with parser/resolver coverage**. This remains source-sample coverage, not full-faction completion. Dracos121 continues to be tracked separately as a mixed Orks / Chaos Knights diagnostic.
 
 
 ### Eighteenth Orks source: Cylindrique le germain catalogue audit
