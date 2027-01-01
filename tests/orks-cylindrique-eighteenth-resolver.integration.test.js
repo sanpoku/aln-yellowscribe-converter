@@ -278,8 +278,11 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   assert.equal(nobz.ready, false);
   assert.ok(!nobz.issues.some(issue => issue.code === "unmatched_equipment" &&
     issue.details.some(detail => detail.name === "Kombi-rokette")));
-  assert.ok(!nobz.issues.some(issue => issue.code === "ambiguous_equipment" &&
-    issue.details.some(detail => detail.sourceName === "Krazeuze Kustom")));
+  assert.ok(nobz.issues.some(issue => issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail =>
+      detail.sourceName === "Krazeuze Kustom" &&
+      detail.candidateEntryIds.length === 3
+    )), "The exact Kustom Krumpa profile still appears in three parent bundles, and the ALN card has no named Nob carrier to distinguish them.");
   assert.ok(!nobz.issues.some(issue => issue.code === "unmatched_equipment" &&
     issue.details.some(detail => detail.name === "Gros Fling’ Kustom")));
   assert.ok(nobz.issues.some(issue =>
