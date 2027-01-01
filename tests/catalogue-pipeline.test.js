@@ -3274,3 +3274,91 @@ test("resolver matches a repeated named-model composite loadout across all model
     "bundle-knives": 1
   });
 });
+
+
+test("unrequested global equipment profile aliases cannot overwrite a real ALN weapon profile with a normalized-key collision", () => {
+  const {
+    buildEquipmentProfilesByName,
+    normalizeCatalogueName,
+    matchModelEquipmentOptions
+  } = require("../catalogue-resolver");
+  const blasta = {
+    name:"Lance-rokettes - Kiklat’",
+    Range:"24",
+    A:"2",
+    BSWS:"5+",
+    S:"4",
+    AP:"0",
+    D:"1",
+    Keywords:"Blast 2"
+  };
+  const busta = {
+    name:"Lance-rokettes - Kikass",
+    Range:"24",
+    A:"2",
+    BSWS:"5+",
+    S:"10",
+    AP:"-2",
+    D:"3",
+    Keywords:""
+  };
+  const unit = {
+    equipmentItems:[{name:"Lance-rokettes",count:1}],
+    modelEquipment:[],
+    weapons:[blasta,busta]
+  };
+  const profiles = buildEquipmentProfilesByName(unit,{
+    // This unrelated faction-wide alias normalizes to the same key as the
+    // source's genuine "Lance-rokettes - Kikass" weapon row.
+    "Lance-rokettes Kikass":[
+      "➤ Busta Rokkit Launcha - Standard",
+      "➤ Busta Rokkit Launcha - Hunter"
+    ],
+    "Lance-rokettes":[
+      "Lance-rokettes - Kiklat’",
+      "Lance-rokettes - Kikass"
+    ]
+  });
+  assert.equal(
+    profiles[normalizeCatalogueName("Lance-rokettes - Kikass")],
+    busta,
+    "An alias for unselected equipment must not erase the raw ALN weapon profile."
+  );
+  assert.deepEqual(
+    profiles[normalizeCatalogueName("Lance-rokettes")],
+    [blasta,busta],
+    "The selected Lance-rokettes option must still receive both explicit ALN firing modes."
+  );
+
+  const model = {
+    name:"Trukk",
+    directOptions:[],
+    selectionGroups:[{
+      name:"Wargear 2",
+      entryGroupId:"trukk-wargear-2",
+      constraints:[{field:"selections",scope:"parent",type:"max",value:1}],
+      options:[{
+        name:"Rokkit launcha",
+        entryId:"rokkit-launcha",
+        entryGroupId:"trukk-wargear-2",
+        parentOptionName:"Rokkit launcha",
+        parentOptionId:"rokkit-launcha-parent",
+        profiles:[
+          {typeName:"Ranged Weapons",characteristics:{Range:"24",A:"2",BS:"5+",S:"4",AP:"0",D:"1",Keywords:"Blast 2"}},
+          {typeName:"Ranged Weapons",characteristics:{Range:"24",A:"2",BS:"5+",S:"10",AP:"-2",D:"3",Keywords:""}}
+        ]
+      }],
+      selectionGroups:[]
+    }]
+  };
+  const matched = matchModelEquipmentOptions(
+    model,
+    unit.equipmentItems,
+    {"Lance-rokettes":"Rokkit launcha"},
+    profiles
+  );
+  assert.equal(matched.matches.length,1);
+  assert.equal(matched.matches[0].option.entryId,"rokkit-launcha");
+  assert.deepEqual(matched.unmatched,[]);
+  assert.deepEqual(matched.ambiguous,[]);
+});
