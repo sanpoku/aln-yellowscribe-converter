@@ -125,12 +125,15 @@ test("Timplaw nineteenth Orks source is audited against pinned catalogue revisio
   );
   const squighogBoy = squighogReport.models.find(model => model.name === "Squighog Boy");
   const squighogNob = squighogReport.models.find(model => model.name === "Nob on Smasha Squig");
-  assert.ok(squighogBoy.equipment.includes("Squig's Jaws"));
-  assert.ok(squighogBoy.equipment.includes("Stikka"));
-  assert.ok(squighogBoy.equipment.includes("Saddlegit's Shiv"));
-  assert.ok(squighogNob.equipment.includes("Squig's Jaws"));
-  assert.ok(squighogNob.equipment.includes("Big Choppa"));
-  assert.ok(squighogNob.equipment.includes("Slugga"));
+  const hasEquipment = (model, name, count) => model.equipment.some(item =>
+    item.name === name && item.count === count
+  );
+  assert.ok(hasEquipment(squighogBoy, "Squig's Jaws", 3));
+  assert.ok(hasEquipment(squighogBoy, "Stikka", 3));
+  assert.ok(hasEquipment(squighogBoy, "Saddlegit's Shiv", 3));
+  assert.ok(hasEquipment(squighogNob, "Squig's Jaws", 1));
+  assert.ok(hasEquipment(squighogNob, "Big Choppa", 1));
+  assert.ok(hasEquipment(squighogNob, "Slugga", 1));
 
   const stikka = xmlNodeById(catalogueXml, "selectionEntry", "5efb-f61f-fdb6-a7d7");
   assertNumericProfile(
@@ -205,6 +208,17 @@ test("Timplaw nineteenth Orks source is audited against pinned catalogue revisio
   ), "Big shoota matches the ALN profile but the same catalogue option occurs in two Wargear slots.");
 
   assert.equal(resolution.reports.length, 18);
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+  assert.equal(readyReports.length, 17, JSON.stringify(audit, null, 2));
+  assert.equal(blockedReports.length, 1);
+  assert.deepEqual(blockedReports.map(report => report.unit), ["Dred eud' la Mort"]);
+  assert.equal(
+    readyReports.reduce((sum, report) =>
+      sum + report.models.reduce((unitSum, model) => unitSum + model.count, 0), 0
+    ),
+    62
+  );
   assert.ok(resolution.reports.every(report =>
     typeof report.ready === "boolean"
   ), "Every physical ALN card must receive an explicit readiness verdict.");
