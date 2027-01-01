@@ -124,6 +124,32 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   ]);
 
   const catalogueXml = fs.readFileSync(path.join(ORKS,"Orks.cat"),"utf8");
+  const bigMekSource = parsed.units.find(unit => unit.name === "Gros Mek");
+  assert.ok(bigMekSource);
+  const klateurTrakteur = sourceWeapon(bigMekSource,"Klateur Trakteur");
+  const traktorBlasta = catalogueProfile(
+    selectionEntryById(catalogueXml,"6b75-9f52-e1fa-681b"),
+    "Traktor Blasta"
+  );
+  assert.deepEqual({
+    A: klateurTrakteur.A,
+    Hit: klateurTrakteur.BSWS,
+    S: klateurTrakteur.S,
+    AP: klateurTrakteur.AP,
+    D: klateurTrakteur.D
+  },{
+    A: traktorBlasta.A,
+    Hit: traktorBlasta.BS,
+    S: traktorBlasta.S,
+    AP: traktorBlasta.AP,
+    D: traktorBlasta.D
+  }, "The near-match has the same attack, hit, strength, AP and damage values.");
+  assert.equal(normalizeRange(klateurTrakteur.Range),"36");
+  assert.equal(normalizeRange(traktorBlasta.Range),"24");
+  assert.match(klateurTrakteur.Keywords,/Anti-Vol 2\+/i);
+  assert.match(traktorBlasta.Keywords,/Anti-Fly 2\+/i,
+    "The Traktor blasta is still not an exact match: the ALN source says 36 inches, not 24.");
+
   const kombiRokkit = selectionEntryById(catalogueXml,"32ab-c37c-b71f-8415");
   const catalogueBusta = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Busta Rokkit");
   const catalogueShoota = catalogueProfile(kombiRokkit,"➤ Kombi-rokkit - Shoota");
@@ -289,6 +315,24 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
     issue.code === "catalogue_constraints_or_warnings" &&
     issue.details.some(detail => /Wargear 2|Cannot safely split Nob|max 1 failed/i.test(String(detail)))
   ));
+  const tankbustaNob = selectionEntryById(catalogueXml,"b627-e0f3-4274-25ca");
+  const tankbustaWargear2 = tankbustaNob.match(
+    /<selectionEntryGroup name="Wargear 2"[\\s\\S]*?<\\/selectionEntryGroup>/
+  )?.[0];
+  assert.ok(tankbustaWargear2,"The Tankbusta Nob has an explicit Wargear 2 group.");
+  assert.match(tankbustaWargear2,/<constraint[^>]*type="max" value="1"/);
+  assert.match(tankbustaWargear2,/name="Rokkit Pistol, Smash Hammer"/);
+  assert.match(tankbustaWargear2,/name="2x Rokkit Pistol"/);
+  assert.match(
+    selectionEntryById(catalogueXml,"f9ff-83af-e591-6117"),
+    /name="Rokkit Pistol"[\\s\\S]*name="Smash Hammer"/,
+    "One catalogue choice is exactly one Rokkit Pistol plus one Smash Hammer."
+  );
+  assert.match(
+    selectionEntryById(catalogueXml,"b162-8acd-385b-8a94"),
+    /name="2x Rokkit Pistol"/,
+    "The alternative choice is exactly two Rokkit Pistols, without the hammer."
+  );
 
   const nobz = resolution.reports.find(report => report.unit === "Nobz");
   assert.ok(nobz);
