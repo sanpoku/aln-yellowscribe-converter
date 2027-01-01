@@ -1828,6 +1828,7 @@ const DEFAULT_FACTION_ALIASES = {
         equipmentAliases: {
           "Lance-rokettes": "Rokkit Launcha",
           "Kombi-karbo": "Kombi-skorcha",
+          "Kombi-rokette": "Kombi-rokkit",
           "Kikoup' kustom": "Kustom Choppa",
           "Pince énergetik'": "Power Klaw",
           "Fling'": "Shoota"
@@ -1836,29 +1837,52 @@ const DEFAULT_FACTION_ALIASES = {
           "Kombi-karbo": [
             "Kombi-karbo - Fling'",
             "Kombi-karbo - Karbonizeur"
+          ],
+          "Kombi-rokette": [
+            "Kombi-rokette - Rokette Kikass",
+            "Kombi-rokette - Fling'"
           ]
         },
         unitEquipmentAssignments: {
           "Lance-rokettes": "Boy"
         },
         conditionalUnitEquipmentAssignments: {
-          "Fling'": {
-            model: "Boy",
-            when: {
-              unitModels: 10,
-              equipmentCount: 9,
-              modelBreakdown: {
-                "Boyz": 9,
-                "Boss Nob": 1
-              },
-              namedModelEquipment: {
-                "Boss Nob": {
-                  "Kombi-karbo": 1,
-                  "Kikoup' kustom": 1
+          "Fling'": [
+            {
+              model: "Boy",
+              when: {
+                unitModels: 10,
+                equipmentCount: 9,
+                modelBreakdown: {
+                  "Boyz": 9,
+                  "Boss Nob": 1
+                },
+                namedModelEquipment: {
+                  "Boss Nob": {
+                    "Kombi-karbo": 1,
+                    "Kikoup' kustom": 1
+                  }
+                }
+              }
+            },
+            {
+              model: "Boy",
+              when: {
+                unitModels: 10,
+                equipmentCount: 8,
+                modelBreakdown: {
+                  "Boyz": 9,
+                  "Boss Nob": 1
+                },
+                namedModelEquipment: {
+                  "Boss Nob": {
+                    "Kombi-rokette": 1,
+                    "Kikoup' kustom": 1
+                  }
                 }
               }
             }
-          }
+          ]
         },
         reportEquipmentProfileMismatches: true
       },
