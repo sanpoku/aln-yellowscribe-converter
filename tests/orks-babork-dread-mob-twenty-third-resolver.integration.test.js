@@ -76,9 +76,9 @@ test("Babork Dread Mob twenty-third Orks source is audited against pinned catalo
     assert.equal(files.length, 1);
     const xml = await files[0].async("string");
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'));
-    assert.doesNotMatch(xml, /<cost(?:\\s|>)/i);
+    assert.doesNotMatch(xml, /<cost/i);
     assert.doesNotMatch(xml, /name="pts"/i);
-    assert.doesNotMatch(xml, /\\b(?:pointsTotal|totalPoints|rosterPoints)\\s*=/i);
+    assert.doesNotMatch(xml, /(pointsTotal|totalPoints|rosterPoints)[ ]*=/i);
     const $ = cheerio.load(xml, { xmlMode: true });
     const forces = $("roster > forces > force");
     assert.equal(forces.length, 1);
