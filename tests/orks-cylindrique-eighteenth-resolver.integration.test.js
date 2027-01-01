@@ -7,6 +7,13 @@ const { parseCataloguePack } = require("../catalogue-xml");
 const { resolveAlnCatalogueUnits } = require("../catalogue-pipeline");
 const { getDefaultFactionAliases } = require("../faction-aliases");
 const {
+  buildCatalogueEntryIndex,
+  resolveTopLevelEntry,
+  resolveModelEntries,
+  buildEquipmentProfilesByName,
+  matchModelEquipmentOptions
+} = require("../catalogue-resolver");
+const {
   buildResolvedRosterArchive,
   buildResolvedRosterArchiveFromResolution
 } = require("../catalogue-roster-xml");
@@ -132,6 +139,36 @@ test("Cylindrique eighteenth Orks source is routed through the pinned catalogue 
   const trukkCatalogueBusta = catalogueProfile(trukkRokkitLauncha,"➤ Rokkit launcha - Busta");
   const kamionSourceCards = parsed.units.filter(unit => unit.name === "Kamion");
   assert.equal(kamionSourceCards.length,2);
+  const catalogueContext = [
+    pack.rootCatalogue,
+    ...(pack.catalogues || []).filter(catalogue => catalogue.id !== pack.rootCatalogue.id)
+  ];
+  const catalogueEntryIndex = buildCatalogueEntryIndex(catalogueContext);
+  const trukkEntry = resolveTopLevelEntry(
+    pack.rootCatalogue,catalogueContext,"Trukk",kamionSourceCards[0],
+    pack.topLevelCatalogues,catalogueEntryIndex,{strictAliasName:true}
+  );
+  assert.ok(trukkEntry,"The Kamion source must resolve its pinned Trukk root entry.");
+  const trukkModels = resolveModelEntries(
+    trukkEntry.entryId,trukkEntry.target,catalogueContext,catalogueEntryIndex
+  );
+  const trukkModel = trukkModels.find(model => model.name === "Trukk");
+  assert.ok(trukkModel,"The Trukk selection must expose its model record.");
+  const kamionProfiles = buildEquipmentProfilesByName(
+    kamionSourceCards[0],kamionAliases.equipmentProfileAliases
+  );
+  const directKamionMatch = matchModelEquipmentOptions(
+    trukkModel,kamionSourceCards[0].equipmentItems,
+    kamionAliases.equipmentAliases,kamionProfiles
+  );
+  console.log("[Kamion direct loadout diagnostic]",JSON.stringify({
+    sourceName:kamionSourceCards[0].sourceName,
+    sourceItems:kamionSourceCards[0].equipmentItems,
+    sourceWeaponNames:kamionSourceCards[0].weapons.map(weapon => weapon.name),
+    profileAlias:kamionProfiles["lance-rokettes"],
+    optionNames:trukkModel.selectionGroups.flatMap(group => group.options.map(option => option.name)),
+    directKamionMatch
+  }));
   for (const unit of kamionSourceCards) {
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kiklat’"),catalogueBlasta);
     assertNumericProfile(sourceWeapon(unit,"Lance-rokettes - Kikass"),trukkCatalogueBusta);
