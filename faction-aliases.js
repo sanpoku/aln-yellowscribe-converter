@@ -1765,16 +1765,28 @@ const DEFAULT_FACTION_ALIASES = {
           "Kalibr'": "Slugga",
           "Kikoup'": "Choppas",
           "Rokettes de kopter": "Rokkit launcha",
-          "Lance-rokettes": "Rokkit launcha",
           "Méga-klateur kustom": "Kustom mega-blasta",
           "Lames kitourn'": "Spinnin' blades"
         },
-        equipmentProfileAliases: {
-          "Lance-rokettes": [
-            "Lance-rokettes - Kiklat’",
-            "Lance-rokettes - Kikass"
-          ]
-        },
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : 11/12/2026 [2000 points]",
+            unitSelections: 16,
+            modelCount: 76
+          },
+          settings: {
+            equipmentAliases: {
+              "Lance-rokettes": "Rokkit launcha"
+            },
+            equipmentProfileAliases: {
+              "Lance-rokettes": [
+                "Lance-rokettes - Kiklat’",
+                "Lance-rokettes - Kikass"
+              ]
+            },
+            reportEquipmentProfileMismatches: true
+          }
+        }],
         reportEquipmentProfileMismatches: true
       },
       "Chokboyz": {
