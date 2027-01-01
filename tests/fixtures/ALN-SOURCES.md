@@ -36,6 +36,7 @@ The HTML files in this directory are snapshots of publicly accessible user-creat
 | `aln-orks-shagrath-2026204-v11.html` | https://40k.armylistnetwork.com/liste-2026204-v11.html | Shagrath |
 | `aln-orks-babork-2023462-dread-mob-v11.html` | https://40k.armylistnetwork.com/liste-2023462-dread_mob_v11.html | Babork |
 | `aln-orks-babork-2022677-alpageur-v11.html` | https://40k.armylistnetwork.com/liste-2022677-alpageur_v11.html | Babork |
+| `aln-orks-ultranours-2023281-v11.html` | https://40k.armylistnetwork.com/liste-2023281-v11.html | UltraNours |
 | `aln-death-guard-2000pt-v11.html` | https://40k.armylistnetwork.com/liste-2027473-test_v11.html | Dylschen |
 | `aln-chaos-knights-ck5-0.html` | https://40k.armylistnetwork.com/liste-2109308-ck_5_0.html | Garvil |
 | `aln-chaos-space-marines-v11-2000pt.html` | https://40k.armylistnetwork.com/liste-2094437-v11_2000pts.html | Wulfrik_pastis |
@@ -283,3 +284,6 @@ The Babork `Dread Mob V11` snapshot was captured on 1 January 2027 from [the pub
 
 
 The Babork `Alpageur V11` snapshot was captured on 1 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2022677-alpageur_v11.html). The source page identifies Babork as author and displays a modification date of 24 June without a year. Its footer records **2,000 points / 72 models / 18 army units**. All 18 physical card rows are preserved separately, including two Boss Dresseur cards with different enhancements, three Boyz Alpagueurs cards, two Kass'Tanks cards, two Boyz sur Squigliers cards, and one three-model Kopters d'la Mort card. The ALN CC BY-NC-SA 3.0 source notice is preserved in the fixture. The parser regression passes; the resolver finds 15 candidate roots, but **0/18 cards are ready**. Zarboy, Kariol' Kitu and Chariot d'guerre return `unit_not_found`. No partial ROSZ is generated. Full evidence is in `docs/orks-babork-alpageur-twenty-fourth-catalogue-audit.md`.
+
+
+The UltraNours `Orks : V11` snapshot was captured on 2 January 2027 from [the public ALN list](https://40k.armylistnetwork.com/liste-2023281-v11.html). The source page identifies UltraNours as author and displays a modification date of 11 June without a year. Its heading advertises **2,000 points**, while the live ALN footer records **600 points / 35 models / 7 units**, with **1,400 points remaining**. All seven physical card rows are preserved separately: Mozrog Skragbad, Zodgrod Wortsnagga, two Boss de Guerre, two Boyz (10) and Gretchins avec Fouettard (11). The second Boss de Guerre and second Boyz cards retain their separate enhancement labels. The ALN CC BY-NC-SA 3.0 source notice is preserved in the fixture. The parser records the title/footer discrepancy, and the resolver approves only Zodgrod Wortsnagga (1 selection / 1 model); the other six remain blocked. The diagnostic partial ROSZ contains only Zodgrod and no points or costs. Full evidence is in `docs/orks-ultranours-twenty-fifth-catalogue-audit.md`.
