@@ -1683,8 +1683,15 @@ const DEFAULT_FACTION_ALIASES = {
       },
       "Kamion": {
         equipmentAliases: {
+          "Lance-rokettes": "Rokkit launcha",
           "Gros fling'": "Dual Big Shoota",
           "Roues kloutées": "Spiked Ram"
+        },
+        equipmentProfileAliases: {
+          "Lance-rokettes": [
+            "Lance-rokettes - Kiklat’",
+            "Lance-rokettes - Kikass"
+          ]
         },
         reportEquipmentProfileMismatches: true
       },
