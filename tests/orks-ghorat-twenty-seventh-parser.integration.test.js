@@ -50,6 +50,24 @@ test("Ghorat twenty-seventh Orks source preserves physical cards, [3X]/[2X] expa
   ]);
   assert.equal(parsed.units[0].isWarlord, true);
 
+  const mozrog = parsed.units.find(unit => unit.name === "Mozrog Skragbad");
+  assert.ok(mozrog.equipmentItems.some(item => item.name === "Étripeur" && item.count === 1));
+  assert.deepEqual(
+    mozrog.weapons.filter(weapon => /[ée]tripeur/i.test(weapon.name)).map(weapon => ({
+      name: weapon.name,
+      attacks: weapon.A,
+      skill: weapon.BSWS,
+      strength: weapon.S,
+      ap: weapon.AP,
+      damage: weapon.D
+    })),
+    [
+      { name: "Etripeur - Standard", attacks: "6", skill: "2+", strength: "9", ap: "-2", damage: "2" },
+      { name: "Étripeur - Chasseur", attacks: "6", skill: "2+", strength: "12", ap: "-2", damage: "D6+1" }
+    ],
+    "Both ALN Etripeur modes must survive parsing as separate source profiles."
+  );
+
   const repeated = parsed.units.reduce((groups, unit) => {
     groups[unit.name] = (groups[unit.name] || 0) + 1;
     return groups;

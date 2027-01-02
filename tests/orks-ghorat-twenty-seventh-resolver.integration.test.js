@@ -55,10 +55,44 @@ test("Ghorat twenty-seventh Orks source audits all expanded selections and keeps
   assert.equal(resolution.resolvedUnits.length,
     resolution.reports.filter(report => report.ready === true).length);
 
-  const approvedModelCount = resolution.reports
-    .filter(report => report.ready === true)
+  const readyReports = resolution.reports.filter(report => report.ready === true);
+  const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Mozrog Skragbad",
+    "Nazdreg",
+    "Boss de Guerre en Méga-armure",
+    "Boss Dresseur sur Squigosaure",
+    "Boyz Alpagueurs",
+    "Boyz Alpagueurs",
+    "Boyz Alpagueurs",
+    "Chokboyz",
+    "Chokboyz",
+    "Gretchins",
+    "Gretchins",
+    "Gretchins",
+    "Méganobz",
+    "Méganobz"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), ["Kariol' Kichass'"]);
+
+  const mozrogReport = readyReports.find(report => report.unit === "Mozrog Skragbad");
+  assert.ok(mozrogReport.models.some(model =>
+    model.equipment.some(item => item.name === "Gutrippa" && item.count === 1)
+  ), "Mozrog's two source Etripeur modes must resolve to one Gutrippa catalogue choice.");
+  const kariolReport = blockedReports[0];
+  assert.ok(kariolReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Kanon kipik'")
+  ));
+
+  const approvedModelCount = readyReports
     .reduce((sum, report) =>
       sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(approvedModelCount, 86);
+  assert.equal(resolution.ready, false);
   console.log("[Ghorat twenty-seventh approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     totalSelections: resolution.reports.length,
