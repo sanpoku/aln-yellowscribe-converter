@@ -54,8 +54,59 @@ test("Tristan1231805 Ork twenty-ninth source audits every card and keeps diagnos
 
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Médiko",
+    "Médiko",
+    "Gretchins",
+    "Fouettard",
+    "Gretchins",
+    "Fouettard",
+    "Chokboyz",
+    "Méganobz",
+    "Boss de Guerre en Méga-armure"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Boyz",
+    "Boss de Guerre",
+    "Boyz",
+    "Boss de Guerre",
+    "Kopters d'la Mort"
+  ]);
+  assert.ok(resolution.reports.every(report => report.matched === true),
+    "All fifteen cards must have an Orks catalogue candidate, regardless of loadout readiness.");
+
+  const boyzReports = blockedReports.filter(report => report.unit === "Boyz");
+  assert.equal(boyzReports.length, 2);
+  assert.ok(boyzReports.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => /max 18 failed for Boy/.test(detail))
+  )), "Both 20-model Boyz cards exceed the pinned catalogue's 18 ordinary-Boy maximum.");
+
+  const warbossReports = blockedReports.filter(report => report.unit === "Boss de Guerre");
+  assert.equal(warbossReports.length, 2);
+  assert.ok(warbossReports.every(report => report.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => /max 1 failed for Wargear 1/.test(detail))
+  )), "Both Boss de Guerre cards retain their conflicting mutually exclusive Wargear 1 choices.");
+
+  const kopterReport = blockedReports.find(report => report.unit === "Kopters d'la Mort");
+  assert.ok(kopterReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Lance-rokettes")
+  ));
+  assert.ok(kopterReport.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    issue.details.some(detail => detail.sourceName === "Kalibr'")
+  ));
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 10);
+  assert.equal(approvedModelCount, 44);
+  assert.equal(resolution.ready, false);
+
   console.log("[Tristan1231805 twenty-ninth approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     blockedSelections: blockedReports.length,
@@ -88,6 +139,7 @@ test("Tristan1231805 Ork twenty-ninth source audits every card and keeps diagnos
     assert.equal(forces.length, 1);
     assert.equal(forces.attr("catalogueId"), "a55f-b7b3-6c65-a05f");
     assert.equal(forces.attr("catalogueRevision"), "10602");
+    assert.equal(forces.children("selections").children("selection").length, 10);
     assert.equal(forces.children("selections").children("selection").length,
       resolution.resolvedUnits.length);
   } else {
