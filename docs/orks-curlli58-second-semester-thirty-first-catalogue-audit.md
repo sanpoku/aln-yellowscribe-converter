@@ -66,13 +66,11 @@ The full sixteen-selection roster remains rejected because these three cards are
 ## Automated validation
 
 On the combined code/test commit `19042cd204d66e265ef18a08e98447544ba2a4e8`, stacked after PR #57:
-- Converter workflow [#53289910103](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910103): validation is being run against the combined Ayric + Curlli tree.
-- Independent faction catalogue audit [#53289910035](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910035): validation is being run against the combined Ayric + Curlli tree.
+- Converter workflow [#53289910103](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910103): **608/608 tests passed**, 0 failed, 0 skipped.
+- Independent faction catalogue audit [#53289910035](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910035): succeeded.
 
-The standalone Curlli implementation on its earlier pre-stack commit `6c423c29afd3af8c4186d478f3870a3a629a693a` previously passed **606/606 tests**, with the independent faction catalogue audit succeeding. The combined Ayric + Curlli branch is the authoritative PR head and is revalidated separately.
+The standalone Curlli implementation on its earlier pre-stack commit `6c423c29afd3af8c4186d478f3870a3a629a693a` passed 606/606 tests; the combined Ayric + Curlli run above is the authoritative validation.
 
-PR [#58](https://github.com/sanpoku/aln-yellowscribe-converter/pull/58) remains an open draft stacked after PR #57. No merge was performed. Manual YellowScribe/Tabletop Simulator acceptance has not been performed.
-
-## Next step
+PR [#58](https://github.com/sanpoku/aln-yellowscribe-converter/pull/58) remains an open draft stacked after PR #57. No merge was performed. Manual YellowScribe/Tabletop Simulator acceptance has not been performed.## Next step
 
 Keep the three blocked selections explicit until exact profiles and catalogue composition are confirmed. Continue with a distinct thirty-second pure Orks source; keep the Curlli Squighog mapping limited to its exact 16-selection / 47-model list signature.
