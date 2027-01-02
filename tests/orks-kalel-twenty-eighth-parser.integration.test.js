@@ -64,6 +64,26 @@ test("Kalel 76110 Speed twenty-eighth Orks source preserves physical cards, [2X]
   const trike = parsed.units.find(unit => unit.name === "Trike Morkitu");
   assert.ok(trike, "The Meneur: Trike Morkitu card must remain a distinct parsed selection.");
 
+  const squighog = parsed.units.find(unit => unit.name === "Boyz sur Squigliers");
+  assert.ok(squighog.equipmentItems.some(item => item.name === "Kipik'" && item.count === 3));
+  assert.ok(squighog.equipmentItems.some(item => item.name === "Gueule de Squig" && item.count === 3));
+  assert.deepEqual(
+    squighog.weapons.filter(weapon => /Kipik'/i.test(weapon.name)).map(weapon => ({
+      name: weapon.name,
+      range: weapon.Range,
+      attacks: weapon.A,
+      skill: weapon.BSWS,
+      strength: weapon.S,
+      ap: weapon.AP,
+      damage: weapon.D
+    })),
+    [
+      { name: "Kipik' - Tir", range: "9", attacks: "1", skill: "5+", strength: "5", ap: "-1", damage: "2" },
+      { name: "Kipik' - Mêlée", range: "Mêlée", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2" }
+    ],
+    "Both ALN Kipik modes must survive parsing as separate source profiles."
+  );
+
   assert.ok(parsed.warnings.some(warning =>
     /titre ALN annonce 2000 points.*sections totalisent 1940 points/i.test(warning)
   ), "The 2,000-point heading versus 1,940-point footer discrepancy must remain visible.");

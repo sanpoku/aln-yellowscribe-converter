@@ -54,8 +54,73 @@ test("Kalel 76110 Speed twenty-eighth Orks source audits every expanded selectio
 
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Mozrog Skragbad",
+    "Wazdakka Gutsmek",
+    "Boss de Guerre",
+    "Fouettard",
+    "Fouettard",
+    "Mekadakka de gros mek",
+    "Gretchins",
+    "Gretchins",
+    "Boyz sur Squigliers",
+    "Motards de guerre",
+    "Trike Morkitu",
+    "Motards de guerre",
+    "Motoch'nill'",
+    "Motoch'nill'",
+    "Chariot d'guerre"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Boyz",
+    "Kopters d'la Mort",
+    "Kopters d'la Mort"
+  ]);
+
+  const squighogReport = readyReports.find(report => report.unit === "Boyz sur Squigliers");
+  assert.deepEqual(squighogReport.models.map(model => ({
+    name: model.name,
+    count: model.count,
+    equipment: model.equipment.map(item => ({name:item.name,count:item.count}))
+  })), [
+    {
+      name: "Squighog Boy",
+      count: 3,
+      equipment: [
+        {name:"Saddlegit's Shiv",count:3},
+        {name:"Squig's Jaws",count:3},
+        {name:"Stikka",count:3}
+      ]
+    },
+    {
+      name: "Nob on Smasha Squig",
+      count: 1,
+      equipment: [
+        {name:"Slugga",count:1},
+        {name:"Big Choppa",count:1},
+        {name:"Squig's Jaws",count:1}
+      ]
+    }
+  ], "Three aggregate Squighog Boy jaw/stikka items and the named Nob's separate loadout must remain assigned to the correct models.");
+
+  const boyzReport = blockedReports.find(report => report.unit === "Boyz");
+  assert.ok(boyzReport.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => /max 18 failed for Boy.*19 models/.test(detail))
+  ), "The catalogue's 18-Boy cap must not be bypassed for the 19 source Boy models.");
+  for (const kopterReport of blockedReports.filter(report => report.unit === "Kopters d'la Mort")) {
+    assert.ok(kopterReport.issues.some(issue =>
+      issue.code === "unmatched_equipment" &&
+      issue.details.some(detail => detail.name === "Lance-rokettes")
+    ), "The source's two Lance-rokettes modes remain blocked until both profiles are represented.");
+  }
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 15);
+  assert.equal(approvedModelCount, 66);
+  assert.equal(resolution.ready, false);
   console.log("[Kalel twenty-eighth approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     blockedSelections: blockedReports.length,
