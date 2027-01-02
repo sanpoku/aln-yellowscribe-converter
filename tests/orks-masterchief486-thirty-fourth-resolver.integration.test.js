@@ -54,8 +54,65 @@ test("MasterChief486 Meganobz + nobz thirty-fourth Orks source audits all cards 
 
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Mozrog Skragbad",
+    "Mekadakka de gros mek",
+    "Mekadakka de gros mek",
+    "Kamion",
+    "Gretchins",
+    "Gretchins",
+    "Gretchins",
+    "Méganobz",
+    "Nazdreg",
+    "Médiko",
+    "Boit'kitu",
+    "Boit'kitu"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), ["Nobz"]);
+  assert.ok(resolution.reports.every(report => report.matched === true),
+    "All fourteen source selections match a pinned Orks catalogue root.");
+
+  const nobz = blockedReports[0];
+  assert.ok(nobz.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Paire de Krazeuzes" &&
+      detail.reason === "no matching catalogue equipment option"
+    )
+  ));
+  const enhancementWarnings = resolution.reports.flatMap(report =>
+    (report.warnings || []).map(warning => ({
+      unit:report.unit,
+      code:warning.code,
+      enhancement:warning.enhancement,
+      candidateModels:warning.candidateModels
+    }))
+  );
+  assert.equal(enhancementWarnings.length, 1);
+  assert.deepEqual({
+    unit:enhancementWarnings[0].unit,
+    code:enhancementWarnings[0].code,
+    enhancement:enhancementWarnings[0].enhancement
+  },{
+    unit:"Nobz",
+    code:"ambiguous_enhancement",
+    enhancement:"[Dérouilleurs] Korrigeurs Eud' Mauviet'"
+  });
+  assert.ok(
+    enhancementWarnings[0].candidateModels?.some(model =>
+      /Nob \(x10, physical owner not identified\)/.test(model)
+    ),
+    "The Nobz enhancement bearer stays unassigned across the ten-model group."
+  );
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 13);
+  assert.equal(approvedModelCount, 49);
+  assert.equal(resolution.ready, false);
+
   console.log("[MasterChief486 thirty-fourth approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     blockedSelections: blockedReports.length,
