@@ -27,7 +27,7 @@ The pinned catalogue's `Gutrippa` option has corresponding `Standard` and `Hunte
 
 ## Resolver result
 
-<badge color="success">15/16 selections ready</badge>
+**15/16 selections ready.**
 
 **Ready: 15 selections / 86 models**
 - Ghazghkull Thraka
