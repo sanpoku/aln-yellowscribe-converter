@@ -55,8 +55,81 @@ test("Jaquylaships Orks 2000 thirty-second source audits all expanded cards and 
 
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Ghazghkull Thraka",
+    "Boyz",
+    "Boss de Guerre",
+    "Nob Portétendar",
+    "Boyz",
+    "Boyz",
+    "Boyz Alpagueurs",
+    "Boss Dresseur",
+    "Kamion",
+    "Kamion",
+    "Gretchins",
+    "Gretchins",
+    "Méganobz",
+    "Nazdreg",
+    "Méganobz",
+    "Motards de guerre",
+    "Kanonnière"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Gros Mek en Méga-armure",
+    "Kopters d'la Mort"
+  ]);
+  assert.ok(resolution.reports.every(report => report.matched === true),
+    "All nineteen source selections match an Orks catalogue candidate; only two fail full readiness.");
+
+  const megaMek = blockedReports.find(report => report.unit === "Gros Mek en Méga-armure");
+  assert.ok(megaMek.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Fling' kustom")
+  ));
+  const kopters = blockedReports.find(report => report.unit === "Kopters d'la Mort");
+  assert.ok(kopters.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail => detail.name === "Lance-rokettes")
+  ));
+  assert.ok(kopters.issues.some(issue =>
+    issue.code === "ambiguous_equipment" &&
+    ["Kalibr'","Kikoup'","Lames kitourn'"].every(name =>
+      issue.details.some(detail => detail.sourceName === name)
+    )
+  ));
+
+  const enhancementWarnings = resolution.reports.flatMap(report =>
+    (report.warnings || []).map(warning => ({
+      unit:report.unit,
+      code:warning.code,
+      enhancement:warning.enhancement
+    }))
+  );
+  assert.deepEqual(enhancementWarnings, [
+    {
+      unit:"Boss de Guerre",
+      code:"unmatched_enhancement",
+      enhancement:"[Boss brutes] Brutal mais Ruzé"
+    },
+    {
+      unit:"Boss Dresseur",
+      code:"unmatched_enhancement",
+      enhancement:"[Boss brutes] Tromblon Ratich'"
+    },
+    {
+      unit:"Gros Mek en Méga-armure",
+      code:"unmatched_enhancement",
+      enhancement:"[Dérouilleurs] Boss à Telatépula"
+    }
+  ],"Unmatched enhancements stay visible as warnings and are not described as losslessly serialized.");
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 17);
+  assert.equal(approvedModelCount, 79);
+  assert.equal(resolution.ready, false);
+
   console.log("[Jaquylaships thirty-second approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     blockedSelections: blockedReports.length,
