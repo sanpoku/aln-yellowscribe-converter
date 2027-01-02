@@ -1971,29 +1971,54 @@ const DEFAULT_FACTION_ALIASES = {
         reportEquipmentProfileMismatches: true
       },
       "Boyz sur Squigliers": {
-        conditionalSettings: [{
-          when: {
-            listTitle: "Orks : Les Orks  [2000 points]",
-            unitSelections: 18,
-            modelCount: 63
+        conditionalSettings: [
+          {
+            when: {
+              listTitle: "Orks : Les Orks  [2000 points]",
+              unitSelections: 18,
+              modelCount: 63
+            },
+            settings: {
+              equipmentAliases: {
+                "Kipik'": "Stikka",
+                "Gueule de Squig": "Squig's Jaws"
+              },
+              equipmentProfileAliases: {
+                "Kipik'": [
+                  "Kipik' - Tir",
+                  "Kipik' - Mêlée"
+                ]
+              },
+              unitEquipmentAssignments: {
+                "Gueule de Squig": "Squighog Boy"
+              },
+              reportEquipmentProfileMismatches: true
+            }
           },
-          settings: {
-            equipmentAliases: {
-              "Kipik'": "Stikka",
-              "Gueule de Squig": "Squig's Jaws"
+          {
+            when: {
+              listTitle: "Orks : Speed [2000 points]",
+              unitSelections: 18,
+              modelCount: 92
             },
-            equipmentProfileAliases: {
-              "Kipik'": [
-                "Kipik' - Tir",
-                "Kipik' - Mêlée"
-              ]
-            },
-            unitEquipmentAssignments: {
-              "Gueule de Squig": "Squighog Boy"
-            },
-            reportEquipmentProfileMismatches: true
+            settings: {
+              equipmentAliases: {
+                "Kipik'": "Stikka",
+                "Gueule de Squig": "Squig's Jaws"
+              },
+              equipmentProfileAliases: {
+                "Kipik'": [
+                  "Kipik' - Tir",
+                  "Kipik' - Mêlée"
+                ]
+              },
+              unitEquipmentAssignments: {
+                "Gueule de Squig": "Squighog Boy"
+              },
+              reportEquipmentProfileMismatches: true
+            }
           }
-        }]
+        ]
       },
       "Boyz Alpagueurs": {
         modelAliases: {
