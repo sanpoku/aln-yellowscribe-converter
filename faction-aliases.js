@@ -1637,10 +1637,6 @@ const DEFAULT_FACTION_ALIASES = {
         "➤ Busta Rokkit Launcha - Standard",
         "➤ Busta Rokkit Launcha - Hunter"
       ],
-      "Marteau kikraz": [
-        "Marteau kikraz - Standard",
-        "Marteau kikraz - Chasseur"
-      ]
     },
     units: {
       "Nobz": {
@@ -1759,6 +1755,24 @@ const DEFAULT_FACTION_ALIASES = {
           settings: {
             equipmentAliases: {
               "Rokette Pulsor": "Pulsa Rokkit (Once per battle, per unit)"
+            },
+            reportEquipmentProfileMismatches: true
+          }
+        }]
+      },
+      "Kasseurs": {
+        conditionalSettings: [{
+          when: {
+            listTitle: "Orks : Partie du 19/12/2026 [1500 points]",
+            unitSelections: 14,
+            modelCount: 49
+          },
+          settings: {
+            equipmentProfileAliases: {
+              "Marteau kikraz": [
+                "Marteau kikraz - Standard",
+                "Marteau kikraz - Chasseur"
+              ]
             },
             reportEquipmentProfileMismatches: true
           }
