@@ -836,3 +836,18 @@ Against pinned Orks catalogue revision 10602, **13/16 selections / 39 models are
 The complete roster is rejected because of the three blocked selections. A diagnostic point-free ROSZ contains exactly **13 approved selections / 39 models**, uses the pinned Orks catalogue root/revision, and is checked for absent cost/points data. The ALN footer's 1,585 points remain source metadata only.
 
 On the combined code/test commit `19042cd204d66e265ef18a08e98447544ba2a4e8`, converter workflow [#53289910103](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910103) passed **608/608 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53289910035](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53289910035) succeeded. Full per-source evidence: [docs/orks-curlli58-second-semester-thirty-first-catalogue-audit.md](orks-curlli58-second-semester-thirty-first-catalogue-audit.md). PR #58 remains an open draft stacked after PR #57; manual YellowScribe/TTS acceptance remains deferred.
+
+
+### Thirty-second Orks source: Jaquylaships Orks 2000 catalogue audit
+
+The thirty-second pure public Orks source, [Orks : 2000 by Jaquylaships](https://40k.armylistnetwork.com/liste-2124198-2000.html), is archived as tests/fixtures/aln-orks-jaquylaships-2124198-2000.html. The ALN page shows modification date 31 December (year not displayed), and the fixture preserves the CC BY-NC-SA 3.0 notice. The footer records **2,000 points / 83 models / 14 units**. Its 17 physical card rows preserve two [2X] rows (Kamion and Gretchins) as 19 separate selections / 83 models.
+
+Against pinned Orks catalogue revision 10602, **17/19 selections / 79 models are ready**. Ready: Ghazghkull Thraka, all three Boyz cards, Boss de Guerre, Nob Portétendar, Boyz Alpagueurs, Boss Dresseur, both Kamions, both Gretchins, both Meganobz sizes, Nazdreg, Motards de guerre and Kanonnière. Both remaining selections match candidate roots but are blocked by exact option differences:
+- **Gros Mek en Méga-armure:** source Fling' kustom does not match the pinned catalogue; [Dérouilleurs] Boss à Telatépula is separately recorded as a non-blocking unmatched enhancement warning.
+- **Kopters d'la Mort:** Lance-rokettes has no matching catalogue option. Kalibr', Kikoup' and Lames kitourn' each have ambiguous composite parents. The resolver does not pick an arbitrary parent.
+
+Three non-blocking enhancement warnings remain visible on accepted selections: Boss de Guerre / [Boss brutes] Brutal mais Ruzé, Boss Dresseur / [Boss brutes] Tromblon Ratich', and Gros Mek en Méga-armure / [Dérouilleurs] Boss à Telatépula. No source-specific aliases were added. These warnings do not flip readiness, but the partial archive is not lossless for those enhancements.
+
+The complete roster is rejected because of the two blocked selections. A diagnostic point-free ROSZ contains exactly **17 approved selections / 79 models**, uses the pinned Orks catalogue root/revision and is checked for absent cost/points data. The ALN footer's 2,000 points remain source metadata only.
+
+On code/test commit 1bf969f0263018546c634f54211bb1d42d7c3156, converter workflow [#53307543593](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53307543593) passed **610/610 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53307543543](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53307543543) succeeded. Full per-source evidence: [docs/orks-jaquylaships-2000-thirty-second-catalogue-audit.md](orks-jaquylaships-2000-thirty-second-catalogue-audit.md). PR #59 remains an open draft stacked after PR #58; manual YellowScribe/TTS acceptance remains deferred.
