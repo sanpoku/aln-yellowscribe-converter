@@ -88,9 +88,9 @@ test("Kalel 76110 Speed twenty-eighth Orks source audits every expanded selectio
       name: "Squighog Boy",
       count: 3,
       equipment: [
+        {name:"Stikka",count:3},
         {name:"Saddlegit's Shiv",count:3},
-        {name:"Squig's Jaws",count:3},
-        {name:"Stikka",count:3}
+        {name:"Squig's Jaws",count:3}
       ]
     },
     {
