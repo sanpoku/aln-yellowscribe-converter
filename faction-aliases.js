@@ -1636,6 +1636,10 @@ const DEFAULT_FACTION_ALIASES = {
       "Lance-rokettes Kikass": [
         "➤ Busta Rokkit Launcha - Standard",
         "➤ Busta Rokkit Launcha - Hunter"
+      ],
+      "Marteau kikraz": [
+        "➤ Smash Hammer - Standard",
+        "➤ Smash Hammer - Hunter"
       ]
     },
     units: {

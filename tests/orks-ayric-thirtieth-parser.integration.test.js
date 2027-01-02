@@ -63,6 +63,22 @@ test("Ayric Orks Partie du 19/12/2026 thirtieth source preserves assigned transp
   const tankbustaKillerz = parsed.units.find(unit => unit.name === "Kasseurs");
   assert.ok(tankbustas);
   assert.ok(tankbustaKillerz);
+  assert.deepEqual(
+    tankbustaKillerz.weapons.filter(weapon => /Marteau kikraz/i.test(weapon.name)).map(weapon => ({
+      name: weapon.name,
+      range: weapon.Range,
+      attacks: weapon.A,
+      skill: weapon.BSWS,
+      strength: weapon.S,
+      ap: weapon.AP,
+      damage: weapon.D
+    })),
+    [
+      {name:"Marteau kikraz - Standard",range:"Mêlée",attacks:"3",skill:"3+",strength:"7",ap:"-2",damage:"2"},
+      {name:"Marteau kikraz - Chasseur",range:"Mêlée",attacks:"3",skill:"3+",strength:"12",ap:"-2",damage:"3"}
+    ],
+    "The source's standard and hunter hammer profiles must remain separate for catalogue parity checks."
+  );
   assert.ok(hasNamedEquipment(tankbustas, "Boss Nob", [
     { name: "Pistolet à rokettes", count: 2 },
     { name: "Kikoup'", count: 1 }

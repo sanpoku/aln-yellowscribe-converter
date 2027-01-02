@@ -54,8 +54,59 @@ test("Ayric Orks thirtieth source audits every card and keeps diagnostic ROSZ po
 
   const readyReports = resolution.reports.filter(report => report.ready === true);
   const blockedReports = resolution.reports.filter(report => report.ready !== true);
+
+  assert.deepEqual(readyReports.map(report => report.unit), [
+    "Boss Dresseur sur Squigosaure",
+    "Kamion",
+    "Kamion",
+    "Méganobz",
+    "Boss de Guerre en Méga-armure",
+    "Médiko",
+    "Nobz",
+    "Kass'Tanks"
+  ]);
+  assert.deepEqual(blockedReports.map(report => report.unit), [
+    "Boyz",
+    "Nobz",
+    "Boss de Guerre",
+    "Mek",
+    "Kasseurs",
+    "Kopters d'la Mort"
+  ]);
+  assert.ok(resolution.reports.every(report => report.matched === true));
+
+  const hammerReport = blockedReports.find(report => report.unit === "Kasseurs");
+  assert.ok(hammerReport.issues.some(issue =>
+    issue.code === "catalogue_constraints_or_warnings" &&
+    issue.details.some(detail => /Smash Hammer/.test(detail))
+  ), "Five standard Kasseurs carry the source hammer, but the pinned catalogue allows only one Smash Hammer option for the ordinary Kasseur group.");
+
+  const mekReport = blockedReports.find(report => report.unit === "Mek");
+  assert.ok(mekReport.issues.some(issue =>
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Outils de Gros Mek" &&
+      detail.reason === "ALN weapon profile conflicts with the named catalogue option"
+    )
+  ), "The source Outils de Gros Mek strength differs from the pinned Mek's Toolz profile.");
+
+  const squigosaurReport = readyReports.find(report => report.unit === "Boss Dresseur sur Squigosaure");
+  assert.ok(squigosaurReport.issues.some(issue =>
+    issue.code === "unmatched_enhancement" &&
+    issue.enhancement === "[Boss brutes] Tromblon Ratich'"
+  ));
+  const megaBossReport = readyReports.find(report => report.unit === "Boss de Guerre en Méga-armure");
+  assert.ok(megaBossReport.issues.some(issue =>
+    issue.code === "unmatched_enhancement" &&
+    issue.enhancement === "[Dérouilleurs] Boss à Telatépula"
+  ));
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
+  assert.equal(resolution.resolvedUnits.length, 8);
+  assert.equal(approvedModelCount, 18);
+  assert.equal(resolution.ready, false);
+
   console.log("[Ayric thirtieth approved resolver totals]", JSON.stringify({
     readySelections: resolution.resolvedUnits.length,
     blockedSelections: blockedReports.length,
