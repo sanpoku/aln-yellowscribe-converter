@@ -851,3 +851,23 @@ Three non-blocking enhancement warnings remain visible on accepted selections: B
 The complete roster is rejected because of the two blocked selections. A diagnostic point-free ROSZ contains exactly **17 approved selections / 79 models**, uses the pinned Orks catalogue root/revision and is checked for absent cost/points data. The ALN footer's 2,000 points remain source metadata only.
 
 On code/test commit 1bf969f0263018546c634f54211bb1d42d7c3156, converter workflow [#53307543593](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53307543593) passed **610/610 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53307543543](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53307543543) succeeded. Full per-source evidence: [docs/orks-jaquylaships-2000-thirty-second-catalogue-audit.md](orks-jaquylaships-2000-thirty-second-catalogue-audit.md). PR #59 remains an open draft stacked after PR #58; manual YellowScribe/TTS acceptance remains deferred.
+
+
+### Thirty-third Orks source: Blaize741 Orks 2000 Pts Fun catalogue audit
+
+The thirty-third pure public Orks source, [Orks : 2000 Pts Fun by Blaize741](https://40k.armylistnetwork.com/liste-2126318-2000_pts_fun.html), is archived as tests/fixtures/aln-orks-blaize741-2126318-2000-pts-fun.html. The page shows the relative edit label "yesterday" at capture time (2 January 2027), rather than a fixed date, and the original CC BY-NC-SA 3.0 notice is retained. The title says 2,000 points; the footer records **1,970 points / 70 models / 11 units**, with 30 points remaining. The parser preserves 15 physical cards / 15 selections / 70 models.
+
+Against pinned Orks catalogue revision 10602, **10/15 selections / 19 models are ready**: Ghazghkull Thraka, Mekadakka de gros mek, Trike Morkitu, Médiko, Boss de Guerre, Bizarboy, Kamion, Gretchins, Mozrog Skragbad and Dred eud' la Mort.
+
+Five selections remain blocked:
+1. **Boyz (6):** five Boy models fail the catalogue's nine-model minimum, and the aggregate Fling' ×5 has ambiguous Boy/Nob bearer allocation.
+2. **Boyz (20), first card:** nineteen Boy models exceed the catalogue max of 18; Fling' allocation is ambiguous and the named Nob's Fling' kustom / Kikoup' kustom choices do not resolve uniquely. Durboyz enhancement bearer is ambiguous.
+3. **Boyz (20), second card:** same 19 Boy / 1 Boss Nob count exceeds max 18; equipment assignments for Fling' ×19 and the named Boss Nob's two custom weapons remain ambiguous.
+4. **Boyz sur Squigliers:** Kipik' is unmatched, and Gueule de Squig is ambiguous between a standard Squighog Boy and the Nob on Smasha Squig.
+5. **Klat'jet Wazboum:** source model does not resolve uniquely to the Wazbom Blastajet catalogue entry; Kanon krazeur, Méga-kanon wazboum, Double Super fling', Impact blindé and Champs de force de klat'jet remain unmatched. Repérage impulsif is an unmatched enhancement.
+
+Three enhancement warnings remain visible: Boyz (20) / [Marée Verte] Durboyz (ambiguous owner); Boss de Guerre / [Marée Verte] M’as-tu-vu Féroce (unmatched); Klat'jet Wazboum / [Zaviateurs] Repérage impulsif (unmatched). No source-specific aliases are added. These warnings do not flip readiness, but the partial archive is not lossless for those enhancements.
+
+The complete roster is rejected. A diagnostic point-free ROSZ contains exactly **10 approved selections / 19 models**, uses the pinned Orks catalogue root/revision and is checked for absent cost/points data. ALN's 1,970 points remain source metadata only.
+
+On code/test commit 760da1858c03f63c14de1a0ba6407b82144bdecb, converter workflow [#53309125275](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53309125275) passed **612/612 tests, 0 failed, 0 skipped**, and independent catalogue audit [#53309125271](https://github.com/sanpoku/aln-yellowscribe-converter/actions/runs/53309125271) succeeded. Full per-source evidence: [docs/orks-blaize741-2000-pts-fun-thirty-third-catalogue-audit.md](orks-blaize741-2000-pts-fun-thirty-third-catalogue-audit.md). PR #60 remains an open draft stacked after PR #59; manual YellowScribe/TTS acceptance remains deferred.
