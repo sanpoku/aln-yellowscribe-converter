@@ -2053,6 +2053,18 @@ const DEFAULT_FACTION_ALIASES = {
         },
         reportEquipmentProfileMismatches: true
       },
+      "Mozrog Skragbad": {
+        equipmentAliases: {
+          "Étripeur": "Gutrippa"
+        },
+        equipmentProfileAliases: {
+          "Étripeur": [
+            "Etripeur - Standard",
+            "Étripeur - Chasseur"
+          ]
+        },
+        reportEquipmentProfileMismatches: true
+      },
       "Kariol' Kichass'": {
         equipmentAliases: {
           "Boyz bouchers": "Butcha Boyz",
