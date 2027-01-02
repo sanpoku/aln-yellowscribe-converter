@@ -65,8 +65,14 @@ test("Blaize741 Orks 2000 Pts Fun thirty-third source preserves all card rows, t
   ]));
   assert.ok(boyzCards[0].equipmentItems.some(item => item.name === "Fling'" && item.count === 5));
   assert.ok(boyzCards[1].equipmentItems.some(item => item.name === "Fling'" && item.count === 19));
-  assert.ok(boyzCards[1].equipmentItems.some(item => item.name === "Fling' kustom"));
-  assert.ok(boyzCards[2].equipmentItems.some(item => item.name === "Fling' kustom"));
+  assert.ok(hasNamedEquipment(boyzCards[1], "Boss Nob", [
+    {name:"Fling' kustom",count:2},
+    {name:"Kikoup' kustom",count:2}
+  ]));
+  assert.ok(hasNamedEquipment(boyzCards[2], "Boss Nob", [
+    {name:"Fling' kustom",count:2},
+    {name:"Kikoup' kustom",count:2}
+  ]));
 
   const trike = parsed.units.find(unit => unit.name === "Trike Morkitu");
   assert.ok(trike.weapons.some(weapon => weapon.name === "Jet kitu - kram'"));
