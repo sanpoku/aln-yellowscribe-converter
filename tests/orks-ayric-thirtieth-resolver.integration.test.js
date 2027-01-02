@@ -77,9 +77,22 @@ test("Ayric Orks thirtieth source audits every card and keeps diagnostic ROSZ po
 
   const hammerReport = blockedReports.find(report => report.unit === "Kasseurs");
   assert.ok(hammerReport.issues.some(issue =>
-    issue.code === "catalogue_constraints_or_warnings" &&
-    issue.details.some(detail => /Smash Hammer/.test(detail))
-  ), "Five standard Kasseurs carry the source hammer, but the pinned catalogue allows only one Smash Hammer option for the ordinary Kasseur group.");
+    issue.code === "unmatched_equipment" &&
+    issue.details.some(detail =>
+      detail.name === "Marteau kikraz" &&
+      detail.count === 5 &&
+      detail.reason === "no matching catalogue model equipment option"
+    )
+  ), "The five ordinary Kasseurs have no Smash Hammer option in their catalogue model group.");
+  assert.ok(hammerReport.models.some(model =>
+    model.name === "Nob" &&
+    model.equipment.some(item => item.name === "Smash Hammer" && item.count === 1)
+  ), "The separately equipped Boss Nob retains its valid Smash Hammer choice.");
+  assert.ok(hammerReport.models.some(model =>
+    model.name === "Tankbusta" &&
+    model.count === 5 &&
+    model.equipment.every(item => item.name !== "Smash Hammer")
+  ), "Do not grant the Nob-only Smash Hammer option to the five ordinary Kasseurs.");
 
   const mekReport = blockedReports.find(report => report.unit === "Mek");
   assert.ok(mekReport.issues.some(issue =>
