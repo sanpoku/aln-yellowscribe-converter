@@ -75,7 +75,7 @@ test("Jaquylaships Orks 2000 thirty-second source preserves attached leaders, re
   const boyzCards = parsed.units.filter(unit => unit.name === "Boyz");
   assert.equal(boyzCards.length, 3);
   for (const [index, unit] of boyzCards.entries()) {
-    assert.equal(unit.models, 10, \`Boyz card \${index + 1} remains a ten-model unit.\`);
+    assert.equal(unit.models, 10, "Boyz card " + (index + 1) + " remains a ten-model unit.");
     assert.ok(unit.modelBreakdown.some(model =>
       model.name.trim() === "Boss Nob" && model.count === 1
     ));
