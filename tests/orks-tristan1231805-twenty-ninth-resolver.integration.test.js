@@ -101,6 +101,19 @@ test("Tristan1231805 Ork twenty-ninth source audits every card and keeps diagnos
     issue.details.some(detail => detail.sourceName === "Kalibr'")
   ));
 
+  const gretchinReports = readyReports.filter(report => report.unit === "Gretchins");
+  assert.equal(gretchinReports.length, 2);
+  assert.ok(gretchinReports.every(report => report.issues.some(issue =>
+    issue.code === "ambiguous_enhancement" &&
+    issue.enhancement === "[Nuée de Minus] Démineurs attitrés"
+  )), "Both Gretchins cards must retain the unresolved physical owner of the Démineurs attitrés enhancement.");
+
+  const megaBossReport = readyReports.find(report => report.unit === "Boss de Guerre en Méga-armure");
+  assert.ok(megaBossReport.issues.some(issue =>
+    issue.code === "unmatched_enhancement" &&
+    issue.enhancement === "[Dérouilleurs] Boss à Telatépula"
+  ), "The Mega-armoured Warboss must retain its unmatched Boss à Telatépula enhancement warning.");
+
   const approvedModelCount = readyReports.reduce((sum, report) =>
     sum + (report.models || []).reduce((unitSum, model) => unitSum + model.count, 0), 0);
   assert.equal(resolution.resolvedUnits.length, 10);
