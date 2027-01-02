@@ -30,10 +30,10 @@ test("Tristan1231805 Ork twenty-ninth source preserves all fifteen card rows and
   assert.equal(parsed.points, 1500);
   assert.equal($(".sort-unite").length, 15,
     "The source contains fifteen physical army-card rows, including repeated Boyz, Boss de Guerre and Médiko cards.");
-  const footer = $("table.total").text().replace(/\\s+/g, " ").trim();
-  assert.match(footer, /Points\\s*:\\s*1500/);
-  assert.match(footer, /Figurines\\s*:\\s*89/);
-  assert.match(footer, /Unités\\s*:\\s*8/);
+  const footer = $("table.total").text().replace(/\s+/g, " ").trim();
+  assert.match(footer, /Points\s*:\s*1500/);
+  assert.match(footer, /Figurines\s*:\s*89/);
+  assert.match(footer, /Unités\s*:\s*8/);
   assert.equal(parsed.units.length, 15,
     "Attached leaders and support characters remain explicit source selections rather than being dropped or folded into adjacent units.");
   assert.equal(parsed.units.reduce((sum, unit) => sum + unit.models, 0), 89);
