@@ -2035,6 +2035,31 @@ const DEFAULT_FACTION_ALIASES = {
               },
               reportEquipmentProfileMismatches: true
             }
+          },
+          {
+            when: {
+              listTitle: "Orks : 2nd semestre 2026",
+              unitSelections: 16,
+              modelCount: 47
+            },
+            settings: {
+              equipmentAliases: {
+                "Kipik'": "Stikka",
+                "Schlass de grot de selle": "Saddlegit's Shiv",
+                "Gueule de Squig": "Squig's Jaws"
+              },
+              equipmentProfileAliases: {
+                "Kipik'": [
+                  "Kipik' - Tir",
+                  "Kipik' - Mêlée"
+                ]
+              },
+              unitEquipmentAssignments: {
+                "Schlass de grot de selle": "Squighog Boy",
+                "Gueule de Squig": "Squighog Boy"
+              },
+              reportEquipmentProfileMismatches: true
+            }
           }
         ]
       },
